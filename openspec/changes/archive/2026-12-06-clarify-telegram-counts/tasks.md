@@ -12,3 +12,8 @@
 - [x] 2.3 Preserve attempt budgets and persisted values; requests are explicitly separate from materials and attempts.
 - [x] 2.4 Add deterministic fixtures for fresh-cache/304 outcome labels, no relevant publication, partial failure, unknown ledger state, and a wait→resume job whose reserved attempt count persists cumulatively.
 - [x] 2.5 Update `docs/telegram.md` with verified definitions; the Telegram detail uses short plain text and existing delivery chunking.
+
+## Verification evidence
+- [x] Product implementation merged by [PR #8](https://github.com/Rahugg/OpenRadar/pull/8).
+- [x] GitHub Actions [run 14](https://github.com/Rahugg/OpenRadar/actions/runs/47563602894) passed all test gates.
+- [x] 499 tests passed, 3 skipped; runtime validation, report evaluation, dependency audit, and diff check passed.
