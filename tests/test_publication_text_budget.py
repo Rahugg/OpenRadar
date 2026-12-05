@@ -157,7 +157,7 @@ class PublicationTextBudgetTests(unittest.TestCase):
         self.assertEqual((editions.CALL_SECONDS,editions.PASS_CALLS,editions.TOTAL_CALLS),(60,4,60))
 
     def test_current_profile_rejects_historical_v3_without_writing_artifacts(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-12-personal-technical-digest')
+        self.assertEqual(editions.PROFILE,'durable-edition-13-story-centered-editions')
         directory=Path(self.enterContext(tempfile.TemporaryDirectory()))
         with patch.object(editions,'PROFILE',historical.PROFILE):
             ledger=historical.GrantLedger(directory/'acceptance.json',lambda:1000)
