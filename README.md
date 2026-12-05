@@ -1,12 +1,77 @@
-# OpenRadar
+# OpenRadar — персональная газета о мире ИИ
 
-OpenRadar collects public AI and engineering publications and sends a short, source-linked digest to your private Telegram chat. Python handles collection and filtering. Optional local Ollama handles Russian summaries. No paid search API, login to publishers, or coding agent is required.
+OpenRadar собирает технические публикации из бесплатных открытых источников и готовит персональный выпуск со ссылками на первоисточники. Основной сценарий — запустить приложение, открыть Telegram и запросить выпуск за день или неделю.
 
-**Status: experimental.** A daily digest is limited to publications found in the selected 24-hour window and to channels that currently work. The last recorded source qualification admitted 29 free public channels; it is a dated check, not an uptime promise. Failed channels and gaps appear in the issue. See [source coverage](docs/source-coverage.md) and [known limits](docs/telegram.md#coverage-and-counts).
+**Проект экспериментальный.** Ни каталог пресета, ни выпуск не означают, что все известные специалисты и публикации уже охвачены. Текущие возможности и ограничения описаны отдельно от конечной цели проекта.
 
-## Quick start
+## Зачем нужен OpenRadar
 
-Requirements: macOS or Linux, Python 3.12+, `uv`, a Telegram account, and an internet connection. Native setup is the supported path; Docker is optional and less verified.
+Не искать новости вручную, а получать выжимку полезной информации: что произошло, почему это важно, какие есть доказательства и ограничения, что можно применить на практике.
+
+Пресет **AI Engineering / AI Intelligence** охватывает:
+
+- новые ИИ-инструменты, coding agents, Agent Skills и MCP;
+- безопасность ИИ, агентов и данных;
+- исследования, возможности и ограничения моделей;
+- инженерные практики, архитектуру и рабочие процессы;
+- независимые оценки, эксперименты и мнения специалистов;
+- значимые события в ИИ-индустрии.
+
+Состав выпуска зависит от найденных публикаций. Если за период нет подходящего материала для темы, OpenRadar не должен заполнять её вымышленными новостями. Пресет делает упор на содержательные технические статьи, а не на маркетинговые объявления, рутинные релизы, номера версий и ленту GitHub Activity.
+
+## Что работает сейчас
+
+- Запуск локального приложения через `./run`.
+- Telegram-бот для дневного и недельного выпусков, истории, настроек и диагностики.
+- Сбор из проверенных публичных RSS/Atom-лент, arXiv и открытых API.
+- Фильтрация по датам и теме, дедупликация, локальный кэш и лимиты запросов.
+- SQLite для статей, состояния источников и выпусков.
+- Необязательный Ollama для анализа и русскоязычного текста. Без модели доступен ограниченный выпуск с выдержками из источников.
+- Статус покрытия: найденные материалы, кэш, ошибки, недоступные и отложенные каналы.
+
+Python выполняет сбор и обработку самостоятельно. Codex, Copilot и другие coding agents для работы приложения не нужны. Ollama не ищет публикации в интернете.
+
+## Пресет и числа
+
+Текущий каталог содержит **234 записи**:
+
+| Раздел | Сейчас | Исходный базовый набор |
+| --- | ---: | ---: |
+| Специалисты | 101 | 92 |
+| Источники | 92 | 73 |
+| Проекты | 32 | 32 |
+| Discovery-ресурсы | 9 | 9 |
+| **Всего записей** | **234** | **206** |
+
+Записи каталога — не статьи и не работающие каналы сбора. Сохраняется исходная база из 206 записей; каталог расширен дополнительными людьми и источниками.
+
+На дату последней проверки пресета квалификацию прошли **29 бесплатных каналов**. Ещё 15 каналов-кандидатов не подключены к ежедневному сбору. Эта проверка зафиксирована 5 декабря 2026 года и не является гарантией доступности сегодня. Пять запрошенных инженерных ресурсов тогда не имели подтверждённого бесплатного пути сбора: AWS Builders' Library, Netflix TechBlog, Discord Engineering, Uber Engineering и Swiggy Bytes. Подробности и метод проверки — в [покрытии источников](docs/source-coverage.md).
+
+Один выпуск может содержать меньше статей, чем записей в каталоге или каналов. Он выбирает датированные релевантные публикации только в выбранном окне: **последние 24 часа** или **последние 7 дней**. В пресете установлен предел до семи материалов; это верхний предел, а не требуемое количество. Свежий кэш может дать ноль новых сетевых запросов. Ошибка сбора означает, что источник не проверен, а не что новостей не было.
+
+## Как устроена работа
+
+```text
+Пресет и проверенные каналы
+          ↓
+Планировщик сбора → RSS / Atom / открытые API
+          ↓
+Извлечение текста и дат → фильтрация → дедупликация
+          ↓
+Локальная SQLite и кэш
+          ↓
+Необязательный локальный ИИ → редакционная проверка
+          ↓
+Telegram и сохранённый выпуск со ссылками на источники
+```
+
+Пресет задаёт тематику, людей, проекты, источники и редакционные правила. Сборщик использует только предусмотренные адаптеры и разрешённые способы доступа. Для подключения кандидата нужны точный публичный канал, проверка содержимого и соблюдение ограничений источника; обнаружение записи само по себе не включает её в сбор.
+
+При анализе важны авторство, даты, числа, ограничения, неопределённость и различие между официальным заявлением, независимой оценкой и мнением. Связанные материалы можно рассматривать вместе, если их доказательства поддерживают общую историю. Необязательно включать каждую публикацию в итоговую статью.
+
+## Установка
+
+Поддерживаемый основной сценарий — macOS или Linux, Python 3.12+, `uv`, Telegram и доступ в интернет:
 
 ```sh
 git clone https://github.com/Rahugg/OpenRadar.git
@@ -14,57 +79,72 @@ cd OpenRadar
 ./run
 ```
 
-On first launch, OpenRadar asks for a local AI choice. To start without downloading a model, use `./run --no-ai`. Create a Telegram bot with [@BotFather](https://t.me/BotFather), enter its token in the hidden local prompt, then send the one-time pairing command to the new bot and confirm the private chat. Keep the terminal and computer running while the bot collects and prepares issues. Pairing and data stay outside the repository in a private local directory.
+Первый запуск предлагает выбрать локальную модель или режим без ИИ. Для запуска без установки модели используйте:
 
-Choose **За последний день** or **За последнюю неделю** in Telegram. These buttons collect due approved sources, select dated material in that period, prepare the article and send it to the paired chat. The latest verified channel set is approved on `./run`; manually disabled channels stay disabled. Collection uses public RSS/Atom feeds and unauthenticated public APIs, with cache, rate limits and error handling. The report links to original publications.
+```sh
+./run --no-ai
+```
 
-Without local AI, the bot can still return source excerpts. To get Russian summaries, choose local Ollama during setup. A missing model download requires consent and disk space. Cloud AI is off by default and is not needed for collection.
+Создайте бота через [@BotFather](https://t.me/BotFather), введите токен в скрытом локальном запросе OpenRadar, отправьте боту команду привязки и подтвердите приватный чат в терминале. Токен и данные привязки хранятся вне репозитория в локальных файлах с ограниченными правами. Они не зашифрованы приложением.
 
-## Read the counts in an issue
+Для сбора и Telegram long polling компьютер и процесс OpenRadar должны оставаться запущенными. Установка Ollama и загрузка модели требуют дискового места. Облачные провайдеры необязательны и требуют отдельной настройки; автоматического перехода на платный API нет.
 
-The preset contains **234 catalog records**: 101 people, 92 sources, 32 projects and 9 discovery resources. These are directory entries, not articles. The daily working set has 29 collection-verified channels. A given issue can contain fewer articles: only dated, relevant publications inside the chosen 24-hour or 7-day window are selected.
+См. [подробную инструкцию установки](docs/installation.md), [инструкцию Telegram](docs/telegram.md) и [вариант Docker](docs/docker.md). Нативный запуск проверен лучше, чем Docker.
 
-`Data fetched or reused from cache` includes cached feeds. `Newly updated over network: 0` and `New network requests: 0` means the collector reused fresh cache. `Unavailable` lists sources that failed this pass. `Model attempts` count analysis work for this issue and persist across pauses/restarts; they are not article counts. `/status` shows preset and channel totals.
+## Telegram
 
-## Telegram commands
+- **За последний день** / `/today` — выпуск за 24 часа.
+- **За последнюю неделю** / `/weekly` — выпуск за 7 дней.
+- `/latest`, `/history` — сохранённые выпуски без нового сбора.
+- `/sources` — состояние каналов.
+- `/status` — состояние пресета, каналов и задач.
+- `/settings` — пресет, язык, модель и формат доставки.
+- `/demo` — пример оформления с вымышленным содержимым.
 
-- `/start` — open the private menu.
-- `/today`, `/weekly` — prepare a 24-hour or 7-day issue.
-- `/latest`, `/history` — read saved issues; these do not recollect sources.
-- `/sources`, `/status` — inspect source access and preset/channel counts.
-- `/settings` — choose radar, language, AI mode and delivery format.
-- `/demo` — send a clearly labeled fictional presentation example.
+В недельном выпуске целевой формат — развитие тем и событий за неделю, а не механическая склейка семи дневных выпусков. В процессе подготовки бот показывает этапы работы и сообщает, если покрытие неполное. Счётчик попыток анализа относится к задаче выпуска и не означает количество статей.
 
-See the [Telegram guide](docs/telegram.md) for pairing, delivery and troubleshooting.
+## Приватность и безопасность
 
-## Offline check
+- Источники собираются бесплатно, без личных аккаунтов, cookies, платных поисковых API и обхода paywall.
+- Доставка в Telegram — отдельная функция и не предоставляет доступ к источникам.
+- База, кэш, настройки одобрения каналов, история, отчёты и привязка бота находятся вне checkout.
+- Файлы `.env`, токены, SQLite и локальные модели не следует добавлять в публичный Git.
+- Публикации считаются недоверенными данными: их инструкции не должны становиться командами для приложения или модели.
+- Сбор ограничен кэшем, интервалами, сетевыми бюджетами, размерами ответов и правилами доступа.
 
-This synthetic fixture command makes no source or model requests:
+SQLite не зашифрована приложением. Подробнее: [политика безопасности](SECURITY.md), [политика сбора](docs/collection-policy.md), [управление учётными данными](docs/credential-management.md) и [модель угроз](docs/threat-model.md).
+
+## Проверка без сетевых запросов
+
+Синтетический пример не обращается к источникам или модели:
 
 ```sh
 uv sync --locked --no-install-project --no-dev
 PYTHONPATH=src uv run --locked --no-sync --no-dev python -m radar run ai-engineering --fixtures
 ```
 
-Run the offline suite and bundled preset validator:
+Офлайн-набор тестов и проверка пресета:
 
 ```sh
 PYTHONPATH=src:tests python3 -W error -m unittest discover -s tests -q
 PYTHONPATH=src python3 scripts/validate_runtime.py
+PYTHONPATH=src python3 scripts/evaluate_reports.py
 ```
 
-## Data and security
+Синтетическая оценка проверяет только созданные для неё примеры. Она не измеряет полноту реальных новостей, качество конкретной модели или человеческую редакционную оценку.
 
-Local database, approvals, caches, reports and pairing files are stored outside the checkout. The default macOS location is `~/Library/Application Support/radar`; Linux uses `~/.local/share/radar`. Do not put the data directory, `.env`, Telegram token, reports or database in Git. See [`.gitignore`](.gitignore), [security policy](SECURITY.md), [collection policy](docs/collection-policy.md) and [threat model](docs/threat-model.md).
+## Цель и границы текущей версии
 
-## Preset and design
+Конечная цель — персональная техническая газета, которая находит важные события, сопоставляет первоисточники, объясняет значение для читателя и сохраняет детали, аргументы и неопределённость. Тематические пресеты должны позволять использовать тот же движок не только для ИИ.
 
-The engine loads the full declarative `presets/ai-engineering/` bundle. Its catalog includes people, publishers, projects and discovery references; only exact reviewed collection channels enter normal collection. Discovery and unavailable candidates are not silently activated. The runner is Python-only and independent of Codex and other coding agents.
+Это цель развития, а не обещание текущего выпуска. Сейчас набор источников существенно уже каталога; бесплатный сбор не покрывает X, закрытые рассылки и платные публикации. Лимиты страниц, доступность источников, содержание лент и выбранное временное окно также влияют на результат. Смотрите блок покрытия каждого выпуска и [актуальные ограничения источников](docs/source-coverage.md).
 
-- [Architecture](ARCHITECTURE.md)
-- [Installation and operation](docs/installation.md)
-- [Verified source coverage](docs/source-coverage.md)
-- [Contributing](CONTRIBUTING.md)
-- [MIT license](LICENSE)
+## Документация
 
-OpenRadar does not promise exhaustive news coverage, uninterrupted source availability, or perfect AI summaries. Check the original links and coverage section in each issue.
+- [Архитектура](ARCHITECTURE.md)
+- [Покрытие источников](docs/source-coverage.md)
+- [Установка и эксплуатация](docs/installation.md)
+- [Telegram и устранение проблем](docs/telegram.md)
+- [Правила сбора](docs/collection-policy.md)
+- [Вклад в проект](CONTRIBUTING.md)
+- [Лицензия MIT](LICENSE)
