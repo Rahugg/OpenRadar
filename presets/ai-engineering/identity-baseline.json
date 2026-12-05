@@ -1,0 +1,1654 @@
+{
+  "schema_version": 1,
+  "provenance": "Stable public identity baseline for the curated catalog. Contains no collection history, research log, or runtime approval state.",
+  "records": [
+    {
+      "baseline_id": "people:poteto",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Lauren Tan",
+      "original_handle": "@poteto",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:mattpocockuk",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Matt Pocock",
+      "original_handle": "@mattpocockuk",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:mitsuhiko",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Armin Ronacher",
+      "original_handle": "@mitsuhiko",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:badlogicgames",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Mario Zechner",
+      "original_handle": "@badlogicgames",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:obra",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Jesse Vincent",
+      "original_handle": "@obra",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:simonw",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Simon Willison",
+      "original_handle": "@simonw",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:thorstenball",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Thorsten Ball",
+      "original_handle": "@thorstenball",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:steipete",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Peter Steinberger",
+      "original_handle": "@steipete",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:geoffreyhuntley",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Geoffrey Huntley",
+      "original_handle": "@GeoffreyHuntley",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:dexhorthy",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Dex Horthy",
+      "original_handle": "@dexhorthy",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:kieranklaassen",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Kieran Klaassen",
+      "original_handle": "@kieranklaassen",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:addyosmani",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Addy Osmani",
+      "original_handle": "@addyosmani",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:steve_yegge",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Steve Yegge",
+      "original_handle": "@Steve_Yegge",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:hamelhusain",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Hamel Husain",
+      "original_handle": "@HamelHusain",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:harper",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Harper Reed",
+      "original_handle": "@harper",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:indydevdan",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "IndyDevDan",
+      "original_handle": "@IndyDevDan",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:mvanhorn",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Matt Van Horn",
+      "original_handle": "@mvanhorn",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:artemxtech",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Artem Zhutov",
+      "original_handle": "@ArtemXTech",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:lydiahallie",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Lydia Hallie",
+      "original_handle": "@lydiahallie",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:garrytan",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Garry Tan",
+      "original_handle": "@garrytan",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:jxnlco",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Jason Liu",
+      "original_handle": "@jxnlco",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:skirano",
+      "registry": "people",
+      "category": "agentic-engineering",
+      "original_name": "Pietro Schirano",
+      "original_handle": "@skirano",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:bcherny",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Boris Cherny",
+      "original_handle": "@bcherny",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:trq212",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Thariq Shihipar",
+      "original_handle": "@trq212",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:catwu",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Cat Wu",
+      "original_handle": "@catwu",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:thsottiaux",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Thibault Sottiaux",
+      "original_handle": "@thsottiaux",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:thdxr",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Dax Raad",
+      "original_handle": "@thdxr",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:beyang",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Beyang Liu",
+      "original_handle": "@beyang",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:sqs",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Quinn Slack",
+      "original_handle": "@sqs",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:jarredsumner",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Jarred Sumner",
+      "original_handle": "@jarredsumner",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:zachbruggeman",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Zach Bruggeman",
+      "original_handle": "@zachbruggeman",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:mitchellh",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Mitchell Hashimoto",
+      "original_handle": "@mitchellh",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:leerob",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Lee Robinson",
+      "original_handle": "@leerob",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:rauchg",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Guillermo Rauch",
+      "original_handle": "@rauchg",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:officiallogank",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Logan Kilpatrick",
+      "original_handle": "@OfficialLoganK",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:romainhuet",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Romain Huet",
+      "original_handle": "@romainhuet",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:hwchase17",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Harrison Chase",
+      "original_handle": "@hwchase17",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:antfu7",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Anthony Fu",
+      "original_handle": "@antfu7",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:youyuxi",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Evan You",
+      "original_handle": "@youyuxi",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:shadcn",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Shadcn",
+      "original_handle": "@shadcn",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:clementdelangue",
+      "registry": "people",
+      "category": "builders",
+      "original_name": "Clement Delangue",
+      "original_handle": "@ClementDelangue",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:karpathy",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Andrej Karpathy",
+      "original_handle": "@karpathy",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:swyx",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Swyx",
+      "original_handle": "@swyx",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:rasbt",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Sebastian Raschka",
+      "original_handle": "@rasbt",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:_akhaliq",
+      "registry": "people",
+      "category": "research",
+      "original_name": "AK",
+      "original_handle": "@_akhaliq",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:natolambert",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Nathan Lambert",
+      "original_handle": "@natolambert",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:eugeneyan",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Eugene Yan",
+      "original_handle": "@eugeneyan",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:sh_reya",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Shreya Shankar",
+      "original_handle": "@sh_reya",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:chipro",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Chip Huyen",
+      "original_handle": "@chipro",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:emollick",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Ethan Mollick",
+      "original_handle": "@emollick",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:jeremyphoward",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Jeremy Howard",
+      "original_handle": "@jeremyphoward",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:amandaaskell",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Amanda Askell",
+      "original_handle": "@AmandaAskell",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:andrewyng",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Andrew Ng",
+      "original_handle": "@AndrewYNg",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:vikhyatk",
+      "registry": "people",
+      "category": "research",
+      "original_name": "Vikhyat",
+      "original_handle": "@vikhyatk",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:theo",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Theo",
+      "original_handle": "@theo",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:theprimeagen",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "ThePrimeagen",
+      "original_handle": "@ThePrimeagen",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:joshtriedcoding",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Josh Tried Coding",
+      "original_handle": "@joshtriedcoding",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:fireship_dev",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Fireship",
+      "original_handle": "@fireship_dev",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:wesbos",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Wes Bos",
+      "original_handle": "@wesbos",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:stolinski",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Scott Tolinski",
+      "original_handle": "@stolinski",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:teej_dv",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "TJ DeVries",
+      "original_handle": "@teej_dv",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:benawad",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Ben Awad",
+      "original_handle": "@benawad",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:kentcdodds",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Kent C. Dodds",
+      "original_handle": "@kentcdodds",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:jlengstorf",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Jason Lengstorf",
+      "original_handle": "@jlengstorf",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:levelsio",
+      "registry": "people",
+      "category": "creators",
+      "original_name": "Pieter Levels",
+      "original_handle": "@levelsio",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:gergelyorosz",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Gergely Orosz",
+      "original_handle": "@GergelyOrosz",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:martinfowler",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Martin Fowler",
+      "original_handle": "@martinfowler",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:kentbeck",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Kent Beck",
+      "original_handle": "@KentBeck",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:davefarley77",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Dave Farley",
+      "original_handle": "@davefarley77",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:hnasr",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Hussein Nasser",
+      "original_handle": "@hnasr",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:mipsytipsy",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Charity Majors",
+      "original_handle": "@mipsytipsy",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:kelseyhightower",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Kelsey Hightower",
+      "original_handle": "@kelseyhightower",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:arpit_bhayani",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Arpit Bhayani",
+      "original_handle": "@arpit_bhayani",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:alexxubyte",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Alex Xu",
+      "original_handle": "@alexxubyte",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:dhh",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "David Heinemeier Hansson",
+      "original_handle": "@dhh",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:lethain",
+      "registry": "people",
+      "category": "engineering",
+      "original_name": "Will Larson",
+      "original_handle": "@Lethain",
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-birgitta-b-ckeler",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Birgitta Böckeler",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-paul-gauthier",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Paul Gauthier",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-xingyao-wang",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Xingyao Wang",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-eyal-toledano",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Eyal Toledano",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-gerred-dillon",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Gerred Dillon",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-nathan-wilbanks",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Nathan Wilbanks",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-sandeep-pani",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Sandeep Pani",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-zach-lloyd",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Zach Lloyd",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-dominik-kundel",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Dominik Kundel",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-charlie-guo",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Charlie Guo",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-cole-medin",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Cole Medin",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-owain-lewis",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Owain Lewis",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-ray-amjad",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Ray Amjad",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-navan-chauhan",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Navan Chauhan",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-lilian-weng",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Lilian Weng",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "people:candidate-caleb-writes-code",
+      "registry": "people",
+      "category": "research_candidate",
+      "original_name": "Caleb Writes Code",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "sources:src-001",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Latent Space / AINews",
+      "original_handle": null,
+      "original_url": "https://www.latent.space/"
+    },
+    {
+      "baseline_id": "sources:src-002",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "AI Coding Weekly",
+      "original_handle": null,
+      "original_url": "https://aicodingweekly.news/"
+    },
+    {
+      "baseline_id": "sources:src-003",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "AI Hero",
+      "original_handle": null,
+      "original_url": "https://www.aihero.dev/posts"
+    },
+    {
+      "baseline_id": "sources:src-004",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Agentic Engineering Weekly",
+      "original_handle": null,
+      "original_url": "https://agentic-engineering-weekly.jovaneyck.be/"
+    },
+    {
+      "baseline_id": "sources:src-005",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "The Agentic Engineer",
+      "original_handle": null,
+      "original_url": "https://amitrawat.dev/newsletter/"
+    },
+    {
+      "baseline_id": "sources:src-006",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Agentic Coding Weekly",
+      "original_handle": null,
+      "original_url": "https://www.agenticcodingweekly.com/"
+    },
+    {
+      "baseline_id": "sources:src-007",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Register Spill",
+      "original_handle": null,
+      "original_url": "https://registerspill.thorstenball.com/"
+    },
+    {
+      "baseline_id": "sources:src-008",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Simon Willison",
+      "original_handle": null,
+      "original_url": "https://simonwillison.net/"
+    },
+    {
+      "baseline_id": "sources:src-009",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Armin Ronacher",
+      "original_handle": null,
+      "original_url": "https://lucumr.pocoo.org/"
+    },
+    {
+      "baseline_id": "sources:src-010",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Mario Zechner",
+      "original_handle": null,
+      "original_url": "https://mariozechner.at/"
+    },
+    {
+      "baseline_id": "sources:src-011",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Mitchell Hashimoto",
+      "original_handle": null,
+      "original_url": "https://mitchellh.com/"
+    },
+    {
+      "baseline_id": "sources:src-012",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Addy Osmani",
+      "original_handle": null,
+      "original_url": "https://addyosmani.com/"
+    },
+    {
+      "baseline_id": "sources:src-013",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "The Pragmatic Engineer",
+      "original_handle": null,
+      "original_url": "https://blog.pragmaticengineer.com/"
+    },
+    {
+      "baseline_id": "sources:src-014",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Martin Fowler",
+      "original_handle": null,
+      "original_url": "https://martinfowler.com/"
+    },
+    {
+      "baseline_id": "sources:src-015",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Birgitta Böckeler",
+      "original_handle": null,
+      "original_url": "https://birgitta.info/"
+    },
+    {
+      "baseline_id": "sources:src-016",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Hamel Husain",
+      "original_handle": null,
+      "original_url": "https://hamel.dev/"
+    },
+    {
+      "baseline_id": "sources:src-017",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Chip Huyen",
+      "original_handle": null,
+      "original_url": "https://huyenchip.com/"
+    },
+    {
+      "baseline_id": "sources:src-018",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Eugene Yan",
+      "original_handle": null,
+      "original_url": "https://eugeneyan.com/"
+    },
+    {
+      "baseline_id": "sources:src-019",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Sebastian Raschka",
+      "original_handle": null,
+      "original_url": "https://magazine.sebastianraschka.com/"
+    },
+    {
+      "baseline_id": "sources:src-020",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "OpenAI news",
+      "original_handle": null,
+      "original_url": "https://openai.com/news/"
+    },
+    {
+      "baseline_id": "sources:src-021",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "OpenAI developers",
+      "original_handle": null,
+      "original_url": "https://developers.openai.com/"
+    },
+    {
+      "baseline_id": "sources:src-022",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "Anthropic news",
+      "original_handle": null,
+      "original_url": "https://www.anthropic.com/news"
+    },
+    {
+      "baseline_id": "sources:src-023",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "Cursor changelog",
+      "original_handle": null,
+      "original_url": "https://cursor.com/changelog"
+    },
+    {
+      "baseline_id": "sources:src-024",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "GitHub changelog",
+      "original_handle": null,
+      "original_url": "https://github.blog/changelog/"
+    },
+    {
+      "baseline_id": "sources:src-025",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "Model Context Protocol",
+      "original_handle": null,
+      "original_url": "https://modelcontextprotocol.io/"
+    },
+    {
+      "baseline_id": "sources:src-026",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "MCP GitHub",
+      "original_handle": null,
+      "original_url": "https://github.com/modelcontextprotocol"
+    },
+    {
+      "baseline_id": "sources:src-027",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "DeepMind blog",
+      "original_handle": null,
+      "original_url": "https://deepmind.google/discover/blog/"
+    },
+    {
+      "baseline_id": "sources:src-028",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "Hugging Face papers",
+      "original_handle": null,
+      "original_url": "https://huggingface.co/papers"
+    },
+    {
+      "baseline_id": "sources:src-029",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "Hugging Face blog",
+      "original_handle": null,
+      "original_url": "https://huggingface.co/blog"
+    },
+    {
+      "baseline_id": "sources:src-030",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "Code x Radar",
+      "original_handle": null,
+      "original_url": "https://codexradar.dev/changes/"
+    },
+    {
+      "baseline_id": "sources:src-031",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/ClaudeCode",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/ClaudeCode/"
+    },
+    {
+      "baseline_id": "sources:src-032",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/Codex",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/Codex/"
+    },
+    {
+      "baseline_id": "sources:src-033",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/ClaudeAI",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/ClaudeAI/"
+    },
+    {
+      "baseline_id": "sources:src-034",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/LocalLLaMA",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/LocalLLaMA/"
+    },
+    {
+      "baseline_id": "sources:src-035",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/ChatGPTCoding",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/ChatGPTCoding/"
+    },
+    {
+      "baseline_id": "sources:src-036",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/ChatGPT",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/ChatGPT/"
+    },
+    {
+      "baseline_id": "sources:src-037",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/mcp",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/mcp/"
+    },
+    {
+      "baseline_id": "sources:src-038",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/programming",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/programming/"
+    },
+    {
+      "baseline_id": "sources:src-039",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/ExperiencedDevs",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/ExperiencedDevs/"
+    },
+    {
+      "baseline_id": "sources:src-040",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/SoftwareEngineering",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/SoftwareEngineering/"
+    },
+    {
+      "baseline_id": "sources:src-041",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/SideProject",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/SideProject/"
+    },
+    {
+      "baseline_id": "sources:src-042",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/selfhosted",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/selfhosted/"
+    },
+    {
+      "baseline_id": "sources:src-043",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/macapps",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/macapps/"
+    },
+    {
+      "baseline_id": "sources:src-044",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/neovim",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/neovim/"
+    },
+    {
+      "baseline_id": "sources:src-045",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/rust",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/rust/"
+    },
+    {
+      "baseline_id": "sources:src-046",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/golang",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/golang/"
+    },
+    {
+      "baseline_id": "sources:src-047",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/java",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/java/"
+    },
+    {
+      "baseline_id": "sources:src-048",
+      "registry": "sources",
+      "category": "reddit",
+      "original_name": "r/typescript",
+      "original_handle": null,
+      "original_url": "https://www.reddit.com/r/typescript/"
+    },
+    {
+      "baseline_id": "sources:src-049",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@OpenAI",
+      "original_handle": null,
+      "original_url": "https://x.com/OpenAI"
+    },
+    {
+      "baseline_id": "sources:src-050",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@OpenAIDevs",
+      "original_handle": null,
+      "original_url": "https://x.com/OpenAIDevs"
+    },
+    {
+      "baseline_id": "sources:src-051",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@AnthropicAI",
+      "original_handle": null,
+      "original_url": "https://x.com/AnthropicAI"
+    },
+    {
+      "baseline_id": "sources:src-052",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@claudeai",
+      "original_handle": null,
+      "original_url": "https://x.com/claudeai"
+    },
+    {
+      "baseline_id": "sources:src-053",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@GoogleDeepMind",
+      "original_handle": null,
+      "original_url": "https://x.com/GoogleDeepMind"
+    },
+    {
+      "baseline_id": "sources:src-054",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@cursor_ai",
+      "original_handle": null,
+      "original_url": "https://x.com/cursor_ai"
+    },
+    {
+      "baseline_id": "sources:src-055",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@github",
+      "original_handle": null,
+      "original_url": "https://x.com/github"
+    },
+    {
+      "baseline_id": "sources:src-056",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@huggingface",
+      "original_handle": null,
+      "original_url": "https://x.com/huggingface"
+    },
+    {
+      "baseline_id": "sources:src-057",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@vercel",
+      "original_handle": null,
+      "original_url": "https://x.com/vercel"
+    },
+    {
+      "baseline_id": "sources:src-058",
+      "registry": "sources",
+      "category": "x",
+      "original_name": "@MistralAI",
+      "original_handle": null,
+      "original_url": "https://x.com/MistralAI"
+    },
+    {
+      "baseline_id": "sources:src-059",
+      "registry": "sources",
+      "category": "hacker_news",
+      "original_name": "Hacker News",
+      "original_handle": null,
+      "original_url": "https://news.ycombinator.com/"
+    },
+    {
+      "baseline_id": "sources:src-060",
+      "registry": "sources",
+      "category": "search",
+      "original_name": "HN Search",
+      "original_handle": null,
+      "original_url": "https://hn.algolia.com/"
+    },
+    {
+      "baseline_id": "sources:src-061",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Lobsters",
+      "original_handle": null,
+      "original_url": "https://lobste.rs/"
+    },
+    {
+      "baseline_id": "sources:src-062",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "daily.dev",
+      "original_handle": null,
+      "original_url": "https://daily.dev/"
+    },
+    {
+      "baseline_id": "sources:src-063",
+      "registry": "sources",
+      "category": "publication",
+      "original_name": "Product Hunt",
+      "original_handle": null,
+      "original_url": "https://www.producthunt.com/"
+    },
+    {
+      "baseline_id": "sources:src-064",
+      "registry": "sources",
+      "category": "official_site",
+      "original_name": "arXiv",
+      "original_handle": null,
+      "original_url": "https://arxiv.org/"
+    },
+    {
+      "baseline_id": "sources:src-065",
+      "registry": "sources",
+      "category": "directory",
+      "original_name": "GitHub Trending",
+      "original_handle": null,
+      "original_url": "https://github.com/trending"
+    },
+    {
+      "baseline_id": "sources:src-066",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "openai/codex releases",
+      "original_handle": null,
+      "original_url": "https://github.com/openai/codex/releases"
+    },
+    {
+      "baseline_id": "sources:src-067",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "anthropics/claude-code releases",
+      "original_handle": null,
+      "original_url": "https://github.com/anthropics/claude-code/releases"
+    },
+    {
+      "baseline_id": "sources:src-068",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "anomalyco/opencode releases",
+      "original_handle": null,
+      "original_url": "https://github.com/anomalyco/opencode/releases"
+    },
+    {
+      "baseline_id": "sources:src-069",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "badlogic/pi-mono releases",
+      "original_handle": null,
+      "original_url": "https://github.com/badlogic/pi-mono/releases"
+    },
+    {
+      "baseline_id": "sources:src-070",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "mattpocock/skills releases",
+      "original_handle": null,
+      "original_url": "https://github.com/mattpocock/skills/releases"
+    },
+    {
+      "baseline_id": "sources:src-071",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "obra/superpowers releases",
+      "original_handle": null,
+      "original_url": "https://github.com/obra/superpowers/releases"
+    },
+    {
+      "baseline_id": "sources:src-072",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "mvanhorn/last30days-skill releases",
+      "original_handle": null,
+      "original_url": "https://github.com/mvanhorn/last30days-skill/releases"
+    },
+    {
+      "baseline_id": "sources:src-073",
+      "registry": "sources",
+      "category": "github_releases",
+      "original_name": "ghostty-org/ghostty releases",
+      "original_handle": null,
+      "original_url": "https://github.com/ghostty-org/ghostty/releases"
+    },
+    {
+      "baseline_id": "projects:openai-codex",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "openai/codex",
+      "original_handle": null,
+      "original_url": "https://github.com/openai/codex"
+    },
+    {
+      "baseline_id": "projects:anthropics-claude-code",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "anthropics/claude-code",
+      "original_handle": null,
+      "original_url": "https://github.com/anthropics/claude-code"
+    },
+    {
+      "baseline_id": "projects:anomalyco-opencode",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "anomalyco/opencode",
+      "original_handle": null,
+      "original_url": "https://github.com/anomalyco/opencode"
+    },
+    {
+      "baseline_id": "projects:badlogic-pi-mono",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "badlogic/pi-mono",
+      "original_handle": null,
+      "original_url": "https://github.com/badlogic/pi-mono"
+    },
+    {
+      "baseline_id": "projects:mattpocock-skills",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "mattpocock/skills",
+      "original_handle": null,
+      "original_url": "https://github.com/mattpocock/skills"
+    },
+    {
+      "baseline_id": "projects:obra-superpowers",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "obra/superpowers",
+      "original_handle": null,
+      "original_url": "https://github.com/obra/superpowers"
+    },
+    {
+      "baseline_id": "projects:mvanhorn-last30days-skill",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "mvanhorn/last30days-skill",
+      "original_handle": null,
+      "original_url": "https://github.com/mvanhorn/last30days-skill"
+    },
+    {
+      "baseline_id": "projects:ghostty-org-ghostty",
+      "registry": "projects",
+      "category": "github_repository",
+      "original_name": "ghostty-org/ghostty",
+      "original_handle": null,
+      "original_url": "https://github.com/ghostty-org/ghostty"
+    },
+    {
+      "baseline_id": "projects:profile-poteto",
+      "registry": "projects",
+      "category": "github_profile",
+      "original_name": "poteto",
+      "original_handle": null,
+      "original_url": "https://github.com/poteto"
+    },
+    {
+      "baseline_id": "projects:profile-steipete",
+      "registry": "projects",
+      "category": "github_profile",
+      "original_name": "steipete",
+      "original_handle": null,
+      "original_url": "https://github.com/steipete"
+    },
+    {
+      "baseline_id": "projects:profile-garrytan",
+      "registry": "projects",
+      "category": "github_profile",
+      "original_name": "garrytan",
+      "original_handle": null,
+      "original_url": "https://github.com/garrytan"
+    },
+    {
+      "baseline_id": "projects:profile-geoffreyhuntley",
+      "registry": "projects",
+      "category": "github_profile",
+      "original_name": "GeoffreyHuntley",
+      "original_handle": null,
+      "original_url": "https://github.com/GeoffreyHuntley"
+    },
+    {
+      "baseline_id": "projects:topic-cursor",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Cursor",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-pi",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Pi",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-amp",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Amp",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-github-copilot",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "GitHub Copilot",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-gemini-cli",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Gemini CLI",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-aider",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Aider",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-openhands",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "OpenHands",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-cline",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Cline",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-roo-code",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Roo Code",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-windsurf",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Windsurf",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-zed",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Zed",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-factory",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Factory",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-warp",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Warp",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-cmux",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "cmux",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-zellij",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Zellij",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-tmux",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "tmux",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-codexbar",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "CodexBar",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-repobar",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "RepoBar",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-mcp",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "MCP",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "projects:topic-agent-skills",
+      "registry": "projects",
+      "category": "project_candidate",
+      "original_name": "Agent Skills",
+      "original_handle": null,
+      "original_url": null
+    },
+    {
+      "baseline_id": "discovery:dir-01",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "Barnaby Robson — AI Tools & Skills",
+      "original_handle": null,
+      "original_url": "https://barnabyrobson.org/resources/ai-tools/"
+    },
+    {
+      "baseline_id": "discovery:dir-02",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "TutorHero — Coding agents",
+      "original_handle": null,
+      "original_url": "https://tutorhero.me/people/topics/coding/"
+    },
+    {
+      "baseline_id": "discovery:dir-03",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "AI software-engineering voices — GitHub issue",
+      "original_handle": null,
+      "original_url": "https://github.com/wrburgess/ace/issues/27"
+    },
+    {
+      "baseline_id": "discovery:dir-04",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "AI Code Guide",
+      "original_handle": null,
+      "original_url": "https://github.com/automata/aicodeguide#-who-to-follow"
+    },
+    {
+      "baseline_id": "discovery:dir-05",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "Tom Rochette — People and publications",
+      "original_handle": null,
+      "original_url": "https://blog.tomrochette.com/agents/people-and-publications/"
+    },
+    {
+      "baseline_id": "discovery:dir-06",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "AgentAtlas",
+      "original_handle": null,
+      "original_url": "https://agentatlas.dev/"
+    },
+    {
+      "baseline_id": "discovery:dir-07",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "AI Engineer",
+      "original_handle": null,
+      "original_url": "https://ai.engineer/"
+    },
+    {
+      "baseline_id": "discovery:dir-08",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "AI Engineer CODE 2026",
+      "original_handle": null,
+      "original_url": "https://ai.engineer/code/2026"
+    },
+    {
+      "baseline_id": "discovery:dir-09",
+      "registry": "discovery",
+      "category": "directory",
+      "original_name": "AI Engineer CODE talks",
+      "original_handle": null,
+      "original_url": "https://ai.engineer/code/2026/talks"
+    }
+  ]
+}

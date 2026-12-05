@@ -126,7 +126,7 @@ class NewspaperPipelineTests(unittest.TestCase):
             data=Path(tmp)/'data'
             with Application(data) as app:
                 app.approve('simon');app.cooldown('github',app.now()+3600)
-                original=json.loads((app.root/'docs/review/original-inventory.json').read_text())
+                original=json.loads((app.root/'presets/ai-engineering/identity-baseline.json').read_text())
                 ids={r['baseline_id'] for r in original['records']}
                 bundle=json.loads(app.con.execute('SELECT bundle FROM radars WHERE id=?',('ai-engineering',)).fetchone()[0])
                 for registry in ('people','sources'):

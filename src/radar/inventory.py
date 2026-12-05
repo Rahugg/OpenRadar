@@ -10,7 +10,7 @@ from radar.config import read_file, validate_bundle
 from radar.core import canonical_url, parse_json
 
 
-BASELINE = 'docs/review/original-inventory.json'
+BASELINE = 'presets/ai-engineering/identity-baseline.json'
 MATRIX = 'docs/source-access-matrix.json'
 SMOKE = 'docs/review/live-smoke-2026-12-01.json'
 REGISTRY_COUNTS = {'people': 92, 'sources': 73, 'projects': 32, 'discovery': 9}

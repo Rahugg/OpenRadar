@@ -128,7 +128,10 @@ class EditorialContractTests(unittest.TestCase):
     def test_three_retained_real_qwen_responses_replay_through_current_pipeline(self):
         from pathlib import Path
         from radar.newspaper import analyze
-        data=json.loads((Path(__file__).resolve().parents[1]/'docs/review/qwen-editorial-contract-2026-12-03.json').read_text())
+        archive=Path(__file__).resolve().parents[1]/'docs/review/qwen-editorial-contract-2026-12-03.json'
+        if not archive.is_file():
+            self.skipTest('private model-output review archive is not part of the public repository')
+        data=json.loads(archive.read_text())
         responses=iter(row['raw'] for row in data['results'])
         con=sqlite3.connect(':memory:');self.addCleanup(con.close)
         result=analyze(con,[Item('synthetic','https://example.org/controlled-evaluation','Controlled coding-agent evaluation',description=data['input_text'])],

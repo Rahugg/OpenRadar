@@ -78,9 +78,11 @@ class PublicationSourceTests(unittest.TestCase):
     def test_research_batches_and_original_people_are_preserved(self):
         import json
         root=Path(__file__).resolve().parents[1]
+        if not (root/'docs/review/publication-research-2026-12-03.json').is_file():
+            self.skipTest('private source-research audit records are not part of the public repository')
         ledger=json.loads((root/'docs/review/publication-research-2026-12-03.json').read_text())
         seeds=json.loads((root/'presets/ai-engineering/people.yaml').read_text())['entries']
-        original={r['baseline_id'] for r in json.loads((root/'docs/review/original-inventory.json').read_text())['records'] if r['registry']=='people'}
+        original={r['baseline_id'] for r in json.loads((root/'presets/ai-engineering/identity-baseline.json').read_text())['records'] if r['registry']=='people'}
         self.assertEqual({p['record_id'] for p in ledger['people']},original)
         self.assertEqual(len(original),92)
         self.assertTrue(original <= {'people:'+p['id'] for p in seeds})

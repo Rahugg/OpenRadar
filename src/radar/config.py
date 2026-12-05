@@ -104,6 +104,9 @@ def validate_bundle(directory, root):
         allowed.add(channels_name)
     else:
         channels_name = 'channels.json'
+    # Stable identity metadata is used by offline catalog reconciliation;
+    # it is not an active collection plan or approval list.
+    allowed.add('identity-baseline.json')
     if any(p.name not in allowed for p in directory.iterdir()):
         raise ValueError('unexpected preset file')
     radar_schema = parse_json(read_file(root / 'schemas/radar.schema.json'))

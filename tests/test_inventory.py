@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = Path('docs/review/original-inventory.json')
+MANIFEST = Path('presets/ai-engineering/identity-baseline.json')
 MATRIX = Path('docs/source-access-matrix.json')
 PEOPLE = Path('presets/ai-engineering/people.yaml')
 
@@ -119,7 +119,7 @@ class InventoryTests(unittest.TestCase):
             'id':'github-codex', 'endpoint':'https://api.github.com/repos/openai/codex/releases?per_page=20',
             'adapter_id':'releases', 'record_ids':['sources:src-066','projects:openai-codex'],
             'access':'public_allowed','auth_required':False,'wired':True,
-        }])
+        }], runtime_states={'github-codex': {'state': 'failed'}})
         self.assertEqual(result['counts']['baseline_reconciled'], {'count': 206, 'total': 206})
         self.assertEqual(result['counts']['eligible_endpoints_live_tested']['count'], 0)
         codex = next(r for r in result['records'] if r['baseline_id'] == 'sources:src-066')
@@ -185,13 +185,15 @@ class InventoryTests(unittest.TestCase):
             'id':'github-codex', 'endpoint':'https://api.github.com/repos/openai/codex/releases?per_page=20',
             'adapter_id':'releases', 'record_ids':['sources:src-066','projects:openai-codex'],
             'access':'public_allowed','auth_required':False,'wired':True,
-        }], runtime_states={'github-codex': {'state': 'configured', 'approval_state': 'approved'}})
+        }], runtime_states={'github-codex': {
+            'state': 'configured', 'collection_state': 'failed', 'approval_state': 'approved',
+        }})
         codex = next(r for r in result['records'] if r['baseline_id'] == 'sources:src-066')
         self.assertEqual(codex['runtime_status'], 'configured')
         self.assertEqual(codex['approval_state'], 'approved')
         self.assertEqual(codex['latest_collection_state'], 'failed')
         self.assertEqual(result['counts']['last_run_sources'], {'fetched': 0, 'cached': 0, 'deferred': 0, 'failed': 1})
-        self.assertEqual(result['counts']['last_run_scope'], 'temporary_github_smoke')
+        self.assertEqual(result['counts']['last_run_scope'], 'supplied_runtime_snapshot')
 
     def test_no_key_alias_excludes_endpoint_from_authorized_only_total(self):
         from radar.inventory import reconcile
