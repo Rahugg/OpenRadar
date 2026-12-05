@@ -209,7 +209,8 @@ def _coverage_counts(app, radar, collection, *, eligible_materials=None):
               'failed':sum(s['state'] in ('failed','failed_parse','restricted','stale','rate_limited') or bool(s['error_code']) for s in states.values()),
               'deferred':len(deferred),
               'cached':sum(s['state']=='cached' for s in states.values()),
-              'collection_requests_now':(collection or {}).get('request_count',0)}
+              'collection_request_attempts_for_job':(collection or {}).get('collection_request_attempts_for_job',
+                  (collection or {}).get('request_count',0))}
     if collection is None:
         counts.update(eligible_materials=eligible_materials, current_channels=None,
                       updated_channels=None, no_new_publications=None,
@@ -219,11 +220,12 @@ def _coverage_counts(app, radar, collection, *, eligible_materials=None):
         counts.update({key: collection[key] for key in (
             'approved_relevant_channels','current_channels','updated_channels',
             'no_new_publications','eligible_materials','unavailable_channels','cooldown_channels',
-            'deferred_channels','editorially_excluded_channels',
+            'deferred_channels','editorially_excluded_channels','channel_outcome_counts',
         )})
         counts['deferred'] = collection['deferred_channels']
         counts['failed'] = collection['unavailable_channels']
-        counts['cached'] = collection['current_channels'] - collection['updated_channels']
+        if collection.get('channel_outcome_counts'):
+            counts['cached'] = collection['channel_outcome_counts']['cache_reused_with_relevant_material']
     excluded_ids={row[0] for row in app.con.execute('SELECT source FROM channel_exclusions WHERE radar=?',(radar,))}
     eligible_publications={ident:p for ident,p in app.plans.items() if publication_channel(radar,p) and not policy_state(p) and ident not in excluded_ids}
     approved_ids=set(app.approved())
@@ -532,6 +534,7 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
                            'omissions':hierarchy.get('omissions',[]) if hierarchy else [],
                            'omitted_parts':hierarchy.get('omitted_parts',0) if hierarchy else 0,
                            'attempts_total':hierarchy.get('attempts_total') if hierarchy else None,
+                           'processed_source_fragments':hierarchy.get('processed_parts') if hierarchy else None,
                            'story_cache_hits':hierarchy.get('story_cache_hits',0) if hierarchy else 0,
                            'overview_scope':hierarchy.get('overview_scope') if hierarchy else None,
                            'overview_total_checked':hierarchy.get('overview_total_checked') if hierarchy else None,
@@ -737,12 +740,16 @@ def _blocks(article):
         counts=article['coverage']
         shown = lambda key: counts.get(key) if counts.get(key) is not None else label(lang,'не проверено','not checked')
         details=label(lang,
-            f"Рабочих каналов: {counts['registered']}. Одобрено: {counts.get('approved_relevant_channels',0)}. Данные получены или взяты из кеша: {shown('current_channels')}. Новых сетевых обновлений: {shown('updated_channels')}. Подходящих материалов за период: {shown('eligible_materials')}. Без подходящих публикаций: {shown('no_new_publications')}. Недоступно: {counts['failed']}. Cooldown: {shown('cooldown_channels')}. Отложено: {counts['deferred']}. Новых сетевых запросов в этом проходе: {counts['collection_requests_now']}.",
-            f"Working channels: {counts['registered']}. Approved: {counts.get('approved_relevant_channels',0)}. Data fetched or reused from cache: {shown('current_channels')}. Newly updated over network: {shown('updated_channels')}. In-window relevant materials: {shown('eligible_materials')}. No relevant publications in window: {shown('no_new_publications')}. Unavailable: {counts['failed']}. Cooldown: {shown('cooldown_channels')}. Deferred: {shown('deferred')}. New network requests this pass: {counts['collection_requests_now']}.")
+            f"Планы каналов в этом задании: {counts.get('channel_outcome_counts',{}).get('requested',counts.get('approved_relevant_channels',0))}. Получено по сети с подходящими материалами: {shown('updated_channels')}; проверено с кешем с подходящими материалами: {shown('cached')}; без подходящих публикаций: {shown('no_new_publications')}; ошибки: {counts['failed']}; отложено: {counts['deferred']}; не проверено: {counts.get('channel_outcome_counts',{}).get('not_checked',0)}. Попыток сетевого запроса, зарезервированных для задания (включая возобновления): {counts['collection_request_attempts_for_job']}.",
+            f"Channel plans in this job: {counts.get('channel_outcome_counts',{}).get('requested',counts.get('approved_relevant_channels',0))}. Fetched with relevant in-window material: {shown('updated_channels')}; cache reused with relevant in-window material: {shown('cached')}; no relevant publication: {shown('no_new_publications')}; failed: {counts['failed']}; deferred: {counts['deferred']}; not checked: {counts.get('channel_outcome_counts',{}).get('not_checked',0)}. Reserved network request attempts for this job across resumes: {counts['collection_request_attempts_for_job']}.")
         analysis=article.get('analysis',{})
         if counts.get('publication_candidates'):
             details += label(lang, f" Кандидатов публикаций не подключено: {counts['publication_candidates']}.", f" Publication candidates not connected: {counts['publication_candidates']}.")
         details+=' '+article['coverage_note']+' '+label(lang,'Редакционный анализ: ','Editorial analysis: ')+str(analysis.get('profile','unknown'))
+        analysis_count=lambda key: analysis.get(key) if analysis.get(key) is not None else label(lang,'не применялось','not used')
+        details+=' '+label(lang,
+            f"Материалов: {article['material_count']}; проверено единиц анализа: {analysis_count('overview_total_checked')}; фрагментов источников: {analysis_count('processed_source_fragments')}; попыток модели за задание: {analysis_count('attempts_total')}.",
+            f"Materials: {article['material_count']}; analysis units checked: {analysis_count('overview_total_checked')}; source fragments processed: {analysis_count('processed_source_fragments')}; model attempts for this job: {analysis_count('attempts_total')}.")
         blocks.append(('details',details))
     if article.get('omitted_material_count'):
         blocks.append(('paragraph',label(lang,f"За пределами основной подборки: {article['omitted_material_count']} материалов. Они сохранены локально.",f"Outside the main selection: {article['omitted_material_count']} materials, retained locally.")))

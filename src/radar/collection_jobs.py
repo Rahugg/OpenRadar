@@ -3,6 +3,7 @@ import json
 
 from radar.channels import publication_channel
 from radar.scheduler import endpoint_counts
+from radar.telegram_counts import channel_outcome_counts
 
 ACTIVE = ('collecting','waiting_for_allowed_requests','ready_for_analysis','analyzing','generating')
 
@@ -52,7 +53,12 @@ def advance(app, job, *, progress=None):
     app.run_id=job  # One durable request allowance; resumption never resets it.
     result=app.collect_for_digest(radar,period,on_progress=progress,sources=pending,window_end=end)
     for outcome in result['outcomes']:
-        for source in outcome['channels']:outcomes[source]=outcome
+        eligible_by_channel = outcome.get('eligible_identities_by_channel', {})
+        for source in outcome['channels']:
+            channel_outcome = dict(outcome)
+            if source in eligible_by_channel:
+                channel_outcome['eligible_identities'] = eligible_by_channel[source]
+            outcomes[source] = channel_outcome
     with app.con:
         app.con.execute('UPDATE collection_jobs SET outcomes=? WHERE id=?',(json.dumps(outcomes),job))
     # A source restriction limits collection, not publication of available news.
@@ -60,13 +66,17 @@ def advance(app, job, *, progress=None):
     rows=list({row['endpoint']:row for row in outcomes.values()}.values())
     parsed=[row for row in rows if row['state'] in ('fetched','cached','unchanged')]
     counts=endpoint_counts(rows)
-    result.update(approved_relevant_channels=len({app.plans[i]['endpoint'] for i in manifest}),
-                  current_channels=len(parsed),deferred_channels=counts['deferred'],
-                  unavailable_channels=counts['failed'],
+    channel_counts=channel_outcome_counts(manifest,outcomes)
+    result.update(approved_relevant_channels=len(manifest),
+                  current_channels=channel_counts['fetched_with_relevant_material']+channel_counts['cache_reused_with_relevant_material']+channel_counts['no_relevant_publication'],
+                  deferred_channels=channel_counts['deferred'],
+                  unavailable_channels=channel_counts['failed'],
                   cooldown_channels=sum(row['state']=='cooldown' for row in rows),
-                  updated_channels=sum(row['attempts']>0 and row['state']=='fetched' for row in parsed),
-                  no_new_publications=sum(not row.get('eligible_identities') for row in parsed),
+                  updated_channels=channel_counts['fetched_with_relevant_material'],
+                  no_new_publications=channel_counts['no_relevant_publication'],
                   eligible_materials=len({i for row in parsed for i in row.get('eligible_identities',[])}),
+                  channel_outcome_counts=channel_counts,
+                  collection_request_attempts_for_job=app.con.execute('SELECT count(*) FROM attempts WHERE run=?',(job,)).fetchone()[0],
                   request_count=app.con.execute('SELECT count(*) FROM attempts WHERE run=?',(job,)).fetchone()[0],
                   outcomes=rows)
     state(app,job,'ready_for_analysis')
