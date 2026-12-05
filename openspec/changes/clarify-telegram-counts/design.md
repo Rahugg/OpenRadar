@@ -12,3 +12,6 @@ Keep materials, story units, source fragments, cached/network channel results,
 and charged attempts separate. Preserve existing 4-per-pass, 60-per-job and
 60-minute limits. Update `docs/telegram.md` only after the glossary agrees with
 all user-facing surfaces.
+## Implementation trace
+
+The existing `collection_jobs.manifest` and `collection_jobs.outcomes` form the durable channel-plan ledger. Counts are computed per frozen manifest ID; reserved request-attempt rows remain a separate durable job-wide count and can precede DNS/TLS, so do not call them completed HTTP requests. `unchanged` is a successful HTTP 304 revalidation. Successful outcomes with no in-window eligible material belong to the no-relevant-publication bucket regardless of fetch/cache path; fetched/cache labels count only successful outcomes with relevant material. Unknown or missing outcome states remain `not checked`. No schema changes or budget changes are needed. The reported `102` has no exact source output and remains unresolved.
