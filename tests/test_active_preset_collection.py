@@ -1,0 +1,211 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from radar import collection_jobs
+from radar.app import Application
+
+
+class ActivePresetCollectionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.now = 1_800_000_000
+        self.app = self.enterContext(Application(Path(self.temp.name) / 'data', now=lambda: self.now))
+        self.app.select_channels('ai-engineering')
+        self.app.approve('simon')
+        collection_jobs.initialize(self.app.con)
+
+    def test_due_manifest_is_frozen_and_attempts_survive_resume(self):
+        collection_jobs.create(self.app, 'fixed-window', 'ai-engineering', 'primary', 'en')
+        row = self.app.con.execute(
+            'SELECT manifest FROM collection_jobs WHERE id=?', ('fixed-window',)).fetchone()
+        manifest = json.loads(row[0])
+        self.assertEqual(list(manifest), ['simon'])
+        frozen = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('fixed-window',)).fetchone()[0])
+        self.assertEqual(frozen['expected_sources'], ['simon'])
+        self.assertEqual(next(p for p in frozen['plans'] if p['source'] == 'simon')['decision'], 'due')
+        self.assertEqual(frozen['window_end'], self.now)
+
+        deferred = {'source': 'simon', 'endpoint': self.app.plans['simon']['endpoint'],
+                    'channels': ['simon'], 'state': 'deferred_budget', 'attempts': 0,
+                    'scheduled': True, 'parsed': False, 'deferral_reason': 'daily_budget',
+                    'next_at': self.now + 60}
+        fetched = {**deferred, 'state': 'fetched', 'attempts': 1, 'next_at': None,
+                   'deferral_reason': None, 'eligible_identities': ['sources:fixture']}
+        with patch.object(self.app, 'collect_for_digest', side_effect=[
+                {'outcomes': [deferred]}, {'outcomes': [fetched]}]):
+            first = collection_jobs.advance(self.app, 'fixed-window')
+            self.assertEqual(first['due_plan_count'], 1)
+            self.assertEqual(first['collection_status'], 'partial')
+            with self.app.con:
+                self.app.con.execute("UPDATE collection_jobs SET state='collecting' WHERE id='fixed-window'")
+            second = collection_jobs.advance(self.app, 'fixed-window')
+
+        self.assertEqual(second['coverage_snapshot']['expected_sources'], ['simon'])
+        self.assertEqual(second['coverage_snapshot']['outcomes']['simon']['state'], 'fetched')
+        history = self.app.con.execute(
+            'SELECT state,reason FROM collection_job_attempts WHERE job=? ORDER BY id',
+            ('fixed-window',)).fetchall()
+        self.assertEqual(history, [('deferred_budget', 'daily_budget'), ('fetched', None)])
+        self.assertEqual(json.loads(self.app.con.execute(
+            'SELECT manifest FROM collection_jobs WHERE id=?', ('fixed-window',)).fetchone()[0]), manifest)
+
+    def test_not_due_plan_is_reported_outside_denominator(self):
+        from radar.channels import publication_channel
+        source = next(name for name, plan in self.app.plans.items()
+                      if name != 'simon' and publication_channel('ai-engineering', plan))
+        self.app.approve(source)
+        plan = self.app.plans[source]
+        with self.app.con:
+            self.app.con.execute('INSERT OR REPLACE INTO rotation VALUES (?,?,?,?)',
+                                 (plan['endpoint'], 1, self.now - 1, self.now - 1))
+        collection_jobs.create(self.app, 'due-only', 'ai-engineering', 'primary', 'en')
+        manifest = json.loads(self.app.con.execute(
+            'SELECT manifest FROM collection_jobs WHERE id=?', ('due-only',)).fetchone()[0])
+        snap = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('due-only',)).fetchone()[0])
+        self.assertIn('simon', manifest)
+        self.assertNotIn(source, manifest)
+        self.assertEqual(next(p for p in snap['plans'] if p['source'] == source)['decision'], 'not_due')
+
+    def test_core_and_secondary_rotation_intervals_are_frozen(self):
+        from radar.channels import publication_channel
+        core = next(name for name, plan in self.app.plans.items()
+                    if name != 'simon' and plan['priority'] == 'core'
+                    and publication_channel('ai-engineering', plan))
+        self.app.approve(core)
+        for source in ('simon', core):
+            plan = self.app.plans[source]
+            with self.app.con:
+                self.app.con.execute('INSERT OR REPLACE INTO rotation VALUES (?,?,?,?)',
+                                     (plan['endpoint'], 1, self.now - 86400, self.now - 86400))
+        collection_jobs.create(self.app, 'tiered', 'ai-engineering', 'primary', 'en')
+        snap = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('tiered',)).fetchone()[0])
+        by_source = {p['source']: p for p in snap['plans']}
+        self.assertEqual(by_source[core]['decision'], 'due')
+        self.assertEqual(by_source[core]['rotation_policy'], 'configured_minimum_poll')
+        self.assertEqual(by_source['simon']['decision'], 'not_due')
+        self.assertEqual(by_source['simon']['rotation_interval_seconds'], 172800)
+        self.assertEqual(by_source['simon']['rotation_policy'], 'secondary_alternate_day')
+
+    def test_removed_plan_is_kept_as_a_catalog_gap(self):
+        collection_jobs.create(self.app, 'before-removal', 'ai-engineering', 'primary', 'en')
+        self.app.plans.pop('simon')
+        with patch.object(self.app, 'select_channels'):
+            collection_jobs.create(self.app, 'after-removal', 'ai-engineering', 'primary', 'en')
+        snap = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('after-removal',)).fetchone()[0])
+        removed = next(p for p in snap['plans'] if p['source'] == 'simon')
+        self.assertEqual(removed['decision'], 'excluded')
+        self.assertEqual(removed['reason'], 'removed_from_active_preset')
+        self.assertNotIn('simon', snap['expected_sources'])
+
+    def test_fresh_cache_evidence_manual_exclusion_and_unqualified_plan(self):
+        plan = self.app.plans['simon']
+        with self.app.con:
+            self.app.con.execute('INSERT OR REPLACE INTO fetch_cache VALUES (?,?,?,?,?)',
+                                 (plan['endpoint'], b'fixture', None, None, self.now + 600))
+            self.app.con.execute('INSERT OR REPLACE INTO source_health(url,state,failures,checked_at) VALUES (?,?,?,?)',
+                                 (plan['endpoint'], 'fetched', 0, self.now - 75))
+        collection_jobs.create(self.app, 'cache-evidence', 'ai-engineering', 'primary', 'en')
+        snap = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('cache-evidence',)).fetchone()[0])
+        cached = next(p for p in snap['plans'] if p['source'] == 'simon')
+        self.assertTrue(cached['cache_fresh'])
+        self.assertEqual(cached['cache_age_seconds'], 75)
+        self.assertEqual(len(cached['cache_fingerprint']), 64)
+
+        self.app.disable('simon')
+        collection_jobs.create(self.app, 'excluded', 'ai-engineering', 'primary', 'en')
+        excluded = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('excluded',)).fetchone()[0])
+        self.assertEqual(next(p for p in excluded['plans'] if p['source'] == 'simon')['decision'], 'excluded')
+
+        self.app.approve('simon')
+        with patch.object(self.app, 'select_channels'):
+            self.app.plans['simon']['publication_qualified'] = False
+            collection_jobs.create(self.app, 'unqualified', 'ai-engineering', 'primary', 'en')
+        unqualified = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('unqualified',)).fetchone()[0])
+        self.assertEqual(next(p for p in unqualified['plans'] if p['source'] == 'simon')['reason'], 'unqualified')
+
+        self.app.plans['simon']['publication_qualified'] = True
+        with self.app.con:
+            self.app.con.execute('UPDATE source_health SET state=?,error_code=? WHERE url=?',
+                                 ('stale', 'endpoint_gone', plan['endpoint']))
+        with patch.object(self.app, 'select_channels'):
+            collection_jobs.create(self.app, 'stale', 'ai-engineering', 'primary', 'en')
+        stale = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('stale',)).fetchone()[0])
+        stale_plan = next(p for p in stale['plans'] if p['source'] == 'simon')
+        self.assertEqual(stale_plan['decision'], 'blocked')
+        self.assertEqual(stale_plan['health_error_code'], 'endpoint_gone')
+
+        self.app.plans['simon']['access'] = 'authorized_optional'
+        self.app.plans['simon']['auth_required'] = True
+        with patch.object(self.app, 'select_channels'):
+            collection_jobs.create(self.app, 'no-free', 'ai-engineering', 'primary', 'en')
+        no_free = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('no-free',)).fetchone()[0])
+        self.assertEqual(next(p for p in no_free['plans'] if p['source'] == 'simon')['decision'], 'no_free_channel')
+
+    def test_due_outcomes_have_stable_primary_states(self):
+        cases = [
+            ('fetched', {'eligible_identities': ['sources:fixture']}, 'fetched', 'complete'),
+            ('fetched', {'eligible_identities': []}, 'checked_quiet', 'complete'),
+            ('cached', {}, 'cache_satisfied', 'complete'),
+            ('failed', {'error_code': 'upstream_unavailable'}, 'unavailable', 'partial'),
+            ('cooldown', {'deferral_reason': 'service_cooldown'}, 'deferred_cooldown', 'partial'),
+            ('deferred_budget', {'deferral_reason': 'daily_budget'}, 'deferred_budget', 'partial'),
+            ('not_checked', {}, 'pending', 'partial'),
+        ]
+        for index, (native, details, expected, overall) in enumerate(cases):
+            job = f'outcome-{index}'
+            collection_jobs.create(self.app, job, 'ai-engineering', 'primary', 'en')
+            outcome = {'source': 'simon', 'endpoint': self.app.plans['simon']['endpoint'],
+                       'channels': ['simon'], 'state': native, 'attempts': 0,
+                       'scheduled': True, 'parsed': native in ('fetched', 'cached', 'unchanged'), **details}
+            with patch.object(self.app, 'collect_for_digest', return_value={
+                    'outcomes': [] if native == 'not_checked' else [outcome]}):
+                result = collection_jobs.advance(self.app, job)
+            self.assertEqual(result['collection_status'], overall)
+            self.assertEqual(result['coverage_snapshot']['outcomes']['simon']['state'], expected)
+
+    def test_restart_keeps_snapshot_identity_and_request_reservations(self):
+        data = Path(self.temp.name) / 'restart-data'
+        with Application(data, now=lambda: self.now) as first:
+            first.select_channels('ai-engineering')
+            first.approve('simon')
+            collection_jobs.initialize(first.con)
+            collection_jobs.create(first, 'restart-job', 'ai-engineering', 'primary', 'en')
+            before = json.loads(first.con.execute(
+                'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('restart-job',)).fetchone()[0])
+            with first.con:
+                first.con.execute('INSERT INTO attempts VALUES (?,?,?)',
+                                  ('restart-job', first.plans['simon']['service'], self.now))
+        with Application(data, now=lambda: self.now) as resumed:
+            resumed.select_channels('ai-engineering')
+            collection_jobs.initialize(resumed.con)
+            outcome = {'source': 'simon', 'endpoint': resumed.plans['simon']['endpoint'],
+                       'channels': ['simon'], 'state': 'deferred_budget', 'attempts': 0,
+                       'scheduled': True, 'parsed': False, 'deferral_reason': 'daily_budget',
+                       'next_at': self.now + 300}
+            with patch.object(resumed, 'collect_for_digest', return_value={'outcomes': [outcome]}):
+                result = collection_jobs.advance(resumed, 'restart-job')
+            after = result['coverage_snapshot']
+            self.assertEqual(after['expected_sources'], before['expected_sources'])
+            self.assertEqual(after['preset_version'], before['preset_version'])
+            self.assertEqual(after['window_end'], before['window_end'])
+            self.assertEqual(resumed.con.execute('SELECT count(*) FROM attempts WHERE run=?',
+                                                 ('restart-job',)).fetchone()[0], 1)
+            self.assertEqual(resumed.con.execute('SELECT count(*) FROM collection_job_attempts WHERE job=?',
+                                                 ('restart-job',)).fetchone()[0], 1)
+
+
+if __name__ == '__main__':
+    unittest.main()
