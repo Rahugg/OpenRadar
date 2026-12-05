@@ -89,6 +89,29 @@ class BackgroundCollectionTests(unittest.TestCase):
             self.assertEqual(len(app.history()),1)
             self.assertTrue(any(e['stage']=='completed' for e in events))
 
+    def test_replayed_telegram_digest_request_reuses_its_durable_job(self):
+        with self.app() as app:
+            worker=self.worker(app)
+            with patch.object(worker,'_launch_digest') as launch:
+                self.assertTrue(worker.request_digest('ai-engineering','primary',language='en',
+                                                      request_id='telegram:123:44'))
+                self.assertTrue(worker.request_digest('ai-engineering','primary',language='en',
+                                                      request_id='telegram:123:44'))
+            rows=app.con.execute('SELECT id FROM collection_jobs WHERE id=?',('telegram:123:44',)).fetchall()
+            self.assertEqual(rows,[('telegram:123:44',)])
+            launch.assert_called_once_with('telegram:123:44','ai-engineering','primary','en')
+
+    def test_replayed_telegram_cancel_does_not_cancel_a_later_job(self):
+        with self.app() as app:
+            worker=self.worker(app)
+            from radar import collection_jobs
+            collection_jobs.create(app,'first','ai-engineering','primary','en')
+            self.assertTrue(worker.cancel(action_id='telegram:123:44'))
+            collection_jobs.create(app,'later','ai-engineering','primary','en')
+            self.assertFalse(worker.cancel(action_id='telegram:123:44'))
+            states=dict(app.con.execute('SELECT id,state FROM collection_jobs'))
+            self.assertEqual(states,{'first':'cancelled','later':'collecting'})
+
     def test_existing_lock_never_bypasses_budget_or_starts_second_run(self):
         with self.app() as app:
             app.approve(self.author_source(app))
