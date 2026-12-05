@@ -14,19 +14,17 @@ jobs:
     name: Test gates
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      # Use Ubuntu’s OpenSSL trust store through its system interpreter.
-      UV_PYTHON: /usr/bin/python3.12
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - name: Set up uv
+      - name: Set up uv and select Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.12.7'
+          python-version: '3.14'
           enable-cache: false
           require-checksums: true
 

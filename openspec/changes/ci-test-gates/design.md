@@ -1,14 +1,20 @@
 # Offline CI gates
 
-Use one `Test gates` job on Ubuntu 24.04 with the system Python 3.12, the
-project minimum, and uv 0.12.7. The first GitHub Actions run failed when the
-selected Python 3.14 could not open its compiled OpenSSL CA file. Set
-`UV_PYTHON=/usr/bin/python3.12` so uv uses the interpreter built for Ubuntu’s
-system trust store. The workflow installs the locked environment with
+Use one `Test gates` job on Ubuntu 24.04 with uv-managed Python 3.14 and
+uv 0.12.7. Ubuntu's system Python 3.12.3 used Expat 2.6.1, below the
+application's 2.7.2 minimum for parsing untrusted XML. The uv-managed interpreter reached
+the transport test, which tried to load a missing compiled CA file.
+The transport test now checks the TLS policy and compiled CA path selection
+without reading the runner's CA files. It uses a real TLS context and
+intercepts CA loading. This fixture verifies context configuration, not CA
+store availability; runtime code is unchanged and still performs certificate
+validation. The CI interpreter also retains the application's Expat minimum.
+
+The workflow installs the locked environment with
 `uv sync --locked --no-install-project --no-dev`. The test commands import
-from `src`, as documented in the README, and use `--no-sync` after setup. See the
-[failed GitHub Actions run](https://github.com/Rahugg/OpenRadar/actions/runs/47545238863)
-and the [runner image inventory](https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md).
+from `src`, as documented in the README, and use `--no-sync` after setup.
+See the [Python 3.14 run](https://github.com/Rahugg/OpenRadar/actions/runs/47545238863)
+and the [Ubuntu system Python 3.12 run](https://github.com/Rahugg/OpenRadar/actions/runs/47545841914).
 
 The CLI smoke uses the README's `run ai-engineering --fixtures` command.
 It gives `RADAR_DATA_DIR` a fresh directory under the runner's temporary path.
