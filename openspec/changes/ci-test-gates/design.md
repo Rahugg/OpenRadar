@@ -1,10 +1,14 @@
 # Offline CI gates
 
-Use one `Test gates` job on Ubuntu 24.04 with Python 3.14, matching the
-Python minor version in the Dockerfile, and uv 0.12.7, matching the local
-verification toolchain. The workflow installs the locked environment with
+Use one `Test gates` job on Ubuntu 24.04 with the system Python 3.12, the
+project minimum, and uv 0.12.7. The first GitHub Actions run failed when the
+selected Python 3.14 could not open its compiled OpenSSL CA file. Set
+`UV_PYTHON=/usr/bin/python3.12` so uv uses the interpreter built for Ubuntu’s
+system trust store. The workflow installs the locked environment with
 `uv sync --locked --no-install-project --no-dev`. The test commands import
-from `src`, as documented in the README, and use `--no-sync` after setup.
+from `src`, as documented in the README, and use `--no-sync` after setup. See the
+[failed GitHub Actions run](https://github.com/Rahugg/OpenRadar/actions/runs/47545238863)
+and the [runner image inventory](https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md).
 
 The CLI smoke uses the README's `run ai-engineering --fixtures` command.
 It gives `RADAR_DATA_DIR` a fresh directory under the runner's temporary path.
