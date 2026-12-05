@@ -83,7 +83,7 @@ class PublicationContractTests(unittest.TestCase):
         self.assertTrue(self.validate(source,'AI Studio выполнила поиск; автор проверил корректность данных.'))
 
     def test_current_profile_keeps_old_seven_history_and_refuses_old_migration(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-12-personal-technical-digest')
+        self.assertEqual(editions.PROFILE,'durable-edition-13-story-centered-editions')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-7-source-fragments'):
                 frozen=editions.freeze(con,'acceptance-v2-primary',radar='ai-engineering',period='primary',
@@ -130,14 +130,18 @@ class IntegratedPathTests(unittest.TestCase):
         self.assertIn('Сформировано',article['markdown'])
         self.assertEqual(editions.lookup(self.app.con,self.digest_id)['corpus_hash'],frozen['corpus_hash'])
 
-    def test_unique_analysis_omissions_exclude_overview_and_fragment_ranges(self):
+    def test_analysis_omissions_keep_material_ranges_and_overview(self):
         self.seed('a','A technical AI model benchmark tested 12 samples. '*100)
         self.seed('b')
         article=self.digest(analysis_budget=1,analysis_max_attempts=1)['article']
-        self.assertEqual(len(article['analysis']['omissions']),2)
-        self.assertGreater(len(article['analysis']['omissions'][0]['ranges']),1)
-        self.assertEqual(article['analysis']['omissions'][1]['url'],'')
-        self.assertEqual(article['analysis_omitted_material_count'],1)
+        omissions=article['analysis']['omissions']
+        source_omissions=[row for row in omissions if row['url']]
+        overview_omissions=[row for row in omissions if not row['url']]
+        self.assertEqual(len(source_omissions),2)
+        self.assertEqual(len(overview_omissions),1)
+        self.assertGreater(max(len(row['ranges']) for row in source_omissions),1)
+        self.assertTrue(all(row.get('story_parts') for row in source_omissions))
+        self.assertEqual(article['analysis_omitted_material_count'],2)
         self.assertEqual(article['outside_selection_material_count'],0)
         self.assertEqual(article['omitted_material_count'],0)
 

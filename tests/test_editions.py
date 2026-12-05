@@ -8,6 +8,7 @@ import unittest
 from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from radar import editions
 from radar.core import Item
@@ -79,6 +80,183 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(second['started_at'], 1000)
         self.assertEqual(second['deadline'], 4600)
         self.assertEqual(self.con.execute('SELECT value FROM approvals').fetchone(), ('unchanged',))
+
+    def test_explicit_publication_reference_produces_stable_story_identity(self):
+        first = material('origin', 'The team tested 12 examples.')
+        second = material('report', f'The team tested 12 examples. {first.url}')
+        units, _ = editions._plan([first, second])
+        reordered, _ = editions._plan([second, first])
+        self.assertEqual(len(units), 1)
+        self.assertEqual(units[0].story_id, reordered[0].story_id)
+        self.assertEqual(units[0].key, reordered[0].key)
+        relations = {row['url']: row for row in units[0].source_relations}
+        self.assertEqual(relations[first.url]['relation'], 'origin')
+        self.assertEqual(relations[second.url]['relation'], 'secondary_report')
+        self.assertTrue(relations[first.url]['common_origin'])
+
+    def test_story_identity_changes_when_frozen_evidence_changes(self):
+        original = material('one', 'The team tested 12 examples.')
+        changed = material('one', 'The team tested 12 examples. A second result was recorded.')
+        before, _ = editions._plan([original])
+        after, _ = editions._plan([changed])
+        self.assertNotEqual(before[0].story_id, after[0].story_id)
+
+    def test_similar_titles_without_reference_remain_separate(self):
+        first = material('launch-1', 'The team tested 12 examples in the first release.')
+        second = Item('fixture', 'https://example.org/launch-2', first.title,
+                      description='The team tested 12 examples in the second release.',
+                      external_id='fixture:launch-2')
+        self.assertEqual(len(editions._groups([first, second])), 2)
+
+    def test_conflicting_event_facts_keep_same_title_publications_separate(self):
+        title = 'Atlas launch update'
+        first = Item('fixture', 'https://example.org/launch-paris', title,
+                     description='Acme launched Atlas in Paris on October 12.')
+        second = Item('fixture', 'https://example.org/launch-rome', title,
+                      description='Beta withdrew Atlas in Rome on October 14.')
+        self.assertEqual(len(editions._groups([first, second])), 2)
+
+    def test_same_event_without_supported_independence_stays_unknown(self):
+        first = material('confirmation-one', 'Acme launched Atlas in Paris on October 12, according to officials.')
+        second = material('confirmation-two', 'Acme launched Atlas in Paris on October 12, the company said.')
+        units, _ = editions._plan([first, second])
+        self.assertEqual(len(units), 2)
+        self.assertEqual({row['relation'] for unit in units for row in unit.source_relations}, {'unknown'})
+
+    def test_explicit_independent_evaluation_metadata_is_not_common_origin(self):
+        origin = material('origin', 'The company announced an Atlas launch.')
+        analysis = Item('fixture', 'https://metr.org/research/atlas-evaluation',
+                        'Atlas evaluation',
+                        description=f'An independent test evaluated Atlas. {origin.url}')
+        units, _ = editions._plan([origin, analysis])
+        self.assertEqual(len(units), 1)
+        relations = {row['url']: row for row in units[0].source_relations}
+        self.assertEqual(relations[analysis.url]['relation'], 'independent_analysis')
+        self.assertFalse(relations[analysis.url]['common_origin'])
+        self.assertFalse(relations[origin.url]['common_origin'])
+
+    def test_merge_proposal_requires_two_attributes_grounded_in_both_materials(self):
+        first = material('event-left', 'Acme launched Atlas in Paris on October 12 during its release.')
+        second = material('event-right', 'Acme launched Atlas in Paris on October 12, according to a review.')
+        evidence = {
+            'L1': {'material_identity': first.identity, 'text': first.description},
+            'R1': {'material_identity': second.identity, 'text': second.description},
+        }
+        proposal = {'matches': [
+            {'attribute': 'actor', 'value': 'Acme', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+            {'attribute': 'action', 'value': 'launched', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+        ]}
+        self.assertEqual(editions._validate_merge_proposal(
+            proposal, evidence, first.identity, second.identity), (True, None))
+
+    def test_merge_proposal_rejects_titles_missing_ids_and_unsupported_attributes(self):
+        first = Item('fixture', 'https://example.org/event-left',
+                     'Acme launched Atlas in Paris on October 12.',
+                     description='Read more about our new project.')
+        second = Item('fixture', 'https://example.org/event-right',
+                      'Acme launched Atlas in Paris on October 12.',
+                      description='Read more about our new project.')
+        evidence = {
+            'L1': {'material_identity': first.identity, 'text': first.description},
+            'R1': {'material_identity': second.identity, 'text': second.description},
+        }
+        title_only = {'matches': [
+            {'attribute': 'actor', 'value': 'Acme', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+            {'attribute': 'action', 'value': 'launched', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+        ]}
+        unsupported = {'matches': [
+            {'attribute': 'actor', 'value': 'Acme', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+            {'attribute': 'event_window', 'value': 'October 14', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+        ]}
+        for proposal in (title_only, unsupported, {'matches': []}):
+            with self.subTest(proposal=proposal):
+                accepted, reason = editions._validate_merge_proposal(
+                    proposal, evidence, first.identity, second.identity)
+                self.assertFalse(accepted)
+                self.assertEqual(reason, 'merge_requires_two_evidence_backed_attributes')
+
+    def test_duplicate_input_does_not_duplicate_evidence_or_story_identity(self):
+        item = material('duplicate')
+        units, _ = editions._plan([item, item])
+        self.assertEqual(len(units), 1)
+        self.assertEqual(units[0].related_materials, 1)
+        self.assertEqual(len(editions._evidence([item, item], units[0])), 1)
+
+    def test_common_origin_is_not_independent_confirmation(self):
+        origin = material('origin', 'The team tested 12 examples.')
+        copy = material('copy', f'The team tested 12 examples. {origin.url}')
+        self.freeze(origin, copy)
+        report = self.analyze()
+        self.assertEqual(len(report['sections']), 1)
+        story = report['sections'][0]
+        self.assertTrue(story['common_origin'])
+        self.assertEqual(story['independence'], 'shared_text_not_independent_confirmation')
+        self.assertEqual({source['relation'] for source in story['sources']}, {'origin', 'secondary_report'})
+        self.assertEqual(story['category'], 'research')
+        self.assertEqual(story['secondary_tags'], [])
+        self.assertEqual([call['phase'] for call in self.calls], ['story', 'overview'])
+
+    def test_identical_syndicated_text_is_grouped_without_claiming_an_origin(self):
+        text = ('The team tested 12 examples and recorded the result. ' * 3)
+        first = material('syndicated-one', text)
+        second = material('syndicated-two', text)
+        units, _ = editions._plan([first, second])
+        self.assertEqual(len(units), 1)
+        self.assertTrue(all(row['common_origin'] for row in units[0].source_relations))
+        self.assertEqual({row['relation'] for row in units[0].source_relations}, {'unknown'})
+        self.freeze(first, second)
+        story = self.analyze()['sections'][0]
+        self.assertEqual(story['independence'], 'shared_text_not_independent_confirmation')
+
+    def test_profile_change_invalidates_story_cache_identity(self):
+        item = material('profile')
+        unit, _ = editions._plan([item])
+        evidence = editions._evidence([item], unit[0])
+        original = editions._cache_key(evidence, 'fixture@digest', 'ru')
+        with patch.object(editions, 'PROFILE', editions.PROFILE + '-next'):
+            changed = editions._cache_key(evidence, 'fixture@digest', 'ru')
+        self.assertNotEqual(original, changed)
+
+    def test_story_parts_keep_one_primary_category_and_union_supported_tags(self):
+        units = [editions.StoryUnit(f'story-x:part:{index}', 'story-x', index, 2, (),
+                                    2, 1, ()) for index in range(2)]
+        def result(category, tags, part):
+            return json.dumps({'category': category, 'paragraphs': [f'part {part}'],
+                               'sources': [], 'source_evidence': {}, 'source_fragment_count': 1,
+                               'secondary_tags': tags})
+        latest = {
+            units[0].key: [{'status': 'checked', 'result': result('research', ['security'], 0)}],
+            units[1].key: [{'status': 'checked', 'result': result('tools', ['security', 'research'], 1)}],
+        }
+        story = editions._stories(units, latest)[0]
+        self.assertEqual(story['category'], 'research')
+        self.assertEqual(story['secondary_tags'], ['security', 'tools'])
+        self.assertEqual(story['story_part_indices'], [0, 1])
+
+    def test_oversized_story_parts_keep_one_identity_and_render_once(self):
+        long_text = ('The team tested 12 examples. ' * 110)
+        first = material('large', f'{long_text} https://example.org/companion')
+        second = material('companion', 'The team tested 12 examples.')
+        self.freeze(first, second)
+        report = self.analyze()
+        self.assertEqual(len(report['sections']), 1)
+        story = report['sections'][0]
+        self.assertEqual(story['story_part_indices'], [0, 1])
+        self.assertEqual(story['story_part_count'], 2)
+        self.assertEqual(story['story_id'].count('story-'), 1)
+        self.assertEqual(len(self.calls), 3)  # two bounded story units and overview
+
+    def test_omissions_name_unchecked_story_parts(self):
+        long_text = ('The team tested 12 examples. ' * 110)
+        first = material('large', f'{long_text} https://example.org/companion')
+        second = material('companion', 'The team tested 12 examples.')
+        self.freeze(first, second)
+
+        report = self.analyze(max_attempts=1)
+        self.assertEqual(report['sections'][0]['story_part_indices'], [0])
+        omitted = [part for row in report['omissions'] for part in row.get('story_parts', [])]
+        self.assertEqual({(part['story_id'], part['part_index']) for part in omitted},
+                         {(report['sections'][0]['story_id'], 1)})
 
     def test_invalid_story_does_not_erase_success(self):
         bad, good = material('bad'), material('good')
