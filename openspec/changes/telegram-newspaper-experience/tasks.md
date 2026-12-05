@@ -1,19 +1,19 @@
 # Tasks
 
 ## 1. Trace every route and lifecycle
-- [ ] 1.1 Inventory `/start`, `/today`, `/weekly`, `/history`, `/latest`, `/settings`, `/sources`, `/status`, `/doctor`, `/demo`, buttons and callbacks.
-- [ ] 1.2 Map paired-chat checks, accepted update IDs, busy rejection, durable job states, restart behavior, cancellation, save and outbox delivery.
-- [ ] 1.3 Compare UI wording and route effects against `docs/telegram.md`; identify only required deltas.
+- [x] 1.1 Inventory documented routes and callbacks against `src/radar/delivery.py`; route and menu regression coverage is in `tests/test_telegram_bot.py` and `tests/test_digest_product.py`.
+- [x] 1.2 Trace pairing, update idempotency, busy rejection, restart recovery, cancellation, save and outbox paths in `src/radar/delivery.py`, `src/radar/telegram_progress.py`, and existing Telegram regression tests.
+- [x] 1.3 Compare documented commands to their routes; the `/latest` behavior gap is fixed and documented below.
 
 ## 2. Implement the reading flow
-- [ ] 2.1 Keep daily/weekly/History/Settings primary and diagnostic actions secondary.
-- [ ] 2.2 Render persisted collection/editorial/delivery statuses and truthful stage/terminal progress.
-- [ ] 2.3 Implement weekly chronology, changed/new/contradictory/common-origin claims, separate events, and no-trend case.
-- [ ] 2.4 Preserve source links while escaping and chunking at safe paragraph/story boundaries.
-- [ ] 2.5 Ensure `/latest`, settings, diagnostics and demo do not start collection/inference outside their documented behavior.
+- [x] 2.1 Keep daily/weekly/History/Settings primary; verified by `test_menu_has_exactly_four_primary_actions_and_separate_settings`.
+- [x] 2.2 Render persisted collection/editorial/delivery statuses and truthful progress; covered by `tests/test_telegram_progress.py` and `tests/test_explicit_issue_statuses.py`.
+- [x] 2.3 Implement weekly chronology, changed/new/contradictory/common-origin claims, separate events, and no-trend handling. Verified by `test_weekly_editorial_result_flows_into_reader_facing_article` with dated initial/reprint/follow-up evidence and a separate story; weekly prompt directs chronology, changed views, source distinction, and trend restraint. Shared stable story identity/common-origin fields come from `story-centered-editions`.
+- [x] 2.4 Preserve links and safe chunk boundaries; covered by `html_chunks` and `chunk_message` regression tests in `tests/test_digest_product.py` and `tests/test_inference_credentials_delivery.py`.
+- [x] 2.5 Ensure reader/settings/diagnostic/demo routes do not unexpectedly collect; `/latest` now reads saved digest issues and is covered by `tests/test_telegram_newspaper.py`.
 
 ## 3. Verify route/state scenarios
-- [ ] 3.1 Add offline fixtures for paired/unpaired `/start`, all documented commands, daily/weekly success, quiet period, source failure/deferment, duplicate/stale/busy callback, cancellation and restart.
-- [ ] 3.2 Add fixtures for saved complete/partial History, `/latest` without collection, HTML escaping, explicit rejection fallback, overlength chunking and ambiguous send without replay.
-- [ ] 3.3 Verify seven-day chronology, repeated common-origin report, unrelated same-week stories, contradiction/change and unsupported trend.
-- [ ] 3.4 Update `docs/telegram.md`; separately record actual Telegram/mobile verification status without presenting offline fixtures as live proof.
+- [x] 3.1 Offline coverage includes documented command mapping and daily/weekly job selection in `tests/test_telegram_newspaper.py`, pairing and callbacks in `tests/test_telegram_bot.py`, and quiet-window, busy, stale, restart, cancellation, failure and deferment cases across `tests/test_background_telegram.py`, `tests/test_digest_product.py`, and `tests/test_digest_recovery_review.py`.
+- [x] 3.2 Saved issue and delivery behavior is covered by Telegram, explicit-status, HTML and ambiguous-send regression tests; `/latest` has two focused regression cases.
+- [x] 3.3 Seven-day editorial scenarios verified by `test_weekly_editorial_result_flows_into_reader_facing_article`: saved editorial result carries story/common-origin metadata into a reader article, preserves chronology and links, separates unrelated story sections, and retains the no-trend finding.
+- [x] 3.4 Updated `docs/telegram.md` to state that Telegram route, pairing, API and mobile behavior have not been live verified; offline fixtures do not claim live proof.
