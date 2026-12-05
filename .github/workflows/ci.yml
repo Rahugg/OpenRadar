@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test-gates:
+    name: Test gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and select Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.12.7'
+          python-version: '3.14'
+          enable-cache: false
+          require-checksums: true
+
+      - name: Sync locked dependencies
+        run: uv sync --locked --no-install-project --no-dev
+
+      - name: Run unit and regression tests
+        run: PYTHONPATH=src:tests uv run --locked --no-sync --no-dev python -W error -m unittest discover -s tests -q
+
+      - name: Run offline CLI smoke
+        run: |
+          RADAR_DATA_DIR=$(mktemp -d "${RUNNER_TEMP}/radar-fixtures.XXXXXX")
+          export RADAR_DATA_DIR
+          PYTHONPATH=src uv run --locked --no-sync --no-dev python -m radar run ai-engineering --fixtures
+
+      - name: Validate runtime
+        run: PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/validate_runtime.py
+
+      - name: Evaluate reports
+        run: PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/evaluate_reports.py
+
+      - name: Audit locked dependencies
+        run: uv audit --locked

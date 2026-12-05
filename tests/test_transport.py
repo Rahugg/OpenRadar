@@ -33,11 +33,26 @@ class FakeTLS:
 
 class TransportTests(unittest.TestCase):
     def test_public_tls_does_not_use_environment_sensitive_default_factory(self):
-        with patch('ssl.create_default_context', side_effect=AssertionError('environment sensitive factory')):
+        paths = ssl.DefaultVerifyPaths(
+            cafile='/environment/ca.pem',
+            capath='/environment/certs',
+            openssl_cafile_env='SSL_CERT_FILE',
+            openssl_cafile='/compiled/ca.pem',
+            openssl_capath_env='SSL_CERT_DIR',
+            openssl_capath='/compiled/certs',
+        )
+        with (
+            patch('ssl.create_default_context', side_effect=AssertionError('environment sensitive factory')),
+            patch('ssl.get_default_verify_paths', return_value=paths),
+            patch.object(ssl.SSLContext, 'load_verify_locations') as load_ca,
+        ):
             context = trusted_context()
+        self.assertEqual(context.protocol, ssl.PROTOCOL_TLS_CLIENT)
         self.assertTrue(context.check_hostname)
         self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
         self.assertIsNone(context.keylog_filename)
+        load_ca.assert_called_once_with(cafile='/compiled/ca.pem', capath='/compiled/certs')
 
     def test_checked_numeric_dial_keeps_original_host_and_tls_identity(self):
         sock = FakeSocket(b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n[]')

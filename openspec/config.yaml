@@ -1,0 +1,26 @@
+schema: spec-driven
+
+context: |
+  OpenRadar is a local-first Python application that collects public AI and
+  technical publications and delivers a source-linked digest to a private
+  Telegram chat. README.md and ARCHITECTURE.md define maintained scope.
+  SECURITY.md and docs/collection-policy.md are mandatory constraints.
+  Current user-facing behavior is documented in docs/telegram.md and
+  docs/source-coverage.md. Treat the OpenSpec specs directory as a concise
+  baseline; changes are proposals until implemented, verified, and archived.
+
+rules:
+  proposal:
+    - State user-visible outcomes and explicit non-goals.
+    - Separate desired behavior from existing implementation and evidence.
+  specs:
+    - Write testable requirements and Given/When/Then scenarios.
+    - Preserve free public access, source attribution, bounded collection,
+      privacy, optional local AI, and honest uncertainty.
+    - Do not promise exhaustive news coverage or zero outages.
+  design:
+    - Keep runtime independent of coding agents and paid fallback services.
+    - Reuse existing architecture and persistent controls; justify any change.
+  tasks:
+    - Audit current code and tests before implementation; avoid duplicate work.
+    - Include offline fixtures and verification steps with each task group.
