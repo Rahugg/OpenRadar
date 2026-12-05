@@ -341,8 +341,34 @@ def _collection_recovery(app, radar_id):
                                       [_button('Try offline demo', 'run_fixtures:ai-engineering')])
 
 
+def _latest_digest(app, ident):
+    saved = app.con.execute(
+        'SELECT report,article FROM digest_articles WHERE radar=? ORDER BY report DESC LIMIT 100',
+        (ident,)).fetchall()
+    for report_id, raw_article in saved:
+        try:
+            article = json.loads(raw_article)
+        except (ValueError, TypeError):
+            continue
+        if (not isinstance(article, dict) or article.get('fixture')
+                or not article.get('material_count')
+                or not isinstance(article.get('markdown'), str)
+                or not article['markdown'].strip()):
+            continue
+        return report_id, article
+    return None
+
+
 def _saved_news(app, ident, action, menu):
     from datetime import datetime, timezone
+    if action == 'latest':
+        latest = _latest_digest(app, ident)
+        if latest:
+            report_id, article = latest
+            # Digest issues are the reader-facing product. Keep their full
+            # story text and original links; legacy diagnostic reports below
+            # remain available as a compatibility fallback.
+            return f"Report #{report_id}\n" + article['markdown'].strip(), menu
     rows = app.con.execute('SELECT reports.id,created_at,markdown FROM reports JOIN report_runs '
         'ON reports.id=report_runs.report WHERE radar=? ORDER BY reports.id DESC LIMIT 100', (ident,)).fetchall()
     # Keep demos and empty diagnostic runs in History, not the news view.
@@ -823,6 +849,10 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                     with (action_lock() if action_lock and not action.startswith('digest:') else nullcontext()):
                         selected_row = app.con.execute('SELECT radar FROM telegram_radars JOIN radars ON radars.id=telegram_radars.radar WHERE bot=? AND chat=?', (bot_id, chat_allow)).fetchone()
                         selected = selected_row[0] if selected_row else 'ai-engineering'
+                        if action == 'latest':
+                            latest = _latest_digest(app, selected)
+                            if latest:
+                                history_report_id = latest[0]
                         if action.startswith('radar:'):
                             ref = action.split(':', 1)[1]
                             cfg = next((c for c in app.list_radars() if _radar_ref(c['id']) == ref), None)
