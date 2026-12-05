@@ -321,8 +321,14 @@ class Application(Collector):
                     and relevant_publication(ident, config, item))
 
         for row in outcomes:
-            row['eligible_identities'] = sorted({item.identity for channel in row.get('channels',[])
-                                                 for item in source_items.get(channel,[]) if period_relevant(item)})
+            eligible_by_channel = {
+                channel: sorted({item.identity for item in source_items.get(channel, [])
+                                 if period_relevant(item)})
+                for channel in row.get('channels', [])
+            }
+            row['eligible_identities_by_channel'] = eligible_by_channel
+            row['eligible_identities'] = sorted({identity for identities in eligible_by_channel.values()
+                                                  for identity in identities})
         record(self,outcomes)
         if ident=='ai-engineering':
             from radar.discovery import proposals

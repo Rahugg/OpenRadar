@@ -58,6 +58,25 @@ class ImmediateDigestTests(unittest.TestCase):
         self.assertEqual(app.con.execute('SELECT state,next_at FROM collection_jobs').fetchone(),('ready_for_analysis',None))
         self.assertEqual(app.run_id,'job')
 
+    def test_shared_endpoint_material_counts_stay_scoped_to_channel(self):
+        app=self.app()
+        endpoint='https://shared.example/feed'
+        app.plans={name:{'endpoint':endpoint,'fingerprint':name} for name in ('good','quiet')}
+        app.con.execute("UPDATE collection_jobs SET manifest=?,outcomes='{}' WHERE id='job'",
+                        (json.dumps({'good':'good','quiet':'quiet'}),))
+        app.collect_for_digest=lambda *a,**kw:{'editorially_excluded_channels':0,'outcomes':[{
+            'source':'good','channels':['good','quiet'],'endpoint':endpoint,'state':'fetched','attempts':1,
+            'scheduled':True,'parsed':True,'eligible_identities':['news'],
+            'eligible_identities_by_channel':{'good':['news'],'quiet':[]}}]}
+
+        result=collection_jobs.advance(app,'job')
+
+        self.assertEqual(result['channel_outcome_counts']['fetched_with_relevant_material'],1)
+        self.assertEqual(result['channel_outcome_counts']['no_relevant_publication'],1)
+        outcomes=json.loads(app.con.execute("SELECT outcomes FROM collection_jobs WHERE id='job'").fetchone()[0])
+        self.assertEqual(outcomes['good']['eligible_identities'],['news'])
+        self.assertEqual(outcomes['quiet']['eligible_identities'],[])
+
     def test_wait_then_resume_keeps_reserved_attempts_cumulative(self):
         app=self.app()
         app.plans={'good':app.plans['good']}

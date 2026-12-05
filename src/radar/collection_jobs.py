@@ -53,7 +53,12 @@ def advance(app, job, *, progress=None):
     app.run_id=job  # One durable request allowance; resumption never resets it.
     result=app.collect_for_digest(radar,period,on_progress=progress,sources=pending,window_end=end)
     for outcome in result['outcomes']:
-        for source in outcome['channels']:outcomes[source]=outcome
+        eligible_by_channel = outcome.get('eligible_identities_by_channel', {})
+        for source in outcome['channels']:
+            channel_outcome = dict(outcome)
+            if source in eligible_by_channel:
+                channel_outcome['eligible_identities'] = eligible_by_channel[source]
+            outcomes[source] = channel_outcome
     with app.con:
         app.con.execute('UPDATE collection_jobs SET outcomes=? WHERE id=?',(json.dumps(outcomes),job))
     # A source restriction limits collection, not publication of available news.
