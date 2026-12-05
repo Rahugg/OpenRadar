@@ -1,7 +1,7 @@
 """Durable private rich delivery; fallback only after an explicit API rejection."""
 import json
 
-from radar.articles import html_chunks, render_html
+from radar.articles import article_is_partial, html_chunks, render_html
 
 
 def enqueue(con, job, report, chat):
@@ -15,7 +15,7 @@ def unsent(app, chat):
                              JOIN digest_articles a ON a.report=o.report
                              WHERE o.chat=? AND o.status='unsent' ORDER BY o.report''', (str(chat),)).fetchall()
     return [{'kind':'digest','status':'completed','delivery_id':job,'report_id':report,'radar':radar,
-             'partial':bool(json.loads(article).get('coverage',{}).get('editorial_incomplete'))}
+             'partial':article_is_partial(json.loads(article))}
             for job, report, radar, article in rows]
 
 

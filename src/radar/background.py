@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from radar.governor import Deferred, RunLock
 from radar.scheduler import collection_readiness
 from radar import collection_jobs, editions
-from radar.articles import _saved_job, begin_analysis, finalize_due
+from radar.articles import _saved_job, article_is_partial, begin_analysis, finalize_due
 from radar.inference import InferenceCancelled
 from radar.newspaper import AnalysisPending, EditorialFailure, failure_code, ANALYSIS_PAUSE_SECONDS
 
@@ -82,11 +82,16 @@ class BackgroundCollection:
             try: events.append(self._events.get_nowait())
             except queue.Empty: return events
 
-    def request_digest(self, ident, period, *, language='ru'):
+    def request_digest(self, ident, period, *, language='ru', request_id=None):
         with self._worker_lock:
-            return self._request_digest(ident,period,language)
+            return self._request_digest(ident,period,language,request_id=request_id)
 
-    def _request_digest(self, ident, period, language):
+    def _request_digest(self, ident, period, language, *, request_id=None):
+        if request_id is not None:
+            if not isinstance(request_id,str) or not request_id or len(request_id)>200:
+                raise ValueError('invalid digest request ID')
+            if self.app.con.execute('SELECT 1 FROM collection_jobs WHERE id=?',(request_id,)).fetchone():
+                return True
         if self.busy or self._deadline_workers or self._stop.is_set():
             return False
         if period not in ('primary','weekly') or language not in ('ru','en'):
@@ -96,7 +101,7 @@ class BackgroundCollection:
         if existing:
             self._emit('blocked',kind='digest',radar=ident,**collection_jobs.describe(self.app,existing[0]))
             return False
-        job=str(uuid.uuid4())
+        job=request_id or str(uuid.uuid4())
         collection_jobs.create(self.app,job,ident,period,language,chat=self.delivery_chat)
         self._emit('starting',kind='digest',radar=ident,period=period)
         self._launch_digest(job,ident,period,language)
@@ -221,7 +226,7 @@ class BackgroundCollection:
                     self._arm_resume(job,retry_at,deadline)
 
     def _digest_completed(self, ident, job, result):
-        partial=bool(result.get('article',{}).get('coverage',{}).get('editorial_incomplete'))
+        partial=article_is_partial(result.get('article',{}))
         self._emit('completed',kind='digest',outcomes=[{'radar':ident,'kind':'digest','status':'completed',
                    'report_id':result['report_id'],'delivery_id':job,'partial':partial}])
 
@@ -334,11 +339,15 @@ class BackgroundCollection:
         if deadline is not None:
             self._arm_resume(job,next_at,deadline)
 
-    def _cancel_jobs(self, job=None):
+    def _cancel_jobs(self, job=None, action_id=None):
         # Stop and report admission use the same SQLite writer serialization.
         # A separate connection also permits cancellation from the model worker.
         with closing(sqlite3.connect(self._state_uri.replace('?mode=ro','?mode=rw'),uri=True)) as con, con:
             con.execute('BEGIN IMMEDIATE')
+            con.execute('CREATE TABLE IF NOT EXISTS background_action_receipts '
+                        '(action_id TEXT PRIMARY KEY, applied REAL NOT NULL)')
+            if action_id is not None and con.execute('SELECT 1 FROM background_action_receipts WHERE action_id=?',(action_id,)).fetchone():
+                return [],0,False
             marks=','.join('?' for _ in collection_jobs.ACTIVE)
             jobs=([job] if job is not None else [row[0] for row in con.execute(
                 f'SELECT id FROM collection_jobs WHERE state IN ({marks})',collection_jobs.ACTIVE)])
@@ -347,21 +356,29 @@ class BackgroundCollection:
                 changed+=con.execute(f"UPDATE collection_jobs SET state='cancelled',next_at=NULL WHERE id=? AND state IN ({marks})",
                                      (target,*collection_jobs.ACTIVE)).rowcount
                 con.execute("UPDATE digest_delivery_outbox SET status='cancelled' WHERE job=? AND status='unsent'",(target,))
-            return jobs,changed
+            if action_id is not None:
+                con.execute('INSERT INTO background_action_receipts VALUES (?,?)',(action_id,self.clock()))
+            return jobs,changed,True
 
-    def cancel(self):
+    def cancel(self, *, action_id=None):
         with self._worker_lock:
             busy=self.busy
             target=self._active_digest_job if busy else None
-            self._cancel_current.set()
-            if not busy or target is not None:
-                jobs,cancelled=self._cancel_jobs(target)
+            if action_id is None:
+                self._cancel_current.set()
+            if not busy or target is not None or action_id is not None:
+                jobs,cancelled,fresh=self._cancel_jobs(target,action_id=action_id)
+                if not fresh:
+                    return False
+                self._cancel_current.set()
                 for job in jobs:
                     entry=self._resume_timers.pop(job,None)
                     if entry is not None:
                         entry[1].cancel()
                 if cancelled:
                     self._emit('cancelled',kind='digest')
+                return bool(jobs or cancelled)
+            return False
 
     def tick(self):
         with self._worker_lock:

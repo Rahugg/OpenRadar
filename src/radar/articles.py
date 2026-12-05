@@ -34,6 +34,11 @@ def initialize(con):
         con.execute('CREATE TABLE IF NOT EXISTS article_delivery (report INTEGER, chat TEXT, part INTEGER, status TEXT NOT NULL, method TEXT NOT NULL, message_id INTEGER, PRIMARY KEY(report,chat,part))')
 
 
+def article_is_partial(article):
+    coverage=article.get('coverage') or {}
+    return bool(coverage.get('preliminary') or coverage.get('editorial_incomplete'))
+
+
 def _saved_items(app, radar, hours, *, window_end=None):
     app.select_channels(radar)
     selected = [ident for ident in app.approved() if app.gate(ident) is None and publication_channel(radar,app.plans[ident])]
