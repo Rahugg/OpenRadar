@@ -29,16 +29,17 @@ The day/week buttons are digest jobs: they use the governed collector for due ap
 
 The AI Engineering preset has **234 catalog records**: 101 people, 92 publishers/sources, 32 projects and 9 discovery resources. These are records in the preset, not a count of articles. The current daily working set has **29 channels** with exact-plan, free-access qualification receipts. A source is not counted as a working channel merely because it appears in the preset.
 
-Each issue reports:
+Counts use distinct units and scopes:
 
-- **Materials in this issue:** relevant dated publications selected for this 24-hour or 7-day window. Duplicates and routine release noise are filtered.
-- **Working channels / approved:** collection-channel counts. They do not mean every channel returned data in this pass.
-- **Data fetched or reused from cache:** channels whose bounded response was available for selection.
-- **Newly updated over network:** channels fetched in this pass. Zero can be normal when data came from a fresh cache.
-- **No relevant publication:** a checked channel had no suitable item in the period; this does not mean the publisher has no news elsewhere.
-- **Unavailable:** channels that failed this pass, with source IDs and error codes below. Temporary network failure is not proof of permanent unavailability.
-- **Preset catalog records:** directory entries. They are not articles and are not all enabled for collection.
-- **Model attempts:** analysis attempts charged to this issue. They persist through pauses/restarts and are not article counts; interrupted attempts can still consume budget.
+- **Channel plan:** one approved publication-channel ID in the job's frozen manifest. Requested plans partition into network updated, cache reused, no relevant publication, failed, deferred, or not checked. These outcomes are disjoint and sum to requested plans; endpoints shared by multiple plans do not merge plan counts.
+- **Fetched with relevant in-window material:** plan with a successful fetched response and at least one eligible publication. **Cache reused with relevant in-window material** is the same result backed by fresh cache or HTTP 304 revalidation. These labels exclude successful checks with zero eligible publications; those belong to **No relevant publication** regardless of fetch/cache path. A 304 still reserves a request attempt.
+- **Failed / deferred / not checked:** requested plans with a recorded failure, a recorded wait/budget deferral, or no recognized completed outcome, respectively. Failure does not prove permanent unavailability.
+- **Reserved network request attempts for this job:** persisted attempt-reservation rows for the durable issue job, cumulative across pauses and resumes. Reservations happen before DNS/TLS and do not prove an HTTP request reached the server. Cache reuse can need no reservation; a 304 requires one. Attempt count is not channel count.
+- **Materials in this issue:** relevant dated publications selected for the fixed 24-hour or 7-day window. Duplicates and routine release noise are filtered.
+- **Model attempts:** persisted analysis attempts charged to this issue. They persist through pauses/restarts; interrupted attempts can consume budget. Attempts are not materials or articles. Limits remain 4 attempts per pass, 60 per job, and 60 minutes.
+- **Preset catalog records:** directory entries, not articles and not all enabled for collection. The 234-record figure is a dated preset snapshot, not a live total.
+
+Counts come from the frozen issue manifest, its durable outcome ledger, request-attempt rows, selected material records, and persisted analysis attempts. Job values reset only when a new issue job is created. Progress counts source endpoint groups in the current collector pass; they are transient and do not equal channel plans. `/status` shows preset snapshot/working-set channel plans; `/sources` lists approved state, not fetched coverage; History lists saved report IDs and dates. The reported `102` has no exact output or traceable producer available and remains unresolved; it is not documented as a verified metric.
 
 `Предварительный выпуск` means source coverage was incomplete or based on saved material without a new source check. `Неполный выпуск` means editorial analysis did not validate every selected part; the report lists omissions and reasons. Check the coverage section and original links before relying on either. The bot must never call a partial result complete.
 

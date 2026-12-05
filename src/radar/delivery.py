@@ -457,7 +457,7 @@ def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None
         status=t(f"Состояние OpenRadar\nРадар: {app.config(selected)['name']}\nБот работает · SQLite FTS5: {app.fts5_available()}\n"
                  f"Записей справочника в пресете: {total} — специалистов {registries['people']['total']}, источников {registries['sources']['total']}, "
                  f"проектов {registries['projects']['total']}, ресурсов поиска {registries['discovery']['total']}. Это записи, не статьи.\n"
-                 f"Каналы сбора: {coverage['registered_collection_channels']} в рабочем наборе, {coverage['eligible_channels']} допущено, "
+                 f"Планы каналов сбора: {coverage['registered_collection_channels']} в рабочем наборе, {coverage['eligible_channels']} допущено, "
                  f"{coverage['approved_channels']} одобрено; кандидатов без канала {coverage.get('candidate_publication_channels',0)}.\n"
                  f"Сбор готов: {readiness['ready']}; ожидают проверки источники: {len(readiness['blocked'])}.\n"
                  f"AI: {ai['mode']}" + (f" · {ai['model']}" if ai['model'] else '') + '\n'
@@ -465,7 +465,7 @@ def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None
                  f"OpenRadar status\nRadar: {app.config(selected)['name']}\nBot online · SQLite FTS5: {app.fts5_available()}\n"
                  f"Preset catalog: {total} records: people {registries['people']['total']}, sources {registries['sources']['total']}, "
                  f"projects {registries['projects']['total']}, discovery resources {registries['discovery']['total']}. Records, not articles.\n"
-                 f"Collection channels: {coverage['registered_collection_channels']} in working set, {coverage['eligible_channels']} eligible, "
+                 f"Collection channel plans: {coverage['registered_collection_channels']} in working set, {coverage['eligible_channels']} eligible, "
                  f"{coverage['approved_channels']} approved; candidates without a channel {coverage.get('candidate_publication_channels',0)}.\n"
                  f"Collection ready: {readiness['ready']}; waiting sources: {len(readiness['blocked'])}.\n"
                  f"AI: {ai['mode']}" + (f" · {ai['model']}" if ai['model'] else '') + '\n'

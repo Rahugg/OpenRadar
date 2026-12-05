@@ -5,9 +5,25 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 from radar import collection_jobs
+from radar.telegram_counts import channel_outcome_counts
 
 
 class ImmediateDigestTests(unittest.TestCase):
+    def test_channel_outcomes_are_disjoint_and_plan_scoped(self):
+        manifest={name:name for name in ('fetched','fresh_cache','http_304','not_relevant','failed','later','unknown')}
+        outcomes={
+            'fetched':{'state':'fetched','eligible_identities':['item']},
+            'fresh_cache':{'state':'cached','eligible_identities':['item']},
+            'http_304':{'state':'unchanged','eligible_identities':['item']},
+            'not_relevant':{'state':'unchanged','eligible_identities':[]},
+            'failed':{'state':'failed_parse'},
+            'later':{'state':'cooldown'},
+            'unknown':{'state':'new_state'},
+        }
+        counts=channel_outcome_counts(manifest,outcomes)
+        self.assertEqual(counts,{'requested':7,'fetched_with_relevant_material':1,'cache_reused_with_relevant_material':2,
+            'no_relevant_publication':1,'failed':1,'deferred':1,'not_checked':1})
+
     def app(self):
         con=sqlite3.connect(':memory:');self.addCleanup(con.close)
         collection_jobs.initialize(con)
@@ -29,6 +45,7 @@ class ImmediateDigestTests(unittest.TestCase):
 
     def test_available_news_proceeds_with_honest_failed_and_deferred_counts(self):
         app=self.app()
+        app.con.executemany('INSERT INTO attempts VALUES (?)',[('job',),('job',)])
         result=collection_jobs.advance(app,'job')
         self.assertIsNotNone(result)
         self.assertEqual(result['current_channels'],1)
@@ -36,8 +53,33 @@ class ImmediateDigestTests(unittest.TestCase):
         self.assertEqual(result['deferred_channels'],1)
         self.assertEqual(result['no_new_publications'],0)
         self.assertEqual(result['linked_publications']['pending'],1)
+        self.assertEqual(result['collection_request_attempts_for_job'],2)
+        self.assertEqual(result['channel_outcome_counts']['requested'],3)
         self.assertEqual(app.con.execute('SELECT state,next_at FROM collection_jobs').fetchone(),('ready_for_analysis',None))
         self.assertEqual(app.run_id,'job')
+
+    def test_wait_then_resume_keeps_reserved_attempts_cumulative(self):
+        app=self.app()
+        app.plans={'good':app.plans['good']}
+        app.con.execute("UPDATE collection_jobs SET manifest=?,outcomes='{}' WHERE id='job'",
+                        (json.dumps({'good':'good'}),))
+        calls=[]
+        def collect(*args,**kwargs):
+            calls.append(1)
+            app.con.execute("INSERT INTO attempts VALUES ('job')")
+            state='deferred_budget' if len(calls)==1 else 'fetched'
+            row={'source':'good','channels':['good'],'endpoint':app.plans['good']['endpoint'],
+                 'state':state,'attempts':1 if state=='fetched' else 0,
+                 'scheduled':True,'parsed':state=='fetched',
+                 'eligible_identities':['story'] if state=='fetched' else []}
+            return {'outcomes':[row],'editorially_excluded_channels':0}
+        app.collect_for_digest=collect
+        first=collection_jobs.advance(app,'job')
+        self.assertEqual(first['channel_outcome_counts']['deferred'],1)
+        app.con.execute("UPDATE collection_jobs SET state='waiting_for_allowed_requests'")
+        resumed=collection_jobs.advance(app,'job')
+        self.assertEqual(resumed['channel_outcome_counts']['fetched_with_relevant_material'],1)
+        self.assertEqual(resumed['collection_request_attempts_for_job'],2)
 
     def test_old_source_wait_is_woken_without_resetting_health_or_budget(self):
         app=self.app();app.scope='ai-engineering'

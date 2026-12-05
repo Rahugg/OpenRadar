@@ -1,14 +1,14 @@
 # Tasks
 
 ## 1. Trace the counters
-- [ ] 1.1 Inventory every number in menu, preflight, progress, terminal issue, `/status`, `/sources`, and History.
-- [ ] 1.2 For each number record producer, unit, job/window scope, persistence/reset rule, and source-of-truth field.
-- [ ] 1.3 Trace the reported `102` from an exact output to its producer; if unavailable, mark it unresolved and omit it from UI/documentation rather than guessing.
-- [ ] 1.4 Reconcile meanings of material, story unit, fragment, channel, request, attempt, cache hit, and deferred unit against `editions.py` and collection job state.
+- [x] 1.1 Inventory counters in preflight, progress, issue coverage, `/status`, `/sources`, History and docs; identify surfaces with no count output.
+- [x] 1.2 Record producer, unit, scope, persistence/reset, and source-of-truth in the counter glossary in `docs/telegram.md`.
+- [x] 1.3 The reported `102` has no exact output; marked unresolved and omitted as a numeric claim.
+- [x] 1.4 Distinguish materials, analysis units, source fragments, channel plans, requests, model attempts, cache reuse and deferrals.
 
 ## 2. Implement the glossary
-- [ ] 2.1 Add one canonical counter glossary and use its labels in every Telegram surface.
-- [ ] 2.2 Ensure channel outcome counts are disjoint and sum to the requested set.
-- [ ] 2.3 Preserve attempt budgets and persisted values; never relabel attempts as articles.
-- [ ] 2.4 Add deterministic fixtures for fresh cache, partial collection, zero results, resumed attempts, and unknown counter provenance.
-- [ ] 2.5 Update `docs/telegram.md` with verified definitions only; verify Telegram formatting and length handling.
+- [x] 2.1 Add canonical definitions and align progress and issue labels.
+- [x] 2.2 Partition channel plan outcomes disjointly; assert totals equal the frozen requested set.
+- [x] 2.3 Preserve attempt budgets and persisted values; requests are explicitly separate from materials and attempts.
+- [x] 2.4 Add deterministic fixtures for fresh-cache/304 outcome labels, no relevant publication, partial failure, unknown ledger state, and a wait→resume job whose reserved attempt count persists cumulatively.
+- [x] 2.5 Update `docs/telegram.md` with verified definitions; the Telegram detail uses short plain text and existing delivery chunking.
