@@ -17,7 +17,7 @@ from radar.newspaper import (
     _references, failure_code, partitions, significance, source_kind, validate_story,
 )
 
-PROFILE = 'durable-edition-12-personal-technical-digest'
+PROFILE = 'durable-edition-13-story-centered-editions'
 EDITION_SECONDS = 3600
 FINALIZATION_SECONDS = 15
 CALL_SECONDS = 60
@@ -39,9 +39,13 @@ RETRYABLE = frozenset({
 @dataclass(frozen=True)
 class StoryUnit:
     key: str
+    story_id: str
+    part_index: int
+    part_count: int
     fragments: tuple
     related_materials: int
     significance: int
+    source_relations: tuple
 
 
 def _json(value):
@@ -185,8 +189,8 @@ def freeze(con, job_id, *, radar, period, language, items, collection=None, wind
     return _snapshot(con, job_id)
 
 
-def _groups(items):
-    """Index explicit publication references so long texts are scanned only once."""
+def _group_details(items):
+    """Group exact canonical publication and in-corpus reference edges."""
     parents = list(range(len(items)))
 
     def root(index):
@@ -196,37 +200,177 @@ def _groups(items):
         return index
 
     url_groups = {}
+    reference_edges = set()
+    copied_text_edges = set()
+    text_groups = {}
     for index, item in enumerate(items):
-        for url in sorted({item.url} | _references(item)):
-            other = url_groups.setdefault(url, index)
+        other = url_groups.setdefault(item.url, index)
+        if root(index) != root(other):
             parents[root(index)] = root(other)
+        text = re.sub(r'\W+', ' ', item.description.casefold()).strip()
+        if len(text) >= 100:
+            other = text_groups.setdefault(text, index)
+            if other != index:
+                copied_text_edges.add((index, other))
+                if root(index) != root(other):
+                    parents[root(index)] = root(other)
+    for index, item in enumerate(items):
+        for url in sorted(_references(item)):
+            other = url_groups.get(url)
+            if other is None:
+                continue
+            reference_edges.add((index, other))
+            if root(index) != root(other):
+                parents[root(index)] = root(other)
     groups = defaultdict(list)
     for index in range(len(items)):
         groups[root(index)].append(index)
-    return sorted(groups.values(), key=lambda group: group[0])
+    result = []
+    for group in groups.values():
+        ordered = sorted(group, key=lambda i: (items[i].url, items[i].identity, items[i].source))
+        in_group_edges = sorted((source, target) for source, target in reference_edges
+                                if source in group and target in group)
+        in_group_copies = sorted((source, target) for source, target in copied_text_edges
+                                 if source in group and target in group)
+        relations = {i: {'relation': 'unknown', 'common_origin': False, 'references': []}
+                     for i in ordered}
+        copied_materials = {index for edge in in_group_copies for index in edge}
+        for source, target in in_group_copies:
+            relations[source]['common_origin'] = True
+            relations[target]['common_origin'] = True
+        if in_group_edges:
+            # Pick one deterministic origin. All explicit referrers remain
+            # secondary reports; a URL edge alone never establishes an
+            # independent confirmation.
+            origin = min((target for _, target in in_group_edges),
+                         key=lambda i: (items[i].url, items[i].identity))
+            relations[origin]['relation'] = 'origin'
+            for source, target in in_group_edges:
+                if source in copied_materials and target in copied_materials:
+                    relations[source]['common_origin'] = True
+                elif source_kind(items[source]) == 'independent_evaluation':
+                    relations[source]['relation'] = 'independent_analysis'
+                else:
+                    relations[source]['relation'] = 'secondary_report'
+                    relations[source]['common_origin'] = True
+                    relations[origin]['common_origin'] = True
+                relations[source]['references'].append(items[target].url)
+        result.append({'indices': ordered, 'relations': relations,
+                       'sort_key': (min(items[i].url for i in ordered),
+                                    min(items[i].identity for i in ordered))})
+    return sorted(result, key=lambda group: group['sort_key'])
+
+
+def _groups(items):
+    """Return deterministic material-index groups for exact evidence edges."""
+    return [group['indices'] for group in _group_details(items)]
+
+
+MERGE_ATTRIBUTES = frozenset({'actor', 'action', 'object', 'location', 'event_window'})
+
+
+def _validate_merge_proposal(proposal, evidence, left_identity, right_identity):
+    """Validate an optional cross-material merge claim against frozen evidence.
+
+    Returns ``(accepted, reason)``. This validator is deliberately pure: the
+    planner does not generate merge proposals or spend additional model calls.
+    """
+    if (not isinstance(proposal, dict) or set(proposal) != {'matches'} or
+            not isinstance(proposal['matches'], list)):
+        return False, 'invalid_merge_proposal'
+    matched = set()
+    for row in proposal['matches']:
+        if (not isinstance(row, dict) or set(row) != {'attribute', 'value', 'left_evidence_id',
+                                                     'right_evidence_id'}):
+            continue
+        attribute, value = row['attribute'], row['value']
+        left_id, right_id = row['left_evidence_id'], row['right_evidence_id']
+        if (not isinstance(attribute, str) or attribute not in MERGE_ATTRIBUTES or
+                not isinstance(value, str) or not value.strip() or
+                not isinstance(left_id, str) or not isinstance(right_id, str) or
+                left_id not in evidence or right_id not in evidence):
+            continue
+        left, right = evidence[left_id], evidence[right_id]
+        if (left.get('material_identity') != left_identity or
+                right.get('material_identity') != right_identity):
+            continue
+        normalized = re.sub(r'\W+', ' ', value.casefold()).strip()
+        if not normalized:
+            continue
+        left_text = ' ' + re.sub(r'\W+', ' ', left.get('text', '').casefold()).strip() + ' '
+        right_text = ' ' + re.sub(r'\W+', ' ', right.get('text', '').casefold()).strip() + ' '
+        if f' {normalized} ' in left_text and f' {normalized} ' in right_text:
+            matched.add(attribute)
+    if len(matched) >= 2:
+        return True, None
+    return False, 'merge_requires_two_evidence_backed_attributes'
+
+
+def _story_identity(items, indices):
+    # Exact duplicate input rows do not create a second story or alter identity.
+    materials = {}
+    for index in indices:
+        item = items[index]
+        content = _json([item.identity, item.source, item.external_id, item.url,
+                         item.version, item.published_at, item.submitted_at,
+                         item.description, sorted(item.channel_provenance)])
+        materials.setdefault(content, [item.identity, item.url, item.version,
+                                        item.source, item.external_id, item.description,
+                                        item.published_at, item.submitted_at,
+                                        sorted(item.channel_provenance)])
+    evidence = sorted(materials.values(), key=lambda row: (row[1], row[0], row[2], row[3]))
+    digest = hashlib.sha256(_json(evidence).encode()).hexdigest()
+    canonical_ids = sorted({items[index].identity for index in indices})
+    identity = hashlib.sha256(_json([canonical_ids, digest]).encode()).hexdigest()
+    return 'story-' + identity[:24]
 
 
 def _plan(items):
     priorities = [significance(item) for item in items]
     units = []
     blank_parts = []
-    for group in _groups(items):
+    for detail in _group_details(items):
+        group = detail['indices']
         group_significance = max(priorities[index] for index in group)
         fragments = []
+        seen_fragments = set()
         for index in group:
             offset = 0
             for piece in partitions(items[index].description, FRAGMENT_CHARS):
                 end = offset + len(piece)
                 if piece.strip():
-                    fragments.append((index, offset, end))
+                    fragment_id = (items[index].identity, items[index].source,
+                                   items[index].external_id, offset, end, piece)
+                    if fragment_id not in seen_fragments:
+                        fragments.append((index, offset, end))
+                        seen_fragments.add(fragment_id)
                 else:
                     blank_parts.append((index, offset, end))
                 offset = end
+        part_count = max(1, math.ceil(len(fragments) / STORY_FRAGMENTS))
+        story_id = _story_identity(items, group)
+        unique_materials = len({items[i].identity for i in group})
+        source_relations = []
+        for index in group:
+            item = items[index]
+            relation = detail['relations'][index]
+            source_relations.append({
+                'material_id': item.identity, 'url': item.url,
+                'relation': relation['relation'],
+                'common_origin': relation['common_origin'],
+                'references': sorted(set(relation['references'])),
+            })
         for part, start in enumerate(range(0, len(fragments), STORY_FRAGMENTS)):
-            units.append((part, StoryUnit(f'{group[0]}:{part}', tuple(fragments[start:start + STORY_FRAGMENTS]),
-                                         len(group), group_significance)))
+            chunk = tuple(fragments[start:start + STORY_FRAGMENTS])
+            if not chunk:
+                continue
+            unit_key = f'{story_id}:part:{part:04d}'
+            unit = StoryUnit(unit_key, story_id, part, part_count, chunk,
+                             unique_materials, group_significance,
+                             tuple(source_relations))
+            units.append((part, -group_significance, detail['sort_key'], unit))
     # Visit the first part of independent stories before continuing a long one.
-    ordered = [unit for _, unit in sorted(units, key=lambda entry: (entry[0], -entry[1].significance))]
+    ordered = [unit for _, _, _, unit in sorted(units, key=lambda entry: entry[:3])]
     return ordered, blank_parts
 
 
@@ -235,6 +379,13 @@ def _evidence(items, unit):
     for index, start, end in unit.fragments:
         item = items[index]
         text = item.description[start:end]
+        relation = next((row for row in unit.source_relations
+                         if row['material_id'] == item.identity and row['url'] == item.url),
+                        {'relation': 'unknown', 'common_origin': False, 'references': []})
+        provenance = sorted({tuple(entry) for candidate in items
+                             if candidate.identity == item.identity and candidate.source == item.source
+                             and candidate.external_id == item.external_id and candidate.description == item.description
+                             for entry in candidate.channel_provenance})
         identity = _json([item.identity, item.source, item.external_id, start, end, text])
         eid = 'E' + hashlib.sha256(identity.encode()).hexdigest()[:16]
         if eid in evidence:
@@ -246,6 +397,11 @@ def _evidence(items, unit):
             'publication_date': item.published_at, 'submitted_at': item.submitted_at,
             'version': item.version, 'external_id': item.external_id,
             'channel_provenance': item.channel_provenance,
+            'material_identity': item.identity,
+            'source_relation': relation['relation'],
+            'common_origin': relation['common_origin'],
+            'references': relation['references'],
+            'all_channel_provenance': provenance,
             'content_scope': ('abstract_only' if urlsplit(item.url).hostname in ('arxiv.org', 'export.arxiv.org')
                               else 'available_collected_text'),
             'fragment_start': start, 'fragment_end': end,
@@ -483,9 +639,22 @@ def _story(story, evidence, unit):
     for ev in evidence.values():
         sources.setdefault(ev['url'], {'url': ev['url'], 'label': ev['author'][:120] or urlsplit(ev['url']).hostname,
                                        'date': ev['published_at'], 'kind': ev['kind']})
-    story.update(sources=list(sources.values()), source_evidence=evidence,
+    related = {row['url']: row for row in unit.source_relations}
+    for source in sources.values():
+        relation = related.get(source['url'], {})
+        source['material_id'] = relation.get('material_id')
+        source['relation'] = relation.get('relation', 'unknown')
+        source['common_origin'] = bool(relation.get('common_origin'))
+        source['references'] = relation.get('references', [])
+    common_origin = any(source['common_origin'] for source in sources.values())
+    story.update(story_id=unit.story_id, story_part_index=unit.part_index,
+                 story_part_count=unit.part_count, secondary_tags=[],
+                 sources=list(sources.values()), source_relations=list(unit.source_relations),
+                 source_evidence=dict(evidence),
+                 common_origin=common_origin,
                  source_fragment_count=len(evidence), related_materials=unit.related_materials,
-                 significance=unit.significance, independence='not_established')
+                 significance=unit.significance,
+                 independence='shared_text_not_independent_confirmation' if common_origin else 'not_established')
     return story
 
 
@@ -508,8 +677,41 @@ def _charged(attempts):
 
 
 def _stories(units, latest):
-    return [json.loads(latest[unit.key][-1]['result']) for unit in units
-            if unit.key in latest and latest[unit.key][-1]['status'] in CHECKED]
+    combined = {}
+    for unit in units:
+        if unit.key not in latest or latest[unit.key][-1]['status'] not in CHECKED:
+            continue
+        part = json.loads(latest[unit.key][-1]['result'])
+        part_tags = {tag for tag in part.get('secondary_tags', [])
+                     if isinstance(tag, str) and tag in CATEGORIES and tag != part.get('category')}
+        story = combined.get(unit.story_id)
+        if story is None:
+            story = dict(part)
+            story['paragraphs'] = list(part.get('paragraphs', []))
+            story['sources'] = list(part.get('sources', []))
+            story['source_evidence'] = dict(part.get('source_evidence', {}))
+            story['secondary_tags'] = sorted(part_tags)
+            story['story_part_indices'] = [unit.part_index]
+            combined[unit.story_id] = story
+            continue
+        story['paragraphs'].extend(part.get('paragraphs', []))
+        source_by_url = {source['url']: source for source in story['sources']}
+        for source in part.get('sources', []):
+            source_by_url.setdefault(source['url'], source)
+        story['sources'] = list(source_by_url.values())
+        story['source_evidence'].update(part.get('source_evidence', {}))
+        if part.get('category') in CATEGORIES and part['category'] != story.get('category'):
+            part_tags.add(part['category'])
+        story['secondary_tags'] = sorted((set(story.get('secondary_tags', [])) | part_tags) -
+                                         {story.get('category')})
+        story['source_fragment_count'] += part.get('source_fragment_count', 0)
+        story['story_part_indices'].append(unit.part_index)
+        story['common_origin'] = story.get('common_origin', False) or part.get('common_origin', False)
+        if story['common_origin']:
+            story['independence'] = 'shared_text_not_independent_confirmation'
+    for story in combined.values():
+        story['story_part_indices'].sort()
+    return list(combined.values())
 
 
 def _choose(units, latest):
@@ -750,14 +952,20 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
     checked_items = {index for unit in units if latest.get(unit.key) and latest[unit.key][-1]['status'] in CHECKED
                      for index, _, _ in unit.fragments}
 
-    def omit(index, reason, span=None):
+    def omit(index, reason, span=None, unit=None):
         item = frozen['items'][index]
         partial = index in checked_items
         row = omissions.setdefault((index, reason), {'url': item.url, 'title': item.title, 'reason': reason,
                                    'identity': item.identity, 'source': item.source, 'external_id': item.external_id,
-                                   'status': 'partial' if partial else 'omitted', 'partial': partial, 'ranges': []})
+                                   'status': 'partial' if partial else 'omitted', 'partial': partial,
+                                   'ranges': [], 'story_parts': []})
         if span is not None:
             row['ranges'].append(list(span))
+        if unit is not None:
+            part = {'story_id': unit.story_id, 'part_index': unit.part_index,
+                    'part_count': unit.part_count, 'range': list(span) if span is not None else None}
+            if part not in row['story_parts']:
+                row['story_parts'].append(part)
 
     for index, item in enumerate(frozen['items']):
         if not item.description:
@@ -771,7 +979,7 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
         omitted_parts += len(unit.fragments)
         code = history[-1]['code'] if history else terminal
         for index, start, end in unit.fragments:
-            omit(index, code, (start, end))
+            omit(index, code, (start, end), unit)
 
     russian = frozen['language'] == 'ru'
     introduction = ''

@@ -16,7 +16,7 @@ the current specs.
 | P0 | [Make incomplete editions explicit](changes/explicit-incomplete-editions/proposal.md) | Never label a partial collection or analysis as complete; preserve useful partial output and reasons. | Proposed |
 | P0 | [Cover the entire active preset](changes/archive/2026-12-06-full-active-preset-collection/proposal.md) | Consider all due approved channels under existing budgets and explain gaps. | Implemented and verified; see archived evidence |
 | P0 | [Improve Telegram newspaper UX](changes/telegram-newspaper-experience/proposal.md) | One-tap daily/weekly flow, useful progress, history and quieter advanced settings. | Proposed; audit first |
-| P1 | [Create story-centered editions](changes/story-centered-editions/proposal.md) | Group related publications into one evidence-backed story and avoid duplicate headlines. | Proposed; audit first |
+| P1 | [Create story-centered editions](changes/archive/2026-12-06-story-centered-editions/proposal.md) | Group related publications into one evidence-backed story and avoid duplicate headlines. | Implemented and verified; see archived evidence |
 | P1 | [Bounded event discovery](changes/bounded-event-discovery/proposal.md) | Discover related primary sources beyond preset people without unrestricted crawling. | Proposed |
 | P1 | [Rank and classify evidence](changes/evidence-ranking-and-categories/proposal.md) | Distinguish source types, claims, uncertainty, significance, and dynamic sections. | Proposed; audit first |
 | P1 | [Build the local editorial pipeline](changes/bounded-local-editorial-pipeline/proposal.md) | Analyze relevant material in stages and write grounded Russian stories. | Proposed; audit first |
