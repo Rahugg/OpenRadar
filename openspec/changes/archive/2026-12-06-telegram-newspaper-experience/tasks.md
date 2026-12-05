@@ -17,3 +17,10 @@
 - [x] 3.2 Saved issue and delivery behavior is covered by Telegram, explicit-status, HTML and ambiguous-send regression tests; `/latest` has two focused regression cases.
 - [x] 3.3 Seven-day editorial scenarios verified by `test_weekly_editorial_result_flows_into_reader_facing_article`: saved editorial result carries story/common-origin metadata into a reader article, preserves chronology and links, separates unrelated story sections, and retains the no-trend finding.
 - [x] 3.4 Updated `docs/telegram.md` to state that Telegram route, pairing, API and mobile behavior have not been live verified; offline fixtures do not claim live proof.
+
+## Verification evidence
+
+- Focused Telegram newspaper suite: 7 tests passed.
+- Full unit/regression suite on the implementation branch: 536 passed, 3 skipped.
+- `git diff --check` passed.
+- Live Telegram API and mobile-client behavior remain unverified; see `docs/telegram.md`.
