@@ -17,7 +17,7 @@ Token and pairing metadata are stored in owner-only files outside the repository
 - **За последний день** / `/today`: collect due approved sources and prepare a 24-hour article.
 - **За последнюю неделю** / `/weekly`: collect due approved sources and prepare a 7-day article.
 - **История** / `/history`: open saved articles.
-- **Последние новости** / `/latest`: read the latest saved article; no collection is started.
+- **Последние новости** / `/latest`: read the latest saved, non-demo issue with selected news; no collection is started. Empty diagnostic runs remain in History.
 - `/sources`: inspect source availability, cooldowns and errors.
 - `/status` or `/doctor`: show preset and working-channel counts, bot state and AI mode.
 - `/settings`: select preset, display language, report language, AI and article format.
@@ -54,6 +54,8 @@ No X/Twitter or Reddit scraping, publisher logins, paywall bypass, paid search A
 The bot edits one progress message. It acknowledges callbacks promptly and keeps polling while a job runs. Duplicate taps do not start duplicate jobs. If a task is already finalizing and cannot accept a new job, the bot says that the digest did not start.
 
 Articles are sent as private Telegram Rich HTML, with a compatible HTML fallback after an explicit API rejection. If Telegram accepts content but delivery status is ambiguous, OpenRadar does not blindly resend it. Saved articles remain in local history. Full reports are stored locally; Telegram sends the selected article text and source links to the paired chat.
+
+Telegram route and delivery checks use offline fixtures. Live bot pairing, Telegram API behavior and mobile-client rendering have not been verified for this release.
 
 ## Troubleshooting
 
