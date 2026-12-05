@@ -51,7 +51,7 @@ class BotRadarSelectionTests(unittest.TestCase):
         with Application(self.data) as app:
             sent = self.poll(app, ['doctor', 'run_fixtures:ai-engineering'], first_id=10)
             self.assertIn('My custom radar', sent[0]['text'])
-            self.assertIn('Каналы сбора: 0 в рабочем наборе, 0 допущено, 0 одобрено', sent[0]['text'])
+            self.assertIn('Планы каналов сбора: 0 в рабочем наборе, 0 допущено, 0 одобрено', sent[0]['text'])
             self.assertEqual([row['radar'] for row in app.history()], ['custom', 'custom'])
 
     def test_confirmation_from_another_radar_cannot_approve_same_channel(self):

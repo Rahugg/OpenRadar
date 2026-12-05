@@ -163,7 +163,7 @@ class ProgressPanel:
         text = {
             'starting': '⏳ [□□□□] Preparing background collection…',
             'checking': '⏳ Checking source approval and cached freshness…',
-            'collecting': f"⏳ [■□□□] Checking sources: {event.get('current',0)}/{event.get('total',0)}",
+            'collecting': f"⏳ [■□□□] Checking source groups: {event.get('current',0)}/{event.get('total',0)}",
             'filtering': '⏳ [■■□□] Filtering fresh items and removing duplicates…',
             'grouping': '⏳ [■■□□] Grouping related events…',
             'analyzing': '🧠 Analyzing the complete available evidence set…',
@@ -178,7 +178,7 @@ class ProgressPanel:
             text={
                 'starting':'⏳ Готовлю дайджест…' if event.get('kind')=='digest' else '⏳ Начинаю фоновый сбор…',
                 'checking':'⏳ Проверяю одобрение и актуальность кеша…',
-                'collecting':f"⏳ Проверяю источники: {event.get('current',0)}/{event.get('total',0)}",
+                'collecting':f"⏳ Проверяю группы источников: {event.get('current',0)}/{event.get('total',0)}",
                 'filtering':'⏳ Анализирую найденные материалы…',
                 'grouping':'⏳ Объединяю связанные события…',
                 'analyzing':'🧠 Анализирую все доступные материалы…',

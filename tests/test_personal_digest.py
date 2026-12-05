@@ -109,9 +109,9 @@ class PersonalDigestTests(unittest.TestCase):
         self.assertEqual(article['sections'][0]['category'], 'practice')
         text = render_markdown(article)
         self.assertLess(text.index('AI methods and engineering practice'), text.index('Research and new capabilities'))
-        self.assertEqual(text.count('Data fetched or reused from cache:'), 1)
+        self.assertEqual(text.count('Fetched with relevant in-window material:'), 1)
         self.assertNotIn('Freshly checked:', text)
-        self.assertLess(text.index('https://example.org/method'), text.index('Working channels:'))
+        self.assertLess(text.index('https://example.org/method'), text.index('Channel plans in this job:'))
 
     def test_previous_editorial_profile_cannot_reuse_new_style_cache(self):
         import sqlite3
