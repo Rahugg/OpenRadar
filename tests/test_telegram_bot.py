@@ -41,6 +41,7 @@ class TelegramBotTests(unittest.TestCase):
             self.assertEqual(res['processed'], 0)
             self.assertEqual(sent, [])
             self.assertEqual(app.approved(), [])
+            self.assertEqual(app.con.execute('SELECT COUNT(*) FROM telegram_inbox').fetchone()[0],0)
 
     def test_bot_menu_fixtures_sources_approve_history_doctor(self):
         data = self.sandbox()
@@ -197,6 +198,111 @@ class TelegramBotTests(unittest.TestCase):
             self.assertEqual(run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',transport=transport,max_polls=1)['processed'],0)
         self.assertEqual(seen_offsets,[0,28])
         self.assertEqual(len(sent),1)
+
+    def test_pending_update_is_resumed_after_poll_cursor_commit(self):
+        data=self.sandbox();token='123456:SYNTHETIC_resume_bot';sent=[];polls=[0]
+        update={'update_id':27,'message':{'text':'/start','from':{'id':1},
+                'chat':{'id':1,'type':'private'}}}
+        def transport(url,payload,timeout=25):
+            if url.endswith('/getUpdates'):
+                polls[0]+=1
+                result=[update] if polls[0]==1 else []
+            else:
+                sent.append(payload);result={'message_id':len(sent)}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        with Application(data) as app:
+            with patch('radar.delivery._handle_bot_action',side_effect=SystemExit('simulated crash')):
+                with self.assertRaises(SystemExit):
+                    run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',
+                                     transport=transport,max_polls=1)
+        with Application(data) as app:
+            result=run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',
+                                    transport=transport,max_polls=1)
+            self.assertEqual(result['processed'],1)
+        with Application(data) as app:
+            result=run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',
+                                    transport=transport,max_polls=1)
+            self.assertEqual(result['processed'],0)
+        self.assertEqual(len(sent),1)
+
+    def test_resumed_demo_action_does_not_create_duplicate_report(self):
+        data=self.sandbox();token='123456:SYNTHETIC_demo_resume';polls=[0]
+        update={'update_id':31,'callback_query':{'id':'demo-callback','data':'run_fixtures:ai-engineering',
+                'from':{'id':1},'message':{'chat':{'id':1,'type':'private'}}}}
+        def transport(url,payload,timeout=25):
+            if url.endswith('/getUpdates'):
+                polls[0]+=1
+                result=[update] if polls[0]==1 else []
+            elif url.endswith('/answerCallbackQuery'):
+                result=True
+            else:
+                result={'message_id':1}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        original_run=Application.run;calls=[0]
+        def crash_after_report(self,*args,**kwargs):
+            result=original_run(self,*args,**kwargs)
+            calls[0]+=1
+            if calls[0]==1: raise SystemExit('simulated crash after report commit')
+            return result
+        with Application(data) as app:
+            with patch.object(Application,'run',crash_after_report):
+                with self.assertRaises(SystemExit):
+                    run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',
+                                     transport=transport,max_polls=1)
+        with Application(data) as app:
+            with patch.object(Application,'run',crash_after_report):
+                result=run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',
+                                        transport=transport,max_polls=1)
+            self.assertEqual(result['processed'],1)
+            self.assertEqual(len(app.history()),1)
+
+    def test_recovered_callback_runs_when_its_acknowledgement_has_expired(self):
+        data=self.sandbox();token='123456:SYNTHETIC_expired_callback';polls=[0];acks=[0];sent=[]
+        update={'update_id':36,'callback_query':{'id':'history-callback','data':'history',
+                'from':{'id':1},'message':{'chat':{'id':1,'type':'private'}}}}
+        def transport(url,payload,timeout=25):
+            if url.endswith('/getUpdates'):
+                polls[0]+=1
+                result=[update] if polls[0]==1 else []
+            elif url.endswith('/answerCallbackQuery'):
+                acks[0]+=1
+                if acks[0]==1: return 200,b'{"ok":true,"result":true}'
+                return 400,b'{"ok":false,"error_code":400,"description":"query is too old"}'
+            else:
+                sent.append(payload);result={'message_id':len(sent)}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        with Application(data) as app:
+            with patch('radar.delivery._handle_bot_action',side_effect=SystemExit('simulated crash')):
+                with self.assertRaises(SystemExit):
+                    run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',
+                                     transport=transport,max_polls=1)
+        with Application(data) as app:
+            result=run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',
+                                    transport=transport,max_polls=1)
+        self.assertEqual(result['processed'],1)
+        self.assertTrue(any('No saved reports yet' in row['text'] or 'Сохранённых отчётов' in row['text'] for row in sent))
+
+    def test_malformed_history_callback_returns_error_without_stopping_polling(self):
+        data=self.sandbox();sent=[]
+        updates=[
+            {'update_id':40,'callback_query':{'id':'bad-show','data':'show:not-a-number',
+             'from':{'id':1},'message':{'chat':{'id':1,'type':'private'}}}},
+        ]
+        def transport(url,payload,timeout=25):
+            if url.endswith('/getUpdates'):
+                result=list(updates)
+                updates.clear()
+            elif url.endswith('/answerCallbackQuery'):
+                result=True
+            else:
+                sent.append(payload);result={'message_id':len(sent)}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        with Application(data) as app:
+            result=run_telegram_bot(app,token='123456:SYNTHETIC_bad_show',allowed_chat_id='1',
+                                    allowed_user_id='1',transport=transport,max_polls=1)
+        self.assertEqual(result['processed'],1)
+        self.assertTrue(sent)
+        self.assertIn('could not complete',sent[0]['text'].lower())
 
     def test_no_approved_sources_returns_help_without_network_collection(self):
         with Application(self.sandbox(),transport=lambda *a,**k: self.fail('unexpected collection')) as app:
