@@ -87,16 +87,23 @@ class BackgroundCollection:
             return self._request_digest(ident,period,language,request_id=request_id)
 
     def _request_digest(self, ident, period, language, *, request_id=None):
-        if request_id is not None:
-            if not isinstance(request_id,str) or not request_id or len(request_id)>200:
-                raise ValueError('invalid digest request ID')
-            if self.app.con.execute('SELECT 1 FROM collection_jobs WHERE id=?',(request_id,)).fetchone():
-                return True
-        if self.busy or self._deadline_workers or self._stop.is_set():
-            return False
         if period not in ('primary','weekly') or language not in ('ru','en'):
             raise ValueError('invalid digest request')
         self.app.config(ident)
+        if request_id is not None:
+            if not isinstance(request_id,str) or not request_id or len(request_id)>200:
+                raise ValueError('invalid digest request ID')
+            existing=self.app.con.execute('''SELECT j.radar,j.period,j.language,j.state,c.chat
+                                             FROM collection_jobs j LEFT JOIN collection_job_chats c ON c.job=j.id
+                                             WHERE j.id=?''',(request_id,)).fetchone()
+            if existing:
+                radar,stored_period,stored_language,state,chat=existing
+                expected_chat=str(self.delivery_chat) if self.delivery_chat is not None else None
+                if ((radar,stored_period,stored_language)!=(ident,period,language) or chat!=expected_chat):
+                    raise ValueError('digest request ID is already bound to another request')
+                return state in collection_jobs.ACTIVE
+        if self.busy or self._deadline_workers or self._stop.is_set():
+            return False
         existing=self.app.con.execute("SELECT id FROM collection_jobs WHERE radar=? AND period=? AND state IN ('collecting','waiting_for_allowed_requests','ready_for_analysis','analyzing','generating')",(ident,period)).fetchone()
         if existing:
             self._emit('blocked',kind='digest',radar=ident,**collection_jobs.describe(self.app,existing[0]))
@@ -226,9 +233,18 @@ class BackgroundCollection:
                     self._arm_resume(job,retry_at,deadline)
 
     def _digest_completed(self, ident, job, result):
-        partial=article_is_partial(result.get('article',{}))
+        article=result.get('article',{})
+        partial=article_is_partial(article)
         self._emit('completed',kind='digest',outcomes=[{'radar':ident,'kind':'digest','status':'completed',
-                   'report_id':result['report_id'],'delivery_id':job,'partial':partial}])
+                   'report_id':result['report_id'],'delivery_id':job,'partial':partial,
+                   'collection_status':article.get('collection_status','not_run'),
+                   'editorial_status':article.get('editorial_status','not_run'),
+                   'delivery_status':article.get('delivery_status','not_attempted'),
+                   'material_count':article.get('material_count'),
+                   'story_units':article.get('analysis',{}).get('story_units'),
+                   'source_parts':article.get('analysis',{}).get('source_parts'),
+                   'attempts_total':article.get('analysis',{}).get('attempts_total'),
+                   'attempt_limit':article.get('analysis',{}).get('attempt_limit')}])
 
     def _run_digest(self, ident, period, language, delivery_id):
         def cancelled():

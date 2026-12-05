@@ -39,8 +39,14 @@ Each issue reports:
 - **Unavailable:** channels that failed this pass, with source IDs and error codes below. Temporary network failure is not proof of permanent unavailability.
 - **Preset catalog records:** directory entries. They are not articles and are not all enabled for collection.
 - **Model attempts:** analysis attempts charged to this issue. They persist through pauses/restarts and are not article counts; interrupted attempts can still consume budget.
+- **Analysis units:** persisted bounded story tasks in the editorial plan. One unit can contain several source fragments and is not one article.
+- **Source fragments:** bounded text chunks supplied to analysis. These may split one publication across multiple tasks.
 
-`Предварительный выпуск` means source coverage was incomplete or based on saved material without a new source check. `Неполный выпуск` means editorial analysis did not validate every selected part; the report lists omissions and reasons. Check the coverage section and original links before relying on either. The bot must never call a partial result complete.
+Each saved issue stores independent `collection_status`, `editorial_status`, and `delivery_status` values. Collection is `complete`, `partial`, or `not_run`; editorial analysis is `complete`, `partial`, `failed`, or `not_run`; delivery is `confirmed`, `unknown`, `failed`, `cancelled`, or `not_attempted`. A complete editorial status refers only to the frozen selected material; it does not mean full preset or world coverage. An unknown delivery is never resent automatically.
+
+`Предварительный выпуск` means source coverage was incomplete or based on saved material without a new source check. `Неполный выпуск` means editorial analysis left selected material unchecked or rejected; the report lists omissions and reasons. Both can apply at once. Check the coverage section and original links before relying on either. The bot must never call a partial result complete.
+
+`/status` and `/sources` use the same counter glossary as progress and saved issues: catalogue records are preset entries; working channels are eligible collection plans; approved means collection permission, not a completed check; materials are relevant dated publications selected for the period; analysis units and source fragments are separate; model attempts are charged calls for one durable issue. Counts with unknown producers are omitted until their unit and scope are verified.
 
 On December 5, 2026, one governed qualification checked 39 eligible channels using 64 of the authorized 100 requests. Twenty-nine returned substantive dated text. A later observed run can still have outages; reachability changes. Five requested publishers lacked a verified working path in the recorded research. See [source coverage](source-coverage.md) and the dated [qualification manifest](publication-qualifications.json). These numbers are not a promise of current uptime or exhaustive coverage.
 

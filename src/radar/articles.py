@@ -36,7 +36,9 @@ def initialize(con):
 
 def article_is_partial(article):
     coverage=article.get('coverage') or {}
-    return bool(coverage.get('preliminary') or coverage.get('editorial_incomplete'))
+    return bool(coverage.get('collection_status')=='partial' or
+                article.get('editorial_status') in ('partial','failed') or
+                coverage.get('preliminary') or coverage.get('editorial_incomplete'))
 
 
 def _saved_items(app, radar, hours, *, window_end=None):
@@ -479,13 +481,31 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
     if radar=='ai-engineering':
         category_scores={key:max((section.get('significance',0) for section in sections if section['category']==key),default=0) for key in CATEGORIES}
         sections.sort(key=lambda section:(-category_scores[section['category']],list(CATEGORIES).index(section['category']),-section.get('significance',0)))
-    editorial_incomplete=bool(hierarchy and (not hierarchy.get('complete',False) or hierarchy.get('omissions')))
+    editorial_incomplete=bool(hierarchy and hierarchy.get(
+        'editorial_status','partial' if (not hierarchy.get('complete',False) or hierarchy.get('omissions')) else 'complete'
+    ) in ('partial','failed'))
     coverage_incomplete = editorial_incomplete or bool(counts['awaiting_publication_approval']) or truncated or (radar=='ai-engineering' and (not hierarchy or not sections)) or collection is None or bool(
         collection['deferred_channels'] or collection['unavailable_channels'] or
         collection.get('linked_publications',{}).get('pending') or collection.get('linked_publications',{}).get('truncated') or
         any(row['state'] not in ('fetched','cached','unchanged') for row in collection.get('linked_publications',{}).get('outcomes',[])) or any(row.get('invalid_entries') for row in collection.get('outcomes',[]))
         or collection['current_channels'] < counts['approved_relevant_channels']
     )
+    collection_status = 'not_run' if collection is None else 'partial' if (
+        not counts['approved_relevant_channels'] or
+        counts['awaiting_publication_approval'] or collection['deferred_channels'] or
+        collection['unavailable_channels'] or collection.get('linked_publications',{}).get('pending') or
+        collection.get('linked_publications',{}).get('truncated') or
+        any(row['state'] not in ('fetched','cached','unchanged') for row in collection.get('linked_publications',{}).get('outcomes',[])) or
+        any(row.get('invalid_entries') for row in collection.get('outcomes',[])) or
+        collection['current_channels'] < counts['approved_relevant_channels']
+    ) else 'complete'
+    if hierarchy:
+        editorial_status=hierarchy.get('editorial_status','partial' if hierarchy.get('omissions') else 'complete')
+    elif not modes or all(mode=='extractive' for mode in modes):
+        editorial_status='not_run'
+    else:
+        editorial_status='complete' if all(row.get('validation')=='validated' for row in diagnostics) else 'partial'
+    delivery_status='not_attempted'
     preset_records=counts.get('preset_records',{})
     preset_summary=label(language,
         f"Записей справочника в пресете: {counts.get('preset_record_total',0)} (карточек специалистов: {preset_records.get('people',0)}, источников: {preset_records.get('sources',0)}, проектов: {preset_records.get('projects',0)}, ресурсов поиска: {preset_records.get('discovery',0)}); это не число статей. Рабочих каналов сбора: {counts.get('registered',0)}. Материалов в выпуске за {hours} ч: {len(selected)}.",
@@ -522,6 +542,8 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
     article = {'radar':radar,'language':language,'period':period,'hours':hours,
                'title':config['name']+' — '+label(language,'Неполный выпуск' if editorial_incomplete else 'предварительный выпуск' if coverage_incomplete else 'еженедельный выпуск' if hours==168 else 'ежедневный выпуск','Incomplete issue' if editorial_incomplete else 'preliminary issue' if coverage_incomplete else 'weekly issue' if hours==168 else 'daily issue'),
                'generated_at':datetime.fromtimestamp(stamp,timezone.utc).isoformat(),
+               'collection_status':collection_status,'editorial_status':editorial_status,
+               'delivery_status':delivery_status,
                'mode':'extractive' if not modes or all(m=='extractive' for m in modes) else 'mixed' if 'extractive' in modes else modes[0],
                'material_count':len(selected),'sections':sections,
                'introduction':hierarchy['introduction'] if hierarchy else ' '.join(intro),
@@ -532,6 +554,13 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
                            'omissions':hierarchy.get('omissions',[]) if hierarchy else [],
                            'omitted_parts':hierarchy.get('omitted_parts',0) if hierarchy else 0,
                            'attempts_total':hierarchy.get('attempts_total') if hierarchy else None,
+                           'attempt_limit':hierarchy.get('attempt_limit') if hierarchy else None,
+                           'model_calls_this_pass':hierarchy.get('model_calls_this_pass') if hierarchy else None,
+                           'story_units':hierarchy.get('story_units') if hierarchy else None,
+                           'checked_story_units':hierarchy.get('checked_story_units') if hierarchy else None,
+                           'source_parts':hierarchy.get('source_parts') if hierarchy else None,
+                           'processed_parts':hierarchy.get('processed_parts') if hierarchy else None,
+                           'omitted_parts':hierarchy.get('omitted_parts') if hierarchy else None,
                            'story_cache_hits':hierarchy.get('story_cache_hits',0) if hierarchy else 0,
                            'overview_scope':hierarchy.get('overview_scope') if hierarchy else None,
                            'overview_total_checked':hierarchy.get('overview_total_checked') if hierarchy else None,
@@ -548,6 +577,8 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
                'outside_selection_material_count':selection['outside_selection'],
                'analysis_omitted_material_count':len({row['identity'] for row in (hierarchy or {}).get('omissions',[]) if row.get('identity')}),
                'input_truncated':truncated}
+    article['coverage']['collection_status']=collection_status
+    article['coverage']['editorial_status']=editorial_status
     zone=config['timezone']
     current=datetime.fromtimestamp(stamp,timezone.utc)
     article['as_of']=(current.astimezone() if zone=='auto' else current.astimezone(ZoneInfo(zone))).strftime('%d.%m.%Y %H:%M %Z')
@@ -664,6 +695,13 @@ def finalize_due(con, job, *, now):
                          deadline_check=can_commit)
 
 
+def shown_analysis(analysis, key, language):
+    value=analysis.get(key)
+    if value is None:
+        return label(language,'не запускался','not run')
+    return str(value)
+
+
 def _blocks(article):
     lang=article['language']
     blocks=[('heading',article['title']),('paragraph',label(lang,'Последние 7 дней' if article['hours']==168 else 'Последние 24 часа','Last 7 days' if article['hours']==168 else 'Last 24 hours')+' · '+article.get('as_of',article['generated_at']))]
@@ -730,9 +768,27 @@ def _blocks(article):
     if article.get('fixture'):
         blocks.append(('paragraph',article['coverage_note']))
     else:
+        collection_labels={
+            'complete':label(lang,'проверено в пределах запрошенных каналов','complete for requested channels'),
+            'partial':label(lang,'частичный охват','partial coverage'),
+            'not_run':label(lang,'сбор не запускался в этом выпуске','collection not run for this issue'),
+        }
+        editorial_labels={
+            'complete':label(lang,'проверен','complete'),
+            'partial':label(lang,'неполный','partial'),
+            'failed':label(lang,'ошибка','failed'),
+            'not_run':label(lang,'не запускался','not run'),
+        }
+        delivery_labels={
+            'confirmed':label(lang,'подтверждена','confirmed'),
+            'unknown':label(lang,'не подтверждена; повтора не будет','unknown; no resend'),
+            'failed':label(lang,'не доставлена','failed'),
+            'cancelled':label(lang,'отменена','cancelled'),
+            'not_attempted':label(lang,'не отправлялась','not attempted'),
+        }
         blocks.append(('paragraph',label(lang,
-            ('Предварительный выпуск. ' if article['coverage'].get('preliminary') else '')+f"Материалов в этом выпуске: {article['material_count']}. Каналов без подтверждения: {article['coverage'].get('awaiting_publication_approval',0)}. Причины неполного охвата — ниже.",
-            ('Preliminary issue. ' if article['coverage'].get('preliminary') else '')+f"Materials in this issue: {article['material_count']}. Channels awaiting approval: {article['coverage'].get('awaiting_publication_approval',0)}. Coverage gaps follow.")))
+            f"Статус сбора: {collection_labels.get(article.get('collection_status'),'неизвестно')}. Статус редакционного анализа: {editorial_labels.get(article.get('editorial_status'),'неизвестно')}. Статус доставки: {delivery_labels.get(article.get('delivery_status'),'неизвестно')}. Материалов в этом выпуске: {article['material_count']}. Каналов без подтверждения: {article['coverage'].get('awaiting_publication_approval',0)}. Подробности охвата — ниже.",
+            f"Collection status: {collection_labels.get(article.get('collection_status'),'unknown')}. Editorial status: {editorial_labels.get(article.get('editorial_status'),'unknown')}. Delivery status: {delivery_labels.get(article.get('delivery_status'),'unknown')}. Materials in this issue: {article['material_count']}. Channels awaiting approval: {article['coverage'].get('awaiting_publication_approval',0)}. Coverage details follow.")))
     if not article.get('fixture'):
         counts=article['coverage']
         shown = lambda key: counts.get(key) if counts.get(key) is not None else label(lang,'не проверено','not checked')
@@ -740,6 +796,10 @@ def _blocks(article):
             f"Рабочих каналов: {counts['registered']}. Одобрено: {counts.get('approved_relevant_channels',0)}. Данные получены или взяты из кеша: {shown('current_channels')}. Новых сетевых обновлений: {shown('updated_channels')}. Подходящих материалов за период: {shown('eligible_materials')}. Без подходящих публикаций: {shown('no_new_publications')}. Недоступно: {counts['failed']}. Cooldown: {shown('cooldown_channels')}. Отложено: {counts['deferred']}. Новых сетевых запросов в этом проходе: {counts['collection_requests_now']}.",
             f"Working channels: {counts['registered']}. Approved: {counts.get('approved_relevant_channels',0)}. Data fetched or reused from cache: {shown('current_channels')}. Newly updated over network: {shown('updated_channels')}. In-window relevant materials: {shown('eligible_materials')}. No relevant publications in window: {shown('no_new_publications')}. Unavailable: {counts['failed']}. Cooldown: {shown('cooldown_channels')}. Deferred: {shown('deferred')}. New network requests this pass: {counts['collection_requests_now']}.")
         analysis=article.get('analysis',{})
+        if analysis.get('attempts_total') is not None:
+            details+=label(lang,
+                f" Единиц анализа: {shown_analysis(analysis,'story_units',lang)}; проверено единиц: {shown_analysis(analysis,'checked_story_units',lang)}; фрагментов источников: {shown_analysis(analysis,'source_parts',lang)}; обработано фрагментов: {shown_analysis(analysis,'processed_parts',lang)}; пропущено фрагментов: {shown_analysis(analysis,'omitted_parts',lang)}. Попыток модели для этой задачи: {analysis['attempts_total']} из {analysis.get('attempt_limit')}; выполнено в этом проходе: {analysis.get('model_calls_this_pass',0)}.",
+                f" Analysis units: {shown_analysis(analysis,'story_units',lang)}; units checked: {shown_analysis(analysis,'checked_story_units',lang)}; source fragments: {shown_analysis(analysis,'source_parts',lang)}; fragments processed: {shown_analysis(analysis,'processed_parts',lang)}; fragments omitted: {shown_analysis(analysis,'omitted_parts',lang)}. Model attempts for this issue: {analysis['attempts_total']} of {analysis.get('attempt_limit')}; this pass: {analysis.get('model_calls_this_pass',0)}.")
         if counts.get('publication_candidates'):
             details += label(lang, f" Кандидатов публикаций не подключено: {counts['publication_candidates']}.", f" Publication candidates not connected: {counts['publication_candidates']}.")
         details+=' '+article['coverage_note']+' '+label(lang,'Редакционный анализ: ','Editorial analysis: ')+str(analysis.get('profile','unknown'))

@@ -85,6 +85,52 @@ class DigestTests(unittest.TestCase):
             self.assertIn('это не число статей',article['markdown'].lower())
             self.assertIn('Материалов в этом выпуске: 1',article['markdown'])
 
+    def test_digest_persists_independent_collection_editorial_and_delivery_status(self):
+        with self.app() as app:
+            app.approve(self.author_source(app));self.seed(app)
+            result=app.digest('ai-engineering','primary',language='ru')
+            article=result['article']
+            self.assertEqual(article['coverage']['collection_status'],'not_run')
+            self.assertEqual(article['editorial_status'],'not_run')
+            self.assertEqual(article['delivery_status'],'not_attempted')
+            self.assertIn('Статус сбора: сбор не запускался',article['markdown'])
+            self.assertIn('Статус редакционного анализа: не запускался',article['markdown'])
+            self.assertIn('Статус доставки: не отправлялась',article['markdown'])
+
+    def test_delivery_status_is_durable_and_history_markdown_tracks_outbox(self):
+        from radar.article_delivery import enqueue,settle
+        with self.app() as app:
+            app.approve(self.author_source(app));self.seed(app)
+            result=app.digest('ai-engineering','primary',language='ru')
+            report=result['report_id']
+            with app.con: enqueue(app.con,'fixture-job',report,'42')
+            settle(app,'fixture-job','42','confirmed')
+            saved=json.loads(app.con.execute('SELECT article FROM digest_articles WHERE report=?',(report,)).fetchone()[0])
+            markdown=app.con.execute('SELECT markdown FROM reports WHERE id=?',(report,)).fetchone()[0]
+            self.assertEqual(saved['delivery_status'],'confirmed')
+            self.assertIn('Статус доставки: подтверждена',markdown)
+
+    def test_ambiguous_delivery_status_is_durable_and_does_not_requeue(self):
+        from radar.article_delivery import enqueue,settle,unsent
+        with self.app() as app:
+            app.approve(self.author_source(app));self.seed(app)
+            report=app.digest('ai-engineering','primary',language='ru')['report_id']
+            with app.con: enqueue(app.con,'fixture-unknown',report,'42')
+            self.assertEqual(settle(app,'fixture-unknown','42','unknown'),'unknown')
+            saved=json.loads(app.con.execute('SELECT article FROM digest_articles WHERE report=?',(report,)).fetchone()[0])
+            self.assertEqual(saved['delivery_status'],'unknown')
+            self.assertEqual(unsent(app,'42'),[])
+            self.assertEqual(app.con.execute('SELECT status FROM digest_delivery_outbox WHERE job=?',('fixture-unknown',)).fetchone(),('unknown',))
+
+    def test_history_lists_independent_saved_issue_states(self):
+        with self.app() as app:
+            app.approve(self.author_source(app));self.seed(app)
+            app.digest('ai-engineering','primary',language='ru')
+            text,_=_handle_bot_action(app,'history',chat_id='42')
+            self.assertIn('сбор не запускался',text)
+            self.assertIn('анализ не запускался',text)
+            self.assertIn('доставка не отправлялась',text)
+
     def test_telegram_status_explains_preset_registry_totals_in_russian(self):
         from radar.delivery import _handle_bot_action
         from radar.preferences import set_language
@@ -96,6 +142,9 @@ class DigestTests(unittest.TestCase):
             self.assertIn('101',text)
             self.assertIn('92',text)
             self.assertIn('29',text)
+            self.assertIn('попыток модели — списанные попытки для этой задачи',text)
+            sources,_=_handle_bot_action(app,'sources:0',chat_id='42')
+            self.assertIn('одобрение не означает проверку',sources)
 
     def test_unapproved_and_cross_radar_material_never_enters_digest(self):
         with self.app() as app:

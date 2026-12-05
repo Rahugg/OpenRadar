@@ -15,7 +15,14 @@ def unsent(app, chat):
                              JOIN digest_articles a ON a.report=o.report
                              WHERE o.chat=? AND o.status='unsent' ORDER BY o.report''', (str(chat),)).fetchall()
     return [{'kind':'digest','status':'completed','delivery_id':job,'report_id':report,'radar':radar,
-             'partial':article_is_partial(json.loads(article))}
+             'partial':article_is_partial(data:=json.loads(article)),
+             'collection_status':data.get('collection_status','not_run'),
+             'editorial_status':data.get('editorial_status','not_run'),
+             'delivery_status':'not_attempted','material_count':data.get('material_count'),
+             'story_units':data.get('analysis',{}).get('story_units'),
+             'source_parts':data.get('analysis',{}).get('source_parts'),
+             'attempts_total':data.get('analysis',{}).get('attempts_total'),
+             'attempt_limit':data.get('analysis',{}).get('attempt_limit')}
             for job, report, radar, article in rows]
 
 
@@ -30,10 +37,41 @@ def handoff_state(app, job, report, chat):
     return row[0] if row else None
 
 
+def _persist_delivery_status(con, report, status):
+    article_row=con.execute('SELECT article FROM digest_articles WHERE report=?',(report,)).fetchone()
+    if not article_row:
+        return
+    article=json.loads(article_row[0])
+    if article.get('delivery_status')==status:
+        return
+    article['delivery_status']=status
+    from radar.articles import render_markdown
+    article['markdown']=render_markdown(article)
+    con.execute('UPDATE digest_articles SET article=? WHERE report=?',
+                (json.dumps(article,ensure_ascii=False),report))
+    con.execute('UPDATE reports SET markdown=? WHERE id=?',(article['markdown'],report))
+
+
 def settle(app, job, chat, status):
+    if status not in ('confirmed','unknown','failed','cancelled','pending'):
+        raise ValueError('invalid digest delivery status')
     with app.con:
-        app.con.execute('UPDATE digest_delivery_outbox SET status=? WHERE job=? AND chat=? AND status=?',
-                        (status,job,str(chat),'unsent'))
+        app.con.execute('BEGIN IMMEDIATE')
+        row=app.con.execute('SELECT report,status FROM digest_delivery_outbox WHERE job=? AND chat=?',
+                            (job,str(chat))).fetchone()
+        if row is None:
+            return None
+        report,old_status=row
+        if old_status=='unsent':
+            app.con.execute('UPDATE digest_delivery_outbox SET status=? WHERE job=? AND chat=? AND status=?',
+                            (status,job,str(chat),'unsent'))
+            outbox_status=status
+        else:
+            outbox_status=old_status
+        delivery_status='unknown' if outbox_status=='pending' else outbox_status
+        if delivery_status in ('confirmed','unknown','failed','cancelled'):
+            _persist_delivery_status(app.con,report,delivery_status)
+        return delivery_status
 
 
 def send_article(app, report_id, token, chat_id, *, transport=None, reply_markup=None, delivery_id=None,

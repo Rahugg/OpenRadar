@@ -562,6 +562,7 @@ def preflight(con, job_id, *, now=time.time, max_attempts=TOTAL_CALLS, model=Non
 
 
 def format_preflight(estimate, language):
+    from radar.counters import count_label
     stories=estimate['story_units']; reuse=estimate['reusable_story_units']
     remaining=estimate['remaining_attempts']; deferred=estimate['deferred_story_units']
     actual=estimate['attempts_total']
@@ -570,16 +571,16 @@ def format_preflight(estimate, language):
     per_pass=estimate.get('pass_call_limit',PASS_CALLS)
     total=estimate.get('total_call_limit',TOTAL_CALLS)
     if language=='ru':
-        return (f'В дайджесте: материалов {materials}; частей для анализа {stories} '
+        return (f'В дайджесте: {count_label("materials",language)} {materials}; {count_label("story_units",language)} {stories} '
                 f'(фрагментов источников {estimate.get("source_parts",0)}). '
-                f'В лимит уже списано попыток модели для этой задачи: {actual} из {total}; осталось {remaining}. '
-                f'Это попытки анализа, а не число статей; они сохраняются между проходами и перезапусками. '
-                f'План — до {calls} вызовов, не более {per_pass} за проход; '
-                f'из кеша можно восстановить {reuse}, отложено частей {deferred}.')
+                f'Списано {count_label("model_attempts",language)} для этой задачи: {actual} из {total}; осталось {remaining}. '
+                f'Это попытки анализа, а не число статей; счётчик сохраняется между проходами и перезапусками. '
+                f'План: до {calls} попыток, не более {per_pass} за проход; '
+                f'из кеша повторно используются {reuse} единиц; отложено единиц анализа {deferred}.')
     return (f'Digest input: {materials} materials; {stories} analysis units '
             f'({estimate.get("source_parts",0)} source fragments). Model attempts charged to this job: {actual} of {total}; {remaining} remain. '
             f'These are analysis attempts, not article counts; they persist across passes and restarts. '
-            f'Plan: up to {calls} calls, at most {per_pass} per pass; {reuse} reusable from cache, {deferred} deferred.')
+            f'Plan: up to {calls} attempts, at most {per_pass} per pass; {reuse} units reused from cache, {deferred} analysis units deferred.')
 
 
 def _finish(con, job_id, number, stamp, *, result=None, code=None, metrics=None, cache_identity=None):
@@ -794,6 +795,11 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
             code = overview[-1]['code'] if overview else terminal or 'overview_capacity'
             omissions[OVERVIEW_UNIT] = {'url':'', 'title':'Обзор выпуска' if russian else 'Issue overview',
                                         'reason':code, 'status':'omitted', 'partial':False, 'ranges':[]}
+    checked_units = sum(bool(latest.get(unit.key) and latest[unit.key][-1]['status'] in CHECKED)
+                        for unit in units)
+    total_source_parts = sum(len(unit.fragments) for unit in units) + len(blank_parts)
+    body_incomplete = checked_units < len(units) or bool(blank_parts) or any(not item.description for item in frozen['items'])
+    editorial_status = 'partial' if body_incomplete or omissions else 'complete'
     diagnostics = [{**{key: attempt[key] for key in ('number', 'unit', 'phase', 'status', 'code')},
                     'duration_seconds': round(max(0, attempt['finished_at'] - attempt['started_at']), 3),
                     'metrics': json.loads(attempt['metrics'] or '{}')} for attempt in attempts]
@@ -801,6 +807,9 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
             'overview_scope': overview_scope, 'overview_included': overview_included,
             'overview_total_checked': len(stories),
             'processed_parts': sum(story['source_fragment_count'] for story in stories), 'omitted_parts': omitted_parts,
+            'story_units': len(units), 'checked_story_units': checked_units,
+            'source_parts': total_source_parts,
+            'editorial_status': editorial_status,
             'materials': len(frozen['items']), 'model_calls_this_pass': calls, 'source_fragment_fallbacks': 0,
             'profile': job['profile'], 'model': job['model'], 'complete': not omissions, 'omissions': list(omissions.values()),
             'attempts_total': _charged(attempts), 'attempt_limit': job['attempt_limit'], 'attempt_diagnostics': diagnostics,

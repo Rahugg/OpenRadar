@@ -14,6 +14,11 @@ from radar.credentials import sanitize_text
 
 TELEGRAM_ORIGIN = 'https://api.telegram.org'
 MAX_CHUNK_CHARS = 3500
+MAX_TELEGRAM_TEXT_CHARS = 4096
+
+
+def _bounded_telegram_text(value):
+    return value[:MAX_TELEGRAM_TEXT_CHARS] if isinstance(value,str) else ''
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -470,7 +475,14 @@ def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None
                  f"Collection ready: {readiness['ready']}; waiting sources: {len(readiness['blocked'])}.\n"
                  f"AI: {ai['mode']}" + (f" · {ai['model']}" if ai['model'] else '') + '\n'
                  'Collection uses free public channels without login or paid APIs. Cloud AI in bot mode requires separate approval.')
-        return status, menu
+        latest=app.con.execute('SELECT article FROM digest_articles WHERE radar=? ORDER BY report DESC LIMIT 1',(selected,)).fetchone()
+        if latest:
+            issue=json.loads(latest[0])
+            status+=t(
+                f"\nПоследний выпуск — сбор: {issue.get('collection_status','неизвестен')}; анализ: {issue.get('editorial_status','неизвестен')}; доставка: {issue.get('delivery_status','неизвестна')}; материалов: {issue.get('material_count',0)}.",
+                f"\nLatest issue — collection: {issue.get('collection_status','unknown')}; editorial: {issue.get('editorial_status','unknown')}; delivery: {issue.get('delivery_status','unknown')}; materials: {issue.get('material_count',0)}.")
+        from radar.counters import glossary
+        return status+'\n\n'+glossary(language), menu
     if action == 'preset-review':
         review = app.preset_review(selected)
         counts = ', '.join(f'{kind}: {count}' for kind, count in review['registry_counts'].items())
@@ -549,10 +561,25 @@ def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None
     if action == 'history' or action.startswith('show:'):
         rows = app.history(radar=selected)[:8]
         if action == 'history':
+            status_lines=[]
             for row in rows:
                 article=app.con.execute('SELECT article FROM digest_articles WHERE report=?',(row['id'],)).fetchone()
-                row['demo']=bool(article and json.loads(article[0]).get('fixture'))
-            return (t('История отчётов (демо помечены отдельно):','Recent reports (demos are labeled):') if rows else t('Сохранённых отчётов пока нет.','No saved reports yet.')), _keyboard(
+                data=json.loads(article[0]) if article else None
+                row['demo']=bool(data and data.get('fixture'))
+                if data:
+                    delivery=data.get('delivery_status','not_attempted')
+                    c=data.get('collection_status','not_run');e=data.get('editorial_status','not_run')
+                    c_labels={'complete':t('проверен','complete'),'partial':t('частичный','partial'),'not_run':t('не запускался','not run')}
+                    e_labels={'complete':t('проверен','complete'),'partial':t('неполный','partial'),'failed':t('ошибка','failed'),'not_run':t('не запускался','not run')}
+                    d_labels={'confirmed':t('подтверждена','confirmed'),'unknown':t('не подтверждена','unknown'),
+                              'failed':t('ошибка','failed'),'cancelled':t('отменена','cancelled'),
+                              'not_attempted':t('не отправлялась','not attempted')}
+                    status_line=t(f"#{row['id']}: сбор {c_labels.get(c,'неизвестен')}; анализ {e_labels.get(e,'неизвестен')}; доставка {d_labels.get(delivery,'неизвестна')}.",
+                                  f"#{row['id']}: collection {c_labels.get(c,'unknown')}; editorial {e_labels.get(e,'unknown')}; delivery {d_labels.get(delivery,'unknown')}.")
+                    status_lines.append(status_line)
+            title=t('История отчётов (демо помечены отдельно):','Recent reports (demos are labeled):') if rows else t('Сохранённых отчётов пока нет.','No saved reports yet.')
+            if status_lines:title+='\n'+'\n'.join(status_lines)
+            return title, _keyboard(
                 *[[_button(('DEMO · ' if r['demo'] else '')+f"#{r['id']} · {r['radar']} · {r['created_at'][:10]}", f"show:{r['id']}")] for r in rows], [_button(t('Назад','Back'), 'menu')])
         rid = report_id if report_id is not None else int(action.split(':', 1)[1])
         article=app.con.execute('SELECT article FROM digest_articles WHERE report=? AND radar=?',(rid,selected)).fetchone()
@@ -565,7 +592,8 @@ def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None
         from radar.channels import publication_channel
         items = sorted((i,p) for i,p in app.plans.items() if publication_channel(selected,p)); approved = app.approved()
         page = min(max(0, int(action.split(':', 1)[1])), max(0, (len(items)-1)//6))
-        lines = [f"Radar: {app.config(selected)['name']}\nReviewed sources · page {page+1}\nON = approved, not necessarily fetched."]; buttons = []
+        from radar.counters import glossary
+        lines = [f"Radar: {app.config(selected)['name']}\nReviewed sources · page {page+1}\nON = approved, not necessarily checked.\n\n{glossary(language)}"]; buttons = []
         for ident, plan in items[page*6:page*6+6]:
             on = ident in approved
             lines.append(f"{'ON' if on else 'OFF'} · {ident} · {plan['access']}")
@@ -720,7 +748,7 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                                 'data':str(cb.get('data',''))[:64],'from':{'id':sender.get('id')},
                                 'message':{'chat':{'id':chat.get('id'),'type':chat.get('type','private')}}}}
                         else:
-                            saved={'update_id':uid,'message':{'text':str(msg.get('text','')),
+                            saved={'update_id':uid,'message':{'text':_bounded_telegram_text(msg.get('text','')),
                                 'from':{'id':sender.get('id')},
                                 'chat':{'id':chat.get('id'),'type':chat.get('type','private')}}}
                         if app.con.execute('SELECT 1 FROM telegram_updates WHERE bot=? AND id=?',(bot_id,uid)).fetchone():

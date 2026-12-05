@@ -1,6 +1,43 @@
 """One edited progress message, Telegram calls owned by the polling thread."""
 
 
+def _digest_completion_text(outcome, language):
+    from radar.counters import count_label
+    ru=language=='ru'
+    collection={'complete':'проверен' if ru else 'complete',
+                'partial':'частичный' if ru else 'partial',
+                'not_run':'не запускался' if ru else 'not run'}
+    editorial={'complete':'проверен' if ru else 'complete',
+               'partial':'неполный' if ru else 'partial',
+               'failed':'ошибка' if ru else 'failed',
+               'not_run':'не запускался' if ru else 'not run'}
+    delivery={'confirmed':'подтверждена' if ru else 'confirmed',
+              'unknown':'не подтверждена; повтора не будет' if ru else 'unknown; no resend',
+              'failed':'не доставлена' if ru else 'failed',
+              'cancelled':'отменена' if ru else 'cancelled',
+              'not_attempted':'не отправлялась' if ru else 'not attempted'}
+    c=collection.get(outcome.get('collection_status'),'неизвестен' if ru else 'unknown')
+    e=editorial.get(outcome.get('editorial_status'),'неизвестен' if ru else 'unknown')
+    d=delivery.get(outcome.get('delivery_status'),'неизвестна' if ru else 'unknown')
+    text=(f'Выпуск сохранён. Сбор: {c}; редакционный анализ: {e}; доставка: {d}.' if ru else
+          f'Issue saved. Collection: {c}; editorial analysis: {e}; delivery: {d}.')
+    names=('materials','story_units','source_fragments','model_attempts')
+    fields=('material_count','story_units','source_parts','attempts_total')
+    values=[]
+    for name,field in zip(names,fields,strict=True):
+        value=outcome.get(field)
+        if value is None:continue
+        label=count_label(name,language)
+        if name=='model_attempts' and outcome.get('attempt_limit') is not None:
+            rendered=f'{label} {value}/{outcome["attempt_limit"]}'
+        else:
+            rendered=f'{label} {value}'
+        values.append(rendered)
+    if values:
+        text+='\n'+('; '.join(values) if ru else '; '.join(values))
+    return text
+
+
 def _deadline(event,app):
     if event.get('next_at') is None:return None
     from datetime import datetime,timezone
@@ -107,8 +144,13 @@ class ProgressPanel:
         if self.collection.busy:
             counts = f" {event.get('current',0)}/{event.get('total',0)}" if stage=='collecting' else ''
             return subject+': '+stage+counts
-        if subject=='digest' and stage=='completed' and any(o.get('partial') for o in outcomes):
-            return 'digest: partial issue saved; Telegram is listening'
+        if subject=='digest' and stage=='completed' and outcomes:
+            outcome=next((item for item in outcomes if item.get('kind')=='digest'),None)
+            if outcome:
+                return ('digest: saved; collection='+str(outcome.get('collection_status','not_run'))+
+                        '; editorial='+str(outcome.get('editorial_status','not_run'))+
+                        '; delivery='+str(outcome.get('delivery_status','not_attempted'))+
+                        '; Telegram is listening')
         if subject == 'digest' and (stage == 'blocked' or any(o.get('status') == 'blocked' for o in outcomes)):
             deadline=_deadline(event,getattr(self.collection,'app',None))
             sources=', '.join(str(row['source'])+': '+str(row.get('reason','waiting')) for row in event.get('sources',[]))
@@ -202,27 +244,34 @@ class ProgressPanel:
             text = text+'\n\n'+estimate if text else estimate
         if stage == 'completed':
             outcomes = event.get('outcomes', [])
-            count = sum(o['status'] == 'completed' for o in outcomes)
-            if count:
-                text = f'✅ [■■■■] Ready: {count} report(s) saved. Open Get latest news.'
-            elif any(o['status'] == 'failed' for o in outcomes):
-                text = '⚠️ Collection could not complete. Saved reports remain available.'
-            elif any(o['status'] == 'blocked' for o in outcomes):
-                text = '⏳ Collection has not started; sources are waiting.'
-            elif any(o['status']=='unavailable' for o in outcomes):
-                text = '⚠️ No usable source data collected. No news summary was generated.'
-            elif any(o['status']=='quiet' for o in outcomes):
-                text = 'ℹ️ Scan finished. No new relevant items; the last report containing news remains available.'
-            elif any(o['status'] == 'no_sources' for o in outcomes):
-                text = 'ℹ️ No approved sources. Open Sources to review them; collection runs on launch and at midnight.'
+            if event.get('kind')=='digest':
+                outcome=next((item for item in outcomes if item.get('kind')=='digest'),None)
+                text=_digest_completion_text(outcome,language) if outcome else t(
+                    'Задача завершена. Сохранённые выпуски доступны в истории.',
+                    'Task finished. Saved issues are available in History.')
+                count=0
             else:
-                text = 'ℹ️ No new collection completed. Saved reports remain available.'
-            if not done:
+                count = sum(o['status'] == 'completed' for o in outcomes)
+                if count:
+                    text = f'✅ [■■■■] Ready: {count} report(s) saved. Open Get latest news.'
+                elif any(o['status'] == 'failed' for o in outcomes):
+                    text = '⚠️ Collection could not complete. Saved reports remain available.'
+                elif any(o['status'] == 'blocked' for o in outcomes):
+                    text = '⏳ Collection has not started; sources are waiting.'
+                elif any(o['status']=='unavailable' for o in outcomes):
+                    text = '⚠️ No usable source data collected. No news summary was generated.'
+                elif any(o['status']=='quiet' for o in outcomes):
+                    text = 'ℹ️ Scan finished. No new relevant items; the last report containing news remains available.'
+                elif any(o['status'] == 'no_sources' for o in outcomes):
+                    text = 'ℹ️ No approved sources. Open Sources to review them; collection runs on launch and at midnight.'
+                else:
+                    text = 'ℹ️ No new collection completed. Saved reports remain available.'
+            if not done and event.get('kind')!='digest':
                 text = '⏳ [■■■■] Collection finished. Clearing queued button presses…'
-            elif not count:
+            elif event.get('kind')!='digest' and not count:
                 details=[o for o in outcomes if o.get('recovery')]
                 if details: text+='\n\n'+details[0]['recovery']
-            if language=='ru' and done:
+            if language=='ru' and done and event.get('kind')!='digest':
                 if count:text='✅ Материалы сохранены. Выберите период в меню.'
                 elif any(o['status']=='blocked' for o in outcomes):text='⏳ Источники ожидают разрешённого времени проверки. Подробности — в настройках.'
                 elif any(o['status']=='no_sources' for o in outcomes):text='ℹ️ Источники ещё не одобрены. Настройки → Авторы и покрытие → Просмотреть каналы.'
@@ -237,10 +286,9 @@ class ProgressPanel:
             for outcome in event.get('outcomes',[]):
                 delivery_key=(outcome.get('report_id'),outcome.get('delivery_id'))
                 if outcome.get('kind')!='digest':continue
-                delivered_text = t('Неполный выпуск доставлен.','Partial issue delivered.') if outcome.get('partial') else t('✅ Дайджест готов.','✅ Digest ready.')
-                saved_text = t('Неполный выпуск сохранён. Доставка не подтверждена. Автоматического повтора не будет.','Partial issue saved. Delivery is unconfirmed. No automatic resend.') if outcome.get('partial') else t('Статья сохранена. Доставка не подтверждена; автоматического повтора не будет.','Article saved. Delivery is unconfirmed; no automatic resend.')
                 if delivery_key in self.delivered:
-                    text=delivered_text if self.delivery_states.get(delivery_key)=='confirmed' else saved_text
+                    outcome['delivery_status']=self.delivery_states.get(delivery_key,'unknown')
+                    text=_digest_completion_text(outcome,language)
                     continue
                 if handoff_state(app,outcome.get('delivery_id'),outcome.get('report_id'),self.chat_id)!='unsent':
                     continue
@@ -252,15 +300,18 @@ class ProgressPanel:
                     if status=='denied':
                         continue
                     self.delivered.add(delivery_key)
-                    self.delivery_states[delivery_key]=status
-                    settle(app,outcome.get('delivery_id'),self.chat_id,status)
-                    text=delivered_text if status=='confirmed' else saved_text
+                    final_delivery=settle(app,outcome.get('delivery_id'),self.chat_id,status) or 'unknown'
+                    outcome['delivery_status']=final_delivery
+                    self.delivery_states[delivery_key]=final_delivery
+                    text=_digest_completion_text(outcome,language)
                 except TelegramError as exc:
                     self.retry_until=self.clock()+max(5,exc.retry_after)
                     if exc.status!=429:
                         self.delivered.add(delivery_key)
-                        self.delivery_states[delivery_key]='unknown'
-                        settle(app,outcome.get('delivery_id'),self.chat_id,'unknown')
+                        terminal_status='failed' if exc.status in (400,401,403,404) else 'unknown'
+                        self.delivery_states[delivery_key]=terminal_status
+                        outcome['delivery_status']=settle(app,outcome.get('delivery_id'),self.chat_id,terminal_status) or terminal_status
+                        text=_digest_completion_text(outcome,language)
                     return
         if text == self.last_text or self.clock() < self.retry_until or (not done and self.clock() < self.next_edit): return
         recovery_menu = next((o.get('reply_markup') for o in event.get('outcomes',[]) if o.get('reply_markup')),None)

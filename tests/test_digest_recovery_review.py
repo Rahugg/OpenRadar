@@ -273,6 +273,8 @@ class RecoveryTests(unittest.TestCase):
         self.assertFalse(panel.pending_delivery)
         self.assertEqual(self.app.con.execute('SELECT status FROM digest_delivery_outbox WHERE report=?',
                                               (report,)).fetchone(),('pending',))
+        article=json.loads(self.app.con.execute('SELECT article FROM digest_articles WHERE report=?',(report,)).fetchone()[0])
+        self.assertEqual(article['delivery_status'],'unknown')
 
     def test_recovered_generating_job_does_not_publish_to_a_new_chat(self):
         from radar import collection_jobs

@@ -113,4 +113,15 @@ class ProgressTests(unittest.TestCase):
         panel=ProgressPanel(events,'123456:SYNTHETIC_progress','42',transport=tg,clock=lambda:100)
         events.events=[{'stage':'completed','kind':'digest','outcomes':[{'kind':'digest','status':'completed'}]}]
         panel.refresh()
-        self.assertEqual(panel.status_line(),'digest: completed; Telegram is listening')
+        self.assertEqual(panel.status_line(),'digest: saved; collection=not_run; editorial=not_run; delivery=not_attempted; Telegram is listening')
+
+    def test_digest_completion_reports_independent_states_and_counter_units(self):
+        from radar.telegram_progress import _digest_completion_text
+        text=_digest_completion_text({'collection_status':'partial','editorial_status':'complete',
+            'delivery_status':'unknown','material_count':2,'story_units':7,'source_parts':11,
+            'attempts_total':4,'attempt_limit':60},'ru')
+        self.assertIn('Сбор: частичный; редакционный анализ: проверен; доставка: не подтверждена',text)
+        self.assertIn('материалов 2',text)
+        self.assertIn('единиц анализа 7',text)
+        self.assertIn('фрагментов источников 11',text)
+        self.assertIn('попыток модели 4/60',text)

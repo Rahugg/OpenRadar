@@ -15,6 +15,12 @@ from radar.delivery import _handle_bot_action, _source_ref, run_telegram_bot
 
 
 class BackgroundTelegramTests(unittest.TestCase):
+    def test_telegram_inbox_text_is_type_checked_and_bounded(self):
+        from radar.delivery import _bounded_telegram_text
+        self.assertEqual(len(_bounded_telegram_text('x'*100_000)),4096)
+        self.assertEqual(_bounded_telegram_text({'oversized':'mapping'}),'')
+        self.assertEqual(_bounded_telegram_text(None),'')
+
     @staticmethod
     def author_source(app):
         return next(ident for ident, plan in app.plans.items()
@@ -56,6 +62,24 @@ class BackgroundTelegramTests(unittest.TestCase):
             self.assertEqual(result['processed'],1)
             self.assertEqual(len(sent),1)
             self.assertIn('уже',acks[-1].get('text','').lower())
+
+    def test_digest_request_id_is_bound_to_period_radar_and_chat(self):
+        from radar import collection_jobs
+        from radar.background import BackgroundCollection
+        with Application(self.data,transport=lambda *a:self.fail('request identity check must not fetch')) as app:
+            collection_jobs.initialize(app.con)
+            worker=BackgroundCollection(app,delivery_chat='42');self.addCleanup(worker.close)
+            collection_jobs.create(app,'telegram:bot:10','ai-engineering','primary','ru',chat='42')
+            self.assertTrue(worker.request_digest('ai-engineering','primary',language='ru',request_id='telegram:bot:10'))
+            with self.assertRaisesRegex(ValueError,'already bound'):
+                worker.request_digest('ai-engineering','weekly',language='ru',request_id='telegram:bot:10')
+            with self.assertRaisesRegex(ValueError,'already bound'):
+                other=BackgroundCollection(app,delivery_chat='99');self.addCleanup(other.close)
+                other.request_digest('ai-engineering','primary',language='ru',request_id='telegram:bot:10')
+            with app.con:
+                app.con.execute("UPDATE collection_jobs SET state='completed' WHERE id=?",('telegram:bot:10',))
+            self.assertFalse(worker.request_digest('ai-engineering','primary',language='ru',request_id='telegram:bot:10'))
+            self.assertEqual(app.con.execute('SELECT count(*) FROM collection_jobs').fetchone()[0],1)
 
     def test_get_latest_reads_saved_live_report_and_skips_newer_demo(self):
         with Application(self.data,transport=lambda *a:self.activity_response(app)) as app:

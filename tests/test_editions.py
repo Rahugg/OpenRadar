@@ -97,6 +97,10 @@ class EditionTests(unittest.TestCase):
                          [{'url': bad.url, 'title': bad.title, 'reason': 'model_invalid_json'}])
         self.assertFalse(report['complete'])
         self.assertEqual(report['attempts_total'], 4)
+        self.assertEqual(report['editorial_status'],'partial')
+        self.assertEqual(report['story_units'],2)
+        self.assertEqual(report['checked_story_units'],1)
+        self.assertEqual(report['source_parts'],2)
 
     def test_rejects_wrong_language_unsupported_number_unknown_id_and_polarity(self):
         cases = (
@@ -263,6 +267,7 @@ with sqlite3.connect(sys.argv[1]) as con:
         self.assertEqual(report['overview_source_urls'], [])
         self.assertEqual(report['omissions'][0]['reason'], 'model_output_invalid')
         self.assertFalse(report['complete'])
+        self.assertEqual(report['editorial_status'],'partial')
 
     def test_large_edition_overview_reports_only_selected_checked_highlights(self):
         self.freeze(*(material(chr(65 + n)) for n in range(9)))
@@ -319,10 +324,25 @@ with sqlite3.connect(sys.argv[1]) as con:
         self.freeze(material('a'), material('b'))
         estimate=editions.preflight(self.con,'job',now=lambda:self.clock)
         message=editions.format_preflight(estimate,'ru')
+        self.assertIn('В дайджесте: материалов 2',message)
         self.assertIn('материалов 2',message)
-        self.assertIn('частей для анализа 2',message)
+        self.assertIn('единиц анализа 2',message)
+        self.assertIn('фрагментов источников 2',message)
         self.assertIn('0 из 60',message)
         self.assertIn('не более 4 за проход',message)
+
+    def test_preflight_uses_canonical_attempt_and_unit_names(self):
+        estimate={'story_units':7,'source_parts':12,'reusable_story_units':1,
+                  'remaining_attempts':56,'deferred_story_units':2,'attempts_total':4,
+                  'corpus_articles':2,'planned_model_calls':56,'pass_call_limit':4,
+                  'total_call_limit':60}
+        message=editions.format_preflight(estimate,'ru')
+        self.assertIn('материалов 2',message)
+        self.assertIn('единиц анализа 7',message)
+        self.assertIn('фрагментов источников 12',message)
+        self.assertIn('попыток модели для этой задачи: 4 из 60',message)
+        self.assertNotIn('статей: 4',message)
+        self.assertNotIn('частей для анализа',message)
 
     def test_preflight_explains_charged_calls_are_prior_attempts_for_this_digest(self):
         estimate={'story_units':7,'source_parts':7,'reusable_story_units':0,
