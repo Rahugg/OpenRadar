@@ -14,8 +14,8 @@ mean implementation is complete or verified.
 | 6. Authorities, independent sources and permitted discussions | `changes/people-and-source-coverage`; `changes/qualified-free-coverage`; `changes/evidence-ranking-and-categories` | Covered |
 | 7. Event discovery beyond known people and cross-source stories | `changes/bounded-event-discovery`; `changes/story-centered-editions` | Covered |
 | 8. Noise exclusions and meaningful-release exception | `specs/current-editorial`; `changes/evidence-ranking-and-categories` | Covered |
-| 9. Python-only runtime collection and reusable adapters | `changes/full-active-preset-collection`; `changes/runtime-independence-and-skills` | Covered |
-| 10. Whole active-set coverage and truthful coverage states | `changes/full-active-preset-collection`; `changes/explicit-incomplete-editions`; `changes/clarify-telegram-counts` | Covered |
+| 9. Python-only runtime collection and reusable adapters | `changes/archive/2026-12-06-full-active-preset-collection`; `changes/runtime-independence-and-skills` | Covered |
+| 10. Whole active-set coverage and truthful coverage states | `changes/archive/2026-12-06-full-active-preset-collection`; `changes/explicit-incomplete-editions`; `changes/clarify-telegram-counts` | Covered |
 | 11. Bounded staged Ollama analysis of relevant corpus | `changes/bounded-local-editorial-pipeline` | Covered |
 | 12. Editorial model profile, evaluation weights, optional tuning/providers | `changes/bounded-local-editorial-pipeline`; `changes/editorial-acceptance-gates` | Covered |
 | 13. Russian quality and preservation of technical nuance | `changes/bounded-local-editorial-pipeline` | Covered |
@@ -41,7 +41,7 @@ after its evidence is recorded in the corresponding archived OpenSpec change.
 | 2 | Research legitimate free author channels and explicit gaps | `people-and-source-coverage` | Not audited |
 | 3 | Integrate evidence-backed authorities and experts without auto-activation | `people-and-source-coverage` | Not audited |
 | 4 | Make every preset component participate in runtime | `reusable-radar-presets` | Not audited |
-| 5 | Python independently collects publications | `full-active-preset-collection` | Not audited |
+| 5 | Python independently collects publications | `full-active-preset-collection` | Implemented and verified; see `changes/archive/2026-12-06-full-active-preset-collection/tasks.md` |
 | 6 | Runtime has no coding-agent dependency | `runtime-independence-and-skills` | Not audited |
 | 7 | Exclude routine release/activity noise | `current-editorial`; `evidence-ranking-and-categories` | Not audited |
 | 8 | Discover meaningful events outside the preset people list | `bounded-event-discovery` | Not audited |

@@ -310,6 +310,9 @@ def _coverage_counts(app, radar, collection, *, eligible_materials=None):
             'approved_relevant_channels','current_channels','updated_channels',
             'no_new_publications','eligible_materials','unavailable_channels','cooldown_channels',
             'deferred_channels','editorially_excluded_channels','channel_outcome_counts',
+            'coverage_snapshot','due_plan_count','not_due_plan_count','blocked_plan_count',
+            'excluded_plan_count','awaiting_approval_plan_count','no_free_channel_count',
+            'collection_status',
         )})
         counts['deferred'] = collection['deferred_channels']
         counts['failed'] = collection['unavailable_channels']
@@ -320,7 +323,8 @@ def _coverage_counts(app, radar, collection, *, eligible_materials=None):
     approved_ids=set(app.approved())
     counts['awaiting_publication_approval']=sum(ident not in approved_ids for ident in eligible_publications)
     active_endpoints={p['endpoint'] for ident,p in eligible_publications.items() if ident in approved_ids}
-    counts['approved_relevant_channels']=max(counts.get('approved_relevant_channels',0),len(active_endpoints))
+    if not (collection and collection.get('coverage_snapshot')):
+        counts['approved_relevant_channels']=max(counts.get('approved_relevant_channels',0),len(active_endpoints))
     return counts
 
 
@@ -576,6 +580,7 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
         collection.get('linked_publications',{}).get('pending') or collection.get('linked_publications',{}).get('truncated') or
         any(row['state'] not in ('fetched','cached','unchanged') for row in collection.get('linked_publications',{}).get('outcomes',[])) or any(row.get('invalid_entries') for row in collection.get('outcomes',[]))
         or collection['current_channels'] < counts['approved_relevant_channels']
+        or collection.get('collection_status') in ('partial','not_run')
     )
     preset_records=counts.get('preset_records',{})
     preset_summary=label(language,
@@ -848,9 +853,11 @@ def _blocks(article):
     if not article.get('fixture'):
         counts=article['coverage']
         shown = lambda key: counts.get(key) if counts.get(key) is not None else label(lang,'не проверено','not checked')
+        due_count=counts.get('due_plan_count',counts.get('channel_outcome_counts',{}).get('requested',counts.get('approved_relevant_channels',0)))
+        not_due=counts.get('not_due_plan_count')
         details=label(lang,
-            f"Планы каналов в этом задании: {counts.get('channel_outcome_counts',{}).get('requested',counts.get('approved_relevant_channels',0))}. Получено по сети с подходящими материалами: {shown('updated_channels')}; проверено с кешем с подходящими материалами: {shown('cached')}; без подходящих публикаций: {shown('no_new_publications')}; ошибки: {counts['failed']}; отложено: {counts['deferred']}; не проверено: {counts.get('channel_outcome_counts',{}).get('not_checked',0)}. Попыток сетевого запроса, зарезервированных для задания (включая возобновления): {counts['collection_request_attempts_for_job']}.",
-            f"Channel plans in this job: {counts.get('channel_outcome_counts',{}).get('requested',counts.get('approved_relevant_channels',0))}. Fetched with relevant in-window material: {shown('updated_channels')}; cache reused with relevant in-window material: {shown('cached')}; no relevant publication: {shown('no_new_publications')}; failed: {counts['failed']}; deferred: {counts['deferred']}; not checked: {counts.get('channel_outcome_counts',{}).get('not_checked',0)}. Reserved network request attempts for this job across resumes: {counts['collection_request_attempts_for_job']}.")
+            f"Планы каналов в этом задании: {due_count} к проверке"+(f", {not_due} не подошли по интервалу обновления" if not_due is not None else '')+f". Получено по сети с подходящими материалами: {shown('updated_channels')}; проверено с кешем с подходящими материалами: {shown('cached')}; без подходящих публикаций: {shown('no_new_publications')}; ошибки: {counts['failed']}; отложено: {counts['deferred']}; не проверено: {counts.get('channel_outcome_counts',{}).get('not_checked',0)}. Попыток сетевого запроса, зарезервированных для задания (включая возобновления): {counts['collection_request_attempts_for_job']}.",
+            f"Channel plans in this job: {due_count}"+(f"; {not_due} not due under their refresh interval" if not_due is not None else '')+f". Fetched with relevant in-window material: {shown('updated_channels')}; cache reused with relevant in-window material: {shown('cached')}; no relevant publication: {shown('no_new_publications')}; failed: {counts['failed']}; deferred: {counts['deferred']}; not checked: {counts.get('channel_outcome_counts',{}).get('not_checked',0)}. Reserved network request attempts for this job across resumes: {counts['collection_request_attempts_for_job']}.")
         analysis=article.get('analysis',{})
         if counts.get('publication_candidates'):
             details += label(lang, f" Кандидатов публикаций не подключено: {counts['publication_candidates']}.", f" Publication candidates not connected: {counts['publication_candidates']}.")
