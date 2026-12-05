@@ -12,7 +12,7 @@ the current specs.
 | Priority | Change | Goal | Status |
 | --- | --- | --- | --- |
 | P0 | [CI test gates](changes/ci-test-gates/proposal.md) | Run locked unit/regression tests and offline end-to-end checks before merge. | Verified locally, GitHub check pending |
-| P0 | [Clarify Telegram counts](changes/clarify-telegram-counts/proposal.md) | Explain article totals, source totals, and model attempts without ambiguous numbers. | Proposed |
+| P0 | [Clarify Telegram counts](changes/archive/2026-12-06-clarify-telegram-counts/proposal.md) | Explain article totals, source totals, and model attempts without ambiguous numbers. | Implemented and verified; see archived evidence |
 | P0 | [Make incomplete editions explicit](changes/explicit-incomplete-editions/proposal.md) | Never label a partial collection or analysis as complete; preserve useful partial output and reasons. | Proposed |
 | P0 | [Cover the entire active preset](changes/archive/2026-12-06-full-active-preset-collection/proposal.md) | Consider all due approved channels under existing budgets and explain gaps. | Implemented and verified; see archived evidence |
 | P0 | [Improve Telegram newspaper UX](changes/telegram-newspaper-experience/proposal.md) | One-tap daily/weekly flow, useful progress, history and quieter advanced settings. | Proposed; audit first |
