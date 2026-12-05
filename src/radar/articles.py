@@ -32,9 +32,98 @@ def initialize(con):
         con.execute('CREATE TABLE IF NOT EXISTS digest_article_jobs (job TEXT PRIMARY KEY, report INTEGER NOT NULL REFERENCES digest_articles(report))')
         con.execute('CREATE TABLE IF NOT EXISTS digest_delivery_outbox (job TEXT PRIMARY KEY, report INTEGER NOT NULL REFERENCES digest_articles(report), chat TEXT, status TEXT NOT NULL)')
         con.execute('CREATE TABLE IF NOT EXISTS article_delivery (report INTEGER, chat TEXT, part INTEGER, status TEXT NOT NULL, method TEXT NOT NULL, message_id INTEGER, PRIMARY KEY(report,chat,part))')
+        # Old reports used one `preliminary` flag for collection and editorial gaps.
+        # Backfill conservatively; preserve the old fields for API compatibility.
+        rows = con.execute('SELECT report,article FROM digest_articles').fetchall()
+        for report, raw in rows:
+            article = json.loads(raw)
+            if all(key in article for key in ('collection_status','editorial_status','delivery_status')):
+                continue
+            coverage = article.get('coverage') or {}
+            analysis = article.get('analysis') or {}
+            if coverage.get('freshness_checked') is False or coverage.get('current_channels') is None:
+                collection_status = 'not_run'
+            else:
+                current = coverage.get('current_channels')
+                requested = coverage.get('approved_relevant_channels')
+                collection_gaps = bool(coverage.get('failed') or coverage.get('deferred') or
+                                       coverage.get('unavailable_channels') or coverage.get('deferred_channels'))
+                collection_evidence_complete = (type(current) is int and type(requested) is int and
+                                                current >= requested and not collection_gaps and
+                                                not article.get('input_truncated'))
+                # `preliminary` mixed collection and editorial gaps. Only call
+                # collection complete when saved counts prove it independently.
+                if collection_evidence_complete:
+                    collection_status = 'complete'
+                elif coverage.get('preliminary') or current is None or requested is None:
+                    collection_status = 'partial'
+                else:
+                    collection_status = 'partial'
+            if analysis.get('complete_corpus_processed') is True and not analysis.get('omissions'):
+                editorial_status = 'complete'
+            elif coverage.get('editorial_incomplete') or analysis.get('omissions'):
+                editorial_status = 'partial'
+            elif article.get('mode') == 'extractive' or not analysis.get('analysis_job_id'):
+                editorial_status = 'not_run'
+            else:
+                editorial_status = 'partial'
+            outbox = con.execute('SELECT status FROM digest_delivery_outbox WHERE report=? ORDER BY rowid DESC LIMIT 1',
+                                 (report,)).fetchone()
+            delivery_status = _delivery_status(outbox[0] if outbox else 'unsent')
+            article.update(collection_status=collection_status, editorial_status=editorial_status,
+                           delivery_status=delivery_status)
+            con.execute('UPDATE digest_articles SET article=? WHERE report=?',
+                        (json.dumps(article,ensure_ascii=False),report))
+
+
+def _collection_status(collection):
+    if collection is None:
+        return 'not_run'
+    rows = collection.get('outcomes') or []
+    if (collection.get('linked_publications',{}).get('pending') or
+            collection.get('linked_publications',{}).get('truncated') or
+            any(row.get('feed_truncated') or row.get('invalid_entries') for row in rows)):
+        return 'partial'
+    outcomes = collection.get('channel_outcome_counts') or {}
+    requested = outcomes.get('requested')
+    if type(requested) is int:
+        checked = sum(outcomes.get(key,0) for key in (
+            'fetched_with_relevant_material','cache_reused_with_relevant_material',
+            'no_relevant_publication'))
+        return 'complete' if checked == requested else 'partial'
+    good_states = {'fetched','cached','unchanged'}
+    if rows:
+        good = all(row.get('state') in good_states and not row.get('invalid_entries') for row in rows)
+        requested = collection.get('approved_relevant_channels')
+        all_returned = requested is None or len(rows) == requested
+        return 'complete' if good and all_returned and not collection.get('deferred_channels') and not collection.get('unavailable_channels') else 'partial'
+    approved = collection.get('approved_relevant_channels',0)
+    return 'complete' if approved == 0 and not collection.get('deferred_channels') and not collection.get('unavailable_channels') else 'partial'
+
+
+def _editorial_status(hierarchy):
+    if hierarchy is None:
+        return 'not_run'
+    omissions = hierarchy.get('omissions') or []
+    if hierarchy.get('complete') and not omissions:
+        return 'complete'
+    if hierarchy.get('sections') or omissions:
+        return 'partial'
+    return 'failed'
+
+
+def _delivery_status(status):
+    return {'confirmed':'confirmed','unknown':'unknown','pending':'unknown',
+            'failed':'failed','rejected':'failed','cancelled':'not_attempted',
+            'unsent':'not_attempted'}.get(status,'not_attempted')
 
 
 def article_is_partial(article):
+    if 'collection_status' in article or 'editorial_status' in article:
+        coverage=article.get('coverage') or {}
+        return (article.get('collection_status') in ('partial','not_run') or
+                article.get('editorial_status') in ('partial','failed') or
+                bool(coverage.get('preliminary') or coverage.get('editorial_incomplete')))
     coverage=article.get('coverage') or {}
     return bool(coverage.get('preliminary') or coverage.get('editorial_incomplete'))
 
@@ -521,8 +610,19 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
         for source in section['sources']:
             if source.get('kind') in source_labels:
                 source['label']=source_labels[source['kind']][0 if language=='ru' else 1]+' · '+source['label']
+    collection_status = _collection_status(collection)
+    editorial_status = _editorial_status(hierarchy)
+    if editorial_status in ('partial','failed'):
+        issue_title=label(language,'Неполный выпуск','Incomplete issue')
+    elif collection_status == 'partial' or coverage_incomplete:
+        issue_title=label(language,'Предварительный выпуск','Preliminary issue')
+    else:
+        issue_title=label(language,'еженедельный выпуск' if hours==168 else 'ежедневный выпуск',
+                          'weekly issue' if hours==168 else 'daily issue')
     article = {'radar':radar,'language':language,'period':period,'hours':hours,
-               'title':config['name']+' — '+label(language,'Неполный выпуск' if editorial_incomplete else 'предварительный выпуск' if coverage_incomplete else 'еженедельный выпуск' if hours==168 else 'ежедневный выпуск','Incomplete issue' if editorial_incomplete else 'preliminary issue' if coverage_incomplete else 'weekly issue' if hours==168 else 'daily issue'),
+               'collection_status':collection_status,'editorial_status':editorial_status,
+               'delivery_status':'not_attempted',
+               'title':config['name']+' — '+issue_title,
                'generated_at':datetime.fromtimestamp(stamp,timezone.utc).isoformat(),
                'mode':'extractive' if not modes or all(m=='extractive' for m in modes) else 'mixed' if 'extractive' in modes else modes[0],
                'material_count':len(selected),'sections':sections,
@@ -733,9 +833,18 @@ def _blocks(article):
     if article.get('fixture'):
         blocks.append(('paragraph',article['coverage_note']))
     else:
-        blocks.append(('paragraph',label(lang,
-            ('Предварительный выпуск. ' if article['coverage'].get('preliminary') else '')+f"Материалов в этом выпуске: {article['material_count']}. Каналов без подтверждения: {article['coverage'].get('awaiting_publication_approval',0)}. Причины неполного охвата — ниже.",
-            ('Preliminary issue. ' if article['coverage'].get('preliminary') else '')+f"Materials in this issue: {article['material_count']}. Channels awaiting approval: {article['coverage'].get('awaiting_publication_approval',0)}. Coverage gaps follow.")))
+        if article.get('editorial_status') == 'complete' and article.get('collection_status') == 'partial':
+            status_label = label(lang,'Редакционный анализ завершён для доступных материалов; охват источников частичный. ',
+                                 'Editorial analysis is complete for available material; source coverage is partial. ')
+        elif article.get('editorial_status') in ('partial','failed'):
+            status_label = label(lang,'Неполный выпуск. ','Incomplete issue. ')
+        elif article.get('collection_status') == 'partial' or article['coverage'].get('preliminary'):
+            status_label = label(lang,'Предварительный выпуск. ','Preliminary issue. ')
+        else:
+            status_label = ''
+        blocks.append(('paragraph',status_label+label(lang,
+            f"Материалов в этом выпуске: {article['material_count']}. Каналов без подтверждения: {article['coverage'].get('awaiting_publication_approval',0)}. Причины неполного охвата — ниже.",
+            f"Materials in this issue: {article['material_count']}. Channels awaiting approval: {article['coverage'].get('awaiting_publication_approval',0)}. Coverage gaps follow.")))
     if not article.get('fixture'):
         counts=article['coverage']
         shown = lambda key: counts.get(key) if counts.get(key) is not None else label(lang,'не проверено','not checked')

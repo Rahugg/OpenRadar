@@ -32,8 +32,18 @@ def handoff_state(app, job, report, chat):
 
 def settle(app, job, chat, status):
     with app.con:
-        app.con.execute('UPDATE digest_delivery_outbox SET status=? WHERE job=? AND chat=? AND status=?',
-                        (status,job,str(chat),'unsent'))
+        updated=app.con.execute('UPDATE digest_delivery_outbox SET status=? WHERE job=? AND chat=? AND status=?',
+                                (status,job,str(chat),'unsent'))
+        if updated.rowcount:
+            row=app.con.execute('SELECT report,article FROM digest_articles JOIN digest_delivery_outbox USING(report) WHERE job=?',
+                                (job,)).fetchone()
+            if row:
+                report,raw=row
+                article=json.loads(raw)
+                from radar.articles import _delivery_status
+                article['delivery_status']=_delivery_status(status)
+                app.con.execute('UPDATE digest_articles SET article=? WHERE report=?',
+                                (json.dumps(article,ensure_ascii=False),report))
 
 
 def send_article(app, report_id, token, chat_id, *, transport=None, reply_markup=None, delivery_id=None,
