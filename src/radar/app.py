@@ -39,6 +39,7 @@ class Application(Collector):
             self.con.execute('CREATE TABLE IF NOT EXISTS radar_channel_origin (radar TEXT PRIMARY KEY, mode TEXT NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS radars (id TEXT PRIMARY KEY, config TEXT NOT NULL, bundle TEXT NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS report_runs (report INTEGER PRIMARY KEY REFERENCES reports(id), radar TEXT NOT NULL, coverage TEXT NOT NULL)')
+            self.con.execute('CREATE TABLE IF NOT EXISTS idempotent_reports (request_key TEXT PRIMARY KEY, report INTEGER NOT NULL REFERENCES reports(id) ON DELETE CASCADE)')
             self.con.execute('CREATE TABLE IF NOT EXISTS reported (radar TEXT NOT NULL, identity TEXT NOT NULL, fingerprint TEXT NOT NULL, PRIMARY KEY(radar,identity))')
         init_inference_schema(self.con)
         init_delivery_schema(self.con)
@@ -351,8 +352,15 @@ class Application(Collector):
             'outcomes': outcomes,
         }
 
-    def run(self, ident, sources=None, *, fixtures=False, window='primary', api_key=None, ai_transport=None, ollama_endpoint='http://127.0.0.1:11435', owned_no_cloud=False, allow_docker_host=False, on_progress=None):
+    def run(self, ident, sources=None, *, fixtures=False, window='primary', api_key=None, ai_transport=None, ollama_endpoint='http://127.0.0.1:11435', owned_no_cloud=False, allow_docker_host=False, on_progress=None, idempotency_key=None):
         config = self.config(ident)
+        if idempotency_key is not None:
+            if not isinstance(idempotency_key,str) or not idempotency_key or len(idempotency_key)>200:
+                raise ValueError('invalid report idempotency key')
+            previous=self.con.execute('SELECT r.id,r.markdown FROM idempotent_reports i JOIN reports r ON r.id=i.report WHERE i.request_key=?',
+                                      (idempotency_key,)).fetchone()
+            if previous:
+                return {'report_id':previous[0],'report':previous[1]}
         windows = {'primary': config['freshness']['primary_hours'], 'catch-up': config['freshness']['unseen_extension_hours'], 'weekly': config['freshness']['weekly_days'] * 24}
         if window not in windows: raise ValueError('unknown report window')
         window_hours = windows[window]
@@ -450,9 +458,17 @@ class Application(Collector):
         # Items, report, history and reported markers commit as one unit.
         with self.con:
             self.con.execute('BEGIN IMMEDIATE')
+            if idempotency_key is not None:
+                previous=self.con.execute('SELECT r.id,r.markdown FROM idempotent_reports i JOIN reports r ON r.id=i.report WHERE i.request_key=?',
+                                          (idempotency_key,)).fetchone()
+                if previous:
+                    self.con.rollback()
+                    return {'report_id':previous[0],'report':previous[1]}
             added, duplicate = self.store.save(items, report, transactional=False)
             report_id = self.con.execute('SELECT last_insert_rowid()').fetchone()[0]
             self.con.execute('INSERT INTO report_runs VALUES (?,?,?)', (report_id, ident, json.dumps(coverage)))
+            if idempotency_key is not None:
+                self.con.execute('INSERT INTO idempotent_reports VALUES (?,?)',(idempotency_key,report_id))
             if not fixtures:
                 from radar.source_checks import record
                 record(self,coverage,transactional=False)

@@ -375,7 +375,7 @@ def _news_read_key(app, action, bot_id, chat_id):
     return (ref,action if action in ('catch-up','weekly','digest:day','digest:week') else 'latest')
 
 
-def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None, selected='ai-engineering'):
+def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None, selected='ai-engineering', report_id=None, action_id=None):
     from radar.preferences import ui_language, report_language, set_language, label
     language=ui_language(app)
     t=lambda ru,en:label(language,ru,en)
@@ -554,7 +554,7 @@ def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None
                 row['demo']=bool(article and json.loads(article[0]).get('fixture'))
             return (t('История отчётов (демо помечены отдельно):','Recent reports (demos are labeled):') if rows else t('Сохранённых отчётов пока нет.','No saved reports yet.')), _keyboard(
                 *[[_button(('DEMO · ' if r['demo'] else '')+f"#{r['id']} · {r['radar']} · {r['created_at'][:10]}", f"show:{r['id']}")] for r in rows], [_button(t('Назад','Back'), 'menu')])
-        rid = int(action.split(':', 1)[1])
+        rid = report_id if report_id is not None else int(action.split(':', 1)[1])
         article=app.con.execute('SELECT article FROM digest_articles WHERE report=? AND radar=?',(rid,selected)).fetchone()
         if article:
             return json.loads(article[0])['markdown'],menu
@@ -614,7 +614,7 @@ def _handle_bot_action(app, action, *, chat_id, resolve_ai=None, ai_context=None
         # collector session, even when a test injects a single Application instance.
         import uuid
         app.run_id = str(uuid.uuid4()); app.started = time.monotonic(); app.bytes = 0; app.stopped_services.clear(); app._details.clear()
-        res = app.run(ident, fixtures=True)
+        res = app.run(ident, fixtures=True, idempotency_key=action_id)
         return f"Report #{res['report_id']}\n" + _brief(res['report']), menu
     return 'Unknown action. Use the menu buttons.', menu
 
@@ -633,10 +633,19 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
         raise ValueError('Telegram token missing or invalid')
     with app.con:
         app.con.execute('CREATE TABLE IF NOT EXISTS telegram_updates (bot TEXT, id INTEGER, seen REAL, PRIMARY KEY(bot,id))')
-        # Telegram update IDs are ordered. Retain a durable polling cursor so a
-        # process restart after handling a batch cannot replay old commands.
+        # The inbox and cursor commit together so Telegram cannot acknowledge an
+        # update that has not been retained for crash recovery.
         app.con.execute('CREATE TABLE IF NOT EXISTS telegram_poll_state (bot TEXT PRIMARY KEY, offset INTEGER NOT NULL)')
+        app.con.execute('CREATE TABLE IF NOT EXISTS telegram_inbox ('
+                        'bot TEXT NOT NULL, id INTEGER NOT NULL, payload TEXT, was_busy INTEGER NOT NULL, '
+                        'state TEXT NOT NULL, updated REAL NOT NULL, PRIMARY KEY(bot,id))')
+        app.con.execute('CREATE TABLE IF NOT EXISTS background_action_receipts '
+                        '(action_id TEXT PRIMARY KEY, applied REAL NOT NULL)')
         app.con.execute('CREATE TABLE IF NOT EXISTS telegram_radars (bot TEXT, chat TEXT, radar TEXT NOT NULL REFERENCES radars(id), PRIMARY KEY(bot,chat))')
+        cutoff=clock()-172800
+        app.con.execute('INSERT OR IGNORE INTO telegram_updates SELECT bot,id,updated FROM telegram_inbox WHERE state IN (\'sending\',\'unknown\')')
+        app.con.execute("UPDATE telegram_inbox SET state='unknown',payload=NULL,updated=? WHERE state='sending'",(clock(),))
+        app.con.execute("DELETE FROM telegram_inbox WHERE state IN ('done','unknown') AND updated<?",(cutoff,))
     from radar.telegram_progress import ProgressPanel
     panel = ProgressPanel(collection,token,chat_allow,transport=transport,clock=clock) if collection else None
     with app.con:
@@ -646,68 +655,112 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
     last_busy_reply = float('-inf')
     last_news_reads = {}
     drain_busy_backlog = False
+
+    def finish_update(uid, state='done'):
+        action_id=f'telegram:{bot_id}:{uid}'
+        with app.con:
+            app.con.execute('INSERT OR IGNORE INTO telegram_updates VALUES (?,?,?)',(bot_id,uid,clock()))
+            app.con.execute('UPDATE telegram_inbox SET state=?,payload=NULL,updated=? WHERE bot=? AND id=?',
+                            (state,clock(),bot_id,uid))
+            app.con.execute('DELETE FROM background_action_receipts WHERE action_id=?',(action_id,))
+
+    def mark_sending(uid):
+        with app.con:
+            app.con.execute("UPDATE telegram_inbox SET state='sending',updated=? WHERE bot=? AND id=? AND state='pending'",
+                            (clock(),bot_id,uid))
+
     while max_polls is None or polls < max_polls:
-        if collection:
-            # Drain the previous completion before scheduling a new job. A due
-            # midnight/resume must not overwrite a requested article outcome.
-            panel.refresh(hold_busy=drain_busy_backlog)
-            if not drain_busy_backlog and not panel.pending_delivery and collection.tick():
-                drain_busy_backlog = True
-                last_news_reads.clear()
-            panel.refresh(hold_busy=drain_busy_backlog)
-            if on_status: on_status(panel.status_line())
-        busy_poll = bool(collection and (collection.busy or drain_busy_backlog or panel.pending_delivery))
-        polls += 1
-        try:
-            wait = (0 if drain_busy_backlog and not collection.busy else min(poll_timeout,2)) if busy_poll else poll_timeout
-            if collection and hasattr(collection,'delivery_poll_wait'):
-                wait=collection.delivery_poll_wait(wait)
-            updates = _tg_api(token, 'getUpdates', {'offset': offset, 'timeout': wait, 'limit': 20, 'allowed_updates': ['message','callback_query']}, timeout=wait+10, transport=transport) or []
-            if not isinstance(updates, list): raise TelegramError()
-            failures = 0
-            # Acknowledge the entire ordered batch to Telegram durably before
-            # handling it. Individual updates are still deduplicated below.
-            valid_ids = [u['update_id'] for u in updates[:20]
-                         if isinstance(u, dict) and type(u.get('update_id')) is int and u['update_id'] >= offset]
-            if valid_ids:
-                offset = max(valid_ids) + 1
+        cutoff=clock()-172800
+        with app.con:
+            pending_rows=app.con.execute("SELECT id,payload,was_busy FROM telegram_inbox WHERE bot=? AND state='pending' ORDER BY id LIMIT 20",
+                                         (bot_id,)).fetchall()
+        recovered_ids={row[0] for row in pending_rows}
+        busy_poll=bool(collection and (collection.busy or drain_busy_backlog or panel.pending_delivery))
+        if not pending_rows:
+            if collection:
+                # Recover accepted actions before starting a new scheduled batch.
+                panel.refresh(hold_busy=drain_busy_backlog)
+                if not drain_busy_backlog and not panel.pending_delivery and collection.tick():
+                    drain_busy_backlog=True
+                    last_news_reads.clear()
+                panel.refresh(hold_busy=drain_busy_backlog)
+                if on_status: on_status(panel.status_line())
+            busy_poll=bool(collection and (collection.busy or drain_busy_backlog or panel.pending_delivery))
+            polls+=1
+            try:
+                wait=(0 if drain_busy_backlog and not collection.busy else min(poll_timeout,2)) if busy_poll else poll_timeout
+                if collection and hasattr(collection,'delivery_poll_wait'):
+                    wait=collection.delivery_poll_wait(wait)
+                received=_tg_api(token,'getUpdates',{'offset':offset,'timeout':wait,'limit':20,
+                    'allowed_updates':['message','callback_query']},timeout=wait+10,transport=transport) or []
+                if not isinstance(received,list): raise TelegramError()
+                failures=0
+                valid_ids=[u['update_id'] for u in received[:20]
+                           if isinstance(u,dict) and type(u.get('update_id')) is int and u['update_id']>=offset]
+                next_offset=max(valid_ids)+1 if valid_ids else offset
                 with app.con:
-                    app.con.execute('INSERT INTO telegram_poll_state(bot,offset) VALUES (?,?) '
-                                    'ON CONFLICT(bot) DO UPDATE SET offset=MAX(offset,excluded.offset)',
-                                    (bot_id, offset))
-            # Give a newly ready outbox its handoff before any idle pause.
-            if panel: panel.refresh(hold_busy=drain_busy_backlog)
-            if not updates and (max_polls is None or polls < max_polls): sleep(1)
-            # Only an empty nonblocking poll started after work ended proves
-            # its backlog is drained. An earlier busy poll can become stale
-            # while sleeping/processing and must never release queued clicks.
-            if collection and wait == 0 and not updates and not collection.busy:
-                drain_busy_backlog = False
-            if panel: panel.refresh(hold_busy=drain_busy_backlog)
-            if on_status: on_status(panel.status_line() if panel else 'polling')
-        except TelegramError as exc:
-            if exc.status in (400,401,403,404,409): raise
-            failures += 1
-            delay = max(exc.retry_after, min(60, 2 ** min(failures,6)))
-            if on_status: on_status('waiting after Telegram API failure')
-            if max_polls is None or polls < max_polls: sleep(delay)
-            continue
+                    app.con.execute('DELETE FROM telegram_updates WHERE seen<?',(cutoff,))
+                    app.con.execute("DELETE FROM telegram_inbox WHERE state IN ('done','unknown') AND updated<?",(cutoff,))
+                    for upd in received[:20]:
+                        if not isinstance(upd,dict) or type(upd.get('update_id')) is not int or upd['update_id']<offset:
+                            continue
+                        uid=upd['update_id']
+                        cb=upd.get('callback_query')
+                        is_callback=isinstance(cb,dict)
+                        msg=cb.get('message') if is_callback else upd.get('message')
+                        if not isinstance(msg,dict): continue
+                        sender=cb.get('from',{}) if is_callback else msg.get('from',{})
+                        chat=msg.get('chat',{})
+                        if not isinstance(sender,dict) or not isinstance(chat,dict): continue
+                        if str(sender.get('id',''))!=user_allow or str(chat.get('id',''))!=chat_allow:
+                            continue
+                        if chat.get('type','private')!='private': continue
+                        if is_callback:
+                            saved={'update_id':uid,'callback_query':{'id':str(cb.get('id','')),
+                                'data':str(cb.get('data',''))[:64],'from':{'id':sender.get('id')},
+                                'message':{'chat':{'id':chat.get('id'),'type':chat.get('type','private')}}}}
+                        else:
+                            saved={'update_id':uid,'message':{'text':str(msg.get('text','')),
+                                'from':{'id':sender.get('id')},
+                                'chat':{'id':chat.get('id'),'type':chat.get('type','private')}}}
+                        if app.con.execute('SELECT 1 FROM telegram_updates WHERE bot=? AND id=?',(bot_id,uid)).fetchone():
+                            continue
+                        app.con.execute('INSERT OR IGNORE INTO telegram_inbox VALUES (?,?,?,?,?,?)',
+                                        (bot_id,uid,json.dumps(saved,separators=(',',':')),
+                                         int(busy_poll or bool(collection and collection.busy)),'pending',clock()))
+                    if valid_ids:
+                        app.con.execute('INSERT INTO telegram_poll_state(bot,offset) VALUES (?,?) '
+                            'ON CONFLICT(bot) DO UPDATE SET offset=MAX(offset,excluded.offset)',(bot_id,next_offset))
+                offset=next_offset
+                with app.con:
+                    pending_rows=app.con.execute("SELECT id,payload,was_busy FROM telegram_inbox WHERE bot=? AND state='pending' ORDER BY id LIMIT 20",
+                                                 (bot_id,)).fetchall()
+                recovered_ids=set()
+                if panel: panel.refresh(hold_busy=drain_busy_backlog)
+                if not received and (max_polls is None or polls<max_polls): sleep(1)
+                if collection and wait==0 and not received and not collection.busy:
+                    drain_busy_backlog=False
+                if panel: panel.refresh(hold_busy=drain_busy_backlog)
+                if on_status: on_status(panel.status_line() if panel else 'polling')
+            except TelegramError as exc:
+                if exc.status in (400,401,403,404,409): raise
+                failures+=1
+                delay=max(exc.retry_after,min(60,2**min(failures,6)))
+                if on_status: on_status('waiting after Telegram API failure')
+                if max_polls is None or polls<max_polls: sleep(delay)
+                continue
+        updates=[json.loads(row[1]) for row in pending_rows if row[1]]
+        was_busy_by_id={row[0]:bool(row[2]) for row in pending_rows}
         for upd in updates[:20]:
             if not isinstance(upd, dict) or type(upd.get('update_id')) is not int: continue
             uid = upd['update_id']
-            # The persisted cursor is the next ID Telegram should return; IDs
-            # from this just-received batch are therefore below it.
+            action_id=f'telegram:{bot_id}:{uid}'
             cb = upd.get('callback_query'); msg = cb.get('message') if isinstance(cb,dict) else upd.get('message')
-            if not isinstance(msg,dict): continue
+            if not isinstance(msg,dict):
+                finish_update(uid,'unknown');continue
             sender = cb.get('from',{}) if isinstance(cb,dict) else msg.get('from',{})
             chat = msg.get('chat',{})
-            if str(sender.get('id','')) != user_allow or str(chat.get('id','')) != chat_allow: continue
-            if chat.get('type','private') != 'private': continue
-            with app.con:
-                app.con.execute('DELETE FROM telegram_updates WHERE seen<?', (clock()-172800,))
-                fresh = app.con.execute('INSERT OR IGNORE INTO telegram_updates VALUES (?,?,?)',(bot_id,uid,clock())).rowcount
-            if not fresh: continue
-            busy = busy_poll or drain_busy_backlog or bool(collection and collection.busy)
+            busy = was_busy_by_id.get(uid,False) or busy_poll or drain_busy_backlog or bool(collection and collection.busy)
             read_key = None
             if isinstance(cb,dict):
                 action = str(cb.get('data','menu'))[:64]
@@ -716,7 +769,7 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                 acknowledgement = {'callback_query_id':cb.get('id','')}
                 cancelled = action=='cancel-task' and collection is not None
                 if cancelled:
-                    collection.cancel()
+                    collection.cancel(action_id=action_id)
                 from radar.preferences import ui_language, label
                 ui=ui_language(app)
                 if busy:
@@ -731,24 +784,39 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                 try: _tg_api(token,'answerCallbackQuery',acknowledgement,timeout=10,transport=transport)
                 except TelegramError as exc:
                     if exc.status == 429: sleep(max(1,exc.retry_after))
-                    # Expired callback: do not execute stale operations.
-                    continue
+                    elif exc.status == 400 and uid not in recovered_ids:
+                        # A newly received expired callback is stale. A callback
+                        # already admitted to the durable inbox must still resume.
+                        finish_update(uid,'unknown')
+                        continue
                 if busy or cancelled:
+                    finish_update(uid)
                     continue  # Persistently consumed; never queue it for later.
-                if duplicate: continue
+                if duplicate:
+                    finish_update(uid)
+                    continue
             else:
                 if busy:
                     if clock()-last_busy_reply >= 5:
                         last_busy_reply=clock()
                         from radar.preferences import ui_language,label
-                        try: _send_chunks(token,chat_allow,label(ui_language(app),'⏳ Задача уже выполняется. Сообщу о готовности.','⏳ Collection is already running. We will notify you when ready.'),transport=transport)
-                        except TelegramError: pass
+                        mark_sending(uid)
+                        try:
+                            _send_chunks(token,chat_allow,label(ui_language(app),'⏳ Задача уже выполняется. Сообщу о готовности.','⏳ Collection is already running. We will notify you when ready.'),transport=transport)
+                            finish_update(uid)
+                        except TelegramError:
+                            finish_update(uid,'unknown')
+                    else:
+                        finish_update(uid)
                     continue
                 command = str(msg.get('text','')).strip().split(maxsplit=1)
                 action = {'/doctor':'doctor','/status':'doctor','/history':'history','/sources':'sources:0','/approve_all':'preset-review','/approve-all':'preset-review','/demo':'run_fixtures:ai-engineering','/run':'run:ai-engineering','/today':'digest:day','/latest':'latest','/weekly':'digest:week','/radars':'radars','/settings':'settings'}.get(command[0].split('@')[0] if command else '', 'menu')
                 read_key = _news_read_key(app,action,bot_id,chat_allow)
-                if read_key is not None and 0<=clock()-last_news_reads.get(read_key,float('-inf'))<3: continue
+                if read_key is not None and 0<=clock()-last_news_reads.get(read_key,float('-inf'))<3:
+                    finish_update(uid)
+                    continue
             try:
+                history_report_id = None
                 try:
                     # The worker acquires RunLock itself. Starting it while the
                     # polling thread holds the same lock races into Deferred.
@@ -762,9 +830,13 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                                 selected = cfg['id']
                                 with app.con:
                                     app.con.execute('INSERT INTO telegram_radars VALUES (?,?,?) ON CONFLICT(bot,chat) DO UPDATE SET radar=excluded.radar', (bot_id, chat_allow, selected))
+                        if action.startswith('show:'):
+                            history_report_id = int(action.split(':',1)[1])
+                            if history_report_id < 1: raise ValueError('invalid report id')
                         if action in ('digest:day','digest:week') and collection:
                             from radar.preferences import report_language
-                            started=collection.request_digest(selected,'weekly' if action=='digest:week' else 'primary',language=report_language(app,selected))
+                            started=collection.request_digest(selected,'weekly' if action=='digest:week' else 'primary',
+                                language=report_language(app,selected),request_id=action_id)
                             if started:
                                 drain_busy_backlog=True
                                 text,markup=None,None
@@ -775,7 +847,8 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                                     'Digest did not start: another task is running or finalizing. Choose a period after it finishes.')
                                 markup=_main_keyboard(ui_language(app))
                         else:
-                            text, markup = _handle_bot_action(app,action,chat_id=chat_allow,resolve_ai=resolve_ai,ai_context=ai_context,selected=selected)
+                            text, markup = _handle_bot_action(app,action,chat_id=chat_allow,resolve_ai=resolve_ai,
+                                ai_context=ai_context,selected=selected,report_id=history_report_id,action_id=action_id)
                 except (ValueError, KeyError, IndexError, OSError, sqlite3.Error) as exc:
                     text, markup = 'Action could not complete. Check local configuration or try again. No limits were bypassed.', _main_keyboard()
                 except Exception as exc:
@@ -785,16 +858,20 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                     text, markup = 'Another Radar operation is running. Try again when it finishes.', _main_keyboard()
                 if text is None:
                     if panel:panel.refresh(hold_busy=True)
-                elif action.startswith('show:') and app.con.execute('SELECT 1 FROM digest_articles WHERE report=? AND radar=?',(int(action.split(':',1)[1]),selected)).fetchone():
+                elif history_report_id is not None and app.con.execute('SELECT 1 FROM digest_articles WHERE report=? AND radar=?',(history_report_id,selected)).fetchone():
                     from radar.article_delivery import send_article
                     from radar.preferences import get
-                    send_article(app,int(action.split(':',1)[1]),token,chat_allow,transport=transport,reply_markup=markup,
+                    mark_sending(uid)
+                    send_article(app,history_report_id,token,chat_allow,transport=transport,reply_markup=markup,
                                  delivery_id='history:'+str(uid),force_html=get(app.con,'telegram','delivery_format','auto')=='html')
                 else:
+                    mark_sending(uid)
                     _send_chunks(token,chat_allow,text,reply_markup=markup,transport=transport)
+                finish_update(uid)
                 if read_key is not None: last_news_reads[read_key]=clock()
                 processed += 1
             except TelegramError as exc:
+                finish_update(uid,'unknown')
                 if exc.status in (401,403,404,409): raise
                 if exc.status == 429: sleep(max(1,exc.retry_after))
                 # Delivery outcome is uncertain; do not resend automatically.
