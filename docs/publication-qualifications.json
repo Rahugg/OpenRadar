@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-05",
+  "evidence": "docs/review/daily-source-qualification-results-2026-12-05.json",
+  "entries": [
+    {
+      "source": "person-rss-arpit_bhayani",
+      "endpoint": "https://arpitbhayani.me/rss.xml",
+      "adapter": "rss",
+      "fingerprint": "3bd466261dd19a82b7254201927399894a2573203fcc74f20fa9c800651f28c0",
+      "substantive_dated_items": 100,
+      "sample": {
+        "url": "https://arpitbhayani.me/blogs/compiling-an-sop-into-a-3b-model",
+        "published_at": "2026-10-24T00:00:00+00:00",
+        "title": "Compiling a Workflow into a 3B Model",
+        "provided_text_characters": 188
+      }
+    },
+    {
+      "source": "person-rss-birgitta",
+      "endpoint": "https://birgitta.info/feed.xml",
+      "adapter": "rss",
+      "fingerprint": "0e388a47458f9c65be686af0f7208b0b054e29c7b06e2ca862573b74fd0dd6e7",
+      "substantive_dated_items": 34,
+      "sample": {
+        "url": "https://birgitta.info/pubs/2026-11-24-ai-native-dev-ten-mcp-servers-too-little-context",
+        "published_at": "2026-11-24T00:00:00+00:00",
+        "title": "Ten MCP Servers, Still Too Little Context (AI Native Dev podcast)",
+        "provided_text_characters": 134
+      }
+    },
+    {
+      "source": "cloudflare-blog-rss",
+      "endpoint": "https://blog.cloudflare.com/rss/",
+      "adapter": "rss",
+      "fingerprint": "35b6a2af47fa419a9c3731c8f482f7bf058a2f214cc7c8dbf0ce7c392e70671a",
+      "substantive_dated_items": 20,
+      "sample": {
+        "url": "https://blog.cloudflare.com/project-quantum-leap/",
+        "published_at": "2026-12-03T12:13:29+00:00",
+        "title": "Project Quantum Leap: Cloudflare will be fully post-quantum in 2027",
+        "provided_text_characters": 9995
+      }
+    },
+    {
+      "source": "meta-engineering-rss",
+      "endpoint": "https://engineering.fb.com/feed/",
+      "adapter": "rss",
+      "fingerprint": "b9daea98cac25d8d3f89a9102c44703efca59db6f798723de29f256f1e94391a",
+      "substantive_dated_items": 9,
+      "sample": {
+        "url": "https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/",
+        "published_at": "2026-12-04T18:56:54+00:00",
+        "title": "Meta Long Memory Search Modeling: How Meta Is Scaling Extended History Context for Ads Recommendation Modeling",
+        "provided_text_characters": 11304
+      }
+    },
+    {
+      "source": "person-rss-eugeneyan",
+      "endpoint": "https://eugeneyan.com/rss/",
+      "adapter": "rss",
+      "fingerprint": "c1a2437abddbafe963c93a3af56c4a78aa0998c58feea3ec8c78cdf3e3194437",
+      "substantive_dated_items": 68,
+      "sample": {
+        "url": "https://eugeneyan.com/writing/public-evals",
+        "published_at": "2026-11-22T00:00:00+00:00",
+        "title": "Lessons from 12 Evals: Where They Break and What to Measure Instead",
+        "provided_text_characters": 82
+      }
+    },
+    {
+      "source": "person-rss-lethain",
+      "endpoint": "https://lethain.com/feeds.xml",
+      "adapter": "rss",
+      "fingerprint": "17fcc68a108f947849c4af3318c3b1351918877c232bb25d0d10526619af5024",
+      "substantive_dated_items": 12,
+      "sample": {
+        "url": "https://lethain.com/independent-reproduction-of-results/",
+        "published_at": "2026-11-27T13:00:00+00:00",
+        "title": "Shaping the industry through independent reproduction of results within our companies",
+        "provided_text_characters": 6055
+      }
+    },
+    {
+      "source": "person-rss-lilian",
+      "endpoint": "https://lilianweng.github.io/index.xml",
+      "adapter": "rss",
+      "fingerprint": "71b9860752b08e7712f0e7b1891f231ca486eca9578eb6c33b37b857e905229c",
+      "substantive_dated_items": 52,
+      "sample": {
+        "url": "https://lilianweng.github.io/posts/2026-07-04-harness/",
+        "published_at": "2026-07-04T00:00:00+00:00",
+        "title": "Harness Engineering for Self-Improvement",
+        "provided_text_characters": 1081
+      }
+    },
+    {
+      "source": "armin-ronacher-atom",
+      "endpoint": "https://lucumr.pocoo.org/feed.atom",
+      "adapter": "atom",
+      "fingerprint": "150866ceec72409e18e0e421d42df4bbc8178ec2620300c956c39bd10d751f4b",
+      "substantive_dated_items": 20,
+      "sample": {
+        "url": "https://lucumr.pocoo.org/2026/11/28/bob/",
+        "published_at": "2026-11-28T00:00:00+00:00",
+        "title": "Bob’s Company",
+        "provided_text_characters": 2245
+      }
+    },
+    {
+      "source": "person-rss-rasbt",
+      "endpoint": "https://sebastianraschka.com/rss_feed.xml",
+      "adapter": "rss",
+      "fingerprint": "5b9b469f944df66d01d21c79efa72d1169b719505d702618613211098d2117f2",
+      "substantive_dated_items": 93,
+      "sample": {
+        "url": "https://sebastianraschka.com/blog/2026/good-morning-qwen4.html",
+        "published_at": "2026-12-04T15:41:57+00:00",
+        "title": "Good morning, Qwen4! What a week!",
+        "provided_text_characters": 2489
+      }
+    },
+    {
+      "source": "stripe-dev-rss",
+      "endpoint": "https://stripe.dev/blog/feed",
+      "adapter": "rss",
+      "fingerprint": "e7d942fcb5e795f09467140480781eb2b620c79568d071b6166f0108b12cf93c",
+      "substantive_dated_items": 100,
+      "sample": {
+        "url": "https://stripe.dev/blog/transcending-borders-stripes-global-money-management-platform",
+        "published_at": "2026-11-30T00:00:00+00:00",
+        "title": "Transcending Borders: Stripe’s Global Money Management Platform",
+        "provided_text_characters": 13164
+      }
+    },
+    {
+      "source": "person-atom-dhh",
+      "endpoint": "https://world.hey.com/dhh/feed.atom",
+      "adapter": "atom",
+      "fingerprint": "8e735787e769f5ab98ca8f7cbe7bec6913c6261d57c4bb497b90d8221b86a380",
+      "substantive_dated_items": 30,
+      "sample": {
+        "url": "https://world.hey.com/dhh/seven-years-from-china-a63b03cc",
+        "published_at": "2026-10-24T12:53:44+00:00",
+        "title": "Seven years from China",
+        "provided_text_characters": 9409
+      }
+    },
+    {
+      "source": "superlogical-updates-rss",
+      "endpoint": "https://www.superlogical.com/updates/rss.xml",
+      "adapter": "rss",
+      "fingerprint": "e41f138c44d0758766aa3980b29a76f97a50759abf8096f631f43f98ca5cf5e1",
+      "substantive_dated_items": 2,
+      "sample": {
+        "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+        "published_at": "2026-12-03T00:00:00+00:00",
+        "title": "Rex is now available to everyone",
+        "provided_text_characters": 4476
+      }
+    },
+    {
+      "source": "zerodha-tech-rss",
+      "endpoint": "https://zerodha.tech/index.xml",
+      "adapter": "rss",
+      "fingerprint": "fe64cb4ae9cf5dbf53079435c98300b782dc9d14c03d4edba9745c98e4aa7dc7",
+      "substantive_dated_items": 13,
+      "sample": {
+        "url": "https://zerodha.tech/blog/high-performance-distributed-blob-storage/",
+        "published_at": "2026-11-19T06:30:00+00:00",
+        "title": "Distributed, high-performance blob storage on SQLite",
+        "provided_text_characters": 912
+      }
+    },
+    {
+      "source": "anthony-fu-feed",
+      "endpoint": "https://antfu.me/feed.xml",
+      "adapter": "rss",
+      "fingerprint": "2bd9df93b009ec66baf5c8a10209763dcd3888331198eb64ed7153392cd7655f",
+      "substantive_dated_items": 71,
+      "sample": {
+        "url": "https://antfu.me/posts/pluggable-extensible-playful-devtools",
+        "published_at": "2026-09-16T00:00:00+00:00",
+        "title": "Pluggable, Extensible, and Playful DevTools",
+        "provided_text_characters": 23410
+      }
+    },
+    {
+      "source": "arxiv-ai-se",
+      "endpoint": "https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.SE&sortBy=submittedDate&sortOrder=descending&max_results=20",
+      "adapter": "arxiv_atom",
+      "fingerprint": "4ec3f1b945a27fe00e0902cc3b8b4c5439fe53f8eee874573dd34fc6b745e363",
+      "substantive_dated_items": 20,
+      "sample": {
+        "url": "https://arxiv.org/abs/2612.06322v1",
+        "published_at": "2026-12-03T18:59:57+00:00",
+        "title": "Agentic Geometric Perception",
+        "provided_text_characters": 1458
+      }
+    },
+    {
+      "source": "person-bsky-antfu7",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=antfu.me&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "47656169591457fefdf0fcf98a3962ef5e0cc2b2049586fb3483de8a52464b1a",
+      "substantive_dated_items": 5,
+      "sample": {
+        "url": "https://bsky.app/profile/antfu.me/post/3n3nzgcsavs24",
+        "published_at": "2026-12-02T05:23:41.019000+00:00",
+        "title": "[Bluesky] antfu.me: ▲ skills v1.10 just released! 🛡️ Security audits now guard adding, updating 📦 `skills sync` installs",
+        "provided_text_characters": 266
+      }
+    },
+    {
+      "source": "simon",
+      "endpoint": "https://simonwillison.net/atom/everything/",
+      "adapter": "feed",
+      "fingerprint": "d0c8e3ac26a5a076a9744dd38a08ffaa7808652d3e0e12785c5c56fe5c778e16",
+      "substantive_dated_items": 60,
+      "sample": {
+        "url": "https://simonwillison.net/2026/Dec/4/november/",
+        "published_at": "2026-12-04T18:48:52+00:00",
+        "title": "November sponsors-only newsletter",
+        "provided_text_characters": 759
+      }
+    },
+    {
+      "source": "peter-steinberger-rss",
+      "endpoint": "https://steipete.me/rss.xml",
+      "adapter": "rss",
+      "fingerprint": "ce534c079b3640701e25f1cf6ac70ae01787457b0a2ab9fa3d1626a985fd37e4",
+      "substantive_dated_items": 98,
+      "sample": {
+        "url": "https://steipete.me/posts/2026/openclaw/",
+        "published_at": "2026-02-15T00:00:00+00:00",
+        "title": "OpenClaw, OpenAI and the future",
+        "provided_text_characters": 124
+      }
+    },
+    {
+      "source": "swyx-writing-feed",
+      "endpoint": "https://swyx.io/rss.xml",
+      "adapter": "rss",
+      "fingerprint": "349b69cf60840df9b891fe4ff78ed381b465110fab4386f488c7f143121c9c15",
+      "substantive_dated_items": 77,
+      "sample": {
+        "url": "https://swyx.io/america250",
+        "published_at": "2026-07-05T05:07:51+00:00",
+        "title": "What America has meant to me",
+        "provided_text_characters": 110
+      }
+    },
+    {
+      "source": "person-rss-alessio-fanelli",
+      "endpoint": "https://www.alessiofanelli.com/feed.xml",
+      "adapter": "rss",
+      "fingerprint": "4f388f3a7cdd779e393a51e59f02d52d4c5c253de7634d326f673095c0e126f0",
+      "substantive_dated_items": 9,
+      "sample": {
+        "url": "https://alessiofanelli.com/posts/my-1b-tokens-day-openai-symphony-setup/",
+        "published_at": "2026-05-01T18:57:00+00:00",
+        "title": "My 1B tokens/day OpenAI Symphony setup",
+        "provided_text_characters": 103
+      }
+    },
+    {
+      "source": "person-bsky-jeremyphoward",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=howard.fm&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "606f46f6db6a66d07854a25fa67e92062e856ff76d0e0547726466038438eebb",
+      "substantive_dated_items": 4,
+      "sample": {
+        "url": "https://bsky.app/profile/howard.fm/post/3mlkavg73xc2d",
+        "published_at": "2026-05-11T02:43:39.097000+00:00",
+        "title": "[Bluesky] howard.fm: No, the original MD release said: \"Markdown allows you to write using an easy-to-read, easy-to-write plain",
+        "provided_text_characters": 286
+      }
+    },
+    {
+      "source": "person-bsky-kelseyhightower",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=kelseyhightower.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "ef1768dd85b8340fcf8ea8c2a8347df618c788b66fa57a15a741303db1f8376f",
+      "substantive_dated_items": 4,
+      "sample": {
+        "url": "https://bsky.app/profile/kelseyhightower.com/post/3n3ldwkxq2c2e",
+        "published_at": "2026-12-01T03:53:44.658000+00:00",
+        "title": "[Bluesky] kelseyhightower.com: I'm watching The Eagles perform in the Sphere, and today I learned I'm a fan. \"We",
+        "provided_text_characters": 247
+      }
+    },
+    {
+      "source": "person-bsky-martinfowler",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=martinfowler.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "c821443e4a20af5492e3da03bb4d1f7190313308c1b06720bf9da06137de04f8",
+      "substantive_dated_items": 10,
+      "sample": {
+        "url": "https://bsky.app/profile/martinfowler.com/post/3n2ranyuzy223",
+        "published_at": "2026-11-20T18:46:02.841000+00:00",
+        "title": "[Bluesky] martinfowler.com: Fragments: healthy code is cheaper to review, why the Huang saga is important, slow down with",
+        "provided_text_characters": 219
+      }
+    },
+    {
+      "source": "person-bsky-mitsuhiko",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=mitsuhiko.at&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "6884af217e090b8e03920dbd1ea10405d75fa85d2fd3c36b371bceb0321bcc98",
+      "substantive_dated_items": 7,
+      "sample": {
+        "url": "https://bsky.app/profile/mitsuhiko.at/post/3n3hu22x7a222",
+        "published_at": "2026-11-29T18:31:23+00:00",
+        "title": "[Bluesky] mitsuhiko.at: I wrote about Bob. He fired most of his engineers and is how vibe coding after",
+        "provided_text_characters": 131
+      }
+    },
+    {
+      "source": "person-bsky-natolambert",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=natolambert.bsky.social&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "47e1e04052c2249048f2bf475e6eb2be2e6b487adaac8e7994f33fb7e9a9a7d0",
+      "substantive_dated_items": 10,
+      "sample": {
+        "url": "https://bsky.app/profile/natolambert.bsky.social/post/3n3pkkmgjav2g",
+        "published_at": "2026-12-02T20:02:58.251000+00:00",
+        "title": "[Bluesky] natolambert.bsky.social: Podcast #21: Amazon's Ergo Open Model, US-China Gap Check-In, Escalating Geopolitics, and 2027 RSI Predictions Substack:",
+        "provided_text_characters": 199
+      }
+    },
+    {
+      "source": "person-bsky-obra",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=s.ly&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "5bf2c9d515011fd52a15a0b97ceb057e5c45f409dfc07da86e3e32b3af0d7a8c",
+      "substantive_dated_items": 8,
+      "sample": {
+        "url": "https://bsky.app/profile/s.ly/post/3n2p4gvcvos2n",
+        "published_at": "2026-11-19T22:25:09.776000+00:00",
+        "title": "[Bluesky] s.ly: I sat down with Demetrios Brinkmann from the Agentic AI Foundation to talk about what I've",
+        "provided_text_characters": 290
+      }
+    },
+    {
+      "source": "person-bsky-steipete",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=steipete.me&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "afae9fbdbe8ab3f4ff9f22c8b29e59bf0a8da31872ab8a86b8551bec68460908",
+      "substantive_dated_items": 2,
+      "sample": {
+        "url": "https://bsky.app/profile/steipete.me/post/3mijvjqe2xc24",
+        "published_at": "2026-04-02T19:04:41.050000+00:00",
+        "title": "[Bluesky] steipete.me: No, OpenClaw is open source and free, same for ClawHub. Adding anything commercial would be counter",
+        "provided_text_characters": 129
+      }
+    },
+    {
+      "source": "person-bsky-thorstenball",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=thorstenball.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "592ec2533495cbf070f6ccc2c49b6a7e712534b2fb6f80a29f086952d20ad868",
+      "substantive_dated_items": 4,
+      "sample": {
+        "url": "https://bsky.app/profile/thorstenball.com/post/3mcwpztqfns2m",
+        "published_at": "2026-01-21T12:59:45.852000+00:00",
+        "title": "[Bluesky] thorstenball.com: When Gemini 3 came out I said it's the greatest model of all time. I loved",
+        "provided_text_characters": 272
+      }
+    },
+    {
+      "source": "person-bsky-wesbos",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=wesbos.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter": "bsky_author_feed",
+      "fingerprint": "02983307e2e1a0b9ca6963612ce665234279a0a902e1cd53a69d36990b3d2b81",
+      "substantive_dated_items": 2,
+      "sample": {
+        "url": "https://bsky.app/profile/wesbos.com/post/3mxmboubp2c2t",
+        "published_at": "2026-10-11T15:05:31.732000+00:00",
+        "title": "[Bluesky] wesbos.com: If your photo frame showed up in a box like this, the internal board may be",
+        "provided_text_characters": 229
+      }
+    }
+  ]
+}

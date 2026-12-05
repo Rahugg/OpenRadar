@@ -1,0 +1,208 @@
+import hashlib
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = Path('docs/review/original-inventory.json')
+MATRIX = Path('docs/source-access-matrix.json')
+PEOPLE = Path('presets/ai-engineering/people.yaml')
+
+
+class InventoryTests(unittest.TestCase):
+    def sandbox(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        shutil.copytree(ROOT / 'presets', root / 'presets')
+        shutil.copytree(ROOT / 'schemas', root / 'schemas')
+        for relative in (MANIFEST, MATRIX):
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, root / relative)
+        return root
+
+    def test_manifest_pins_original_appendix_records(self):
+        manifest = json.loads((ROOT / MANIFEST).read_text())
+        canonical = json.dumps(manifest['records'], ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        self.assertEqual(hashlib.sha256(canonical.encode()).hexdigest(),
+                         '493b366a3c5b5f181e7123182c9fce2e986d86ae6988761c484afb58f56b900d')
+
+    def test_added_person_cannot_replace_missing_original(self):
+        from radar.inventory import reconcile
+
+        root = self.sandbox()
+        # This fixture tests baseline identity, independently of channel bindings.
+        (root / 'presets/ai-engineering/channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
+        bundle = json.loads((root / PEOPLE).read_text())
+        bundle['entries'][0].update(id='replacement-person', name='Replacement Person')
+        (root / PEOPLE).write_text(json.dumps(bundle))
+        result = reconcile(root, channels=[])
+        self.assertEqual(result['counts']['baseline_reconciled'], {'count': 205, 'total': 206})
+        self.assertEqual(result['counts']['people_reconciled'], {'count': 91, 'total': 92})
+        self.assertEqual(result['unexplained_originals'], ['people:poteto'])
+        self.assertEqual({entry['record_id'] for entry in result['new_entries']},
+                         {entry['record_id'] for entry in reconcile(ROOT,channels=[])['new_entries']} | {'people:replacement-person'})
+
+    def test_original_identity_changes_require_evidence_backed_mapping(self):
+        from radar.inventory import reconcile
+
+        root = self.sandbox()
+        # This fixture tests baseline identity, independently of channel bindings.
+        (root / 'presets/ai-engineering/channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
+        bundle = json.loads((root / PEOPLE).read_text())
+        bundle['entries'][0]['name'] = 'Corrected Fixture Name'
+        (root / PEOPLE).write_text(json.dumps(bundle))
+        result = reconcile(root, channels=[])
+        self.assertEqual(result['unexplained_originals'], ['people:poteto'])
+
+        bundle['entries'][0]['id'] = 'canonical-person'
+        (root / PEOPLE).write_text(json.dumps(bundle))
+        matrix = json.loads((root / MATRIX).read_text())
+        matrix['identity_corrections'] = {
+            'people:poteto': {'canonical_id': 'people:canonical-person',
+                             'identity': {'name': 'Corrected Fixture Name', 'x_handle': 'poteto',
+                                          'url': 'https://x.com/poteto', 'category': 'agentic-engineering'},
+                             'checked_on': '2026-12-01', 'evidence_urls': ['https://example.org/author'],
+                             'reason': 'Fixture evidence for a reviewed identity correction.'},
+        }
+        (root / MATRIX).write_text(json.dumps(matrix))
+        result = reconcile(root, channels=[])
+        self.assertEqual(result['unexplained_originals'], [])
+        self.assertEqual(result['new_entries'], reconcile(ROOT,channels=[])['new_entries'])
+        person = next(r for r in result['records'] if r['baseline_id'] == 'people:poteto')
+        self.assertEqual(person['current_canonical_id'], 'people:canonical-person')
+        self.assertEqual(person['original_name'], 'Lauren Tan')
+        self.assertEqual(person['identity_status'], 'corrected')
+
+        matrix['identity_corrections']['people:poteto']['evidence_urls'] = []
+        (root / MATRIX).write_text(json.dumps(matrix))
+        with self.assertRaises(ValueError):
+            reconcile(root, channels=[])
+
+    def test_channel_totals_require_policy_and_author_evidence(self):
+        from radar.inventory import reconcile
+
+        shared = 'https://example.org/shared.atom'
+        channels = [
+            {'id': 'shared', 'endpoint': shared, 'adapter_id': 'feed', 'wired': True,
+             'record_ids': ['people:simonw', 'people:poteto', 'sources:src-008'],
+             'author_record_ids': ['people:simonw'], 'access': 'public_allowed', 'auth_required': False,
+             'fixture_tested': True},
+            {'id': 'shared-alias', 'endpoint': shared, 'adapter_id': 'feed', 'wired': True,
+             'record_ids': ['sources:src-001'], 'access': 'public_allowed', 'auth_required': False},
+            {'id': 'private', 'endpoint': 'https://example.org/private', 'adapter_id': None, 'wired': False,
+             'record_ids': ['sources:src-002'], 'access': 'authorized_optional', 'auth_required': True},
+            {'id': 'unknown', 'endpoint': 'https://example.org/unknown', 'adapter_id': 'feed', 'wired': True,
+             'record_ids': ['sources:src-003'], 'auth_required': False},
+        ]
+        result = reconcile(ROOT, channels=channels, runtime_states={
+            'shared': {'state': 'cached', 'approval_state': 'approved'},
+            'shared-alias': {'state': 'cached', 'approval_state': 'approved'},
+            'unknown': {'state': 'deferred_budget'},
+        })
+        counts = result['counts']
+        self.assertEqual(counts['eligible_endpoints_wired'], {'count': 1, 'total': 2})
+        self.assertEqual(counts['eligible_endpoints_live_tested'], {'count': 0, 'total': 2})
+        self.assertEqual(counts['people_with_verified_usable_channel'], {'count': 1, 'total': 92})
+        self.assertEqual(counts['authorized_only_sources'], 1)
+        self.assertEqual(counts['missing_adapter_endpoints'], 1)
+        self.assertEqual(counts['last_run_sources'], {'fetched': 0, 'cached': 1, 'deferred': 1, 'failed': 0})
+        self.assertEqual(result['no_key']['eligible_endpoints_wired'], {'count': 1, 'total': 1})
+
+    def test_existing_smoke_failure_does_not_establish_live_success(self):
+        from radar.inventory import reconcile
+
+        result = reconcile(ROOT, channels=[{
+            'id':'github-codex', 'endpoint':'https://api.github.com/repos/openai/codex/releases?per_page=20',
+            'adapter_id':'releases', 'record_ids':['sources:src-066','projects:openai-codex'],
+            'access':'public_allowed','auth_required':False,'wired':True,
+        }])
+        self.assertEqual(result['counts']['baseline_reconciled'], {'count': 206, 'total': 206})
+        self.assertEqual(result['counts']['eligible_endpoints_live_tested']['count'], 0)
+        codex = next(r for r in result['records'] if r['baseline_id'] == 'sources:src-066')
+        self.assertIsNone(codex['last_successful_collection_at'])
+        self.assertEqual(codex['latest_collection_state'], 'failed')
+        self.assertEqual(codex['approval_state'], 'not_approved')
+
+    def test_explicit_matrix_blocks_override_legacy_public_catalog(self):
+        from radar.inventory import reconcile
+
+        root = self.sandbox()
+        matrix = json.loads((root / MATRIX).read_text())
+        codex_matrix = next(r for r in matrix['records'] if r['record_id'] == 'sources:src-066')
+        other_eligible = set(reconcile(root)['no_key']['endpoint_ids']) - {'github-codex'}
+        for matrix_status, outcome in (('restricted', 'restricted'), ('inaccessible', 'unavailable')):
+            with self.subTest(matrix_status=matrix_status):
+                codex_matrix['status'] = matrix_status
+                (root / MATRIX).write_text(json.dumps(matrix))
+                result = reconcile(root)
+                codex = next(r for r in result['records'] if r['baseline_id'] == 'sources:src-066')
+                channel = next(c for c in result['channels'] if c['id'] == 'github-codex')
+                self.assertEqual(codex['access_status'], outcome)
+                self.assertEqual(channel['access_status'], outcome)
+                self.assertEqual(channel['evidence_status'], 'fixture_tested')
+                self.assertEqual(set(result['no_key']['endpoint_ids']), other_eligible)
+
+    def test_distinct_reviewed_feed_remains_available_for_restricted_seed(self):
+        from radar.inventory import reconcile
+
+        alternate = {'id': 'alternate', 'endpoint': 'https://example.org/atom', 'adapter_id': 'atom',
+                     'wired': True, 'record_ids': ['sources:src-031'], 'access': 'public_allowed',
+                     'auth_required': False, 'policy_evidence': ['https://example.org/access']}
+        result = reconcile(ROOT, channels=[alternate])
+        row = next(r for r in result['records'] if r['baseline_id'] == 'sources:src-031')
+        self.assertEqual(row['access_status'], 'public_allowed')
+        self.assertEqual(row['next_fetch_unavailable_reason'],
+                         'Explicit local endpoint approval and any required authorization are pending.')
+        self.assertEqual(result['no_key']['eligible_endpoints_wired'], {'count': 1, 'total': 1})
+
+    def test_reviewed_channel_eligibility_respects_matching_matrix_denial(self):
+        from radar.inventory import reconcile
+
+        root = self.sandbox()
+        matrix = json.loads((root / MATRIX).read_text())
+        codex_matrix = next(r for r in matrix['records'] if r['record_id'] == 'sources:src-066')
+        codex_matrix['status'] = 'inaccessible'
+        (root / MATRIX).write_text(json.dumps(matrix))
+        channels = [
+            {'id': 'reddit', 'endpoint': 'https://www.reddit.com/r/ClaudeCode/', 'adapter_id': 'atom',
+             'wired': True, 'record_ids': ['sources:src-031'], 'access': 'public_allowed', 'auth_required': False},
+            {'id': 'github', 'endpoint': codex_matrix['canonical_endpoint'], 'adapter_id': 'releases',
+             'wired': True, 'record_ids': ['sources:src-066'], 'access': 'public_allowed', 'auth_required': False},
+        ]
+        result = reconcile(root, channels=channels)
+        self.assertEqual(result['counts']['eligible_endpoints_wired'], {'count': 0, 'total': 0})
+        self.assertEqual({c['id']: c['access_status'] for c in result['channels']},
+                         {'reddit': 'restricted', 'github': 'unavailable'})
+
+    def test_configuration_snapshot_preserves_historical_failed_attempt(self):
+        from radar.inventory import reconcile
+
+        result = reconcile(ROOT, channels=[{
+            'id':'github-codex', 'endpoint':'https://api.github.com/repos/openai/codex/releases?per_page=20',
+            'adapter_id':'releases', 'record_ids':['sources:src-066','projects:openai-codex'],
+            'access':'public_allowed','auth_required':False,'wired':True,
+        }], runtime_states={'github-codex': {'state': 'configured', 'approval_state': 'approved'}})
+        codex = next(r for r in result['records'] if r['baseline_id'] == 'sources:src-066')
+        self.assertEqual(codex['runtime_status'], 'configured')
+        self.assertEqual(codex['approval_state'], 'approved')
+        self.assertEqual(codex['latest_collection_state'], 'failed')
+        self.assertEqual(result['counts']['last_run_sources'], {'fetched': 0, 'cached': 0, 'deferred': 0, 'failed': 1})
+        self.assertEqual(result['counts']['last_run_scope'], 'temporary_github_smoke')
+
+    def test_no_key_alias_excludes_endpoint_from_authorized_only_total(self):
+        from radar.inventory import reconcile
+
+        channels = [
+            {'id': 'public', 'endpoint': 'https://example.org/feed', 'adapter_id': 'feed', 'wired': True,
+             'record_ids': ['sources:src-001'], 'access': 'public_allowed', 'auth_required': False},
+            {'id': 'keyed', 'endpoint': 'https://example.org/feed', 'adapter_id': 'feed', 'wired': True,
+             'record_ids': ['sources:src-002'], 'access': 'authorized_optional', 'auth_required': True},
+        ]
+        result = reconcile(ROOT, channels=channels)
+        self.assertEqual(result['counts']['eligible_endpoints_wired'], {'count': 1, 'total': 1})
+        self.assertEqual(result['no_key']['eligible_endpoints_wired'], {'count': 1, 'total': 1})
+        self.assertEqual(result['counts']['authorized_only_sources'], 0)

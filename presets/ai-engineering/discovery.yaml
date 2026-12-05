@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "dir-01",
+      "name": "Barnaby Robson — AI Tools & Skills",
+      "url": "https://barnabyrobson.org/resources/ai-tools/",
+      "kind": "directory",
+      "verification": "page_checked",
+      "enabled": false,
+      "notes": "Accessible in research on 2026-12-01; page states updated 2026-10-13; People I learn from section. Not validated for automation.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-02",
+      "name": "TutorHero — Coding agents",
+      "url": "https://tutorhero.me/people/topics/coding/",
+      "kind": "directory",
+      "verification": "page_checked",
+      "enabled": false,
+      "notes": "Accessible 2026-12-01; topic map dated October 2026. Ranking is a discovery signal, not quality proof.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-03",
+      "name": "AI software-engineering voices — GitHub issue",
+      "url": "https://github.com/wrburgess/ace/issues/27",
+      "kind": "directory",
+      "verification": "page_checked",
+      "enabled": false,
+      "notes": "Page accessible 2026-12-01; verify individual references.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-04",
+      "name": "AI Code Guide",
+      "url": "https://github.com/automata/aicodeguide#-who-to-follow",
+      "kind": "directory",
+      "verification": "page_checked",
+      "enabled": false,
+      "notes": "Repository page accessible 2026-12-01; verify exact anchor and list.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-05",
+      "name": "Tom Rochette — People and publications",
+      "url": "https://blog.tomrochette.com/agents/people-and-publications/",
+      "kind": "directory",
+      "verification": "page_checked",
+      "enabled": false,
+      "notes": "Accessible 2026-12-01; page states updated 2026-11-15.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-06",
+      "name": "AgentAtlas",
+      "url": "https://agentatlas.dev/",
+      "kind": "directory",
+      "verification": "rate_limited",
+      "enabled": false,
+      "notes": "Research request returned 429 on 2026-12-01; do not retry automatically.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-07",
+      "name": "AI Engineer",
+      "url": "https://ai.engineer/",
+      "kind": "directory",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find current conference and speaker directories.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-08",
+      "name": "AI Engineer CODE 2026",
+      "url": "https://ai.engineer/code/2026",
+      "kind": "directory",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Historical seed; verify dates and canonical links.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    },
+    {
+      "id": "dir-09",
+      "name": "AI Engineer CODE talks",
+      "url": "https://ai.engineer/code/2026/talks",
+      "kind": "directory",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Verify talks and speaker projects.",
+      "usage": "agent-assisted discovery only; never scheduled as live news"
+    }
+  ]
+}

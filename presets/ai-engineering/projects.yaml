@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "openai-codex",
+      "name": "openai/codex",
+      "url": "https://github.com/openai/codex",
+      "repository": "openai/codex",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "anthropics-claude-code",
+      "name": "anthropics/claude-code",
+      "url": "https://github.com/anthropics/claude-code",
+      "repository": "anthropics/claude-code",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "anomalyco-opencode",
+      "name": "anomalyco/opencode",
+      "url": "https://github.com/anomalyco/opencode",
+      "repository": "anomalyco/opencode",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "badlogic-pi-mono",
+      "name": "badlogic/pi-mono",
+      "url": "https://github.com/badlogic/pi-mono",
+      "repository": "badlogic/pi-mono",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "mattpocock-skills",
+      "name": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "repository": "mattpocock/skills",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "obra-superpowers",
+      "name": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "repository": "obra/superpowers",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "mvanhorn-last30days-skill",
+      "name": "mvanhorn/last30days-skill",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "repository": "mvanhorn/last30days-skill",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "ghostty-org-ghostty",
+      "name": "ghostty-org/ghostty",
+      "url": "https://github.com/ghostty-org/ghostty",
+      "repository": "ghostty-org/ghostty",
+      "kind": "github_repository",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Validate canonical repository and releases API before activation."
+    },
+    {
+      "id": "profile-poteto",
+      "name": "poteto",
+      "url": "https://github.com/poteto",
+      "kind": "github_profile",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Discovery only; no profile crawling."
+    },
+    {
+      "id": "profile-steipete",
+      "name": "steipete",
+      "url": "https://github.com/steipete",
+      "kind": "github_profile",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Discovery only; no profile crawling."
+    },
+    {
+      "id": "profile-garrytan",
+      "name": "garrytan",
+      "url": "https://github.com/garrytan",
+      "kind": "github_profile",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Discovery only; no profile crawling."
+    },
+    {
+      "id": "profile-geoffreyhuntley",
+      "name": "GeoffreyHuntley",
+      "url": "https://github.com/GeoffreyHuntley",
+      "kind": "github_profile",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Discovery only; no profile crawling."
+    },
+    {
+      "id": "topic-cursor",
+      "name": "Cursor",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-pi",
+      "name": "Pi",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-amp",
+      "name": "Amp",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-github-copilot",
+      "name": "GitHub Copilot",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-gemini-cli",
+      "name": "Gemini CLI",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-aider",
+      "name": "Aider",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-openhands",
+      "name": "OpenHands",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-cline",
+      "name": "Cline",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-roo-code",
+      "name": "Roo Code",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-windsurf",
+      "name": "Windsurf",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-zed",
+      "name": "Zed",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-factory",
+      "name": "Factory",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-warp",
+      "name": "Warp",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-cmux",
+      "name": "cmux",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-zellij",
+      "name": "Zellij",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-tmux",
+      "name": "tmux",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-codexbar",
+      "name": "CodexBar",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-repobar",
+      "name": "RepoBar",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-mcp",
+      "name": "MCP",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    },
+    {
+      "id": "topic-agent-skills",
+      "name": "Agent Skills",
+      "kind": "project_candidate",
+      "verification": "pending",
+      "enabled": false,
+      "notes": "Find canonical repo and release source, then validate."
+    }
+  ]
+}

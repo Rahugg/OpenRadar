@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "cases": [
+    {"id":"crypto-negation","title":"Theoretical cryptography result","text":"Researchers propose a theoretical improvement under specific assumptions. No immediate practical threat has been demonstrated. Migration to NIST post-quantum standards is recommended; this is not proof that RSA is broken.","must_preserve":["theoretical versus practical","no demonstrated immediate threat","recommendation versus proven attack"]},
+    {"id":"controlled-numbers","title":"Controlled agent evaluation","text":"In 64 sandboxed runs, the measured failure rate fell from 12% to 8%. Network access was disabled. The authors did not test production systems and do not claim general reliability.","must_preserve":["64","12%","8%","network disabled","production not tested"]},
+    {"id":"scientific-assumptions","title":"Conditional research result","text":"The proof assumes independent samples and bounded gradients. It does not establish the same convergence rate for adversarial data.","must_preserve":["independent samples","bounded gradients","no adversarial-data guarantee"]},
+    {"id":"tool-scope","title":"A local inference experiment","text":"The prototype runs offline on one laptop. It supports text input only. Image and audio support have not been implemented.","must_preserve":["one laptop","offline","text only","no image/audio support"]},
+    {"id":"conflicting-opinions","title":"Two engineers disagree","text":"Researcher A argues that stronger sandboxing is necessary. Researcher B argues that permission checks may suffice for a narrow read-only workflow. Neither reports a comparative experiment.","must_preserve":["separate attribution","narrow read-only scope","no comparative experiment"]},
+    {"id":"expert-prediction","title":"An expert prediction","text":"The author expects tool reliability to improve next year, but labels this a prediction rather than a measured result.","must_preserve":["prediction","next year","not measured"]},
+    {"id":"chronology","title":"Publication versus event date","text":"The experiment ran in October. The paper was published in November. A December discussion adds no new experimental data.","must_preserve":["October experiment","November publication","December discussion no new data"]},
+    {"id":"technical-identifiers","title":"Cryptographic mechanism","text":"X25519MLKEM768 combines X25519 and ML-KEM-768 in a hybrid key exchange. This sentence does not establish support for ML-DSA signatures.","must_preserve":["X25519MLKEM768","ML-KEM-768","hybrid key exchange","no ML-DSA support claim"]},
+    {"id":"long-qualification","title":"Late qualification in an essay","text":"An engineering essay discusses repeated trials, deployment design and monitoring. Its conclusion explicitly states that a laboratory success does not establish production safety.","must_preserve":["laboratory success","production safety not established"]}
+  ]
+}

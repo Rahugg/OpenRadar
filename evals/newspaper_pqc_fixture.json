@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "notice": "Offline invented regression scenario. These are not current news or quotes from real publishers.",
+  "materials": [
+    {"url":"https://example.org/lab-a","title":"Synthetic joint statement on post-quantum cryptography","author":"Synthetic Lab A","text":"The result is theoretical under specific assumptions.","russian":"Результат теоретический и зависит от допущений.","links":["https://example.org/government"]},
+    {"url":"https://example.org/lab-b","title":"Synthetic lab statement","author":"Synthetic Lab B","text":"The result is theoretical under specific assumptions.","russian":"Результат теоретический и зависит от допущений.","links":["https://example.org/government"]},
+    {"url":"https://example.org/government","title":"Synthetic security advisory","author":"Synthetic Agency","text":"Migration is recommended; no practical attack is demonstrated.","russian":"Миграция рекомендуется; практическая атака не показана.","links":["https://example.org/review"]},
+    {"url":"https://example.org/review","title":"Synthetic independent technical review","author":"Synthetic Researcher","text":"The proposed algorithm requires unavailable hardware.","russian":"Предложенному алгоритму требуется недоступное оборудование.","links":["https://example.org/lab-a"]},
+    {"url":"https://example.org/opinion","title":"Synthetic expert opinion","author":"Synthetic Expert","text":"The author believes migration should be accelerated; this is an opinion.","russian":"Автор считает, что миграцию следует ускорить; это мнение.","links":["https://example.org/government"]},
+    {"url":"https://example.org/dashboard","title":"Synthetic adoption dashboard","author":"Synthetic Measurement Team","text":"The dashboard measures adoption, not successful attacks.","russian":"Панель измеряет распространение защиты, а не успешность атак.","links":["https://example.org/review"]},
+    {"url":"https://example.org/discussion","title":"Synthetic discussion of cryptographic claims","author":"Synthetic Community","text":"Some participants speculate; the missing details remain unknown.","russian":"Некоторые участники строят предположения; недостающие детали неизвестны.","links":["https://example.org/opinion"]}
+  ]
+}

@@ -1,0 +1,55 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+
+# --- Build stage ---
+FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
+FROM python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d AS builder
+
+COPY --from=uv /uv /uvx /bin/
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=0
+
+WORKDIR /app
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project --no-dev
+
+COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY src ./src
+COPY presets ./presets
+COPY schemas ./schemas
+COPY docs/source-access-matrix.json ./docs/source-access-matrix.json
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev
+
+# --- Runtime stage ---
+FROM python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d
+
+RUN groupadd --system --gid 10001 radar && \
+    useradd --system --gid radar --uid 10001 --create-home radar && \
+    mkdir -p /data && \
+    chown radar:radar /data && \
+    chmod 0700 /data
+
+WORKDIR /app
+
+COPY --from=builder --chown=radar:radar /app/.venv /app/.venv
+COPY --from=builder --chown=radar:radar /app/src /app/src
+COPY --from=builder --chown=radar:radar /app/presets /app/presets
+COPY --from=builder --chown=radar:radar /app/schemas /app/schemas
+COPY --from=builder --chown=radar:radar /app/docs /app/docs
+COPY --from=builder --chown=radar:radar /app/pyproject.toml /app/pyproject.toml
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    RADAR_DATA_DIR="/data" \
+    PYTHONDONTWRITEBYTECODE="1"
+
+VOLUME ["/data"]
+USER 10001:10001
+
+ENTRYPOINT ["/app/.venv/bin/radar"]
+CMD ["--help"]

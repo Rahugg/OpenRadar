@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Radar seed registry v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "verification",
+          "enabled"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$",
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "verification": {
+            "enum": [
+              "pending",
+              "page_checked",
+              "rate_limited",
+              "verified",
+              "inaccessible",
+              "stale",
+              "restricted"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "profile_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "x_handle": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]{1,30}$"
+          },
+          "kind": {
+            "enum": [
+              "publication",
+              "official_site",
+              "reddit",
+              "x",
+              "hacker_news",
+              "search",
+              "directory",
+              "github_releases",
+              "github_repository",
+              "github_profile",
+              "project_candidate",
+              "rss",
+              "atom",
+              "website"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "activity_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "url"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "maxLength": 2048
+                },
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 100
+                },
+                "checked_on": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "evidence_kind": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            }
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "url"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "website",
+                    "rss",
+                    "atom",
+                    "github_repository",
+                    "github_releases",
+                    "newsletter",
+                    "video",
+                    "mastodon",
+                    "bluesky",
+                    "x",
+                    "reddit",
+                    "other"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "maxLength": 2048
+                },
+                "collection_endpoint": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri",
+                  "maxLength": 2048
+                },
+                "verification": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "page_checked",
+                    "rate_limited",
+                    "verified",
+                    "inaccessible",
+                    "stale",
+                    "restricted"
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              }
+            }
+          },
+          "collection_endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "repository": {
+            "type": "string"
+          },
+          "usage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "enabled": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verification": {
+                  "const": "verified"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

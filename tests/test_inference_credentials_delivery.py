@@ -1,0 +1,201 @@
+import json
+import os
+import stat
+import tempfile
+import unittest
+from pathlib import Path
+
+from radar.app import Application
+from radar.cli import main
+from radar.core import Item
+from radar.credentials import CredentialStore, read_secret_file, sanitize_text
+from radar.delivery import chunk_message, deliver_telegram
+from radar.inference import (
+    evaluate_benchmark_corpus,
+    summarize_with_evidence,
+    validate_loopback_ollama_url,
+    validate_grounded_output,
+    verify_local_ollama_model,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Task3Tests(unittest.TestCase):
+    def sandbox(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        d = Path(temp.name) / 'data'
+        d.mkdir(mode=0o700)
+        return d
+
+    def test_canary_redaction_and_secret_file_permissions(self):
+        canary = 'sk-canary-1234567890abcdef'
+        bot_canary = 'bot123456:ABCDEF_canary_token'
+        msg = sanitize_text(f'Failed with {canary} and https://api.telegram.org/{bot_canary}/sendMessage', (canary,))
+        self.assertNotIn(canary, msg)
+        self.assertNotIn(bot_canary, msg)
+
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        sec = Path(temp.name) / 'secret.txt'
+        sec.write_text(canary + '\n')
+        os.chmod(sec, 0o644)
+        with self.assertRaises(ValueError):
+            read_secret_file(sec)
+        os.chmod(sec, 0o600)
+        self.assertEqual(read_secret_file(sec), canary)
+
+        store = CredentialStore()
+        res = store.connect('openai', source='file', secret_file=sec)
+        self.assertEqual(res['backend'], 'secret_file')
+        val, src = store.resolve('openai')
+        self.assertEqual((val, src), (canary, 'session'))
+        disc = store.disconnect('openai')
+        self.assertTrue(disc['removed'])
+        self.assertEqual(store.resolve('openai'), (None, 'missing'))
+
+    def test_local_ollama_locality_and_cloud_alias_rejection(self):
+        with self.assertRaises(ValueError):
+            validate_loopback_ollama_url('http://192.168.1.50:11434')
+        self.assertEqual(validate_loopback_ollama_url('http://127.0.0.1:11435'), 'http://127.0.0.1:11435')
+        self.assertEqual(validate_loopback_ollama_url('http://host.docker.internal:11434', allow_docker_host=True), 'http://host.docker.internal:11434')
+
+        def mock_ollama(url, method='GET', payload=None):
+            if url.endswith('/api/tags'):
+                return 200, {'models': [{'name': 'qwen3.5:4b', 'digest': 'sha256:abc', 'size': 3500000000}]}
+            if url.endswith('/api/show'):
+                return 200, {'details': {'family': 'qwen3'}, 'model_info': {'general.architecture': 'qwen3'}}
+            raise AssertionError(url)
+
+        with self.assertRaises(ValueError):
+            verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:4b', owned_no_cloud=False, transport=mock_ollama)
+        with self.assertRaises(ValueError):
+            verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:cloud', owned_no_cloud=True, transport=mock_ollama)
+        verified = verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:4b', owned_no_cloud=True, transport=mock_ollama)
+        self.assertEqual(verified['model'], 'qwen3.5:4b')
+
+    def test_grounding_retry_and_extractive_fallback(self):
+        data = self.sandbox()
+        items = [Item('github-codex', 'https://github.com/openai/codex/releases/tag/v1', 'Codex v1.0', '2026-11-30T10:00:00+00:00', description='Adds sandbox flag.')]
+        with Application(data) as app:
+            app.configure_ai('ai-engineering', mode='openai', model='gpt-5-mini', activate=True, privacy_notice_accepted=True)
+            calls = []
+
+            def bad_then_fallback(url, method, payload, headers):
+                calls.append((url, payload))
+                return 200, {'output_text': '{"executive_summary":"bad","claims":[{"evidence_id":"E1","kind":"sourced_fact","quote":"invented quote","text":"bad"}]}'}
+
+            out = summarize_with_evidence(app.con, 'ai-engineering', items, day_utc='2026-12-01', api_key='sk-canary-test1234', transport=bad_then_fallback)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0][0], 'https://api.openai.com/v1/responses')
+            self.assertFalse(calls[0][1]['store'])
+            self.assertEqual(out['mode'], 'none')
+            self.assertTrue(out['fallback_used'])
+            usage = app.con.execute('SELECT requests FROM provider_usage WHERE provider="openai"').fetchone()[0]
+            self.assertEqual(usage, 2)
+
+    def test_grounded_claim_can_cite_multiple_independently_quoted_sources(self):
+        evidence = {
+            'E1': {'text':'The test measured a 12 percent reduction in failures.', 'url':'https://example.org/a',
+                   'published_at':'2026-12-01T10:00:00Z'},
+            'E2': {'text':'The test reduced failures by 12 percent, but increased runtime.', 'url':'https://example.org/b',
+                   'published_at':'2026-12-01T11:00:00Z'},
+        }
+        raw = json.dumps({
+            'executive_summary':'Two reports describe a similar result.',
+            'claims':[{'evidence':[{'evidence_id':'E1','quote':'12 percent reduction in failures'},
+                                   {'evidence_id':'E2','quote':'reduced failures by 12 percent'}],
+                       'kind':'sourced_fact','text':'Both tests report fewer failures.'}],
+        })
+        claim = validate_grounded_output(raw,evidence)['claims'][0]
+        self.assertEqual(claim['evidence_ids'],['E1','E2'])
+        self.assertEqual(claim['source_urls'],['https://example.org/a','https://example.org/b'])
+        evidence['E2']['text'] = 'The test increased runtime.'
+        with self.assertRaisesRegex(ValueError,'ungrounded quote for E2'):
+            validate_grounded_output(raw,evidence)
+
+    def test_preset_report_instructions_reach_model_prompt(self):
+        data = self.sandbox()
+        with Application(data) as app:
+            app.configure_ai('ai-engineering', mode='openai', model='gpt-5-mini',
+                             activate=True, privacy_notice_accepted=True)
+            prompts = []
+
+            def provider(url, method, payload, headers):
+                prompts.append(payload['input'])
+                return 200, {'output_text': json.dumps({
+                    'executive_summary':'A synthetic update.','claims':[{'text':'A synthetic update.','kind':'claim','evidence':[{'evidence_id':'E1','quote':next(line for line in payload['input'].splitlines() if line.startswith('[E1]')).split('): ',1)[1]}]}],
+                    'implications': [], 'limitations': [], 'experiments': [], 'content_ideas': [],
+                })}
+
+            bundle = json.loads(app.con.execute(
+                'SELECT bundle FROM radars WHERE id=?', ('ai-engineering',)
+            ).fetchone()[0])
+            bundle['report_template'] = 'Prioritize concrete engineering changes.'
+            with app.con:
+                app.con.execute('UPDATE radars SET bundle=? WHERE id=?',
+                                (json.dumps(bundle), 'ai-engineering'))
+            result = app.run('ai-engineering', fixtures=True, api_key='sk-synthetic-test',
+                             ai_transport=provider)
+            self.assertEqual(result['ai_summary']['mode'], 'openai')
+            self.assertIn('Prioritize concrete engineering changes.', prompts[0])
+
+    def test_telegram_delivery_ledger_and_redaction(self):
+        data = self.sandbox()
+        token = '123456:ABC_canary_secret'
+        long_text = '\n'.join(f'Line {i}: ' + ('x' * 80) for i in range(60))
+        chunks = chunk_message(long_text)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len(c) <= 3500 for c in chunks))
+
+        with Application(data) as app:
+            res = app.run('ai-engineering', fixtures=True)
+            rid = res['report_id']
+            with self.assertRaises(ValueError):
+                app.deliver(rid, '999', consent=False, token=token)
+
+            calls = []
+            def mock_tg(url, payload):
+                calls.append((url, payload))
+                if len(calls) == 1:
+                    return 200, json.dumps({'ok': True, 'result': {'message_id': 42}}).encode()
+                raise TimeoutError('network timeout')
+
+            out = deliver_telegram(app.con, report_id=rid, chat_id='999', text=long_text, token=token, consent=True, transport=mock_tg)
+            self.assertEqual(out['chunks'][0]['status'], 'confirmed')
+            self.assertEqual(out['chunks'][1]['status'], 'unknown')
+            self.assertNotIn(token, out['chunks'][1]['error'])
+
+            # Re-running must skip both confirmed and unknown chunks (never auto-resend unknown).
+            out2 = deliver_telegram(app.con, report_id=rid, chat_id='999', text=long_text, token=token, consent=True, transport=mock_tg)
+            self.assertEqual(len(calls), 2)
+            self.assertTrue(all(c.get('skipped') for c in out2['chunks']))
+
+    def test_benchmark_corpus_30_cases(self):
+        corpus = json.loads((ROOT / 'evals/model_benchmark_corpus.json').read_text())
+        self.assertEqual(len(corpus), 30)
+        res = evaluate_benchmark_corpus(corpus)
+        self.assertEqual(res['total_cases'], 30)
+        self.assertEqual(res['valid_grounded'], 20)
+        self.assertEqual(res['rejected_invalid_or_hallucinated'], 10)
+
+    def test_edit_duplicate_restore_and_cli_commands(self):
+        data = self.sandbox()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        backup_file = Path(temp.name) / 'backup.sqlite3'
+        restored_dir = Path(temp.name) / 'restored'
+
+        self.assertEqual(main(['create', 'my-radar', '--name', 'My Radar', '--keyword', 'mcp', '--data-dir', str(data)]), 0)
+        self.assertEqual(main(['edit', 'my-radar', '--name', 'My Updated Radar', '--keyword', 'agents', '--data-dir', str(data)]), 0)
+        self.assertEqual(main(['duplicate', 'my-radar', 'my-radar-copy', '--data-dir', str(data)]), 0)
+        self.assertEqual(main(['setup', '--non-interactive', '--data-dir', str(data)]), 0)
+        self.assertEqual(main(['doctor', '--data-dir', str(data)]), 0)
+        self.assertEqual(main(['backup', str(backup_file), '--data-dir', str(data)]), 0)
+        self.assertEqual(main(['restore', str(backup_file), str(restored_dir)]), 0)
+        self.assertTrue((restored_dir / 'radar.sqlite3').is_file())
+        with Application(restored_dir) as app:
+            ids = {r['id'] for r in app.list_radars()}
+            self.assertTrue({'ai-engineering', 'my-radar', 'my-radar-copy'} <= ids)
+            app.prune_retention(max_items=100, max_reports=50)

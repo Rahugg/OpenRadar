@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Radar configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "language",
+    "timezone",
+    "topics",
+    "keywords",
+    "exclude",
+    "files",
+    "freshness",
+    "report",
+    "schedule",
+    "source_activation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "topics": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "exclude": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "people",
+        "sources",
+        "projects",
+        "discovery",
+        "report"
+      ],
+      "properties": {
+        "people": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\.ya?ml$"
+        },
+        "sources": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\.ya?ml$"
+        },
+        "projects": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\.ya?ml$"
+        },
+        "discovery": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\.ya?ml$"
+        },
+        "channels": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\.json$"
+        },
+        "report": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\.md$"
+        }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_hours",
+        "unseen_extension_hours",
+        "weekly_days"
+      ],
+      "properties": {
+        "primary_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+        },
+        "unseen_extension_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+        },
+        "weekly_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_items",
+        "experiments",
+        "content_ideas"
+      ],
+      "properties": {
+        "max_items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "experiments": {
+          "type": "boolean"
+        },
+        "content_ideas": {
+          "type": "boolean"
+        }
+      }
+    },
+    "schedule": {
+      "const": "manual"
+    },
+    "source_activation": {
+      "const": "validated_and_user_approved_only"
+    }
+  }
+}

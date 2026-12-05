@@ -1,0 +1,14 @@
+#!/bin/sh
+# Start the same locked application regardless of the current directory.
+set -eu
+cd -- "$(dirname -- "$0")"
+if ! command -v uv >/dev/null 2>&1; then
+    printf '%s\n' 'Install uv from https://docs.astral.sh/uv/getting-started/installation/ and rerun ./run.' >&2
+    exit 127
+fi
+# Sync locked dependencies without building the local project. The CLI runs
+# directly from this checked-out source tree (no extra build-backend download).
+uv sync --locked --no-install-project --no-dev
+export PYTHONPATH="$PWD/src"
+export PYTHONNOUSERSITE=1
+exec uv run --locked --no-sync --no-dev python -m radar start "$@"

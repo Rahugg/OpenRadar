@@ -1,0 +1,3103 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "github-codex",
+      "endpoint": "https://api.github.com/repos/openai/codex/releases?per_page=5",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-066",
+        "projects:openai-codex"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases"
+      ],
+      "identity_evidence": [
+        "https://github.com/openai/codex"
+      ],
+      "fixture_tested": true,
+      "author_record_ids": [],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "core"
+    },
+    {
+      "id": "hn",
+      "endpoint": "https://hacker-news.firebaseio.com/v0/newstories.json",
+      "adapter_id": "hn",
+      "record_ids": [
+        "sources:src-059"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://github.com/HackerNews/API"
+      ],
+      "identity_evidence": [],
+      "fixture_tested": true,
+      "author_record_ids": [],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "core"
+    },
+    {
+      "id": "simon",
+      "endpoint": "https://simonwillison.net/atom/everything/",
+      "adapter_id": "feed",
+      "record_ids": [
+        "sources:src-008",
+        "people:simonw"
+      ],
+      "author_record_ids": [
+        "people:simonw"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://simonwillison.net/about/",
+        "https://simonwillison.net/robots.txt"
+      ],
+      "identity_evidence": [
+        "https://simonwillison.net/about/"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary"
+    },
+    {
+      "id": "aihero-posts-rss",
+      "endpoint": "https://www.aihero.dev/rss.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-003",
+        "people:mattpocockuk"
+      ],
+      "author_record_ids": [
+        "people:mattpocockuk"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "access": "policy_unknown",
+      "auth_required": null,
+      "policy_evidence": [],
+      "identity_evidence": [
+        "https://www.aihero.dev/armin-ronacher-and-mario-zechner-on-coding-with-agents~fn8vd",
+        "https://www.mattpocock.com/"
+      ],
+      "rotation_group": "core"
+    },
+    {
+      "id": "armin-ronacher-atom",
+      "endpoint": "https://lucumr.pocoo.org/feed.atom",
+      "adapter_id": "atom",
+      "record_ids": [
+        "sources:src-009",
+        "people:mitsuhiko"
+      ],
+      "author_record_ids": [
+        "people:mitsuhiko"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://lucumr.pocoo.org/"
+      ],
+      "identity_evidence": [
+        "https://lucumr.pocoo.org/"
+      ],
+      "rotation_group": "core",
+      "fixture_tested": false
+    },
+    {
+      "id": "thorsten-ball-blog-atom",
+      "endpoint": "https://thorstenball.com/atom.xml",
+      "adapter_id": "atom",
+      "record_ids": [
+        "people:thorstenball"
+      ],
+      "author_record_ids": [
+        "people:thorstenball"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://thorstenball.com/blog/"
+      ],
+      "identity_evidence": [
+        "https://thorstenball.com/blog/"
+      ],
+      "rotation_group": "core",
+      "fixture_tested": false
+    },
+    {
+      "id": "peter-steinberger-rss",
+      "endpoint": "https://steipete.me/rss.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:steipete"
+      ],
+      "author_record_ids": [
+        "people:steipete"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://steipete.me/"
+      ],
+      "identity_evidence": [
+        "https://steipete.me/"
+      ],
+      "rotation_group": "secondary",
+      "fixture_tested": false
+    },
+    {
+      "id": "superpowers-github-releases",
+      "endpoint": "https://api.github.com/repos/obra/superpowers/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-071",
+        "projects:obra-superpowers"
+      ],
+      "author_record_ids": [],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases",
+        "https://github.com/obra/superpowers/releases"
+      ],
+      "identity_evidence": [
+        "https://github.com/obra/superpowers/releases"
+      ],
+      "rotation_group": "core"
+    },
+    {
+      "id": "github-claude-code",
+      "endpoint": "https://api.github.com/repos/anthropics/claude-code/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-067",
+        "projects:anthropics-claude-code"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases",
+        "https://github.com/anthropics/claude-code"
+      ],
+      "identity_evidence": [
+        "https://github.com/anthropics/claude-code"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "core"
+    },
+    {
+      "id": "github-opencode",
+      "endpoint": "https://api.github.com/repos/anomalyco/opencode/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-068",
+        "projects:anomalyco-opencode"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases",
+        "https://github.com/anomalyco/opencode"
+      ],
+      "identity_evidence": [
+        "https://github.com/anomalyco/opencode"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "core"
+    },
+    {
+      "id": "github-pi-mono",
+      "endpoint": "https://api.github.com/repos/badlogic/pi-mono/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-069",
+        "projects:badlogic-pi-mono"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases",
+        "https://github.com/badlogic/pi-mono"
+      ],
+      "identity_evidence": [
+        "https://github.com/badlogic/pi-mono"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "core"
+    },
+    {
+      "id": "github-ghostty",
+      "endpoint": "https://api.github.com/repos/ghostty-org/ghostty/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-073",
+        "projects:ghostty-org-ghostty"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases",
+        "https://github.com/ghostty-org/ghostty"
+      ],
+      "identity_evidence": [
+        "https://github.com/ghostty-org/ghostty"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary"
+    },
+    {
+      "id": "github-mattpocock-skills",
+      "endpoint": "https://api.github.com/repos/mattpocock/skills/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-070",
+        "projects:mattpocock-skills"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases"
+      ],
+      "identity_evidence": [
+        "https://github.com/mattpocock/skills"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary"
+    },
+    {
+      "id": "github-last30days-skill",
+      "endpoint": "https://api.github.com/repos/mvanhorn/last30days-skill/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "sources:src-072",
+        "projects:mvanhorn-last30days-skill"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases"
+      ],
+      "identity_evidence": [
+        "https://github.com/mvanhorn/last30days-skill"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary"
+    },
+    {
+      "id": "github-aider-releases",
+      "endpoint": "https://api.github.com/repos/Aider-AI/aider/releases?per_page=20",
+      "adapter_id": "releases",
+      "record_ids": [
+        "projects:topic-aider"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/releases/releases"
+      ],
+      "identity_evidence": [
+        "https://github.com/Aider-AI/aider/releases"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary"
+    },
+    {
+      "id": "arxiv-ai-se",
+      "endpoint": "https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.SE&sortBy=submittedDate&sortOrder=descending&max_results=20",
+      "adapter_id": "arxiv_atom",
+      "record_ids": [
+        "sources:src-064"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://info.arxiv.org/help/api/user-manual.html"
+      ],
+      "identity_evidence": [
+        "https://info.arxiv.org/help/api/user-manual.html"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary"
+    },
+    {
+      "id": "anthony-fu-feed",
+      "endpoint": "https://antfu.me/feed.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:antfu7"
+      ],
+      "author_record_ids": [
+        "people:antfu7"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://antfu.me/Anthony"
+      ],
+      "identity_evidence": [
+        "https://antfu.me/Anthony",
+        "https://github.com/antfu/antfu.me/blob/main/_redirects"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary",
+      "fixture_tested": false
+    },
+    {
+      "id": "swyx-writing-feed",
+      "endpoint": "https://swyx.io/rss.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:swyx"
+      ],
+      "author_record_ids": [
+        "people:swyx"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://swyx.io/subscribe"
+      ],
+      "identity_evidence": [
+        "https://swyx.io/subscribe"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-github-poteto",
+      "endpoint": "https://api.github.com/users/poteto/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:poteto"
+      ],
+      "author_record_ids": [
+        "people:poteto"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/poteto"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-mattpocockuk",
+      "endpoint": "https://api.github.com/users/mattpocock/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:mattpocockuk"
+      ],
+      "author_record_ids": [
+        "people:mattpocockuk"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/mattpocock"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-mitsuhiko",
+      "endpoint": "https://api.github.com/users/mitsuhiko/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:mitsuhiko"
+      ],
+      "author_record_ids": [
+        "people:mitsuhiko"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/mitsuhiko"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-badlogicgames",
+      "endpoint": "https://api.github.com/users/badlogic/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:badlogicgames"
+      ],
+      "author_record_ids": [
+        "people:badlogicgames"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/badlogic"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-obra",
+      "endpoint": "https://api.github.com/users/obra/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:obra"
+      ],
+      "author_record_ids": [
+        "people:obra"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/obra"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-simonw",
+      "endpoint": "https://api.github.com/users/simonw/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:simonw"
+      ],
+      "author_record_ids": [
+        "people:simonw"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/simonw"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-steipete",
+      "endpoint": "https://api.github.com/users/steipete/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:steipete"
+      ],
+      "author_record_ids": [
+        "people:steipete"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/steipete"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-geoffreyhuntley",
+      "endpoint": "https://api.github.com/users/ghuntley/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:geoffreyhuntley"
+      ],
+      "author_record_ids": [
+        "people:geoffreyhuntley"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/ghuntley"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-dexhorthy",
+      "endpoint": "https://api.github.com/users/dexhorthy/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:dexhorthy"
+      ],
+      "author_record_ids": [
+        "people:dexhorthy"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/dexhorthy"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-kieranklaassen",
+      "endpoint": "https://api.github.com/users/kieranklaassen/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:kieranklaassen"
+      ],
+      "author_record_ids": [
+        "people:kieranklaassen"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/kieranklaassen"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-addyosmani",
+      "endpoint": "https://api.github.com/users/addyosmani/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:addyosmani"
+      ],
+      "author_record_ids": [
+        "people:addyosmani"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/addyosmani"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-steve_yegge",
+      "endpoint": "https://api.github.com/users/steveyegge/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:steve_yegge"
+      ],
+      "author_record_ids": [
+        "people:steve_yegge"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/steveyegge"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-hamelhusain",
+      "endpoint": "https://api.github.com/users/hamelsmu/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:hamelhusain"
+      ],
+      "author_record_ids": [
+        "people:hamelhusain"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/hamelsmu"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-harper",
+      "endpoint": "https://api.github.com/users/harperreed/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:harper"
+      ],
+      "author_record_ids": [
+        "people:harper"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/harperreed"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-indydevdan",
+      "endpoint": "https://api.github.com/users/disler/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:indydevdan"
+      ],
+      "author_record_ids": [
+        "people:indydevdan"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/disler"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-mvanhorn",
+      "endpoint": "https://api.github.com/users/mvanhorn/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:mvanhorn"
+      ],
+      "author_record_ids": [
+        "people:mvanhorn"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/mvanhorn"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-artemxtech",
+      "endpoint": "https://api.github.com/users/ArtemXTech/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:artemxtech"
+      ],
+      "author_record_ids": [
+        "people:artemxtech"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/ArtemXTech"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-lydiahallie",
+      "endpoint": "https://api.github.com/users/lydiahallie/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:lydiahallie"
+      ],
+      "author_record_ids": [
+        "people:lydiahallie"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/lydiahallie"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-garrytan",
+      "endpoint": "https://api.github.com/users/garrytan/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:garrytan"
+      ],
+      "author_record_ids": [
+        "people:garrytan"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/garrytan"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-jxnlco",
+      "endpoint": "https://api.github.com/users/jxnl/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:jxnlco"
+      ],
+      "author_record_ids": [
+        "people:jxnlco"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/jxnl"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-skirano",
+      "endpoint": "https://api.github.com/users/Doriandarko/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:skirano"
+      ],
+      "author_record_ids": [
+        "people:skirano"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/Doriandarko"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-bcherny",
+      "endpoint": "https://api.github.com/users/bcherny/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:bcherny"
+      ],
+      "author_record_ids": [
+        "people:bcherny"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/bcherny"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-trq212",
+      "endpoint": "https://api.github.com/users/ThariqS/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:trq212"
+      ],
+      "author_record_ids": [
+        "people:trq212"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/ThariqS"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-thsottiaux",
+      "endpoint": "https://api.github.com/users/thsottiaux/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:thsottiaux"
+      ],
+      "author_record_ids": [
+        "people:thsottiaux"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/thsottiaux"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-thdxr",
+      "endpoint": "https://api.github.com/users/thdxr/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:thdxr"
+      ],
+      "author_record_ids": [
+        "people:thdxr"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/thdxr"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-beyang",
+      "endpoint": "https://api.github.com/users/beyang/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:beyang"
+      ],
+      "author_record_ids": [
+        "people:beyang"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/beyang"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-sqs",
+      "endpoint": "https://api.github.com/users/sqs/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:sqs"
+      ],
+      "author_record_ids": [
+        "people:sqs"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/sqs"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-jarredsumner",
+      "endpoint": "https://api.github.com/users/Jarred-Sumner/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:jarredsumner"
+      ],
+      "author_record_ids": [
+        "people:jarredsumner"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/Jarred-Sumner"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-zachbruggeman",
+      "endpoint": "https://api.github.com/users/remixz/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:zachbruggeman"
+      ],
+      "author_record_ids": [
+        "people:zachbruggeman"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/remixz"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-mitchellh",
+      "endpoint": "https://api.github.com/users/mitchellh/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:mitchellh"
+      ],
+      "author_record_ids": [
+        "people:mitchellh"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/mitchellh"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-leerob",
+      "endpoint": "https://api.github.com/users/leerob/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:leerob"
+      ],
+      "author_record_ids": [
+        "people:leerob"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/leerob"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-rauchg",
+      "endpoint": "https://api.github.com/users/rauchg/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:rauchg"
+      ],
+      "author_record_ids": [
+        "people:rauchg"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/rauchg"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-officiallogank",
+      "endpoint": "https://api.github.com/users/logankilpatrick/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:officiallogank"
+      ],
+      "author_record_ids": [
+        "people:officiallogank"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/logankilpatrick"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-romainhuet",
+      "endpoint": "https://api.github.com/users/romainhuet/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:romainhuet"
+      ],
+      "author_record_ids": [
+        "people:romainhuet"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/romainhuet"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-hwchase17",
+      "endpoint": "https://api.github.com/users/hwchase17/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:hwchase17"
+      ],
+      "author_record_ids": [
+        "people:hwchase17"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/hwchase17"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-antfu7",
+      "endpoint": "https://api.github.com/users/antfu/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:antfu7"
+      ],
+      "author_record_ids": [
+        "people:antfu7"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/antfu"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-youyuxi",
+      "endpoint": "https://api.github.com/users/yyx990803/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:youyuxi"
+      ],
+      "author_record_ids": [
+        "people:youyuxi"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/yyx990803"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-shadcn",
+      "endpoint": "https://api.github.com/users/shadcn/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:shadcn"
+      ],
+      "author_record_ids": [
+        "people:shadcn"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/shadcn"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-karpathy",
+      "endpoint": "https://api.github.com/users/karpathy/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:karpathy"
+      ],
+      "author_record_ids": [
+        "people:karpathy"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/karpathy"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-swyx",
+      "endpoint": "https://api.github.com/users/swyxio/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:swyx"
+      ],
+      "author_record_ids": [
+        "people:swyx"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/swyxio"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-rasbt",
+      "endpoint": "https://api.github.com/users/rasbt/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:rasbt"
+      ],
+      "author_record_ids": [
+        "people:rasbt"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/rasbt"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-natolambert",
+      "endpoint": "https://api.github.com/users/natolambert/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:natolambert"
+      ],
+      "author_record_ids": [
+        "people:natolambert"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/natolambert"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-eugeneyan",
+      "endpoint": "https://api.github.com/users/eugeneyan/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:eugeneyan"
+      ],
+      "author_record_ids": [
+        "people:eugeneyan"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/eugeneyan"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-sh_reya",
+      "endpoint": "https://api.github.com/users/shreyashankar/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:sh_reya"
+      ],
+      "author_record_ids": [
+        "people:sh_reya"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/shreyashankar"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-chipro",
+      "endpoint": "https://api.github.com/users/chiphuyen/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:chipro"
+      ],
+      "author_record_ids": [
+        "people:chipro"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/chiphuyen"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-jeremyphoward",
+      "endpoint": "https://api.github.com/users/jph00/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:jeremyphoward"
+      ],
+      "author_record_ids": [
+        "people:jeremyphoward"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/jph00"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-vikhyatk",
+      "endpoint": "https://api.github.com/users/vikhyat/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:vikhyatk"
+      ],
+      "author_record_ids": [
+        "people:vikhyatk"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/vikhyat"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-theo",
+      "endpoint": "https://api.github.com/users/t3dotgg/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:theo"
+      ],
+      "author_record_ids": [
+        "people:theo"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/t3dotgg"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-theprimeagen",
+      "endpoint": "https://api.github.com/users/ThePrimeagen/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:theprimeagen"
+      ],
+      "author_record_ids": [
+        "people:theprimeagen"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/ThePrimeagen"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-joshtriedcoding",
+      "endpoint": "https://api.github.com/users/joschan21/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:joshtriedcoding"
+      ],
+      "author_record_ids": [
+        "people:joshtriedcoding"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/joschan21"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-wesbos",
+      "endpoint": "https://api.github.com/users/wesbos/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:wesbos"
+      ],
+      "author_record_ids": [
+        "people:wesbos"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/wesbos"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-stolinski",
+      "endpoint": "https://api.github.com/users/stolinski/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:stolinski"
+      ],
+      "author_record_ids": [
+        "people:stolinski"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/stolinski"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-teej_dv",
+      "endpoint": "https://api.github.com/users/tjdevries/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:teej_dv"
+      ],
+      "author_record_ids": [
+        "people:teej_dv"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/tjdevries"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-benawad",
+      "endpoint": "https://api.github.com/users/benawad/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:benawad"
+      ],
+      "author_record_ids": [
+        "people:benawad"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/benawad"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-kentcdodds",
+      "endpoint": "https://api.github.com/users/kentcdodds/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:kentcdodds"
+      ],
+      "author_record_ids": [
+        "people:kentcdodds"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/kentcdodds"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-jlengstorf",
+      "endpoint": "https://api.github.com/users/jlengstorf/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:jlengstorf"
+      ],
+      "author_record_ids": [
+        "people:jlengstorf"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/jlengstorf"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-kentbeck",
+      "endpoint": "https://api.github.com/users/KentBeck/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:kentbeck"
+      ],
+      "author_record_ids": [
+        "people:kentbeck"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/KentBeck"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-hnasr",
+      "endpoint": "https://api.github.com/users/hnasr/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:hnasr"
+      ],
+      "author_record_ids": [
+        "people:hnasr"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/hnasr"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-kelseyhightower",
+      "endpoint": "https://api.github.com/users/kelseyhightower/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:kelseyhightower"
+      ],
+      "author_record_ids": [
+        "people:kelseyhightower"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/kelseyhightower"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-arpit_bhayani",
+      "endpoint": "https://api.github.com/users/arpitbbhayani/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:arpit_bhayani"
+      ],
+      "author_record_ids": [
+        "people:arpit_bhayani"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/arpitbbhayani"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-dhh",
+      "endpoint": "https://api.github.com/users/dhh/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:dhh"
+      ],
+      "author_record_ids": [
+        "people:dhh"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/dhh"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-lethain",
+      "endpoint": "https://api.github.com/users/lethain/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:lethain"
+      ],
+      "author_record_ids": [
+        "people:lethain"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/lethain"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-candidate-xingyao-wang",
+      "endpoint": "https://api.github.com/users/xingyaoww/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-xingyao-wang"
+      ],
+      "author_record_ids": [
+        "people:candidate-xingyao-wang"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/xingyaoww"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-candidate-eyal-toledano",
+      "endpoint": "https://api.github.com/users/eyaltoledano/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-eyal-toledano"
+      ],
+      "author_record_ids": [
+        "people:candidate-eyal-toledano"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/eyaltoledano"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-candidate-dominik-kundel",
+      "endpoint": "https://api.github.com/users/dkundel/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-dominik-kundel"
+      ],
+      "author_record_ids": [
+        "people:candidate-dominik-kundel"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/dkundel"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-candidate-cole-medin",
+      "endpoint": "https://api.github.com/users/coleam00/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-cole-medin"
+      ],
+      "author_record_ids": [
+        "people:candidate-cole-medin"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/coleam00"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-candidate-owain-lewis",
+      "endpoint": "https://api.github.com/users/owainlewis/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-owain-lewis"
+      ],
+      "author_record_ids": [
+        "people:candidate-owain-lewis"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/owainlewis"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-candidate-navan-chauhan",
+      "endpoint": "https://api.github.com/users/navanchauhan/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-navan-chauhan"
+      ],
+      "author_record_ids": [
+        "people:candidate-navan-chauhan"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/navanchauhan"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-candidate-lilian-weng",
+      "endpoint": "https://api.github.com/users/lilianweng/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-lilian-weng"
+      ],
+      "author_record_ids": [
+        "people:candidate-lilian-weng"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/lilianweng"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-mrnugget",
+      "endpoint": "https://api.github.com/users/mrnugget/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:thorstenball"
+      ],
+      "author_record_ids": [
+        "people:thorstenball"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/mrnugget"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-bsky-thorstenball",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=thorstenball.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:thorstenball"
+      ],
+      "author_record_ids": [
+        "people:thorstenball"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://github.com/mrnugget"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-andrewyng",
+      "endpoint": "https://api.github.com/users/andrewyng/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:andrewyng"
+      ],
+      "author_record_ids": [
+        "people:andrewyng"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/andrewyng"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-levelsio",
+      "endpoint": "https://api.github.com/users/levelsio/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:levelsio"
+      ],
+      "author_record_ids": [
+        "people:levelsio"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/levelsio"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-gergelyorosz",
+      "endpoint": "https://api.github.com/users/gergelyorosz/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:gergelyorosz"
+      ],
+      "author_record_ids": [
+        "people:gergelyorosz"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/gergelyorosz"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-charlierguo",
+      "endpoint": "https://api.github.com/users/charlierguo/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-charlie-guo"
+      ],
+      "author_record_ids": [
+        "people:candidate-charlie-guo"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/charlierguo"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-github-ray-amjad",
+      "endpoint": "https://api.github.com/users/ray-amjad/events/public?per_page=10",
+      "adapter_id": "github_activity",
+      "record_ids": [
+        "people:candidate-ray-amjad"
+      ],
+      "author_record_ids": [
+        "people:candidate-ray-amjad"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://docs.github.com/en/rest/activity/events",
+        "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+        "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+      ],
+      "identity_evidence": [
+        "https://github.com/ray-amjad"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-bsky-mitsuhiko",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=mitsuhiko.at&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:mitsuhiko"
+      ],
+      "author_record_ids": [
+        "people:mitsuhiko"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://lucumr.pocoo.org/",
+        "https://bsky.app/profile/mitsuhiko.at"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-bsky-steipete",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=steipete.me&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:steipete"
+      ],
+      "author_record_ids": [
+        "people:steipete"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://steipete.me/",
+        "https://bsky.app/profile/steipete.me"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-rss-eugeneyan",
+      "endpoint": "https://eugeneyan.com/rss/",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:eugeneyan"
+      ],
+      "author_record_ids": [
+        "people:eugeneyan"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://eugeneyan.com/"
+      ],
+      "identity_evidence": [
+        "https://eugeneyan.com/"
+      ],
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-lethain",
+      "endpoint": "https://lethain.com/feeds.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:lethain"
+      ],
+      "author_record_ids": [
+        "people:lethain"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://lethain.com/",
+        "https://lethain.com/migrating-blog/"
+      ],
+      "identity_evidence": [
+        "https://lethain.com/"
+      ],
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-arpit_bhayani",
+      "endpoint": "https://arpitbhayani.me/rss.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:arpit_bhayani"
+      ],
+      "author_record_ids": [
+        "people:arpit_bhayani"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://arpitbhayani.me/"
+      ],
+      "identity_evidence": [
+        "https://arpitbhayani.me/"
+      ],
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-bsky-obra",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=s.ly&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:obra"
+      ],
+      "author_record_ids": [
+        "people:obra"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://blog.fsck.com/",
+        "https://bsky.app/profile/s.ly"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-atom-obra",
+      "endpoint": "https://blog.fsck.com/feed/feed.xml",
+      "adapter_id": "atom",
+      "record_ids": [
+        "people:obra"
+      ],
+      "author_record_ids": [
+        "people:obra"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://blog.fsck.com/"
+      ],
+      "identity_evidence": [
+        "https://blog.fsck.com/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-badlogicgames",
+      "endpoint": "https://mariozechner.at/rss.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:badlogicgames",
+        "sources:src-010"
+      ],
+      "author_record_ids": [
+        "people:badlogicgames"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://mariozechner.at/posts/"
+      ],
+      "identity_evidence": [
+        "https://mariozechner.at/posts/",
+        "https://github.com/badlogic"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-bsky-antfu7",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=antfu.me&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:antfu7"
+      ],
+      "author_record_ids": [
+        "people:antfu7"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://antfu.me/"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-bsky-kelseyhightower",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=kelseyhightower.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:kelseyhightower"
+      ],
+      "author_record_ids": [
+        "people:kelseyhightower"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://github.com/kelseyhightower"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-bsky-wesbos",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=wesbos.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:wesbos"
+      ],
+      "author_record_ids": [
+        "people:wesbos"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://github.com/wesbos"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-bsky-natolambert",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=natolambert.bsky.social&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:natolambert"
+      ],
+      "author_record_ids": [
+        "people:natolambert"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://github.com/natolambert"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-atom-dhh",
+      "endpoint": "https://world.hey.com/dhh/feed.atom",
+      "adapter_id": "atom",
+      "record_ids": [
+        "people:dhh"
+      ],
+      "author_record_ids": [
+        "people:dhh"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://dhh.dk/",
+        "https://world.hey.com/dhh"
+      ],
+      "identity_evidence": [
+        "https://dhh.dk/",
+        "https://world.hey.com/dhh"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-navan",
+      "endpoint": "https://web.navan.dev/feed.rss",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:candidate-navan-chauhan"
+      ],
+      "author_record_ids": [
+        "people:candidate-navan-chauhan"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://web.navan.dev/"
+      ],
+      "identity_evidence": [
+        "https://web.navan.dev/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-birgitta",
+      "endpoint": "https://birgitta.info/feed.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:candidate-birgitta-b-ckeler",
+        "sources:src-015"
+      ],
+      "author_record_ids": [
+        "people:candidate-birgitta-b-ckeler"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://birgitta.info/"
+      ],
+      "identity_evidence": [
+        "https://birgitta.info/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-rasbt",
+      "endpoint": "https://sebastianraschka.com/rss_feed.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:rasbt"
+      ],
+      "author_record_ids": [
+        "people:rasbt"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://sebastianraschka.com/"
+      ],
+      "identity_evidence": [
+        "https://sebastianraschka.com/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "martinfowler-publication",
+      "endpoint": "https://martinfowler.com/feed.atom",
+      "adapter_id": "atom",
+      "record_ids": [
+        "sources:src-014"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://martinfowler.com/"
+      ],
+      "identity_evidence": [
+        "https://martinfowler.com/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-bsky-martinfowler",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=martinfowler.com&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:martinfowler"
+      ],
+      "author_record_ids": [
+        "people:martinfowler"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://martinfowler.com/",
+        "https://bsky.app/profile/martinfowler.com"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "person-rss-lilian",
+      "endpoint": "https://lilianweng.github.io/index.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:candidate-lilian-weng"
+      ],
+      "author_record_ids": [
+        "people:candidate-lilian-weng"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://lilianweng.github.io/",
+        "https://github.com/lilianweng/lilianweng.github.io/blob/master/index.xml"
+      ],
+      "identity_evidence": [
+        "https://lilianweng.github.io/",
+        "https://github.com/lilianweng/lilianweng.github.io/blob/master/index.xml"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-bsky-jeremyphoward",
+      "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=howard.fm&limit=10&filter=posts_and_replies_only&includePins=false",
+      "adapter_id": "bsky_author_feed",
+      "record_ids": [
+        "people:jeremyphoward"
+      ],
+      "author_record_ids": [
+        "people:jeremyphoward"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "identity_evidence": [
+        "https://github.com/jph00",
+        "https://bsky.app/profile/jph.bsky.social",
+        "https://bsky.app/profile/howard.fm"
+      ],
+      "fixture_tested": true,
+      "priority": "secondary",
+      "minimum_poll_seconds": 86400,
+      "rotation_group": "authors"
+    },
+    {
+      "id": "latent-space-articles",
+      "endpoint": "https://latent.space/feeds/articles.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-001"
+      ],
+      "author_record_ids": [],
+      "access": "policy_unknown",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://latent.space/feeds/",
+        "https://www.beehiiv.com/tou",
+        "https://www.beehiiv.com/aup"
+      ],
+      "identity_evidence": [
+        "https://latent.space/feeds/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "openai-news-rss",
+      "endpoint": "https://openai.com/news/rss.xml",
+      "adapter_id": "feed",
+      "record_ids": [
+        "sources:src-020"
+      ],
+      "author_record_ids": [],
+      "access": "policy_unknown",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://openai.com/index/joint-statement-post-quantum-cryptography/",
+        "https://openai.com/policies/terms-of-use/"
+      ],
+      "identity_evidence": [
+        "https://openai.com/news/",
+        "https://openai.com/index/joint-statement-post-quantum-cryptography/"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "secondary",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-bruce-schneier",
+      "endpoint": "https://www.schneier.com/blog/index.rdf",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:bruce-schneier"
+      ],
+      "author_record_ids": [
+        "people:bruce-schneier"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://www.schneier.com/blog/archives/2010/06/reading_me.html",
+        "https://www.schneier.com/crypto-gram/archives/2026/0915.html"
+      ],
+      "identity_evidence": [
+        "https://www.schneier.com/blog/archives/2010/06/reading_me.html"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "person-rss-alessio-fanelli",
+      "endpoint": "https://www.alessiofanelli.com/feed.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "people:alessio-fanelli"
+      ],
+      "author_record_ids": [
+        "people:alessio-fanelli"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://www.alessiofanelli.com/",
+        "https://www.alessiofanelli.com/about"
+      ],
+      "identity_evidence": [
+        "https://www.alessiofanelli.com/"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": false
+    },
+    {
+      "id": "google-security-rss",
+      "endpoint": "https://blog.google/security/rss/",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-google-security"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://blog.google/security/",
+        "https://policies.google.com/terms"
+      ],
+      "identity_evidence": [
+        "https://blog.google/security/"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "core",
+      "fixture_tested": false
+    },
+    {
+      "id": "microsoft-research-rss",
+      "endpoint": "https://www.microsoft.com/en-us/research/feed/",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-microsoft-research"
+      ],
+      "author_record_ids": [],
+      "access": "policy_unknown",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://www.microsoft.com/en-us/research/blog/",
+        "https://www.microsoft.com/en-us/legal/terms-of-use"
+      ],
+      "identity_evidence": [
+        "https://www.microsoft.com/en-us/research/blog/"
+      ],
+      "priority": "secondary",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "core",
+      "fixture_tested": false
+    },
+    {
+      "id": "stripe-dev-rss",
+      "endpoint": "https://stripe.dev/blog/feed",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-stripe-dev"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://stripe.dev/blog/topic/engineering"
+      ],
+      "identity_evidence": [
+        "https://stripe.dev/blog/topic/engineering"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "engineering",
+      "fixture_tested": true
+    },
+    {
+      "id": "cloudflare-blog-rss",
+      "endpoint": "https://blog.cloudflare.com/rss/",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-cloudflare-blog"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://blog.cloudflare.com/"
+      ],
+      "identity_evidence": [
+        "https://blog.cloudflare.com/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "engineering",
+      "fixture_tested": true
+    },
+    {
+      "id": "netflix-tech-rss",
+      "endpoint": "https://netflixtechblog.com/feed",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-netflix-tech"
+      ],
+      "author_record_ids": [],
+      "access": "unavailable",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://netflixtechblog.com/",
+        "https://help.medium.com/hc/en-us/articles/214874118-Using-RSS-feeds-of-profiles-publications-and-topics/"
+      ],
+      "identity_evidence": [
+        "https://netflixtechblog.com/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "engineering",
+      "fixture_tested": true
+    },
+    {
+      "id": "meta-engineering-rss",
+      "endpoint": "https://engineering.fb.com/feed/",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-meta-engineering"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://engineering.fb.com/"
+      ],
+      "identity_evidence": [
+        "https://engineering.fb.com/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "engineering",
+      "fixture_tested": true
+    },
+    {
+      "id": "zerodha-tech-rss",
+      "endpoint": "https://zerodha.tech/index.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-zerodha-tech"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://zerodha.tech/"
+      ],
+      "identity_evidence": [
+        "https://zerodha.tech/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "engineering",
+      "fixture_tested": true
+    },
+    {
+      "id": "razorpay-engineering-rss",
+      "endpoint": "https://engineering.razorpay.com/feed",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-razorpay-engineering"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://engineering.razorpay.com/",
+        "https://help.medium.com/hc/en-us/articles/214874118-Using-RSS-feeds-of-profiles-publications-and-topics/"
+      ],
+      "identity_evidence": [
+        "https://engineering.razorpay.com/"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "engineering",
+      "fixture_tested": true
+    },
+    {
+      "id": "superlogical-updates-rss",
+      "endpoint": "https://www.superlogical.com/updates/rss.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-superlogical-updates"
+      ],
+      "author_record_ids": [],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://www.superlogical.com/updates/rex-available-to-everyone"
+      ],
+      "identity_evidence": [
+        "https://www.superlogical.com/updates/rex-available-to-everyone"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "engineering",
+      "fixture_tested": true
+    },
+    {
+      "id": "mitchell-writing-rss",
+      "endpoint": "https://mitchellh.com/feed.xml",
+      "adapter_id": "rss",
+      "record_ids": [
+        "sources:src-011",
+        "people:mitchellh"
+      ],
+      "author_record_ids": [
+        "people:mitchellh"
+      ],
+      "access": "public_allowed",
+      "auth_required": false,
+      "policy_evidence": [
+        "https://mitchellh.com/writing"
+      ],
+      "identity_evidence": [
+        "https://mitchellh.com/",
+        "https://mitchellh.com/writing"
+      ],
+      "priority": "core",
+      "minimum_poll_seconds": 21600,
+      "rotation_group": "authors",
+      "fixture_tested": true
+    }
+  ]
+}

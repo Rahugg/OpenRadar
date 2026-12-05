@@ -1,0 +1,213 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from radar.app import Application
+from radar.delivery import run_telegram_bot, _source_ref, _handle_bot_action, TelegramError
+from radar.bot_setup import pair, load_pairing
+from radar.governor import RunLock
+from unittest.mock import patch
+import os
+
+
+class TelegramBotTests(unittest.TestCase):
+    def sandbox(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        d = Path(temp.name) / 'data'
+        d.mkdir(mode=0o700)
+        return d
+
+    def test_allowlist_rejects_unauthorized_users_and_chats(self):
+        data = self.sandbox()
+        token = '123456:ABC_canary_bot_token'
+        sent = []
+
+        updates = [
+            {'update_id': 1, 'message': {'from': {'id': 99999}, 'chat': {'id': 488914123}, 'text': '/start'}},
+            {'update_id': 2, 'message': {'from': {'id': 488914123}, 'chat': {'id': 99999}, 'text': '/start'}},
+            {'update_id': 3, 'callback_query': {'id': 'cb1', 'from': {'id': 99999}, 'message': {'chat': {'id': 488914123}}, 'data': 'approve:simon'}},
+        ]
+
+        def mock_tg(url, payload, timeout=25.0):
+            if url.endswith('/getUpdates'):
+                return 200, json.dumps({'ok': True, 'result': updates}).encode()
+            sent.append((url, payload))
+            return 200, json.dumps({'ok': True, 'result': {'message_id': 1}}).encode()
+
+        with Application(data) as app:
+            res = run_telegram_bot(app, token=token, allowed_chat_id='488914123', allowed_user_id='488914123', transport=mock_tg, max_polls=1)
+            self.assertEqual(res['processed'], 0)
+            self.assertEqual(sent, [])
+            self.assertEqual(app.approved(), [])
+
+    def test_bot_menu_fixtures_sources_approve_history_doctor(self):
+        data = self.sandbox()
+        token = '123456:ABC_canary_bot_token'
+        sent = []
+
+        poll_batches = [
+            [
+                {'update_id': 10, 'message': {'from': {'id': 488914123}, 'chat': {'id': 488914123}, 'text': '/start'}},
+                {'update_id': 11, 'callback_query': {'id': 'cb1', 'from': {'id': 488914123}, 'message': {'chat': {'id': 488914123}}, 'data': 'run_fixtures:ai-engineering'}},
+                {'update_id': 12, 'callback_query': {'id': 'cb2', 'from': {'id': 488914123}, 'message': {'chat': {'id': 488914123}}, 'data': 'sources:0'}},
+                {'update_id': 13, 'callback_query': {'id': 'cb3', 'from': {'id': 488914123}, 'message': {'chat': {'id': 488914123}}, 'data': 'approve:simon'}},
+                {'update_id': 14, 'callback_query': {'id': 'cb4', 'from': {'id': 488914123}, 'message': {'chat': {'id': 488914123}}, 'data': 'history'}},
+                {'update_id': 15, 'callback_query': {'id': 'cb5', 'from': {'id': 488914123}, 'message': {'chat': {'id': 488914123}}, 'data': 'show:1'}},
+                {'update_id': 16, 'callback_query': {'id': 'cb6', 'from': {'id': 488914123}, 'message': {'chat': {'id': 488914123}}, 'data': 'doctor'}},
+            ]
+        ]
+
+        def mock_tg(url, payload, timeout=25.0):
+            if url.endswith('/getUpdates'):
+                batch = poll_batches.pop(0) if poll_batches else []
+                return 200, json.dumps({'ok': True, 'result': batch}).encode()
+            if url.endswith('/answerCallbackQuery'):
+                return 200, json.dumps({'ok': True, 'result': True}).encode()
+            if url.endswith('/sendMessage'):
+                sent.append(payload)
+                return 200, json.dumps({'ok': True, 'result': {'message_id': len(sent)}}).encode()
+            raise AssertionError(url)
+
+        with Application(data) as app:
+            # The legacy approve button only opens review. A fingerprint-bound confirmation is required.
+            poll_batches[0].append({'update_id': 17, 'callback_query': {'id': 'cb7', 'from': {'id': 488914123}, 'message': {'chat': {'id': 488914123}}, 'data': 'confirm:'+_source_ref('simon',app.plans['simon'])}})
+            res = run_telegram_bot(app, token=token, allowed_chat_id='488914123', allowed_user_id='488914123', transport=mock_tg, max_polls=1)
+            self.assertEqual(res['processed'], 8)
+            self.assertEqual(res['offset'], 18)
+            self.assertIn('simon', app.approved())
+            self.assertIn('inline_keyboard', sent[0]['reply_markup'])
+            self.assertTrue(any('SYNTHETIC FIXTURES' in m['text'] for m in sent))
+            self.assertTrue(any('Approved simon.' in m['text'] for m in sent))
+            self.assertTrue(any('Состояние OpenRadar' in m['text'] for m in sent))
+
+    def test_digest_button_reports_when_worker_declines_request(self):
+        data=self.sandbox();sent=[]
+        class DecliningCollection:
+            def __init__(self,app):
+                self.app=app;self.busy=False;self.delivery_chat=None
+            def drain(self):return []
+            def tick(self):return False
+            def request_digest(self,*args,**kwargs):return False
+        def wire(url,payload,timeout=25):
+            method=url.rsplit('/',1)[-1]
+            if method=='getUpdates':
+                result=[{'update_id':1,'callback_query':{'id':'cb1','from':{'id':488914123},
+                    'message':{'chat':{'id':488914123,'type':'private'}},'data':'digest:day'}}]
+            elif method=='answerCallbackQuery':result=True
+            else:sent.append(payload);result={'message_id':1}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        with Application(data) as app:
+            worker=DecliningCollection(app)
+            run_telegram_bot(app,token='123456:SYNTHETIC_digest_button',allowed_chat_id='488914123',
+                allowed_user_id='488914123',transport=wire,max_polls=1,collection=worker)
+        self.assertEqual(len(sent),1)
+        self.assertIn('не запущен',sent[0]['text'].lower())
+
+    def test_pairing_challenge_and_private_files(self):
+        data = self.sandbox(); token = '123456:SYNTHETIC_pairing_token'; calls = []
+        def transport(url, payload, timeout=25):
+            method = url.rsplit('/',1)[-1]; calls.append(method)
+            if method == 'getMe': result = {'id':123456,'is_bot':True,'username':'example_test_bot'}
+            elif method == 'getUpdates': result = [
+                {'update_id':1,'message':{'text':'/start known','from':{'id':2},'chat':{'id':-2,'type':'group'}}},
+                {'update_id':2,'message':{'text':'/start wrong','from':{'id':3},'chat':{'id':3,'type':'private'}}},
+                {'update_id':3,'message':{'text':'/start known','from':{'id':4},'chat':{'id':4,'type':'private'}}},
+            ]
+            else: result = {'message_id':1}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        result=pair(data,token,transport=transport,output=lambda _:None,confirm=lambda ident:ident=='4',code='known')
+        self.assertEqual(load_pairing(data),result)
+        self.assertEqual(result['user_id'],'4')
+        self.assertNotIn(token,(data/'telegram-pairing.json').read_text())
+        self.assertEqual((data/'telegram.token').stat().st_mode & 0o777,0o600)
+        self.assertEqual(calls,['getMe','getUpdates','sendMessage'])
+
+    def test_approval_requires_current_fingerprint_confirmation(self):
+        with Application(self.sandbox()) as app:
+            text, keyboard = _handle_bot_action(app,'approve:simon',chat_id='1')
+            self.assertIn(app.plans['simon']['endpoint'],text)
+            self.assertFalse(app.approved())
+            _handle_bot_action(app,'confirm:stale',chat_id='1')
+            self.assertFalse(app.approved())
+            action=keyboard['inline_keyboard'][0][0]['callback_data']
+            _handle_bot_action(app,action,chat_id='1')
+            self.assertEqual(app.approved(),['simon'])
+
+    def test_approve_all_command_opens_review_without_activating_sources(self):
+        data = self.sandbox()
+        sent = []
+        updates = [{'update_id': 1, 'message': {
+            'text': '/approve_all', 'from': {'id': 42},
+            'chat': {'id': 42, 'type': 'private'},
+        }}]
+
+        def transport(url, payload, timeout=25):
+            if url.endswith('/getUpdates'):
+                result = updates
+            elif url.endswith('/sendMessage'):
+                sent.append(payload)
+                result = {'message_id': 1}
+            else:
+                result = True
+            return 200, json.dumps({'ok': True, 'result': result}).encode()
+
+        with Application(data, transport=lambda *a: self.fail('preview must not collect')) as app:
+            run_telegram_bot(app, token='123456:ABC_canary_bot_token',
+                             allowed_chat_id='42', allowed_user_id='42',
+                             transport=transport, max_polls=1)
+            self.assertEqual(len(sent), 1)
+            self.assertIn('eligible now', sent[0]['text'])
+            self.assertFalse(app.approved())
+            self.assertTrue(sent[0]['reply_markup']['inline_keyboard'][0][0]['callback_data']
+                            .startswith('preset-confirm:'))
+
+    def test_rate_limit_backoff_and_update_dedup_across_restart(self):
+        data=self.sandbox(); token='123456:SYNTHETIC_bot_token'; waits=[]; messages=[]; polls=[0]
+        update={'update_id':10,'message':{'text':'/start','from':{'id':1},'chat':{'id':1,'type':'private'}}}
+        def transport(url,payload,timeout=25):
+            if url.endswith('/getUpdates'):
+                polls[0]+=1
+                if polls[0]==1: return 429,b'{"ok":false,"error_code":429,"parameters":{"retry_after":9}}'
+                result=[update]
+            else: messages.append(payload); result={'message_id':1}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        with Application(data) as app:
+            result=run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',transport=transport,max_polls=2,sleep=waits.append)
+            self.assertEqual(result['processed'],1)
+        with Application(data) as app:
+            result=run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',transport=transport,max_polls=1,sleep=waits.append)
+            self.assertEqual(result['processed'],0)
+        self.assertEqual(waits,[9]); self.assertEqual(len(messages),1)
+
+    def test_poll_offset_is_durable_across_restart(self):
+        data=self.sandbox();token='123456:SYNTHETIC_bot_token';seen_offsets=[];sent=[]
+        update={'update_id':27,'message':{'text':'/start','from':{'id':1},'chat':{'id':1,'type':'private'}}}
+        def transport(url,payload,timeout=25):
+            if url.endswith('/getUpdates'):
+                seen_offsets.append(payload['offset'])
+                return 200,json.dumps({'ok':True,'result':[update] if len(seen_offsets)==1 else []}).encode()
+            if url.endswith('/sendMessage'):
+                sent.append(payload);return 200,json.dumps({'ok':True,'result':{'message_id':1}}).encode()
+            return 200,b'{"ok":true,"result":true}'
+        with Application(data) as app:
+            self.assertEqual(run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',transport=transport,max_polls=1)['processed'],1)
+        with Application(data) as app:
+            self.assertEqual(run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',transport=transport,max_polls=1)['processed'],0)
+        self.assertEqual(seen_offsets,[0,28])
+        self.assertEqual(len(sent),1)
+
+    def test_no_approved_sources_returns_help_without_network_collection(self):
+        with Application(self.sandbox(),transport=lambda *a,**k: self.fail('unexpected collection')) as app:
+            text,_=_handle_bot_action(app,'run:ai-engineering',chat_id='1')
+            self.assertIn('No eligible sources approved',text)
+
+    def test_bot_run_uses_fresh_collector_session(self):
+        with Application(self.sandbox()) as app:
+            first=app.run_id
+            app.started=0; app.bytes=123
+            _handle_bot_action(app,'run_fixtures:ai-engineering',chat_id='1')
+            self.assertNotEqual(app.run_id,first)
+            self.assertEqual(app.bytes,0)
+            self.assertEqual(len(app.history()),1)

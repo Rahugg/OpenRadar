@@ -1,0 +1,47 @@
+services:
+  radar: &radar_runtime
+    build:
+      context: .
+      dockerfile: Dockerfile
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: "1.0"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - radar_data:/data
+    environment:
+      RADAR_DATA_DIR: /data
+    stdin_open: true
+    tty: true
+
+  bot:
+    <<: *radar_runtime
+    profiles: [telegram]
+    command: ["bot"]
+    stdin_open: false
+    tty: false
+    init: true
+    # Bounded restart attempts; run `docker compose up -d bot` after a host reboot.
+    restart: "on-failure:3"
+    stop_grace_period: 40s
+
+  ollama:
+    image: ollama/ollama:latest@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+    profiles:
+      - ollama-linux
+    restart: unless-stopped
+    mem_limit: 8g
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+
+volumes:
+  radar_data:
+  ollama_models:

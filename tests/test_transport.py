@@ -1,0 +1,85 @@
+import io
+import ssl
+import unittest
+from unittest.mock import patch
+
+from radar.net import fetch_https, resolve, trusted_context
+
+URL = 'https://api.github.com/repos/openai/codex/releases?per_page=20'
+
+
+class FakeSocket:
+    def __init__(self, data):
+        self.data, self.sent, self.connected, self.closed = data, b'', None, False
+
+    def connect(self, address): self.connected = address
+    def settimeout(self, timeout): pass
+    def sendall(self, data): self.sent += data
+    def makefile(self, mode): return io.BytesIO(self.data)
+    def close(self): self.closed = True
+    def shutdown(self, how): self.closed = True
+    def do_handshake(self): pass
+
+
+class FakeTLS:
+    check_hostname = True
+    verify_mode = ssl.CERT_REQUIRED
+
+    def wrap_socket(self, sock, *, server_hostname, do_handshake_on_connect):
+        assert do_handshake_on_connect is False
+        self.hostname = server_hostname
+        return sock
+
+
+class TransportTests(unittest.TestCase):
+    def test_public_tls_does_not_use_environment_sensitive_default_factory(self):
+        with patch('ssl.create_default_context', side_effect=AssertionError('environment sensitive factory')):
+            context = trusted_context()
+        self.assertTrue(context.check_hostname)
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertIsNone(context.keylog_filename)
+
+    def test_checked_numeric_dial_keeps_original_host_and_tls_identity(self):
+        sock = FakeSocket(b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n[]')
+        ctx = FakeTLS()
+        calls = []
+        def resolver(host):
+            calls.append(host)
+            return ['8.8.8.8']
+        with patch('socket.getaddrinfo', side_effect=AssertionError('unchecked second lookup')):
+            r = fetch_https(URL, {}, allowed_urls={URL}, resolver=resolver, dial=lambda family: sock, context=ctx)
+        self.assertEqual(r.body, b'[]')
+        self.assertEqual(sock.connected, ('8.8.8.8', 443))
+        self.assertEqual(calls, ['api.github.com'])
+        self.assertEqual(ctx.hostname, 'api.github.com')
+        self.assertIn(b'Host: api.github.com', sock.sent)
+        self.assertIn(b'Accept-Encoding: identity', sock.sent)
+        self.assertTrue(sock.closed)
+
+    def test_dns_helper_has_empty_environment_and_hard_timeout(self):
+        class Result: stdout = b'["8.8.8.8"]'
+        with patch('subprocess.run', return_value=Result()) as run:
+            self.assertEqual(resolve('api.github.com'), ['8.8.8.8'])
+        self.assertEqual(run.call_args.kwargs['env'], {})
+        self.assertEqual(run.call_args.kwargs['timeout'], 5)
+
+    def test_header_compression_size_and_header_injection_rejections(self):
+        cases = [
+            b'HTTP/1.1 200 OK\r\nContent-Length: 2097153\r\n\r\n',
+            b'HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n\r\nx',
+            b'HTTP/1.1 200 OK\r\nX: ' + b'x' * 65536 + b'\r\n\r\n',
+            b'HTTP/1.1 200 OK\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\nx',
+            b'HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n[]',
+            b'HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\n' + (b'X: ' + b'x' * 2000 + b'\r\n') * 40 + b'Content-Length: 0\r\n\r\n',
+            b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n' + (b'X: ' + b'x' * 2000 + b'\r\n') * 40 + b'\r\n',
+        ]
+        for data in cases:
+            with self.subTest(data=data[:50]), self.assertRaises((ValueError, OSError)):
+                fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda h: ['8.8.8.8'], dial=lambda f: FakeSocket(data), context=FakeTLS())
+        with self.assertRaises(ValueError):
+            fetch_https(URL, {'Authorization': 'synthetic-canary'}, allowed_urls={URL}, resolver=lambda h: ['8.8.8.8'], dial=lambda f: FakeSocket(b''), context=FakeTLS())
+
+    def test_dns_private_or_mixed_answers_never_dial(self):
+        for values in (['127.0.0.1'], ['8.8.8.8', '::1']):
+            with self.assertRaises(ValueError):
+                fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda h: values, dial=lambda f: self.fail('private dial'), context=FakeTLS())
