@@ -9,6 +9,23 @@ Thank you for contributing! OpenRadar is a local-first, source-grounded intellig
 - **No silent source activation:** newly added presets, people, and channels must default to disabled (`"enabled": false`).
 - **No uncontrolled crawlers or paid fallbacks in tests or CI.**
 
+## Gitflow and Commits
+
+- `master` is the protected release branch. `develop` is the integration branch.
+- Start feature work from `develop` on a named branch such as
+  `feature/telegram-edition-status` or `feature/full-preset-coverage`.
+- Run the local checks before opening a proposal pull request from the feature
+  branch to `master`. Merge only after GitHub Actions passes. Make changes to
+  long-lived branches through pull requests.
+- After a merge to `master`, sync `master` back into `develop` before starting
+  the next proposal branch.
+- Use a clear subject and a body separated by a blank line. Prefer
+  `<type>(<scope>): <imperative summary>` for the subject. Use the body to say
+  why the change is needed, what changed, and which checks actually ran. Keep
+  unrelated changes in separate commits; never claim checks that were not run.
+- Coding agents may help implement and review changes, but they are development
+  tools only. OpenRadar runtime must not depend on coding agents or Codex.
+
 ## Proposing People, Sources, or Presets
 
 1. **People:** Provide primary identity evidence (cross-linked personal site/profile), dated original technical work, topical relevance, and a candidate publishing channel (RSS/Atom/JSON Feed/GitHub Releases).
@@ -30,9 +47,16 @@ Thank you for contributing! OpenRadar is a local-first, source-grounded intellig
 ## Local Checks Before Opening a PR
 
 ```sh
-uv run --locked python -W error -m unittest discover -s tests -q
-uv run --locked python scripts/validate_runtime.py
-uv run --locked python scripts/evaluate_reports.py
+uv sync --locked --no-install-project --no-dev
+PYTHONPATH=src:tests uv run --locked --no-sync --no-dev python -W error -m unittest discover -s tests -q
+(
+  RADAR_DATA_DIR=$(mktemp -d)
+  export RADAR_DATA_DIR
+  trap 'rm -rf -- "$RADAR_DATA_DIR"' EXIT
+  PYTHONPATH=src uv run --locked --no-sync --no-dev python -m radar run ai-engineering --fixtures
+)
+PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/validate_runtime.py
+PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/evaluate_reports.py
 uv audit --locked
 ```
 
