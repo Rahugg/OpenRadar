@@ -76,7 +76,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(generated['record_ids'], ['people:' + person_id])
         self.assertEqual(generated['access'], 'policy_unknown')
 
-    def test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert(self):
+    def test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery(self):
         custom = self.root / 'presets/astronomy'
         shutil.copytree(self.preset, custom)
         radar_path = custom / 'radar.yaml'
@@ -94,6 +94,20 @@ class RuntimeTests(unittest.TestCase):
         projects['entries'] = [project]
         projects_path.write_text(json.dumps(projects))
 
+        sources_path = custom / 'sources.yaml'
+        sources = json.loads(sources_path.read_text())
+        source = next(row for row in sources['entries'] if row['id'] == 'src-059')
+        source.update(id='observatory-news', name='Observatory News', verification='verified',
+                      enabled=False, collection_endpoint=None)
+        sources['entries'] = [source]
+        sources_path.write_text(json.dumps(sources))
+        (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
+        no_endpoint_bundle = validate_bundle(custom, self.root)
+        no_endpoint_plans = resolve_channels(no_endpoint_bundle, no_endpoint_bundle, {})
+        self.assertNotIn('s-observatory-news-hn', no_endpoint_plans)
+        source['collection_endpoint'] = 'https://hacker-news.firebaseio.com/v0/newstories.json'
+        sources_path.write_text(json.dumps(sources))
+
         discovery_path = custom / 'discovery.yaml'
         discovery = json.loads(discovery_path.read_text())
         discovery['entries'] = [{'id': 'observatory-directory', 'name': 'Observatory directory',
@@ -101,10 +115,10 @@ class RuntimeTests(unittest.TestCase):
                                  'collection_endpoint': 'https://directory.example/feed.xml',
                                  'verification': 'verified', 'enabled': False}]
         discovery_path.write_text(json.dumps(discovery))
-        (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
         bundle = validate_bundle(custom, self.root)
         plans = resolve_channels(bundle, bundle, {})
         plan = plans['pr-openai-codex-releases']
+        source_plan = plans['s-observatory-news-hn']
 
         self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
         self.assertEqual(bundle['projects']['entries'][0]['repository'], 'fixture/observatory')
@@ -114,6 +128,11 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(any(record.startswith('discovery:') for row in plans.values()
                              for record in row['record_ids']))
         self.assertEqual(plan['endpoint'], 'https://api.github.com/repos/fixture/observatory/releases?per_page=5')
+        self.assertEqual(source_plan['endpoint'], 'https://hacker-news.firebaseio.com/v0/newstories.json')
+        self.assertEqual(source_plan['adapter_id'], 'hn')
+        self.assertEqual(source_plan['record_ids'], ['sources:observatory-news'])
+        self.assertEqual(source_plan['access'], 'policy_unknown')
+        self.assertTrue(source_plan['wired'])
 
         # Exercise the imported runtime path. Registry data may define a candidate
         # plan, but it cannot inherit approval or start collection by itself.
@@ -121,8 +140,11 @@ class RuntimeTests(unittest.TestCase):
             app.import_preset(custom)
             channels, states = app.channel_snapshot('astronomy')
             self.assertIn('pr-openai-codex-releases', {row['id'] for row in channels})
+            self.assertIn('s-observatory-news-hn', {row['id'] for row in channels})
             self.assertEqual(states['pr-openai-codex-releases']['state'], 'policy_unknown')
             self.assertEqual(states['pr-openai-codex-releases']['approval_state'], 'not_approved')
+            self.assertEqual(states['s-observatory-news-hn']['state'], 'policy_unknown')
+            self.assertEqual(states['s-observatory-news-hn']['approval_state'], 'not_approved')
             self.assertFalse(self.calls)
 
     def test_custom_file_mapping_survives_import_export_and_reloads(self):

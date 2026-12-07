@@ -34,10 +34,16 @@
   No schema-2 migration is implemented or implied; explicit migration support
   remains open. Evidence:
   `test_unsupported_manifest_schema_migration_fails_without_identity_mutation`.
+- In the offline non-AI fixture, a custom source record with no collection
+  endpoint produces no source plan; adding its declared Hacker News endpoint
+  produces `s-observatory-news-hn` associated with that source record. The plan
+  remains `policy_unknown` and unapproved after import. This proves one
+  `sources.yaml` field effect only; broader file/runtime tracing stays open.
+  Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
 - Imported non-AI runtime coverage now follows a custom project record into its
   derived release candidate and channel snapshot. The candidate remains
   `policy_unknown`, is not approved, and causes no collection request.
-  Evidence: `test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert`.
+  Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
   This does not establish full per-file runtime effects or custom approval
   workflows; those proposal tasks remain open.
 - A custom preset's `report.md` content reaches the runtime digest inference
@@ -61,4 +67,4 @@
   activation boundary in `docs/presets.md`.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
-  Evidence: `test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert`.
+  Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
