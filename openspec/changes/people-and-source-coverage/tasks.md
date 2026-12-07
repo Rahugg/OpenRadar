@@ -6,7 +6,7 @@
 - [ ] Inventory organizations, official/government advisories, independent evaluations, research, practitioner publications, discovery, and permitted communities with role/provenance evidence.
 - [ ] Preserve inaccessible, unsupported, stale, negative, and inconclusive results; investigate alternatives without claiming equivalence absent evidence.
 - [ ] Link publication attribution to exact channel and person IDs; preserve syndication/common-origin lineage.
-- [x] Report seed denominator (92), additions, and counts by terminal person status and verified channel coverage with dated evidence. Snapshot checked 2026-12-05; see `docs/source-coverage.md` and `docs/people-source-coverage.json`.
+- [x] Report seed denominator (92), additions, and counts by terminal person status and verified channel coverage with dated evidence. Channel-qualification/source-matrix snapshot checked 2026-12-05; newer person-row evidence is dated separately in `latest_row_evidence_observed_on` (2026-12-07). See `docs/source-coverage.md` and `docs/people-source-coverage.json`.
 - [x] Ensure research status never grants eligibility, qualification, or approval; link admission to `qualified-free-coverage` state transitions. The report labels qualification receipts separately and uses `qualification_only_not_activation`; tests assert this boundary.
 - [x] Update coverage documentation only from observed evidence and disclose unknowns/failures. See `docs/source-coverage.md` for snapshot date and scope limits.
 

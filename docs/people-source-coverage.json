@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "checked_on": "2026-12-05",
+  "latest_row_evidence_observed_on": "2026-12-07",
   "denominator": {
     "original_seed_people": 92,
     "additional_people": 9
@@ -43,7 +44,7 @@
     "people:jack-clark",
     "people:johann-rehberger"
   ],
-  "scope": "Offline evidence audit. Verified status requires a successful exact-plan publication qualification receipt. It does not grant runtime approval, prove ongoing availability, or establish exhaustive author coverage.",
+  "scope": "Offline evidence audit. checked_on is the channel-qualification and source-matrix snapshot date; person-row evidence may be newer, with the latest observation reported separately. Verified status requires a successful exact-plan publication qualification receipt. It does not grant runtime approval, prove ongoing availability, or establish exhaustive author coverage.",
   "people": [
     {
       "person_id": "people:poteto",
