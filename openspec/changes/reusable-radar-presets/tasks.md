@@ -91,7 +91,9 @@
   the reviewed channel already mapped to that same person. Import and channel
   snapshot preserve both. The generated channel has adapter `atom`, exact
   person record and author-record IDs, and remains `policy_unknown` and
-  `not_approved`; the exercised import+snapshot path makes zero transport calls.
+  `not_approved`. `Application.people_coverage` reports the same exact endpoint
+  under that person while leaving it out of eligible/approved coverage; all
+  exercised paths make zero attempts and transport calls.
   Evidence: `test_imported_custom_person_feed_stays_unqualified_and_unapproved`.
   This does not qualify arbitrary author endpoints or complete import/security
   coverage.

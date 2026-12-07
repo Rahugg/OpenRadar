@@ -111,6 +111,17 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(imported['author_record_ids'], ['people:' + person_id])
             self.assertEqual(states[imported['id']]['state'], 'policy_unknown')
             self.assertEqual(states[imported['id']]['approval_state'], 'not_approved')
+            coverage = app.people_coverage('author-fixture')
+            person_coverage = next(row for row in coverage['people'] if row['id'] == person_id)
+            coverage_channel = next(row for row in person_coverage['channels']
+                                    if row['id'] == f'p-{person_id}-0')
+            self.assertEqual(coverage_channel['endpoint'], endpoint)
+            self.assertEqual(coverage_channel['scope'], 'Reviewed author feed')
+            self.assertEqual(coverage_channel['state'], 'policy_unknown')
+            self.assertEqual(coverage_channel['approval_state'], 'not_approved')
+            self.assertNotIn(coverage_channel['id'], person_coverage['eligible_channels'])
+            self.assertNotIn(coverage_channel['id'], person_coverage['approved_channels'])
+            self.assertEqual(app.attempts, 0)
             self.assertFalse(self.calls)
 
     def test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery(self):
