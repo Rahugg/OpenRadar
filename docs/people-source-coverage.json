@@ -117,6 +117,9 @@
           "endpoint": "https://api.github.com/users/poteto/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:poteto",
+          "associated_record_ids": [
+            "people:poteto"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -192,6 +195,10 @@
           "endpoint": "https://www.aihero.dev/rss.xml",
           "adapter": "rss",
           "person_id": "people:mattpocockuk",
+          "associated_record_ids": [
+            "people:mattpocockuk",
+            "sources:src-003"
+          ],
           "access_class": "policy_unknown",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -203,6 +210,9 @@
           "endpoint": "https://api.github.com/users/mattpocock/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:mattpocockuk",
+          "associated_record_ids": [
+            "people:mattpocockuk"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -289,6 +299,10 @@
           "endpoint": "https://lucumr.pocoo.org/feed.atom",
           "adapter": "atom",
           "person_id": "people:mitsuhiko",
+          "associated_record_ids": [
+            "people:mitsuhiko",
+            "sources:src-009"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -308,6 +322,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=mitsuhiko.at&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:mitsuhiko",
+          "associated_record_ids": [
+            "people:mitsuhiko"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -327,6 +344,9 @@
           "endpoint": "https://api.github.com/users/mitsuhiko/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:mitsuhiko",
+          "associated_record_ids": [
+            "people:mitsuhiko"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -395,6 +415,9 @@
           "endpoint": "https://api.github.com/users/badlogic/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:badlogicgames",
+          "associated_record_ids": [
+            "people:badlogicgames"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -406,6 +429,10 @@
           "endpoint": "https://mariozechner.at/rss.xml",
           "adapter": "rss",
           "person_id": "people:badlogicgames",
+          "associated_record_ids": [
+            "people:badlogicgames",
+            "sources:src-010"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -483,6 +510,9 @@
           "endpoint": "https://blog.fsck.com/feed/feed.xml",
           "adapter": "atom",
           "person_id": "people:obra",
+          "associated_record_ids": [
+            "people:obra"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -494,6 +524,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=s.ly&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:obra",
+          "associated_record_ids": [
+            "people:obra"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -513,6 +546,9 @@
           "endpoint": "https://api.github.com/users/obra/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:obra",
+          "associated_record_ids": [
+            "people:obra"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -618,6 +654,9 @@
           "endpoint": "https://api.github.com/users/simonw/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:simonw",
+          "associated_record_ids": [
+            "people:simonw"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -629,6 +668,10 @@
           "endpoint": "https://simonwillison.net/atom/everything/",
           "adapter": "feed",
           "person_id": "people:simonw",
+          "associated_record_ids": [
+            "people:simonw",
+            "sources:src-008"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -742,6 +785,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=thorstenball.com&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:thorstenball",
+          "associated_record_ids": [
+            "people:thorstenball"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -761,6 +807,9 @@
           "endpoint": "https://api.github.com/users/mrnugget/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:thorstenball",
+          "associated_record_ids": [
+            "people:thorstenball"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -772,6 +821,9 @@
           "endpoint": "https://thorstenball.com/atom.xml",
           "adapter": "atom",
           "person_id": "people:thorstenball",
+          "associated_record_ids": [
+            "people:thorstenball"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -851,6 +903,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=steipete.me&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:steipete",
+          "associated_record_ids": [
+            "people:steipete"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -870,6 +925,9 @@
           "endpoint": "https://api.github.com/users/steipete/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:steipete",
+          "associated_record_ids": [
+            "people:steipete"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -881,6 +939,9 @@
           "endpoint": "https://steipete.me/rss.xml",
           "adapter": "rss",
           "person_id": "people:steipete",
+          "associated_record_ids": [
+            "people:steipete"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -943,6 +1004,9 @@
           "endpoint": "https://api.github.com/users/ghuntley/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:geoffreyhuntley",
+          "associated_record_ids": [
+            "people:geoffreyhuntley"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1004,6 +1068,9 @@
           "endpoint": "https://api.github.com/users/dexhorthy/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:dexhorthy",
+          "associated_record_ids": [
+            "people:dexhorthy"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1051,6 +1118,9 @@
           "endpoint": "https://api.github.com/users/kieranklaassen/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:kieranklaassen",
+          "associated_record_ids": [
+            "people:kieranklaassen"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1105,6 +1175,9 @@
           "endpoint": "https://api.github.com/users/addyosmani/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:addyosmani",
+          "associated_record_ids": [
+            "people:addyosmani"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1173,6 +1246,9 @@
           "endpoint": "https://api.github.com/users/steveyegge/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:steve_yegge",
+          "associated_record_ids": [
+            "people:steve_yegge"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1234,6 +1310,9 @@
           "endpoint": "https://api.github.com/users/hamelsmu/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:hamelhusain",
+          "associated_record_ids": [
+            "people:hamelhusain"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1295,6 +1374,9 @@
           "endpoint": "https://api.github.com/users/harperreed/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:harper",
+          "associated_record_ids": [
+            "people:harper"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1342,6 +1424,9 @@
           "endpoint": "https://api.github.com/users/disler/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:indydevdan",
+          "associated_record_ids": [
+            "people:indydevdan"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1396,6 +1481,9 @@
           "endpoint": "https://api.github.com/users/mvanhorn/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:mvanhorn",
+          "associated_record_ids": [
+            "people:mvanhorn"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1443,6 +1531,9 @@
           "endpoint": "https://api.github.com/users/ArtemXTech/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:artemxtech",
+          "associated_record_ids": [
+            "people:artemxtech"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1497,6 +1588,9 @@
           "endpoint": "https://api.github.com/users/lydiahallie/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:lydiahallie",
+          "associated_record_ids": [
+            "people:lydiahallie"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1565,6 +1659,9 @@
           "endpoint": "https://api.github.com/users/garrytan/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:garrytan",
+          "associated_record_ids": [
+            "people:garrytan"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1619,6 +1716,9 @@
           "endpoint": "https://api.github.com/users/jxnl/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:jxnlco",
+          "associated_record_ids": [
+            "people:jxnlco"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1659,6 +1759,9 @@
           "endpoint": "https://api.github.com/users/Doriandarko/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:skirano",
+          "associated_record_ids": [
+            "people:skirano"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1706,6 +1809,9 @@
           "endpoint": "https://api.github.com/users/bcherny/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:bcherny",
+          "associated_record_ids": [
+            "people:bcherny"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1774,6 +1880,9 @@
           "endpoint": "https://api.github.com/users/ThariqS/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:trq212",
+          "associated_record_ids": [
+            "people:trq212"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1820,6 +1929,9 @@
           "endpoint": "https://api.github.com/users/thsottiaux/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:thsottiaux",
+          "associated_record_ids": [
+            "people:thsottiaux"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1853,6 +1965,9 @@
           "endpoint": "https://api.github.com/users/thdxr/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:thdxr",
+          "associated_record_ids": [
+            "people:thdxr"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1886,6 +2001,9 @@
           "endpoint": "https://api.github.com/users/beyang/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:beyang",
+          "associated_record_ids": [
+            "people:beyang"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1940,6 +2058,9 @@
           "endpoint": "https://api.github.com/users/sqs/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:sqs",
+          "associated_record_ids": [
+            "people:sqs"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -1994,6 +2115,9 @@
           "endpoint": "https://api.github.com/users/Jarred-Sumner/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:jarredsumner",
+          "associated_record_ids": [
+            "people:jarredsumner"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2027,6 +2151,9 @@
           "endpoint": "https://api.github.com/users/remixz/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:zachbruggeman",
+          "associated_record_ids": [
+            "people:zachbruggeman"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2067,6 +2194,10 @@
           "endpoint": "https://mitchellh.com/feed.xml",
           "adapter": "rss",
           "person_id": "people:mitchellh",
+          "associated_record_ids": [
+            "people:mitchellh",
+            "sources:src-011"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2078,6 +2209,9 @@
           "endpoint": "https://api.github.com/users/mitchellh/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:mitchellh",
+          "associated_record_ids": [
+            "people:mitchellh"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2111,6 +2245,9 @@
           "endpoint": "https://api.github.com/users/leerob/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:leerob",
+          "associated_record_ids": [
+            "people:leerob"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2144,6 +2281,9 @@
           "endpoint": "https://api.github.com/users/rauchg/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:rauchg",
+          "associated_record_ids": [
+            "people:rauchg"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2177,6 +2317,9 @@
           "endpoint": "https://api.github.com/users/logankilpatrick/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:officiallogank",
+          "associated_record_ids": [
+            "people:officiallogank"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2210,6 +2353,9 @@
           "endpoint": "https://api.github.com/users/romainhuet/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:romainhuet",
+          "associated_record_ids": [
+            "people:romainhuet"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2243,6 +2389,9 @@
           "endpoint": "https://api.github.com/users/hwchase17/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:hwchase17",
+          "associated_record_ids": [
+            "people:hwchase17"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2308,6 +2457,9 @@
           "endpoint": "https://antfu.me/feed.xml",
           "adapter": "rss",
           "person_id": "people:antfu7",
+          "associated_record_ids": [
+            "people:antfu7"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -2327,6 +2479,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=antfu.me&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:antfu7",
+          "associated_record_ids": [
+            "people:antfu7"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -2346,6 +2501,9 @@
           "endpoint": "https://api.github.com/users/antfu/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:antfu7",
+          "associated_record_ids": [
+            "people:antfu7"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2379,6 +2537,9 @@
           "endpoint": "https://api.github.com/users/yyx990803/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:youyuxi",
+          "associated_record_ids": [
+            "people:youyuxi"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2412,6 +2573,9 @@
           "endpoint": "https://api.github.com/users/shadcn/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:shadcn",
+          "associated_record_ids": [
+            "people:shadcn"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2465,6 +2629,9 @@
           "endpoint": "https://api.github.com/users/karpathy/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:karpathy",
+          "associated_record_ids": [
+            "people:karpathy"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2514,6 +2681,9 @@
           "endpoint": "https://api.github.com/users/swyxio/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:swyx",
+          "associated_record_ids": [
+            "people:swyx"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2525,6 +2695,9 @@
           "endpoint": "https://swyx.io/rss.xml",
           "adapter": "rss",
           "person_id": "people:swyx",
+          "associated_record_ids": [
+            "people:swyx"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -2575,6 +2748,9 @@
           "endpoint": "https://api.github.com/users/rasbt/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:rasbt",
+          "associated_record_ids": [
+            "people:rasbt"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2586,6 +2762,9 @@
           "endpoint": "https://sebastianraschka.com/rss_feed.xml",
           "adapter": "rss",
           "person_id": "people:rasbt",
+          "associated_record_ids": [
+            "people:rasbt"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -2649,6 +2828,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=natolambert.bsky.social&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:natolambert",
+          "associated_record_ids": [
+            "people:natolambert"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -2668,6 +2850,9 @@
           "endpoint": "https://api.github.com/users/natolambert/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:natolambert",
+          "associated_record_ids": [
+            "people:natolambert"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2717,6 +2902,9 @@
           "endpoint": "https://api.github.com/users/eugeneyan/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:eugeneyan",
+          "associated_record_ids": [
+            "people:eugeneyan"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2728,6 +2916,9 @@
           "endpoint": "https://eugeneyan.com/rss/",
           "adapter": "rss",
           "person_id": "people:eugeneyan",
+          "associated_record_ids": [
+            "people:eugeneyan"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -2769,6 +2960,9 @@
           "endpoint": "https://api.github.com/users/shreyashankar/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:sh_reya",
+          "associated_record_ids": [
+            "people:sh_reya"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2802,6 +2996,9 @@
           "endpoint": "https://api.github.com/users/chiphuyen/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:chipro",
+          "associated_record_ids": [
+            "people:chipro"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2879,6 +3076,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=howard.fm&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:jeremyphoward",
+          "associated_record_ids": [
+            "people:jeremyphoward"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -2898,6 +3098,9 @@
           "endpoint": "https://api.github.com/users/jph00/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:jeremyphoward",
+          "associated_record_ids": [
+            "people:jeremyphoward"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2944,6 +3147,9 @@
           "endpoint": "https://api.github.com/users/andrewyng/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:andrewyng",
+          "associated_record_ids": [
+            "people:andrewyng"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -2977,6 +3183,9 @@
           "endpoint": "https://api.github.com/users/vikhyat/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:vikhyatk",
+          "associated_record_ids": [
+            "people:vikhyatk"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3038,6 +3247,9 @@
           "endpoint": "https://api.github.com/users/t3dotgg/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:theo",
+          "associated_record_ids": [
+            "people:theo"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3092,6 +3304,9 @@
           "endpoint": "https://api.github.com/users/ThePrimeagen/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:theprimeagen",
+          "associated_record_ids": [
+            "people:theprimeagen"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3125,6 +3340,9 @@
           "endpoint": "https://api.github.com/users/joschan21/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:joshtriedcoding",
+          "associated_record_ids": [
+            "people:joshtriedcoding"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3244,6 +3462,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=wesbos.com&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:wesbos",
+          "associated_record_ids": [
+            "people:wesbos"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -3263,6 +3484,9 @@
           "endpoint": "https://api.github.com/users/wesbos/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:wesbos",
+          "associated_record_ids": [
+            "people:wesbos"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3317,6 +3541,9 @@
           "endpoint": "https://api.github.com/users/stolinski/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:stolinski",
+          "associated_record_ids": [
+            "people:stolinski"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3371,6 +3598,9 @@
           "endpoint": "https://api.github.com/users/tjdevries/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:teej_dv",
+          "associated_record_ids": [
+            "people:teej_dv"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3425,6 +3655,9 @@
           "endpoint": "https://api.github.com/users/benawad/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:benawad",
+          "associated_record_ids": [
+            "people:benawad"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3479,6 +3712,9 @@
           "endpoint": "https://api.github.com/users/kentcdodds/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:kentcdodds",
+          "associated_record_ids": [
+            "people:kentcdodds"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3533,6 +3769,9 @@
           "endpoint": "https://api.github.com/users/jlengstorf/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:jlengstorf",
+          "associated_record_ids": [
+            "people:jlengstorf"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3601,6 +3840,9 @@
           "endpoint": "https://api.github.com/users/levelsio/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:levelsio",
+          "associated_record_ids": [
+            "people:levelsio"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3676,6 +3918,9 @@
           "endpoint": "https://api.github.com/users/gergelyorosz/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:gergelyorosz",
+          "associated_record_ids": [
+            "people:gergelyorosz"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3739,6 +3984,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=martinfowler.com&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:martinfowler",
+          "associated_record_ids": [
+            "people:martinfowler"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -3808,6 +4056,9 @@
           "endpoint": "https://api.github.com/users/KentBeck/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:kentbeck",
+          "associated_record_ids": [
+            "people:kentbeck"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -3897,6 +4148,9 @@
           "endpoint": "https://api.github.com/users/hnasr/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:hnasr",
+          "associated_record_ids": [
+            "people:hnasr"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4009,6 +4263,9 @@
           "endpoint": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=kelseyhightower.com&limit=10&filter=posts_and_replies_only&includePins=false",
           "adapter": "bsky_author_feed",
           "person_id": "people:kelseyhightower",
+          "associated_record_ids": [
+            "people:kelseyhightower"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -4028,6 +4285,9 @@
           "endpoint": "https://api.github.com/users/kelseyhightower/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:kelseyhightower",
+          "associated_record_ids": [
+            "people:kelseyhightower"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4091,6 +4351,9 @@
           "endpoint": "https://api.github.com/users/arpitbbhayani/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:arpit_bhayani",
+          "associated_record_ids": [
+            "people:arpit_bhayani"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4102,6 +4365,9 @@
           "endpoint": "https://arpitbhayani.me/rss.xml",
           "adapter": "rss",
           "person_id": "people:arpit_bhayani",
+          "associated_record_ids": [
+            "people:arpit_bhayani"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -4208,6 +4474,9 @@
           "endpoint": "https://world.hey.com/dhh/feed.atom",
           "adapter": "atom",
           "person_id": "people:dhh",
+          "associated_record_ids": [
+            "people:dhh"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -4227,6 +4496,9 @@
           "endpoint": "https://api.github.com/users/dhh/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:dhh",
+          "associated_record_ids": [
+            "people:dhh"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4304,6 +4576,9 @@
           "endpoint": "https://api.github.com/users/lethain/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:lethain",
+          "associated_record_ids": [
+            "people:lethain"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4315,6 +4590,9 @@
           "endpoint": "https://lethain.com/feeds.xml",
           "adapter": "rss",
           "person_id": "people:lethain",
+          "associated_record_ids": [
+            "people:lethain"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -4393,6 +4671,10 @@
           "endpoint": "https://birgitta.info/feed.xml",
           "adapter": "rss",
           "person_id": "people:candidate-birgitta-b-ckeler",
+          "associated_record_ids": [
+            "people:candidate-birgitta-b-ckeler",
+            "sources:src-015"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
@@ -4525,6 +4807,9 @@
           "endpoint": "https://api.github.com/users/xingyaoww/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-xingyao-wang",
+          "associated_record_ids": [
+            "people:candidate-xingyao-wang"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4593,6 +4878,9 @@
           "endpoint": "https://api.github.com/users/eyaltoledano/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-eyal-toledano",
+          "associated_record_ids": [
+            "people:candidate-eyal-toledano"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4822,6 +5110,9 @@
           "endpoint": "https://api.github.com/users/dkundel/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-dominik-kundel",
+          "associated_record_ids": [
+            "people:candidate-dominik-kundel"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4855,6 +5146,9 @@
           "endpoint": "https://api.github.com/users/charlierguo/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-charlie-guo",
+          "associated_record_ids": [
+            "people:candidate-charlie-guo"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4909,6 +5203,9 @@
           "endpoint": "https://api.github.com/users/coleam00/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-cole-medin",
+          "associated_record_ids": [
+            "people:candidate-cole-medin"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -4963,6 +5260,9 @@
           "endpoint": "https://api.github.com/users/owainlewis/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-owain-lewis",
+          "associated_record_ids": [
+            "people:candidate-owain-lewis"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -5010,6 +5310,9 @@
           "endpoint": "https://api.github.com/users/ray-amjad/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-ray-amjad",
+          "associated_record_ids": [
+            "people:candidate-ray-amjad"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -5064,6 +5367,9 @@
           "endpoint": "https://api.github.com/users/navanchauhan/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-navan-chauhan",
+          "associated_record_ids": [
+            "people:candidate-navan-chauhan"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -5075,6 +5381,9 @@
           "endpoint": "https://web.navan.dev/feed.rss",
           "adapter": "rss",
           "person_id": "people:candidate-navan-chauhan",
+          "associated_record_ids": [
+            "people:candidate-navan-chauhan"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -5138,6 +5447,9 @@
           "endpoint": "https://api.github.com/users/lilianweng/events/public?per_page=10",
           "adapter": "github_activity",
           "person_id": "people:candidate-lilian-weng",
+          "associated_record_ids": [
+            "people:candidate-lilian-weng"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Unverified; no current exact-plan qualification receipt.",
           "publication_qualified": false,
@@ -5149,6 +5461,9 @@
           "endpoint": "https://lilianweng.github.io/index.xml",
           "adapter": "rss",
           "person_id": "people:candidate-lilian-weng",
+          "associated_record_ids": [
+            "people:candidate-lilian-weng"
+          ],
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
           "publication_qualified": true,
