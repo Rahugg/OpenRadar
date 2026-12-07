@@ -118,9 +118,9 @@ class TransportTests(unittest.TestCase):
             'TELEGRAM_BOT_TOKEN': telegram_secret,
         }), patch('radar.net.subprocess.run', return_value=Result()) as run:
             self.assertEqual(resolve('api.github.com'), ['8.8.8.8'])
+        run.assert_called_once()
         argv = run.call_args.args[0]
         child_env = run.call_args.kwargs['env']
-        run.assert_called_once()
         self.assertEqual(argv[-1], 'api.github.com')
         self.assertEqual(child_env, {})
         self.assertEqual(run.call_args.kwargs['timeout'], 5)
