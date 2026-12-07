@@ -1,4 +1,5 @@
 import io
+import os
 import ssl
 import unittest
 from unittest.mock import patch
@@ -70,6 +71,30 @@ class TransportTests(unittest.TestCase):
         self.assertIn(b'Host: api.github.com', sock.sent)
         self.assertIn(b'Accept-Encoding: identity', sock.sent)
         self.assertTrue(sock.closed)
+
+    def test_public_transport_ignores_ambient_proxy_credentials(self):
+        sock = FakeSocket(b'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]')
+        proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
+        proxy_env = {
+            name: proxy for name in (
+                'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY',
+                'http_proxy', 'https_proxy', 'all_proxy',
+            )
+        }
+        with patch.dict(os.environ, proxy_env, clear=False):
+            response = fetch_https(
+                URL, {}, allowed_urls={URL}, resolver=lambda host: ['8.8.8.8'],
+                dial=lambda _family: sock, context=FakeTLS(),
+            )
+
+        self.assertEqual(response.body, b'[]')
+        self.assertEqual(sock.connected, ('8.8.8.8', 443))
+        self.assertTrue(sock.sent.startswith(
+            b'GET /repos/openai/codex/releases?per_page=20 HTTP/1.1\r\n'
+        ))
+        self.assertIn(b'Host: api.github.com', sock.sent)
+        for value in (b'proxy.invalid', b'Proxy-Authorization', b'proxy-user', b'proxy-secret'):
+            self.assertNotIn(value, sock.sent)
 
     def test_dns_helper_has_empty_environment_and_hard_timeout(self):
         class Result: stdout = b'["8.8.8.8"]'

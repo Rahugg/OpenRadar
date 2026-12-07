@@ -41,6 +41,11 @@
   This verifies the current no-follow behavior only; redirect target parsing,
   alternate transport implementations, proxy behavior, DNS rebinding and the
   broader SSRF matrix remain unverified.
+- Offline ambient-proxy regression for `radar.net.fetch_https`: synthetic
+  `HTTP_PROXY`, `HTTPS_PROXY`, and `ALL_PROXY` values (including proxy userinfo)
+  do not change the numeric destination or origin-form request and do not appear
+  in request bytes. This covers this transport path only; other transports and
+  the broader proxy/SSRF matrix remain open.
 - Offline Telegram delivery canary: a synthetic token is embedded in a failed
   transport exception; the full returned result and persisted delivery ledger
   expose only a generic error, and a SQLite backup contains neither the token
