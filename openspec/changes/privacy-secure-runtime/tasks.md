@@ -18,9 +18,12 @@
 - `fetch_https` rejects disallowed and credential-bearing request headers before
   DNS resolution or socket creation. Offline tests assert neither callback runs.
 - Public-address validation rejects IPv6 multicast, private, local, mapped,
-  6to4, and Teredo addresses while accepting a public IPv6 fixture.
+  scope-qualified, 6to4, and Teredo addresses while accepting a public IPv6
+  fixture.
 - Verification: `tests.test_transport` and `tests.test_collection` (23 passed);
   `openspec validate privacy-secure-runtime --strict`; `git diff --check`.
 - Task 8 remains open for the complete proxy/redirect/TLS/SSRF matrix; this
   increment covers only the stated cases. Other credential, hostile-input,
   platform, and end-to-end canary tasks remain open.
+- A subsequent offline edge-case check rejects scope-qualified IPv6 literals
+  returned as DNS answers; DNS must provide an address, not an interface zone.

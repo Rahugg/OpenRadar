@@ -39,7 +39,7 @@ def public_addresses(addresses):
         raise ValueError('invalid DNS answer set')
     for value in addresses:
         ip = ipaddress.ip_address(value)
-        if not ip.is_global or ip.is_multicast or (isinstance(ip, ipaddress.IPv6Address) and (ip.ipv4_mapped or ip.sixtofour or ip.teredo)):
+        if not ip.is_global or ip.is_multicast or (isinstance(ip, ipaddress.IPv6Address) and (ip.scope_id is not None or ip.ipv4_mapped or ip.sixtofour or ip.teredo)):
             raise ValueError('nonpublic DNS answer')
     return addresses
 

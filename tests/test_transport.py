@@ -113,6 +113,7 @@ class TransportTests(unittest.TestCase):
             '::', '::1', 'fc00::1', 'fe80::1', 'ff02::1',
             '::ffff:127.0.0.1', '2002:7f00:1::',
             '2001:0000:4136:e378:8000:63bf:3fff:fdd2',
+            '2001:4860:4860::8888%en0',
         ):
             with self.subTest(address=address), self.assertRaises(ValueError):
                 public_addresses([address])
