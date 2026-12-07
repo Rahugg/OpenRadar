@@ -13,6 +13,7 @@ from radar.channels import editorial_channel, matrix_record_policies, publicatio
 from radar.collect import Response
 from radar.config import validate_bundle
 from radar.core import Item
+from radar.editorial import relevant_publication
 
 ROOT = Path(__file__).resolve().parents[1]
 FEED = json.dumps({'version': 'https://jsonfeed.org/version/1.1', 'title': 'Fixture',
@@ -82,7 +83,7 @@ class RuntimeTests(unittest.TestCase):
         radar_path = custom / 'radar.yaml'
         radar = json.loads(radar_path.read_text())
         radar.update(id='astronomy', name='Astronomy', description='Astronomy research',
-                     topics=['Stellar evolution'], keywords=['stellar evolution'])
+                     topics=['Stellar evolution'], keywords=['spectroscopy'])
         radar_path.write_text(json.dumps(radar))
         (custom / 'identity-baseline.json').unlink()
 
@@ -124,6 +125,10 @@ class RuntimeTests(unittest.TestCase):
         source_plan = plans['s-observatory-news-hn']
 
         self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
+        item = Item('fixture', 'https://observatory.example/stellar', 'Stellar evolution update')
+        self.assertTrue(relevant_publication('astronomy', bundle['radar'], item))
+        without_topic = {**bundle['radar'], 'topics': []}
+        self.assertFalse(relevant_publication('astronomy', without_topic, item))
         self.assertEqual(bundle['projects']['entries'][0]['repository'], 'fixture/observatory')
         discovery_entry = bundle['discovery']['entries'][0]
         self.assertEqual(discovery_entry['id'], 'observatory-directory')

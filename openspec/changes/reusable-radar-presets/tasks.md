@@ -47,6 +47,11 @@
   does not become a collection plan through this path; it does not prove broader
   discovery import or approval behavior. Evidence:
   `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
+- Custom `radar.yaml.topics` now has one direct selection check: an item matching
+  the configured topic is relevant; removing only that topic makes the same item
+  irrelevant when keywords do not match. This covers `relevant_publication` for
+  one custom radar, not the full topic/keyword or report flow. Evidence:
+  `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
 - Imported non-AI runtime coverage now follows a custom project record into its
   derived release candidate and channel snapshot. The candidate remains
   `policy_unknown`, is not approved, and causes no collection request.
