@@ -1,6 +1,7 @@
 import json
 import os
 import stat
+import sqlite3
 import tempfile
 import unittest
 import urllib.error
@@ -244,6 +245,14 @@ class Task3Tests(unittest.TestCase):
             backup_bytes = backup.read_bytes()
             self.assertNotIn(token.encode(), backup_bytes)
             self.assertNotIn(f'https://api.telegram.org/bot{token}'.encode(), backup_bytes)
+            with sqlite3.connect(backup) as backup_con:
+                backup_ledger_error = backup_con.execute(
+                    'SELECT error FROM deliveries WHERE report_id=? AND chat_id=? AND chunk_index=1',
+                    (rid, '999'),
+                ).fetchone()[0]
+            self.assertEqual(backup_ledger_error, 'ambiguous delivery outcome: TimeoutError')
+            self.assertNotIn(token, backup_ledger_error)
+            self.assertNotIn(f'https://api.telegram.org/bot{token}', backup_ledger_error)
 
             # Re-running must skip both confirmed and unknown chunks (never auto-resend unknown).
             out2 = deliver_telegram(app.con, report_id=rid, chat_id='999', text=long_text, token=token, consent=True, transport=mock_tg)
