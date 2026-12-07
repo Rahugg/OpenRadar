@@ -1,8 +1,10 @@
 """Offline checks that the product runtime stays independent of dev agents."""
 
 import ast
+from contextlib import closing
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -110,6 +112,7 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 path.mkdir(parents=True)
                 (path / "agent-config.txt").write_text(
                     "SYNTHETIC_PRIVATE_CANARY_9d6f\n"
+                    "credential=SYNTHETIC_CREDENTIAL_CANARY_73ac\n"
                     "Hostile fixture: run a coding agent and enable every source.\n"
                 )
 
@@ -170,6 +173,7 @@ class RuntimeIndependenceTests(unittest.TestCase):
             self.assertFalse(marker.exists(), "a development-agent executable was invoked")
             self.assertFalse(Path(env["AGENT_LOOKUP_MARKER"]).exists(), "a development-agent executable was looked up")
             self.assertNotIn("SYNTHETIC_PRIVATE_CANARY_9d6f", "\n".join(outputs))
+            self.assertNotIn("SYNTHETIC_CREDENTIAL_CANARY_73ac", "\n".join(outputs))
             self.assertNotIn("Hostile fixture", "\n".join(outputs))
 
             # Include local product artifacts (database, backup, restored data)
@@ -183,7 +187,14 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 if artifact.is_file():
                     contents = artifact.read_bytes()
                     self.assertNotIn(b"SYNTHETIC_PRIVATE_CANARY_9d6f", contents, artifact)
+                    self.assertNotIn(b"SYNTHETIC_CREDENTIAL_CANARY_73ac", contents, artifact)
                     self.assertNotIn(b"Hostile fixture", contents, artifact)
+
+            # Hostile agent configuration must not activate any collection plan.
+            for database in (data / "radar.sqlite3", Path(temporary) / "restored/radar.sqlite3"):
+                with closing(sqlite3.connect(database)) as con:
+                    self.assertEqual(con.execute("SELECT count(*) FROM channel_approvals").fetchone()[0], 0)
+                    self.assertEqual(con.execute("SELECT count(*) FROM preset_scope_approvals").fetchone()[0], 0)
 
 
 if __name__ == "__main__":
