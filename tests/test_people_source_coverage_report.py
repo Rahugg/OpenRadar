@@ -132,6 +132,10 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(article['access_class'], 'public_page_opened')
         self.assertEqual(article['retrieval_method'], 'browser_open')
         self.assertIn('no feed contents', article['retrieval_scope'])
+        self.assertIn('Antaripa Saha', article['scope'])
+        self.assertIn('not feed membership or collection permission', article['scope'])
+        self.assertIn('no feed contents, API terms, or collection terms reviewed',
+                      article['retrieval_scope'])
         self.assertIn('Verify the exact advertised publication endpoint', hamel['reason'])
         self.assertFalse(any(channel.get('qualification') for channel in hamel['channels']))
 
