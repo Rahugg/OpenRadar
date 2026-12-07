@@ -84,6 +84,12 @@
 - Imported non-AI runtime coverage now follows a custom project record into its
   derived release candidate and channel snapshot. The candidate remains
   `policy_unknown`, is not approved, and causes no collection request.
+  `Application.preset_coverage` reports the one custom source and project as
+  resolved and the custom discovery row as counted/resolved under the current
+  discovery audit rule; the discovery row still creates no plan. All three
+  custom collection plans remain policy-blocked and unapproved with zero
+  attempts/transport calls. This checks only this fixture's current coverage
+  shape and leaves broader runtime and coverage semantics open.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
   This does not establish full per-file runtime effects or custom approval
   workflows; those proposal tasks remain open.

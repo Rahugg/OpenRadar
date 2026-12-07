@@ -228,6 +228,27 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(states[custom_channel['id']]['approval_state'], 'not_approved')
             self.assertFalse(self.calls)
 
+            coverage = app.preset_coverage('astronomy')
+            self.assertEqual(coverage['registries']['sources'], {
+                'total': 1, 'resolved': 1, 'discovery_only': 0, 'invalid_or_unresolved': 0,
+            })
+            self.assertEqual(coverage['registries']['projects'], {
+                'total': 1, 'resolved': 1, 'discovery_only': 0, 'invalid_or_unresolved': 0,
+            })
+            self.assertEqual(coverage['registries']['discovery'], {
+                'total': 1, 'resolved': 1, 'discovery_only': 1, 'invalid_or_unresolved': 0,
+            })
+            custom_plan_ids = {
+                'pr-openai-codex-releases', 's-observatory-news-hn', custom_channel['id'],
+            }
+            for plan_id in custom_plan_ids:
+                self.assertEqual(states[plan_id]['state'], 'policy_unknown')
+                self.assertEqual(states[plan_id]['approval_state'], 'not_approved')
+                self.assertEqual(app.gate(plan_id), 'policy_unknown')
+                self.assertNotIn(plan_id, app.approved())
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
             # Aggregate preset approval may persist this custom plan's row,
             # but the collection gate must still deny its policy-unknown URL.
             review = app.preset_review('astronomy')
