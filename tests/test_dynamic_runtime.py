@@ -154,6 +154,11 @@ class RuntimeTests(unittest.TestCase):
         ))
         source['collection_endpoint'] = 'https://hacker-news.firebaseio.com/v0/newstories.json'
         sources_path.write_text(json.dumps(sources))
+        custom_channel_endpoint = 'https://observatory.example/news.json'
+        custom_channel = channel(
+            'observatory-news-json', custom_channel_endpoint,
+            ['sources:observatory-news'],
+        )
 
         bundle = validate_bundle(custom, self.root)
         plans = resolve_channels(bundle, bundle, {})
@@ -188,6 +193,7 @@ class RuntimeTests(unittest.TestCase):
 
         # Exercise the imported runtime path. Registry data may define a candidate
         # plan, but it cannot inherit approval or start collection by itself.
+        self.write([custom_channel], custom)
         with self.app() as app:
             app.import_preset(custom)
             channels, states = app.channel_snapshot('astronomy')
@@ -205,6 +211,11 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(states['pr-openai-codex-releases']['approval_state'], 'not_approved')
             self.assertEqual(states['s-observatory-news-hn']['state'], 'policy_unknown')
             self.assertEqual(states['s-observatory-news-hn']['approval_state'], 'not_approved')
+            imported_custom_channel = next(row for row in channels if row['id'] == custom_channel['id'])
+            self.assertEqual(imported_custom_channel['endpoint'], custom_channel_endpoint)
+            self.assertEqual(imported_custom_channel['record_ids'], ['sources:observatory-news'])
+            self.assertEqual(states[custom_channel['id']]['state'], 'policy_unknown')
+            self.assertEqual(states[custom_channel['id']]['approval_state'], 'not_approved')
             self.assertFalse(self.calls)
 
     def test_custom_file_mapping_survives_import_export_and_reloads(self):
