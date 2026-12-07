@@ -12,3 +12,15 @@
 - [ ] Verify atomic persisted global/service budgets, redirect/retry/robots accounting, locks, spacing, cache, 304, Retry-After, quota reset and cooldown across restart/resume; tests must not use live networking.
 - [ ] Verify source admission uses exact approved endpoints and qualification receipts; unknown, changed, untested, restricted or failed plans stay inactive, transient errors do not delete qualified sources, and coverage distinguishes incomplete from no-news.
 - [ ] Record actual checks, residual risks and limitations; no claim of zero vulnerabilities or bounded aggregate traffic across independent installations.
+
+## Verified in this increment
+
+- `fetch_https` rejects disallowed and credential-bearing request headers before
+  DNS resolution or socket creation. Offline tests assert neither callback runs.
+- Public-address validation rejects IPv6 multicast, private, local, mapped,
+  6to4, and Teredo addresses while accepting a public IPv6 fixture.
+- Verification: `tests.test_transport` and `tests.test_collection` (23 passed);
+  `openspec validate privacy-secure-runtime --strict`; `git diff --check`.
+- Task 8 remains open for the complete proxy/redirect/TLS/SSRF matrix; this
+  increment covers only the stated cases. Other credential, hostile-input,
+  platform, and end-to-end canary tasks remain open.

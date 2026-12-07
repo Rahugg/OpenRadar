@@ -3,7 +3,7 @@ import ssl
 import unittest
 from unittest.mock import patch
 
-from radar.net import fetch_https, resolve, trusted_context
+from radar.net import fetch_https, public_addresses, resolve, trusted_context
 
 URL = 'https://api.github.com/repos/openai/codex/releases?per_page=20'
 
@@ -93,6 +93,30 @@ class TransportTests(unittest.TestCase):
                 fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda h: ['8.8.8.8'], dial=lambda f: FakeSocket(data), context=FakeTLS())
         with self.assertRaises(ValueError):
             fetch_https(URL, {'Authorization': 'synthetic-canary'}, allowed_urls={URL}, resolver=lambda h: ['8.8.8.8'], dial=lambda f: FakeSocket(b''), context=FakeTLS())
+
+    def test_disallowed_headers_are_rejected_before_dns_or_socket(self):
+        for headers in (
+            {'Authorization': 'synthetic-canary'},
+            {'Host': 'attacker.example'},
+            {'If-None-Match': 'ok\r\nAuthorization: synthetic-canary'},
+        ):
+            with self.subTest(headers=headers), self.assertRaises(ValueError):
+                fetch_https(
+                    URL, headers, allowed_urls={URL},
+                    resolver=lambda _host: self.fail('unsafe header reached DNS'),
+                    dial=lambda _family: self.fail('unsafe header reached socket'),
+                    context=FakeTLS(),
+                )
+
+    def test_private_and_transition_ipv6_answers_are_rejected(self):
+        for address in (
+            '::', '::1', 'fc00::1', 'fe80::1', 'ff02::1',
+            '::ffff:127.0.0.1', '2002:7f00:1::',
+            '2001:0000:4136:e378:8000:63bf:3fff:fdd2',
+        ):
+            with self.subTest(address=address), self.assertRaises(ValueError):
+                public_addresses([address])
+        self.assertEqual(public_addresses(['2001:4860:4860::8888']), ['2001:4860:4860::8888'])
 
     def test_dns_private_or_mixed_answers_never_dial(self):
         for values in (['127.0.0.1'], ['8.8.8.8', '::1']):

@@ -39,7 +39,7 @@ def public_addresses(addresses):
         raise ValueError('invalid DNS answer set')
     for value in addresses:
         ip = ipaddress.ip_address(value)
-        if not ip.is_global or (isinstance(ip, ipaddress.IPv6Address) and (ip.ipv4_mapped or ip.sixtofour or ip.teredo)):
+        if not ip.is_global or ip.is_multicast or (isinstance(ip, ipaddress.IPv6Address) and (ip.ipv4_mapped or ip.sixtofour or ip.teredo)):
             raise ValueError('nonpublic DNS answer')
     return addresses
 
@@ -109,6 +109,13 @@ def trusted_context():
 
 def fetch_https(url, headers, *, allowed_urls=(), resolver=resolve, dial=None, context=None):
     u = validate_endpoint(url, allowed_urls)
+    # Reject disallowed headers before DNS or socket work. Even rejected
+    # credentials must not cause an outbound connection attempt.
+    safe_headers = {'Host': u.hostname, 'User-Agent': 'Radar/0.1 personal-reader', 'Accept-Encoding': 'identity', 'Connection': 'close'}
+    for key, value in headers.items():
+        if key not in ('If-None-Match', 'If-Modified-Since', 'Accept') or not isinstance(value, str) or len(value) > 1024 or '\r' in value or '\n' in value:
+            raise ValueError('unsafe public header')
+        safe_headers[key] = value
     start = time.monotonic()
     addresses = public_addresses(resolver(u.hostname))
     address = ipaddress.ip_address(addresses[0])
@@ -139,11 +146,6 @@ def fetch_https(url, headers, *, allowed_urls=(), resolver=resolve, dial=None, c
         conn = http.client.HTTPConnection(u.hostname, 443, timeout=15)
         conn.response_class = BoundedResponse
         conn.sock = sock
-        safe_headers = {'Host': u.hostname, 'User-Agent': 'Radar/0.1 personal-reader', 'Accept-Encoding': 'identity', 'Connection': 'close'}
-        for key, value in headers.items():
-            if key not in ('If-None-Match', 'If-Modified-Since', 'Accept') or not isinstance(value, str) or len(value) > 1024 or '\r' in value or '\n' in value:
-                raise ValueError('unsafe public header')
-            safe_headers[key] = value
         conn.request('GET', u.path + ('?' + u.query if u.query else ''), headers=safe_headers)
         response = conn.getresponse()
         pairs = response.getheaders()
