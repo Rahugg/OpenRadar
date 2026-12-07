@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
-from audit_people_coverage import audit, classify_person  # noqa: E402
+from audit_people_coverage import audit, bundled_registry, classify_person  # noqa: E402
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
@@ -33,6 +33,15 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(sum(report['status_counts'].values()), 92)
         self.assertEqual(len(report['people']), 92)
         self.assertEqual(len({row['person_id'] for row in report['people']}), 92)
+        bundle, _, _ = bundled_registry(ROOT)
+        catalog_people = {f"people:{row['id']}" for row in bundle['people']['entries']}
+        seed_people = {row['person_id'] for row in report['people']}
+        self.assertEqual(report['additional_people_ids'], sorted(catalog_people - seed_people))
+        self.assertEqual(set(report['additional_people_ids']) & seed_people, set())
+        self.assertEqual(
+            report['denominator']['additional_people'],
+            len(report['additional_people_ids']),
+        )
         self.assertEqual(report['identity_reconciliation']['seed_people_reconciled'], {
             'count': 92, 'total': 92,
         })
