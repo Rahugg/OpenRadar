@@ -169,6 +169,11 @@ def audit(root=ROOT):
             'terminal_research_status': status,
             'research_status': research.get('research_status', 'not_researched'),
             'identity_status': research.get('identity_status', 'unverified'),
+            # Keep discovery state and unresolved evidence visible in the report;
+            # a terminal coverage label must not erase the research trail.
+            'queries_executed': research.get('queries_executed'),
+            'evidence_gaps': list(research.get('missing_evidence', [])),
+            'next_research_queries': list(research.get('next_research_queries', [])),
             'last_evidence_observed_on': last_evidence_date,
             'evidence': evidence,
             'channels': channels,

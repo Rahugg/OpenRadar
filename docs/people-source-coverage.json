@@ -52,6 +52,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm author-owned publication or specific attributed project release."
+      ],
+      "next_research_queries": [
+        "Lauren Tan official publishing feed API terms",
+        "Lauren Tan original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -137,6 +145,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Review feed access and per-item authorship."
+      ],
+      "next_research_queries": [
+        "Matt Pocock official publishing feed API terms",
+        "Matt Pocock original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -230,6 +246,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Review Atom access and licensed reuse. Alternate RSS link exists; prefer one feed."
+      ],
+      "next_research_queries": [
+        "Armin Ronacher official publishing feed API terms",
+        "Armin Ronacher original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -364,6 +388,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Check current Pi repository/release access and independently advertised author feed."
+      ],
+      "next_research_queries": [
+        "Mario Zechner official publishing feed API terms",
+        "Mario Zechner original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -450,6 +482,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "project_activity_only",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify person/account link and publication year via primary profile/metadata."
+      ],
+      "next_research_queries": [
+        "Jesse Vincent official publishing feed API terms",
+        "Jesse Vincent original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -566,6 +606,15 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Native live feed parsing and metadata/cache persistence",
+        "Explicit source activation approval"
+      ],
+      "next_research_queries": [
+        "Simon Willison official publishing feed API terms",
+        "Simon Willison original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -697,6 +746,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify personal feed access. Open recent newsletter issue and inspect its own advertised feed."
+      ],
+      "next_research_queries": [
+        "Thorsten Ball official publishing feed API terms",
+        "Thorsten Ball original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -841,6 +898,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "primary_identity_older_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Find newer attributed work and review RSS. Older blog does not establish inactivity."
+      ],
+      "next_research_queries": [
+        "Peter Steinberger official publishing feed API terms",
+        "Peter Steinberger original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -967,6 +1032,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_identity_recent_work_snippet",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open dated article and confirm exact advertised feed rather than infer one from Ghost."
+      ],
+      "next_research_queries": [
+        "Geoffrey Huntley official publishing feed API terms",
+        "Geoffrey Huntley original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1024,6 +1097,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_natural_name_alias_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify seed handle and canonical author publishing channel."
+      ],
+      "next_research_queries": [
+        "Dex Horthy official publishing feed API terms",
+        "Dex Horthy original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1088,6 +1169,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_only",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open primary site and find current original work and exact publishing access."
+      ],
+      "next_research_queries": [
+        "Kieran Klaassen official publishing feed API terms",
+        "Kieran Klaassen original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1138,6 +1227,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Resolve exact advertised feed and access for the intended publication."
+      ],
+      "next_research_queries": [
+        "Addy Osmani official publishing feed API terms",
+        "Addy Osmani original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1195,6 +1292,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_natural_name_alias_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm account alias and an author-owned machine endpoint."
+      ],
+      "next_research_queries": [
+        "Steve Yegge official publishing feed API terms",
+        "Steve Yegge original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1266,6 +1371,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify an advertised machine endpoint and policy; keep missing endpoint null."
+      ],
+      "next_research_queries": [
+        "Hamel Husain official publishing feed API terms",
+        "Hamel Husain original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1330,6 +1443,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "unavailable_with_snippet",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Find independently accessible first-party dated original work; preserve host read failure."
+      ],
+      "next_research_queries": [
+        "Harper Reed official publishing feed API terms",
+        "Harper Reed original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1394,6 +1515,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_only",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open canonical work and inspect authorized video publishing options."
+      ],
+      "next_research_queries": [
+        "IndyDevDan official publishing feed API terms",
+        "IndyDevDan original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1444,6 +1573,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "directory_and_project_snippets",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm primary personal authorship and release access."
+      ],
+      "next_research_queries": [
+        "Matt Van Horn official publishing feed API terms",
+        "Matt Van Horn original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1501,6 +1638,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "directory_and_video_snippets",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open primary video and author channel; confirm lawful machine access."
+      ],
+      "next_research_queries": [
+        "Artem Zhutov official publishing feed API terms",
+        "Artem Zhutov original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1551,6 +1696,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_natural_name_alias_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify seed account and alternate author-owned publishing channel."
+      ],
+      "next_research_queries": [
+        "Lydia Hallie official publishing feed API terms",
+        "Lydia Hallie original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1608,6 +1761,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "account_activity_and_directory_identity",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify primary name/handle relation and release endpoint. Preserve co-attribution."
+      ],
+      "next_research_queries": [
+        "Garry Tan official publishing feed API terms",
+        "Garry Tan original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1679,6 +1840,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Find exact advertised machine endpoint; signup is manual."
+      ],
+      "next_research_queries": [
+        "Jason Liu official publishing feed API terms",
+        "Jason Liu original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1736,6 +1905,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_only",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Find primary current dated work and author relationship. Social mirrors excluded."
+      ],
+      "next_research_queries": [
+        "Pietro Schirano official publishing feed API terms",
+        "Pietro Schirano original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1779,6 +1956,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "directory_only",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open primary identity and dated original work."
+      ],
+      "next_research_queries": [
+        "Boris Cherny official publishing feed API terms",
+        "Boris Cherny original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1829,6 +2014,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Thariq Shihipar official publishing feed API terms",
+        "Thariq Shihipar original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1900,6 +2095,16 @@
       "terminal_research_status": "not_researched",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Cat Wu official publishing feed API terms",
+        "Cat Wu original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": null,
       "evidence": [],
       "channels": [],
@@ -1913,6 +2118,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Thibault Sottiaux official publishing feed API terms",
+        "Thibault Sottiaux original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1949,6 +2164,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Dax Raad official publishing feed API terms",
+        "Dax Raad original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -1985,6 +2210,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Beyang Liu official publishing feed API terms",
+        "Beyang Liu original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2021,6 +2256,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Quinn Slack official publishing feed API terms",
+        "Quinn Slack original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2078,6 +2323,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Jarred Sumner official publishing feed API terms",
+        "Jarred Sumner original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2135,6 +2390,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Zach Bruggeman official publishing feed API terms",
+        "Zach Bruggeman original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2171,6 +2436,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_page_checked",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Mitchell Hashimoto official publishing feed API terms",
+        "Mitchell Hashimoto original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2229,6 +2504,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Lee Robinson official publishing feed API terms",
+        "Lee Robinson original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2265,6 +2550,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Guillermo Rauch official publishing feed API terms",
+        "Guillermo Rauch original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2301,6 +2596,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Logan Kilpatrick official publishing feed API terms",
+        "Logan Kilpatrick original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2337,6 +2642,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Romain Huet official publishing feed API terms",
+        "Romain Huet original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2373,6 +2688,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Harrison Chase official publishing feed API terms",
+        "Harrison Chase original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2409,6 +2734,16 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "primary_page_checked",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Anthony Fu official publishing feed API terms",
+        "Anthony Fu original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -2521,6 +2856,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Evan You official publishing feed API terms",
+        "Evan You original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2557,6 +2902,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Shadcn official publishing feed API terms",
+        "Shadcn original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2593,6 +2948,16 @@
       "terminal_research_status": "not_researched",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Clement Delangue official publishing feed API terms",
+        "Clement Delangue original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": null,
       "evidence": [],
       "channels": [],
@@ -2606,6 +2971,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_page_checked",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Andrej Karpathy official publishing feed API terms",
+        "Andrej Karpathy original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2649,6 +3024,16 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "primary_page_checked",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Swyx official publishing feed API terms",
+        "Swyx original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -2723,6 +3108,16 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Sebastian Raschka official publishing feed API terms",
+        "Sebastian Raschka original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -2790,6 +3185,16 @@
       "terminal_research_status": "not_researched",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "AK official publishing feed API terms",
+        "AK original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": null,
       "evidence": [],
       "channels": [],
@@ -2803,6 +3208,16 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Nathan Lambert official publishing feed API terms",
+        "Nathan Lambert original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -2870,6 +3285,16 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "primary_page_checked",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Eugene Yan official publishing feed API terms",
+        "Eugene Yan original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -2944,6 +3369,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Shreya Shankar official publishing feed API terms",
+        "Shreya Shankar original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -2980,6 +3415,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Chip Huyen official publishing feed API terms",
+        "Chip Huyen original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3016,6 +3461,16 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Ethan Mollick official publishing feed API terms",
+        "Ethan Mollick original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3051,6 +3506,16 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Jeremy Howard official publishing feed API terms",
+        "Jeremy Howard original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -3118,6 +3583,16 @@
       "terminal_research_status": "not_researched",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Amanda Askell official publishing feed API terms",
+        "Amanda Askell original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": null,
       "evidence": [],
       "channels": [],
@@ -3131,6 +3606,16 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Primary handle/name/channel binding where not explicit",
+        "Recent dated original contribution",
+        "Source-specific retrieval policy and actual parsed endpoint"
+      ],
+      "next_research_queries": [
+        "Andrew Ng official publishing feed API terms",
+        "Andrew Ng original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3167,6 +3652,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "queried_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "No relevant primary result surfaced in the combined query response. Resolve named project affiliation and dated work."
+      ],
+      "next_research_queries": [
+        "Vikhyat official publishing feed API terms",
+        "Vikhyat original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3203,6 +3696,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm exact seed handle association and a dated attributed contribution. T3 Code release authorship must be checked separately."
+      ],
+      "next_research_queries": [
+        "Theo official publishing feed API terms",
+        "Theo original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3267,6 +3768,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open owner profile and dated commit/release evidence with attribution."
+      ],
+      "next_research_queries": [
+        "ThePrimeagen official publishing feed API terms",
+        "ThePrimeagen original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3324,6 +3833,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "queried_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Paired search was dominated by ThePrimeagen results. A first-party author profile or original project remains unresolved."
+      ],
+      "next_research_queries": [
+        "Josh Tried Coding official publishing feed API terms",
+        "Josh Tried Coding original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3360,6 +3877,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open first-party identity links and validate dated original item. YouTube feed/API access is unreviewed."
+      ],
+      "next_research_queries": [
+        "Fireship official publishing feed API terms",
+        "Fireship original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3416,6 +3941,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm publisher feed and authorized access."
+      ],
+      "next_research_queries": [
+        "Wes Bos official publishing feed API terms",
+        "Wes Bos original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -3504,6 +4037,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm publisher feed and authorized access."
+      ],
+      "next_research_queries": [
+        "Scott Tolinski official publishing feed API terms",
+        "Scott Tolinski original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3561,6 +4102,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open first-party identity and dated recent agent-related work."
+      ],
+      "next_research_queries": [
+        "TJ DeVries official publishing feed API terms",
+        "TJ DeVries original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3618,6 +4167,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify exact date, handle and channel policy."
+      ],
+      "next_research_queries": [
+        "Ben Awad official publishing feed API terms",
+        "Ben Awad original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3675,6 +4232,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open a readable primary source and confirm author-linked channel. Cache miss is a reader result."
+      ],
+      "next_research_queries": [
+        "Kent C. Dodds official publishing feed API terms",
+        "Kent C. Dodds original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3732,6 +4297,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open profile and original episode, confirm roles and any publisher feed."
+      ],
+      "next_research_queries": [
+        "Jason Lengstorf official publishing feed API terms",
+        "Jason Lengstorf original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3789,6 +4362,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "opened_primary_historical_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Resolve advertised feed URL and payload. Distinguish link-index coverage from direct articles."
+      ],
+      "next_research_queries": [
+        "Pieter Levels official publishing feed API terms",
+        "Pieter Levels original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3860,6 +4441,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm a dated original article byline. Review public vs subscriber-only content, exact feed and source policy."
+      ],
+      "next_research_queries": [
+        "Gergely Orosz official publishing feed API terms",
+        "Gergely Orosz original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -3938,6 +4527,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Review source terms and feed-specific access/authentication; inspect item bylines before associating any entries with Fowler. Birgitta’s work on the site does not establish Fowler authorship."
+      ],
+      "next_research_queries": [
+        "Martin Fowler official publishing feed API terms",
+        "Martin Fowler original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -4012,6 +4609,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open primary links and identify recent TDD/agent work. Only historical items surfaced here."
+      ],
+      "next_research_queries": [
+        "Kent Beck official publishing feed API terms",
+        "Kent Beck original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -4076,6 +4681,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm exact seed alias and recent work through an opened source."
+      ],
+      "next_research_queries": [
+        "Dave Farley official publishing feed API terms",
+        "Dave Farley original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-01",
       "evidence": [
         {
@@ -4111,6 +4724,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm recent dated original work relevant to the AI engineering scope."
+      ],
+      "next_research_queries": [
+        "Hussein Nasser official publishing feed API terms",
+        "Hussein Nasser original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -4168,6 +4789,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify seed handle, dated byline and intended feed. Distinguish Majors’ writing from introductions to colleagues’ posts."
+      ],
+      "next_research_queries": [
+        "Charity Majors official publishing feed API terms",
+        "Charity Majors original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -4224,6 +4853,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Only historical organizer context surfaced. Find first-party publisher and dated relevant work."
+      ],
+      "next_research_queries": [
+        "Kelsey Hightower official publishing feed API terms",
+        "Kelsey Hightower original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -4305,6 +4942,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open site and trace current releases or original articles by date."
+      ],
+      "next_research_queries": [
+        "Arpit Bhayani official publishing feed API terms",
+        "Arpit Bhayani original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -4393,6 +5038,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify seed handle, technical item byline, and public archive/feed policy."
+      ],
+      "next_research_queries": [
+        "Alex Xu official publishing feed API terms",
+        "Alex Xu original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-01",
       "evidence": [
         {
@@ -4428,6 +5081,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Recover exact advertised href and review policy before a feed proposal."
+      ],
+      "next_research_queries": [
+        "David Heinemeier Hansson official publishing feed API terms",
+        "David Heinemeier Hansson original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -4516,6 +5177,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Record feed href and inspect exact item dates and scope. Confirm original social identifier separately if needed."
+      ],
+      "next_research_queries": [
+        "Will Larson official publishing feed API terms",
+        "Will Larson original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -4618,6 +5287,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Resolve the robots 404 with reviewed policy evidence before collection; review source terms and feed access. Preserve publisher dates at month precision until event day is verified."
+      ],
+      "next_research_queries": [
+        "Birgitta Böckeler official publishing feed API terms",
+        "Birgitta Böckeler original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -4700,6 +5377,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Establish that the GitHub account belongs to the named candidate; the pinned project alone is insufficient. Verify an attributable dated release and source policy."
+      ],
+      "next_research_queries": [
+        "Paul Gauthier official publishing feed API terms",
+        "Paul Gauthier original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -4742,6 +5427,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "opened_primary_historical_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm newer author-attributed work. Organization channel requires item-level provenance and policy review."
+      ],
+      "next_research_queries": [
+        "Xingyao Wang official publishing feed API terms",
+        "Xingyao Wang original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -4827,6 +5520,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Verify a dated item and current project custody. Review repository licenses and collector eligibility on the actual project."
+      ],
+      "next_research_queries": [
+        "Eyal Toledano official publishing feed API terms",
+        "Eyal Toledano original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -4898,6 +5599,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Establish dated public work and an authorized public publishing channel. GitHub activity is private; the profile-linked gerred.org and robots.txt both returned reader error 525, which is not evidence of an upstream access denial. Content license and collection authorization are separate."
+      ],
+      "next_research_queries": [
+        "Gerred Dillon official publishing feed API terms",
+        "Gerred Dillon original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -4961,6 +5670,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "directory_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "No independent primary result in paired search. Trace actual project ownership and dated work."
+      ],
+      "next_research_queries": [
+        "Nathan Wilbanks official publishing feed API terms",
+        "Nathan Wilbanks original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-01",
       "evidence": [
         {
@@ -4989,6 +5706,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm author-controlled profile, current work and a present publishing channel."
+      ],
+      "next_research_queries": [
+        "Sandeep Pani official publishing feed API terms",
+        "Sandeep Pani original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-01",
       "evidence": [
         {
@@ -5038,6 +5763,14 @@
       "terminal_research_status": "no_verified_free_channel",
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Treat claims as the vendor’s engineering perspective. Confirm individual bylines and recurring publication access."
+      ],
+      "next_research_queries": [
+        "Zach Lloyd official publishing feed API terms",
+        "Zach Lloyd original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-01",
       "evidence": [
         {
@@ -5073,6 +5806,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open profile and locate dated attributable agent development material."
+      ],
+      "next_research_queries": [
+        "Dominik Kundel official publishing feed API terms",
+        "Dominik Kundel original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -5130,6 +5871,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "queried_pending",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Search returned a staging speaker page and a third-party copy. Neither used as canonical evidence. Confirm original publisher byline."
+      ],
+      "next_research_queries": [
+        "Charlie Guo official publishing feed API terms",
+        "Charlie Guo original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -5166,6 +5915,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open canonical links and confirm exact dates, publication role and API policy."
+      ],
+      "next_research_queries": [
+        "Cole Medin official publishing feed API terms",
+        "Cole Medin original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -5223,6 +5980,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Confirm exact date and feed. Compare neo implementation and newsletter examples by attribution."
+      ],
+      "next_research_queries": [
+        "Owain Lewis official publishing feed API terms",
+        "Owain Lewis original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -5280,6 +6045,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Open an authored channel and a dated first-party technical contribution."
+      ],
+      "next_research_queries": [
+        "Ray Amjad official publishing feed API terms",
+        "Ray Amjad original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -5330,6 +6103,14 @@
       "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Inspect dated author-specific contribution and personal channels."
+      ],
+      "next_research_queries": [
+        "Navan Chauhan official publishing feed API terms",
+        "Navan Chauhan original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-02",
       "evidence": [
         {
@@ -5401,6 +6182,14 @@
       "terminal_research_status": "verified_publication_channels",
       "research_status": "opened_primary_historical_work",
       "identity_status": "verified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "Check current original work and any explicit first-party endpoint. Third-party feed guesses excluded."
+      ],
+      "next_research_queries": [
+        "Lilian Weng official publishing feed API terms",
+        "Lilian Weng original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": "2026-12-05",
       "evidence": [
         {
@@ -5489,6 +6278,14 @@
       "terminal_research_status": "not_researched",
       "research_status": "queried_pending",
       "identity_status": "unverified",
+      "queries_executed": false,
+      "evidence_gaps": [
+        "No canonical primary result surfaced in bounded search. Creator alias and dated work are unresolved."
+      ],
+      "next_research_queries": [
+        "Caleb Writes Code official publishing feed API terms",
+        "Caleb Writes Code original work GitHub blog talks"
+      ],
       "last_evidence_observed_on": null,
       "evidence": [],
       "channels": [],

@@ -67,10 +67,14 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
 
         for person in report['people']:
             evidence = person['evidence']
+            self.assertIn('queries_executed', person)
+            self.assertIsInstance(person['evidence_gaps'], list)
+            self.assertIsInstance(person['next_research_queries'], list)
             if person['terminal_research_status'] in {
                 'no_verified_free_channel', 'inconclusive',
             }:
                 self.assertTrue(evidence, person['person_id'])
+
             for item in evidence:
                 self.assertTrue(item['url'])
                 self.assertTrue(item['evidence_type'])
@@ -81,6 +85,13 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
             for channel in person['channels']:
                 self.assertTrue(channel['person_id'])
                 self.assertTrue(channel['publication_scope'])
+
+        ak = next(person for person in report['people']
+                  if person['person_id'] == 'people:_akhaliq')
+        self.assertFalse(ak['queries_executed'])
+        self.assertIn('Primary handle/name/channel binding where not explicit',
+                      ak['evidence_gaps'])
+        self.assertTrue(ak['next_research_queries'])
 
         declared_channels = {
             row['id']: row for row in json.loads(

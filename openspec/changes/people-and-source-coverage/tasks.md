@@ -28,3 +28,8 @@
   lacks a unique people row in the source-access matrix; catalog additions remain
   separate rows. Offline tests cover missing and duplicate matrix identities so
   missing evidence cannot silently default to `not_researched`.
+- The coverage report now carries the source matrix's query-executed value,
+  unresolved evidence list, and next research queries into each person row. A
+  focused regression checks `_akhaliq` remains explicitly unresearched with its
+  recorded query state and gaps intact. Missing query state remains unknown;
+  this adds no identity, channel, or eligibility claim.
