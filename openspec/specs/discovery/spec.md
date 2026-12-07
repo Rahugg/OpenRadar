@@ -1,6 +1,9 @@
-# Delta for bounded event discovery
+# Current bounded event discovery contract
 
-## ADDED Requirements
+Based on the bounded event discovery proposal and deterministic offline
+implementation. Live recall and editorial acceptance remain unverified.
+
+## Requirements
 
 ### Requirement: Discover candidate events beyond preset people
 The runtime SHOULD evaluate substantive publications from approved discovery
@@ -34,6 +37,8 @@ Python MUST create event relationships only from collected evidence and
 deterministic, versioned match rules. At minimum, a match requires the same
 canonical referenced work/event identifier, or an explicit shared canonical
 entity plus compatible action/event terms within the configured time window.
+The deterministic action/time path also requires a shared non-generic event
+term so distinct objects from the same actor stay separate.
 Topic similarity, shared publisher, syndicated text, or model-generated
 similarity alone MUST NOT merge events. Ambiguous candidates MUST remain
 separate or be marked `possible_related`, not silently merged. The rule version,
@@ -95,6 +100,16 @@ sources can produce one supported story rather than unrelated duplicate
 headlines. If only one usable source exists, the story MUST state that scope
 and MUST NOT imply corroboration. Event matching is not a guarantee that every
 related source on the internet was found.
+For a one-way explicit canonical reference between collected items, the
+referring item MUST be selected as the lead and the referenced item MUST be
+recorded as a linked original. Mutual references and matches without a
+one-way reference MUST use a deterministic dated/input-order fallback and
+label that choice as a display fallback, not evidence of source authority.
+Successfully collected, cached, or unchanged linked items MUST be recorded in
+a resolved-link ledger and MUST NOT appear in unresolved-link outcomes.
+The model prompt MUST preserve source and channel provenance rows, and MUST
+distinguish stable source evidence IDs from the model evidence IDs that are
+allowed in citations.
 
 #### Scenario: Event evidence reaches the story composer
 - GIVEN an event candidate has a lead and one or more permitted related
