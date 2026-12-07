@@ -6,10 +6,39 @@ from pathlib import Path
 
 from radar.app import Application
 from radar.articles import _coverage_counts
-from radar.channels import editorial_channel, policy_state, publication_channel
+from radar.channels import (editorial_channel, policy_state, publication_channel,
+                            bundled_registry, resolve_channels, reconcile_plan_manifest_registry)
 
 
 class LaunchPublicationTests(unittest.TestCase):
+    def test_resolved_plan_catalog_reconciles_manifest_and_registry(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        bundle, blocks, policies = bundled_registry(root)
+        plans = resolve_channels(bundle, bundle, blocks, record_policies=policies)
+        result = reconcile_plan_manifest_registry(bundle, plans)
+
+        self.assertEqual(result['duplicate_manifest_ids'], [])
+        self.assertEqual(result['missing_manifest_ids'], [])
+        self.assertEqual(result['unregistered_associations'], [])
+        self.assertEqual(result['unassociated_plan_ids'], [])
+        self.assertEqual(result['manifest_count'], 128)
+        self.assertEqual(result['resolved_count'], 135)
+
+    def test_plan_catalog_reconciliation_reports_manifest_and_registry_gaps(self):
+        bundle = {
+            'channels': {'entries': [{'id': 'declared'}]},
+            'people': {'entries': []}, 'sources': {'entries': []},
+            'projects': {'entries': []}, 'discovery': {'entries': []},
+        }
+        plans = {'unassociated': {'record_ids': []},
+                 'unknown-record': {'record_ids': ['sources:missing']}}
+        result = reconcile_plan_manifest_registry(bundle, plans)
+
+        self.assertEqual(result['missing_manifest_ids'], ['declared'])
+        self.assertEqual(result['unregistered_associations'], ['unknown-record:sources:missing'])
+        self.assertEqual(result['unassociated_plan_ids'], ['unassociated'])
+
     def test_launch_approves_publications_preserves_disabled_and_skips_github(self):
         from radar.startup import approve_launch_sources
         with tempfile.TemporaryDirectory() as directory, Application(Path(directory)) as app:

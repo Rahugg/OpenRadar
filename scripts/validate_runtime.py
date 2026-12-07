@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 
-from radar.channels import validate_channels, resolve_channels, bundled_registry, load_publication_qualifications, apply_publication_qualifications, publication_channel  # noqa: E402
+from radar.channels import validate_channels, resolve_channels, bundled_registry, load_publication_qualifications, apply_publication_qualifications, publication_channel, reconcile_plan_manifest_registry  # noqa: E402
 from radar.config import validate_bundle  # noqa: E402
 from radar.inventory import reconcile  # noqa: E402
 
@@ -34,13 +34,19 @@ def main():
     counts = {k: len(bundle[k]['entries']) for k in ('people', 'sources', 'projects', 'discovery')}
     reviewed, blocks, policies = bundled_registry(ROOT)
     plans = resolve_channels(reviewed, reviewed, blocks, record_policies=policies)
+    plan_reconciliation = reconcile_plan_manifest_registry(reviewed, plans)
+    if any(plan_reconciliation[key] for key in (
+            'duplicate_manifest_ids', 'missing_manifest_ids',
+            'unregistered_associations', 'unassociated_plan_ids')):
+        raise ValueError(f"unreconciled preset plan catalog: {plan_reconciliation}")
     proofs = load_publication_qualifications(ROOT)
     qualified = apply_publication_qualifications(plans, proofs)
     if any(source not in qualified or not qualified[source]['publication_qualified'] for source in proofs):
         raise ValueError('stale publication qualification proof; review exact source plans')
     active = sum(publication_channel('ai-engineering', p) for p in qualified.values())
     print('Runtime validation passed:', json.dumps(counts), f'{len(skills)} skills',
-          f"{len(coverage['channels'])} internal adapter plans; {active} collection-verified publication channels")
+          f"{plan_reconciliation['resolved_count']} manifest/registry-reconciled catalog plans;",
+          f"{active} collection-verified publication channels")
 
 
 if __name__ == '__main__':
