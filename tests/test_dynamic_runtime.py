@@ -12,6 +12,7 @@ from radar.app import Application
 from radar.channels import editorial_channel, matrix_record_policies, publication_channel, resolve_channels
 from radar.collect import Response
 from radar.config import validate_bundle
+from radar.core import Item
 
 ROOT = Path(__file__).resolve().parents[1]
 FEED = json.dumps({'version': 'https://jsonfeed.org/version/1.1', 'title': 'Fixture',
@@ -155,6 +156,39 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(reloaded['people'], bundle['people'])
         self.assertEqual(reloaded['channels'], bundle['channels'])
         self.assertEqual(reloaded['report_template'], bundle['report_template'])
+
+    def test_custom_report_component_reaches_digest_inference(self):
+        """The imported report file must affect the custom radar's runtime prompt."""
+        custom = self.root / 'presets/briefing-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='briefing-fixture', name='Briefing fixture',
+                     topics=['Stellar evolution'], keywords=['stellar evolution'])
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        instruction = 'Prefer observations about synthetic stellar evolution.'
+        (custom / 'report.md').write_text(instruction)
+
+        with self.app() as app:
+            app.import_preset(custom)
+            item = Item('fixture-source', 'https://publication.example/stellar-evolution',
+                        'Stellar evolution observation', '2026-12-01T00:00:00+00:00',
+                        description='A synthetic stellar evolution observation fixture.')
+            received = []
+
+            def capture(con, ident, eligible, **kwargs):
+                received.append(kwargs['report_instructions'])
+                return {'mode': 'none', 'executive_summary': '', 'claims': [],
+                        'fallback_used': False}
+
+            selection = {'truncated': False, 'editorial_noise': 0, 'exclusions': [],
+                         'outside_selection': 0}
+            with (patch('radar.articles._select_inputs', return_value=([item], [], selection)),
+                  patch('radar.articles.summarize_with_evidence', side_effect=capture)):
+                app.digest('briefing-fixture', language='en')
+
+        self.assertEqual(received, [instruction])
 
     def test_project_candidates_need_exact_access_matrix_approval(self):
         bundle = validate_bundle(self.preset, self.root)

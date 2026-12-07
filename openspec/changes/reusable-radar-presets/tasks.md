@@ -33,6 +33,10 @@
   Evidence: `test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert`.
   This does not establish full per-file runtime effects or custom approval
   workflows; those proposal tasks remain open.
+- A custom preset's `report.md` content reaches the runtime digest inference
+  call after import. Evidence: `test_custom_report_component_reaches_digest_inference`.
+  The test supplies synthetic selected material and patches inference; it proves
+  component wiring, not model quality or the remaining per-file runtime effects.
 
 - [x] Require explicit `channels.json` mapping and the AI Engineering seed
   manifest; report missing files and invalid channel references by file path.
