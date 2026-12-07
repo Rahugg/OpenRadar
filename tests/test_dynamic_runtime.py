@@ -218,6 +218,20 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(states[custom_channel['id']]['approval_state'], 'not_approved')
             self.assertFalse(self.calls)
 
+            # Aggregate preset approval may persist this custom plan's row,
+            # but the collection gate must still deny its policy-unknown URL.
+            review = app.preset_review('astronomy')
+            self.assertIn(custom_channel['id'], {row['id'] for row in review['eligible_channels']})
+            app.approve_preset('astronomy', review['fingerprint'])
+            self.assertIn(custom_channel['id'], app.approved())
+            self.assertEqual(app.gate(custom_channel['id']), 'policy_unknown')
+            result = app.run('astronomy', sources=[custom_channel['id']])
+            outcome = next(row for row in result['coverage'] if row['source'] == custom_channel['id'])
+            self.assertEqual(outcome['state'], 'policy_unknown')
+            self.assertEqual(outcome['attempts'], 0)
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
     def test_custom_file_mapping_survives_import_export_and_reloads(self):
         """Declared component names must drive both the loader and exporter."""
         with self.app() as app:

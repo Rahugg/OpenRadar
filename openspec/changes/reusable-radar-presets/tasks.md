@@ -64,7 +64,10 @@
   remain in the channel snapshot; state stays `policy_unknown` and
   `not_approved`, with zero transport calls during import and snapshot. This
   covers wiring and inertness for one row only, not qualification of arbitrary
-  endpoints. Evidence:
+  endpoints. The same fixture exercises aggregate preset approval: its stored
+  approval row does not change the policy-unknown gate, and `Application.run`
+  returns zero attempts and makes zero transport calls. This is one blocked-plan
+  regression only; broader approval/task coverage remains open. Evidence:
   `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
 - The same offline non-AI fixture marks its custom discovery record `enabled: true`
   with endpoint `https://directory.example/feed.xml`; direct plans and the
