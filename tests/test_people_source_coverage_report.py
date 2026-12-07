@@ -7,7 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
-from audit_people_coverage import audit, bundled_registry, classify_person  # noqa: E402
+from audit_people_coverage import (  # noqa: E402
+    audit,
+    bundled_registry,
+    classify_person,
+    validate_seed_research_rows,
+)
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
@@ -24,6 +29,19 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(classify_person(
             qualified=True, candidate_channels=True, research_evidence=False,
         ), 'verified_publication_channels')
+
+    def test_seed_reconciliation_rejects_missing_or_duplicate_research_rows(self):
+        rows = [
+            {'record_id': 'people:seed-a', 'registry': 'people'},
+            {'record_id': 'people:seed-b', 'registry': 'people'},
+            {'record_id': 'people:addition', 'registry': 'people'},
+            {'record_id': 'sources:org', 'registry': 'sources'},
+        ]
+        validate_seed_research_rows(['people:seed-a', 'people:seed-b'], rows)
+        with self.assertRaisesRegex(ValueError, 'missing research matrix rows'):
+            validate_seed_research_rows(['people:seed-a', 'people:seed-b'], rows[:1])
+        with self.assertRaisesRegex(ValueError, 'duplicate people research matrix identity'):
+            validate_seed_research_rows(['people:seed-a'], rows + [rows[0]])
 
     def test_report_reconciles_seed_and_additions_with_qualification_receipts(self):
         report = audit(ROOT)
