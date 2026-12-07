@@ -25,7 +25,7 @@ Every field below is required by the radar schema unless marked optional.
 | `keywords` | `validate_schema` string array. | `editorial.relevance_terms`, `core.ranked_items`, and `Application.run` (`src/radar/editorial.py`, `src/radar/core.py`, `src/radar/app.py`) affect relevance, ordering, and report rendering. |
 | `exclude` | `validate_schema` string array. | `editorial.relevant_publication` (`src/radar/editorial.py`) and `Application.run` (`src/radar/app.py`) exclude matching items. |
 | `files.people`, `files.sources`, `files.projects`, `files.discovery` | All required; basename and `.yaml`/`.yml` pattern in `schemas/radar.schema.json`. | `validate_bundle` reads the named registry; `Application.export` (`src/radar/app.py`) writes it. |
-| `files.channels` | Required; basename and `.json` pattern. | `validate_bundle` loads it; `Application.select_channels` and `Application.export` (`src/radar/app.py`) use or write it. |
+| `files.channels` | Required; basename and `.json` pattern. | `validate_bundle` loads it; `Application.export` (`src/radar/app.py`) writes it. |
 | `files.report` | Required; basename and `.md` pattern. | `validate_bundle` loads it; `Application.export` (`src/radar/app.py`) writes it. |
 | `freshness.primary_hours` | Required integer 1–168. | `Application.run` (`src/radar/app.py`) selects the primary time window. |
 | `freshness.unseen_extension_hours` | Required integer 1–168. | `Application.run` (`src/radar/app.py`) selects the catch-up window. |
@@ -75,7 +75,7 @@ Required row fields: `id`, `endpoint`, `record_ids`, `author_record_ids`,
 `fixture_tested`, `article_paths`, and `article_policy_evidence`.
 
 | Field | Validator | Exact consumer or limit |
-| --- | --- |
+| --- | --- | --- |
 | `schema_version` | `channels.validate_channels`, exact integer `1`. | No runtime consumer. |
 | `id` | `channels.validate_channels`, unique within document. | `channels.resolve_channels`, `scheduler.collection_readiness`, and `Collector.approve` (`src/radar/channels.py`, `src/radar/scheduler.py`, `src/radar/collect.py`) use it as plan and approval key. |
 | `endpoint` | `channels.validate_channels`, exact canonical HTTPS URL and hostname checks. | `channels.resolve_channels` builds the plan; adapter dispatch in `collect.Collector` (`src/radar/collect.py`) handles supported adapters. URL validation alone does not qualify an endpoint. |
