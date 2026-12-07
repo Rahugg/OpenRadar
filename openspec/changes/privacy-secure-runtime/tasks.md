@@ -41,3 +41,8 @@
   This verifies the current no-follow behavior only; redirect target parsing,
   alternate transport implementations, proxy behavior, DNS rebinding and the
   broader SSRF matrix remain unverified.
+- Offline Telegram delivery canary: a synthetic token is embedded in a failed
+  transport exception; the delivery ledger exposes only a generic error, and a
+  SQLite backup contains neither the token nor its Bot API URL. This covers one
+  failure-to-backup path; the complete setup/model/diagnostic/export canary
+  flow and backend/encryption matrix remain open.

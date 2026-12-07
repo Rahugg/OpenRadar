@@ -221,12 +221,19 @@ class Task3Tests(unittest.TestCase):
                 calls.append((url, payload))
                 if len(calls) == 1:
                     return 200, json.dumps({'ok': True, 'result': {'message_id': 42}}).encode()
-                raise TimeoutError('network timeout')
+                raise TimeoutError(f'network timeout for {url} Authorization: Bearer {token}')
 
             out = deliver_telegram(app.con, report_id=rid, chat_id='999', text=long_text, token=token, consent=True, transport=mock_tg)
             self.assertEqual(out['chunks'][0]['status'], 'confirmed')
             self.assertEqual(out['chunks'][1]['status'], 'unknown')
             self.assertNotIn(token, out['chunks'][1]['error'])
+            self.assertNotIn('api.telegram.org/bot', out['chunks'][1]['error'])
+
+            backup = data.parent / 'delivery-backup.sqlite3'
+            app.backup(backup)
+            backup_bytes = backup.read_bytes()
+            self.assertNotIn(token.encode(), backup_bytes)
+            self.assertNotIn(f'https://api.telegram.org/bot{token}'.encode(), backup_bytes)
 
             # Re-running must skip both confirmed and unknown chunks (never auto-resend unknown).
             out2 = deliver_telegram(app.con, report_id=rid, chat_id='999', text=long_text, token=token, consent=True, transport=mock_tg)
