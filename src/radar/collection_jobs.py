@@ -161,6 +161,11 @@ def advance(app, job, *, progress=None):
     app.run_id=job  # One durable request allowance; resumption never resets it.
     result=app.collect_for_digest(radar,period,on_progress=progress,
                                   sources=list(dict.fromkeys([*pending,*cached_not_due])),window_end=end)
+    # A source belongs to one endpoint plan in a frozen job. If the collector
+    # reports it more than once in a pass, do not let the last row silently
+    # overwrite the primary outcome or inflate the append-only attempt ledger.
+    source_outcomes = {}
+    duplicate_sources = set()
     for outcome in result['outcomes']:
         eligible_by_channel = outcome.get('eligible_identities_by_channel', {})
         for source in outcome['channels']:
@@ -172,16 +177,31 @@ def advance(app, job, *, progress=None):
             member=plan_snapshot.get(source,{})
             channel_outcome.update(source=source, tier=member.get('tier'),
                                    expected=True, next_due_at=member.get('next_due_at'))
-            outcomes[source] = channel_outcome
-            next_due=channel_outcome.get('next_at') or channel_outcome.get('retry_at') or member.get('next_due_at')
-            with app.con:
-                app.con.execute('INSERT INTO collection_job_attempts '
-                    '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
-                    'VALUES (?,?,?,?,?,?,?,?,?,?)',
-                    (job, source, app.now(), channel_outcome.get('state','not_checked'),
-                     channel_outcome.get('error_code'), channel_outcome.get('deferral_reason') or channel_outcome.get('reason'),
-                     next_due, member.get('cache_age_seconds'), member.get('tier','unknown'),
-                     json.dumps(channel_outcome, sort_keys=True)))
+            if source in source_outcomes:
+                duplicate_sources.add(source)
+            else:
+                source_outcomes[source] = channel_outcome
+    for source in duplicate_sources:
+        member = plan_snapshot.get(source, {})
+        source_outcomes[source] = {
+            'source': source, 'endpoint': member.get('endpoint'), 'channels': [source],
+            'state': 'failed', 'attempts': 0, 'scheduled': False, 'parsed': False,
+            'expected': True, 'error_code': 'duplicate_source_outcome',
+            'deferral_reason': 'collector_returned_multiple_outcomes',
+            'tier': member.get('tier'), 'next_due_at': member.get('next_due_at'),
+        }
+    for source, channel_outcome in source_outcomes.items():
+        outcomes[source] = channel_outcome
+        member=plan_snapshot.get(source,{})
+        next_due=channel_outcome.get('next_at') or channel_outcome.get('retry_at') or member.get('next_due_at')
+        with app.con:
+            app.con.execute('INSERT INTO collection_job_attempts '
+                '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
+                'VALUES (?,?,?,?,?,?,?,?,?,?)',
+                (job, source, app.now(), channel_outcome.get('state','not_checked'),
+                 channel_outcome.get('error_code'), channel_outcome.get('deferral_reason') or channel_outcome.get('reason'),
+                 next_due, member.get('cache_age_seconds'), member.get('tier','unknown'),
+                 json.dumps(channel_outcome, sort_keys=True)))
     # Any due plan absent from this pass remains explicitly unchecked.
     for source in pending:
         if source not in outcomes:

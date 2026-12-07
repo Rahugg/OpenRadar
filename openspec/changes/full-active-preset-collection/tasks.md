@@ -26,3 +26,9 @@ and not-due decisions and now verifies that a changed plan fingerprint
 invalidates the old job without rewriting its manifest/snapshot or collecting
 against changed configuration. This is offline proof of deterministic plan
 invalidation, not a live source qualification result.
+
+Duplicate collector rows for one expected source now fail closed as one
+unavailable primary outcome, with one append-only attempt record. The focused
+regression is `test_duplicate_collector_outcomes_fail_closed_with_one_attempt_record`;
+this covers duplicate reconciliation only and does not complete the outcome
+semantics task.

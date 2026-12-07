@@ -202,6 +202,26 @@ class ActivePresetCollectionTests(unittest.TestCase):
             self.assertEqual(result['collection_status'], overall)
             self.assertEqual(result['coverage_snapshot']['outcomes']['simon']['state'], expected)
 
+    def test_duplicate_collector_outcomes_fail_closed_with_one_attempt_record(self):
+        collection_jobs.create(self.app, 'duplicate-outcomes', 'ai-engineering', 'primary', 'en')
+        common = {'source': 'simon', 'endpoint': self.app.plans['simon']['endpoint'],
+                  'channels': ['simon'], 'attempts': 1, 'scheduled': True, 'parsed': True}
+        outcomes = [
+            {**common, 'state': 'fetched', 'eligible_identities': ['sources:fixture']},
+            {**common, 'state': 'fetched', 'eligible_identities': ['sources:other']},
+        ]
+        with patch.object(self.app, 'collect_for_digest', return_value={'outcomes': outcomes}):
+            result = collection_jobs.advance(self.app, 'duplicate-outcomes')
+
+        primary = result['coverage_snapshot']['outcomes']['simon']
+        self.assertEqual(primary['state'], 'unavailable')
+        self.assertEqual(primary['error_code'], 'duplicate_source_outcome')
+        attempts = self.app.con.execute(
+            'SELECT state,error_code,reason FROM collection_job_attempts WHERE job=? AND source=?',
+            ('duplicate-outcomes', 'simon')).fetchall()
+        self.assertEqual(attempts, [('failed', 'duplicate_source_outcome',
+                                     'collector_returned_multiple_outcomes')])
+
     def test_restart_keeps_snapshot_identity_and_request_reservations(self):
         data = Path(self.temp.name) / 'restart-data'
         with Application(data, now=lambda: self.now) as first:
