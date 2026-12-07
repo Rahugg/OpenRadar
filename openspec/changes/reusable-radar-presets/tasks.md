@@ -24,6 +24,9 @@
   declared custom component filenames are honored by validation, application
   import/export, and reloading. It covers mapping behavior only; remaining
   per-file runtime effects and migration requirements are still open.
+- `validate_saved_bundle` now applies the same canonical identity URL uniqueness
+  rule as directory validation, closing the saved import/export validation gap.
+  Evidence: `test_saved_bundle_rejects_duplicate_canonical_registry_urls`.
 
 - [x] Require explicit `channels.json` mapping and the AI Engineering seed
   manifest; report missing files and invalid channel references by file path.

@@ -234,6 +234,7 @@ def validate_saved_bundle(bundle, root):
         if kind != 'radar':
             ids = [e['id'] for e in bundle[kind]['entries']]
             if len(ids) != len(set(ids)): raise ValueError('duplicate saved identifier')
+            _validate_registry_identity_urls(f'saved {kind}', kind, bundle[kind]['entries'])
     if not isinstance(bundle['report_template'], str) or len(bundle['report_template']) > 20000:
         raise ValueError('saved report template limit')
     if 'channels' in bundle:

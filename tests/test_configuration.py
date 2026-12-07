@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from radar.config import validate_bundle, validate_schema
+from radar.config import validate_bundle, validate_saved_bundle, validate_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -90,6 +90,16 @@ class ConfigurationTests(unittest.TestCase):
                 rf'sources\.yaml\.entries: duplicate canonical identity URL .* {first["id"]} and {second["id"]}',
             ):
                 validate_bundle(target, ROOT)
+
+    def test_saved_bundle_rejects_duplicate_canonical_registry_urls(self):
+        bundle = copy.deepcopy(validate_bundle(ROOT / 'presets/ai-engineering', ROOT))
+        first, second = bundle['sources']['entries'][:2]
+        second['url'] = first['url'].rstrip('/')
+        with self.assertRaisesRegex(
+            ValueError,
+            rf'saved sources\.entries: duplicate canonical identity URL .* {first["id"]} and {second["id"]}',
+        ):
+            validate_saved_bundle(bundle, ROOT)
 
     def test_channel_reference_errors_name_the_bundle_file(self):
         import shutil
