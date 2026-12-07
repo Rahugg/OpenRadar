@@ -207,6 +207,10 @@ def audit(root=ROOT):
     qualification_date = _load(root, 'docs/publication-qualifications.json')['checked_on']
     matrix_date = matrix_doc.get('checked_on')
     checked_on = max(date.fromisoformat(value) for value in (qualification_date, matrix_date) if value)
+    latest_row_evidence = max(
+        (date.fromisoformat(row['last_evidence_observed_on']) for row in rows
+         if row['last_evidence_observed_on']), default=None,
+    )
     qualified_channels = [channel for row in rows for channel in row['channels']
                           if channel['publication_qualified']]
     unqualified_channels = [channel for row in rows for channel in row['channels']
@@ -217,6 +221,9 @@ def audit(root=ROOT):
     return {
         'schema_version': 1,
         'checked_on': checked_on.isoformat(),
+        'latest_row_evidence_observed_on': (
+            latest_row_evidence.isoformat() if latest_row_evidence else None
+        ),
         'denominator': {'original_seed_people': 92, 'additional_people': len(additions)},
         'status_counts': {status: counts.get(status, 0) for status in sorted(STATUSES)},
         'identity_reconciliation': {
@@ -237,7 +244,9 @@ def audit(root=ROOT):
         },
         'additional_people_ids': additions,
         'scope': (
-            'Offline evidence audit. Verified status requires a successful exact-plan '
+            'Offline evidence audit. checked_on is the channel-qualification and '
+            'source-matrix snapshot date; person-row evidence may be newer, with the '
+            'latest observation reported separately. Verified status requires a successful exact-plan '
             'publication qualification receipt. It does not grant runtime approval, '
             'prove ongoing availability, or establish exhaustive author coverage.'
         ),

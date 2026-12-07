@@ -25,6 +25,8 @@ These records are a dated qualification, not a current uptime monitor. An issue 
 
 ## People coverage audit
 
+The people coverage report's `checked_on` date (2026-12-05) is the channel-qualification and source-matrix snapshot date. Individual evidence rows can be newer; `latest_row_evidence_observed_on` records their latest observation date (2026-12-07 in this report).
+
 The [generated per-person audit](people-source-coverage.json) reconciles the
 fixed 92-person seed and reports additions separately. It is built offline by
 `python3 scripts/audit_people_coverage.py`; tests verify that a search-status

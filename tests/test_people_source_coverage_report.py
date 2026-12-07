@@ -52,6 +52,8 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         report = audit(ROOT)
         matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
         source_rows = {row['record_id']: row for row in matrix['records']}
+        self.assertEqual(report['checked_on'], '2026-12-05')
+        self.assertEqual(report['latest_row_evidence_observed_on'], '2026-12-07')
         self.assertEqual(report['denominator'], {
             'original_seed_people': 92, 'additional_people': 9,
         })
