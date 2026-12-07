@@ -48,9 +48,13 @@ class InventoryTests(unittest.TestCase):
         # Version 2 is intentionally unsupported: there is no reviewed migration.
         manifest['schema_version'] = 2
         manifest_path.write_text(json.dumps(manifest))
+        manifest_bytes_before = manifest_path.read_bytes()
+        matrix_bytes_before = matrix_path.read_bytes()
         with self.assertRaisesRegex(ValueError, 'invalid original inventory'):
             reconcile(root, channels=[])
 
+        self.assertEqual(manifest_path.read_bytes(), manifest_bytes_before)
+        self.assertEqual(matrix_path.read_bytes(), matrix_bytes_before)
         after_manifest = json.loads(manifest_path.read_text())
         after_matrix = json.loads(matrix_path.read_text())
         self.assertEqual([row['baseline_id'] for row in after_manifest['records']], original_ids)
