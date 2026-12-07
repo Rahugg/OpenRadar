@@ -17,7 +17,7 @@
 
 ## 3. Verify all-corpus accounting and compatibility
 - [x] 3.1 Add offline fixtures exceeding bounded fragment/context and display limits; verify every input unit is represented or has a stable omission reason.
-- [x] 3.2 Verify checked stories survive another unit or overview failure in offline fixtures.
+- [x] 3.2 Verify checked stories survive another unit or overview failure in offline fixtures; `test_cancellation_after_checked_story_preserves_it_across_restart` confirms a checked story remains saved while the later cancelled unit remains pending after database restart.
 - [x] 3.3 Verify resume preserves charged attempts; deadline finalization adds no attempts or inference calls; cancellation, interruption and deadline-without-result remain pending in fragment accounting.
 - [x] 3.4 Verify a legacy saved partial issue loads after migration and renders checked content, omission reason, range, links and incomplete status.
 - [ ] 3.5 Live-model quality, human editorial acceptance, and score-weight validation remain open; offline fixtures do not establish them.

@@ -534,6 +534,40 @@ with sqlite3.connect(sys.argv[1]) as con:
         self.assertEqual(accounting['omitted'], 0)
         self.assertEqual(accounting['accounted'], accounting['planned'])
 
+    def test_cancellation_after_checked_story_preserves_it_across_restart(self):
+        from radar.inference import InferenceCancelled
+        items = [material('first'), material('second')]
+        self.freeze(*items)
+        units, blank_parts = editions._plan(items)
+        first_index = units[0].fragments[0][0]
+        first_url = items[first_index].url
+        calls = 0
+
+        def cancel_after_first(prompt, schema, timeout):
+            nonlocal calls
+            calls += 1
+            request = json.loads(prompt.split('\n', 1)[1])
+            urls = {row['url'] for row in request['evidence'].values()}
+            if first_url in urls:
+                return json.dumps(answer(request['evidence']))
+            raise InferenceCancelled()
+
+        with self.assertRaises(InferenceCancelled):
+            self.analyze(cancel_after_first)
+        self.assertEqual(calls, 2)
+        self.restart()
+
+        frozen = editions._snapshot(self.con, 'job')
+        report = editions._report(frozen, editions._job(self.con, 'job'), units, blank_parts,
+                                  editions._attempts(self.con, 'job'), calls)
+        self.assertEqual([story['sources'][0]['url'] for story in report['sections']], [first_url])
+        self.assertEqual(report['fragment_accounting'], {
+            'planned': 2, 'checked': 1, 'excluded': 0, 'omitted': 0, 'pending': 1,
+            'accounted': 2, 'complete': True,
+        })
+        source_omissions = [row['url'] for row in report['omissions'] if row['url']]
+        self.assertEqual(source_omissions, [items[units[1].fragments[0][0]].url])
+
     def test_running_attempt_cannot_be_claimed_by_overlapping_worker(self):
         self.freeze(material('one'))
 
