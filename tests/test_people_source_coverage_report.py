@@ -11,11 +11,16 @@ from audit_people_coverage import (  # noqa: E402
     audit,
     bundled_registry,
     classify_person,
+    research_metadata,
     validate_seed_research_rows,
 )
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
+    def test_research_metadata_preserves_true_and_missing_query_states(self):
+        self.assertIs(research_metadata({'queries_executed': True})['queries_executed'], True)
+        self.assertIsNone(research_metadata({})['queries_executed'])
+
     def test_terminal_status_requires_actual_dated_evidence(self):
         self.assertEqual(classify_person(
             qualified=False, candidate_channels=False, research_evidence=False,
@@ -45,6 +50,8 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
 
     def test_report_reconciles_seed_and_additions_with_qualification_receipts(self):
         report = audit(ROOT)
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source_rows = {row['record_id']: row for row in matrix['records']}
         self.assertEqual(report['denominator'], {
             'original_seed_people': 92, 'additional_people': 9,
         })
@@ -66,6 +73,11 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(report['identity_reconciliation']['unexplained_seed_people'], [])
 
         for person in report['people']:
+            source = source_rows[person['person_id']]
+            self.assertEqual(person['queries_executed'], source.get('queries_executed'))
+            self.assertEqual(person['evidence_gaps'], source.get('missing_evidence', []))
+            self.assertEqual(person['next_research_queries'],
+                             source.get('next_research_queries', []))
             evidence = person['evidence']
             self.assertIn('queries_executed', person)
             self.assertIsInstance(person['evidence_gaps'], list)
@@ -88,10 +100,8 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
 
         ak = next(person for person in report['people']
                   if person['person_id'] == 'people:_akhaliq')
-        self.assertFalse(ak['queries_executed'])
-        self.assertIn('Primary handle/name/channel binding where not explicit',
-                      ak['evidence_gaps'])
-        self.assertTrue(ak['next_research_queries'])
+        self.assertIs(ak['queries_executed'], False)
+        self.assertEqual(ak['terminal_research_status'], 'not_researched')
 
         declared_channels = {
             row['id']: row for row in json.loads(

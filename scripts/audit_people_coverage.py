@@ -51,6 +51,15 @@ def validate_seed_research_rows(seed_ids, research_records):
         raise ValueError(f'missing research matrix rows for seed people: {missing}')
 
 
+def research_metadata(research):
+    """Preserve source-matrix research state without inventing defaults."""
+    return {
+        'queries_executed': research.get('queries_executed'),
+        'evidence_gaps': list(research.get('missing_evidence', [])),
+        'next_research_queries': list(research.get('next_research_queries', [])),
+    }
+
+
 def _load(root, name):
     return parse_json(read_file(root / name))
 
@@ -169,11 +178,8 @@ def audit(root=ROOT):
             'terminal_research_status': status,
             'research_status': research.get('research_status', 'not_researched'),
             'identity_status': research.get('identity_status', 'unverified'),
-            # Keep discovery state and unresolved evidence visible in the report;
-            # a terminal coverage label must not erase the research trail.
-            'queries_executed': research.get('queries_executed'),
-            'evidence_gaps': list(research.get('missing_evidence', [])),
-            'next_research_queries': list(research.get('next_research_queries', [])),
+            # A terminal coverage label must not erase the research trail.
+            **research_metadata(research),
             'last_evidence_observed_on': last_evidence_date,
             'evidence': evidence,
             'channels': channels,
