@@ -32,3 +32,8 @@ unavailable primary outcome, with one append-only attempt record. The focused
 regression is `test_duplicate_collector_outcomes_fail_closed_with_one_attempt_record`;
 this covers duplicate reconciliation only and does not complete the outcome
 semantics task.
+
+Resuming a job whose expected sources already have terminal fetched/cache
+outcomes skips an empty collector pass and keeps its attempt history unchanged.
+`test_resuming_terminal_job_does_not_collect_or_append_attempts` verifies this
+offline; cooldown, reservation, and next-due replay still need separate checks.

@@ -159,8 +159,13 @@ def advance(app, job, *, progress=None):
     cached_not_due=[entry['source'] for entry in (snapshot or {}).get('plans',[])
                     if entry.get('decision')=='not_due' and entry.get('cache_fresh')]
     app.run_id=job  # One durable request allowance; resumption never resets it.
-    result=app.collect_for_digest(radar,period,on_progress=progress,
-                                  sources=list(dict.fromkeys([*pending,*cached_not_due])),window_end=end)
+    scheduled_sources=list(dict.fromkeys([*pending,*cached_not_due]))
+    # A replay of an already satisfied job must not re-enter the collector.
+    # This keeps terminal evidence immutable and avoids side effects from an
+    # otherwise empty collection pass.
+    result=(app.collect_for_digest(radar,period,on_progress=progress,
+                                   sources=scheduled_sources,window_end=end)
+            if scheduled_sources else {'outcomes': []})
     # A source belongs to one endpoint plan in a frozen job. If the collector
     # reports it more than once in a pass, do not let the last row silently
     # overwrite the primary outcome or inflate the append-only attempt ledger.

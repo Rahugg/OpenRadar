@@ -222,6 +222,29 @@ class ActivePresetCollectionTests(unittest.TestCase):
         self.assertEqual(attempts, [('failed', 'duplicate_source_outcome',
                                      'collector_returned_multiple_outcomes')])
 
+    def test_resuming_terminal_job_does_not_collect_or_append_attempts(self):
+        collection_jobs.create(self.app, 'terminal-replay', 'ai-engineering', 'primary', 'en')
+        terminal = {'source': 'simon', 'endpoint': self.app.plans['simon']['endpoint'],
+                    'channels': ['simon'], 'state': 'fetched', 'attempts': 1,
+                    'scheduled': True, 'parsed': True,
+                    'eligible_identities': ['sources:fixture']}
+        with self.app.con:
+            self.app.con.execute('UPDATE collection_jobs SET outcomes=? WHERE id=?',
+                                 (json.dumps({'simon': terminal}), 'terminal-replay'))
+            self.app.con.execute(
+                'INSERT INTO collection_job_attempts '
+                '(job,source,happened_at,state,tier,outcome) VALUES (?,?,?,?,?,?)',
+                ('terminal-replay', 'simon', self.now, 'fetched', 'core', json.dumps(terminal)))
+
+        with patch.object(self.app, 'collect_for_digest',
+                          side_effect=AssertionError('terminal source must not be recollected')):
+            result = collection_jobs.advance(self.app, 'terminal-replay')
+
+        self.assertEqual(result['coverage_snapshot']['outcomes']['simon']['state'], 'fetched')
+        self.assertEqual(self.app.con.execute(
+            'SELECT count(*) FROM collection_job_attempts WHERE job=?',
+            ('terminal-replay',)).fetchone()[0], 1)
+
     def test_restart_keeps_snapshot_identity_and_request_reservations(self):
         data = Path(self.temp.name) / 'restart-data'
         with Application(data, now=lambda: self.now) as first:
