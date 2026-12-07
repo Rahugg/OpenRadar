@@ -44,3 +44,9 @@
   substantive evaluation-method discussion. Recorded coauthor, date, access, and
   single-page retrieval scope; feed endpoint and collection policy remain open.
   Status remains `inconclusive`, with no qualification or activation implied.
+- Opened Addy Osmani's personal-site article
+  `https://addyosmani.com/blog/brownfield-agentic-engineering/`, dated 14 Sep
+  2026, and its matching personal-blog listing. The page has no separate byline;
+  the report records this attribution limit and the substantive first-person
+  technical scope. Feed endpoint and collection policy remain unverified; the
+  person remains `inconclusive` and unqualified.

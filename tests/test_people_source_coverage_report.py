@@ -139,6 +139,23 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('Verify the exact advertised publication endpoint', hamel['reason'])
         self.assertFalse(any(channel.get('qualification') for channel in hamel['channels']))
 
+        addy = next(person for person in report['people']
+                    if person['person_id'] == 'people:addyosmani')
+        self.assertEqual(addy['terminal_research_status'], 'inconclusive')
+        article = next(item for item in addy['evidence']
+                       if item['url'] == 'https://addyosmani.com/blog/brownfield-agentic-engineering/')
+        self.assertEqual(article['evidence_type'], 'opened_primary_page')
+        self.assertEqual(article['observed_on'], '2026-12-07')
+        self.assertEqual(article['publication_date'], '2026-09-14')
+        self.assertEqual(article['access_class'], 'public_page_opened')
+        self.assertEqual(article['retrieval_method'], 'browser_open')
+        self.assertIn('no separate byline', article['scope'])
+        self.assertIn('Does not establish RSS availability or collection permission',
+                      article['scope'])
+        self.assertIn('no feed contents', article['retrieval_scope'])
+        self.assertIn('no feed endpoint or collection policy verified', addy['reason'])
+        self.assertFalse(any(channel.get('qualification') for channel in addy['channels']))
+
         declared_channels = {
             row['id']: row for row in json.loads(
                 (ROOT / 'presets/ai-engineering/channels.json').read_text()
