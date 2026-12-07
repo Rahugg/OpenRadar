@@ -101,13 +101,6 @@ class RuntimeTests(unittest.TestCase):
                       enabled=False, collection_endpoint=None)
         sources['entries'] = [source]
         sources_path.write_text(json.dumps(sources))
-        (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
-        no_endpoint_bundle = validate_bundle(custom, self.root)
-        no_endpoint_plans = resolve_channels(no_endpoint_bundle, no_endpoint_bundle, {})
-        self.assertNotIn('s-observatory-news-hn', no_endpoint_plans)
-        source['collection_endpoint'] = 'https://hacker-news.firebaseio.com/v0/newstories.json'
-        sources_path.write_text(json.dumps(sources))
-
         discovery_path = custom / 'discovery.yaml'
         discovery = json.loads(discovery_path.read_text())
         discovery['entries'] = [{'id': 'observatory-directory', 'name': 'Observatory directory',
@@ -115,6 +108,16 @@ class RuntimeTests(unittest.TestCase):
                                  'collection_endpoint': 'https://directory.example/feed.xml',
                                  'verification': 'verified', 'enabled': False}]
         discovery_path.write_text(json.dumps(discovery))
+        (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
+        no_endpoint_bundle = validate_bundle(custom, self.root)
+        no_endpoint_plans = resolve_channels(no_endpoint_bundle, no_endpoint_bundle, {})
+        self.assertFalse(any(
+            'sources:observatory-news' in row['record_ids']
+            for row in no_endpoint_plans.values()
+        ))
+        source['collection_endpoint'] = 'https://hacker-news.firebaseio.com/v0/newstories.json'
+        sources_path.write_text(json.dumps(sources))
+
         bundle = validate_bundle(custom, self.root)
         plans = resolve_channels(bundle, bundle, {})
         plan = plans['pr-openai-codex-releases']
@@ -141,6 +144,9 @@ class RuntimeTests(unittest.TestCase):
             channels, states = app.channel_snapshot('astronomy')
             self.assertIn('pr-openai-codex-releases', {row['id'] for row in channels})
             self.assertIn('s-observatory-news-hn', {row['id'] for row in channels})
+            imported_source = next(row for row in channels if row['id'] == 's-observatory-news-hn')
+            self.assertEqual(imported_source['endpoint'], 'https://hacker-news.firebaseio.com/v0/newstories.json')
+            self.assertEqual(imported_source['record_ids'], ['sources:observatory-news'])
             self.assertEqual(states['pr-openai-codex-releases']['state'], 'policy_unknown')
             self.assertEqual(states['pr-openai-codex-releases']['approval_state'], 'not_approved')
             self.assertEqual(states['s-observatory-news-hn']['state'], 'policy_unknown')
