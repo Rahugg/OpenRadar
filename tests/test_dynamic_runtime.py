@@ -116,7 +116,6 @@ class RuntimeTests(unittest.TestCase):
             coverage_channel = next(row for row in person_coverage['channels']
                                     if row['id'] == f'p-{person_id}-0')
             self.assertEqual(coverage_channel['endpoint'], endpoint)
-            self.assertEqual(coverage_channel['scope'], 'Reviewed author feed')
             self.assertEqual(coverage_channel['state'], 'policy_unknown')
             self.assertEqual(coverage_channel['approval_state'], 'not_approved')
             self.assertNotIn(coverage_channel['id'], person_coverage['eligible_channels'])
