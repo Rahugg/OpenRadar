@@ -58,10 +58,34 @@ def read_telegram_env(path):
 
 
 def approve_launch_sources(app, *, output=print):
-    """Approve reviewed preset publications at launch; retain explicit exclusions."""
+    """Approve exact qualified preset publications and report each admission state."""
     with RunLock(app.data/'run.lock'):
         review = app.free_source_review(RADAR)
-        from radar.channels import publication_channel
+        from radar.channels import editorial_channel, policy_state, publication_channel
+        before = set(app.approved())
+        manual_exclusions = {row[0] for row in app.con.execute(
+            'SELECT source FROM channel_exclusions WHERE radar=?', (RADAR,))}
+        # Count only ordinary publication plans. GitHub/release adapters and
+        # individually reviewed linked-article scopes stay outside this path.
+        publication_plans = {
+            ident: plan for ident, plan in app.plans.items()
+            if editorial_channel(RADAR, plan) and not plan.get('article_paths')
+        }
+        eligible_ids = {
+            ident for ident, plan in publication_plans.items()
+            if policy_state(plan) is None
+        }
+        qualified_ids = {plan['id'] for plan in review['channels']}
+        health_blocked = {
+            ident for ident, plan in publication_plans.items()
+            if (row := app.con.execute('SELECT state FROM source_health WHERE url=?',
+                                       (plan['endpoint'],)).fetchone())
+            and row[0] in ('restricted', 'stale')
+        }
+        policy_blocked = {
+            ident for ident, plan in publication_plans.items()
+            if policy_state(plan) is not None
+        }
         # Preserve manual exclusions/cache/budgets; withdraw only unqualified
         # newspaper grants left by older launch/preset approval behavior.
         with app.con:
@@ -69,11 +93,39 @@ def approve_launch_sources(app, *, output=print):
                 if not publication_channel(RADAR, plan):
                     app.con.execute('DELETE FROM channel_approvals WHERE radar=? AND source=?', (RADAR, ident))
                     app.con.execute('DELETE FROM preset_channel_grants WHERE radar=? AND source=?', (RADAR, ident))
-        count = app.approve_free_sources(RADAR, review['fingerprint']) if review['channels'] else 0
-        total = sum(publication_channel(RADAR, app.plans[i]) for i in app.approved() if i in app.plans)
-        eligible = len(review['channels'])
-    output(f'Collection-verified publication sources approved: {total}/{eligible} total ({count} new). GitHub excluded; policy blocks and manual disables retained.')
-    return count
+        newly_approved = (
+            app.approve_free_sources(RADAR, review['fingerprint'], skip_ids=health_blocked)
+            if review['channels'] else 0
+        )
+        after = set(app.approved())
+        retained = (qualified_ids & before) - manual_exclusions
+        unapproved = qualified_ids - after
+        summary = {
+            'examined': len(app.plans),
+            'eligible_candidates': len(eligible_ids),
+            'qualified_exact_plans': len(qualified_ids),
+            'newly_approved': newly_approved,
+            'retained_approvals': len(retained),
+            'manual_exclusions': len(manual_exclusions & set(publication_plans)),
+            'policy_blocks': len(policy_blocked),
+            'health_blocks': len(health_blocked),
+            'unqualified_plans': len(eligible_ids - qualified_ids),
+            'unapproved_plans': len(unapproved),
+        }
+        total = sum(publication_channel(RADAR, app.plans[i]) for i in after if i in app.plans)
+        eligible = len(qualified_ids)
+    output(
+        f'Collection-verified publication sources approved: {total}/{eligible} total '
+        f'({newly_approved} new). Examined {summary["examined"]}; eligible '
+        f'{summary["eligible_candidates"]}; qualified exact plans '
+        f'{summary["qualified_exact_plans"]}; retained approvals '
+        f'{summary["retained_approvals"]}; manual exclusions '
+        f'{summary["manual_exclusions"]}; policy blocks {summary["policy_blocks"]}; '
+        f'health blocks {summary["health_blocks"]}; unqualified '
+        f'{summary["unqualified_plans"]}; unapproved {summary["unapproved_plans"]}. '
+        'GitHub, release and linked-article plans excluded; approval is not a reachability claim.'
+    )
+    return summary
 
 
 def recommended_model():
