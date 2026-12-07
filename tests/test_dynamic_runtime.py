@@ -357,6 +357,10 @@ class RuntimeTests(unittest.TestCase):
 
         def collect_fixture(reader, sources, **kwargs):
             self.assertEqual(list(sources), ['simon'])
+            self.assertEqual(reader.plans['simon']['endpoint'],
+                             'https://simonwillison.net/atom/everything/')
+            self.assertIsNone(reader.gate('simon'))
+            self.assertIn('simon', reader.approved())
             return [match, unrelated, excluded], [{
                 'source': 'simon', 'state': 'fetched', 'endpoint': reader.plans['simon']['endpoint'],
                 'channels': ['simon'], 'record_ids': reader.plans['simon']['record_ids'],

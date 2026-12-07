@@ -107,10 +107,12 @@
   coverage.
 - A custom preset's `report.md` content reaches the runtime digest inference
   call after import. The run-path fixture also mocks only collection and
-  inference, proving its custom `topics`/`keywords`/`exclude` select one
-  deterministic in-window item before inference and rendering, pass report
-  guidance to the inference seam, and omit unrelated/excluded titles. Filter
-  counts are asserted; both transport and model provider requests are absent.
+  inference, proving a combined custom topic/keyword relevance term selects
+  one deterministic in-window item while an unrelated item is filtered and a
+  matching-but-excluded item is excluded before inference/rendering. The exact
+  approved seed endpoint and open gate are asserted at the collection seam;
+  report guidance reaches inference. Filter counts are asserted; transport and
+  model provider requests are absent.
   Evidence:
   `test_custom_report_component_reaches_digest_inference` and
   `test_custom_preset_run_filters_before_inference_and_uses_report_guidance`.
