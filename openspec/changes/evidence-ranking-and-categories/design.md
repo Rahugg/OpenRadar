@@ -12,3 +12,22 @@ record any allowed editorial override with one enumerated reason. Primary
 categories and secondary tags use one enum/label map shared with story grouping
 and pipeline specs. Rendering omits unsupported sections and never duplicates
 a story. Preserve default Russian output and source-supported uncertainty.
+
+## Existing implementation audit
+
+| Path | Existing behavior | Boundary |
+| --- | --- | --- |
+| `radar.editorial` | Word-pattern categories, localized labels and coarse category priority. | These legacy categories are not the six-category evidence profile. |
+| `radar.editions` | Production durable editor; source kinds come from `radar.newspaper.source_kind`; integer significance favors government notices, research/evaluation, statements and security terms. | It has no four-signal story score or structured claim status. |
+| `radar.newspaper` | Earlier hierarchy pipeline with heuristic `source_kind`, fixed additive `significance`, and related-source grouping. | Kept separate from the durable editor; do not treat its integer as the proposed score. |
+
+The durable editor derives source roles from frozen source kinds and claim
+statuses from validated claims and their cited fragments. It validates model
+proposals for categories, tags, ordinal signals, and optional overrides; missing
+signals use a bounded deterministic fallback. Combined stories receive a
+weighted score and deterministic ordering key. The rendered issue uses that
+order and shows localized categories, supported tags, claim uncertainty,
+source attribution, and override explanations. Cache keys include
+`EDITORIAL_PROFILE_VERSION` and cached story payloads retain the validated
+metadata. Full live model acceptance checks remain unverified; offline fixtures
+exercise the validation and rendering paths.

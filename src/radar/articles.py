@@ -17,6 +17,7 @@ from radar.core import Item, excerpt, ranked_items, markdown
 from radar.inference import summarize_with_evidence
 from radar.preferences import label
 from radar.editorial import relevance_terms, relevant_publication, substantive_tool_update, category_priority, category, CATEGORIES, VERSION
+from radar.editorial import CATEGORY_LABELS, LEGACY_CATEGORY_MAP, category_label
 
 _BOT_AUTHOR = re.compile(r'(?:\bbot\b|\[bot\]$|dependabot|github-actions)', re.IGNORECASE)
 _VERSION_ONLY = re.compile(
@@ -571,7 +572,9 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
     hours = 168 if period == 'weekly' else 24
     truncated = selection['truncated']
     editorial_noise = selection['editorial_noise']
-    if radar=='ai-engineering':
+    if sections and all(section.get('ranking_key') for section in sections):
+        sections.sort(key=lambda section: section['ranking_key'])
+    elif radar=='ai-engineering':
         category_scores={key:max((section.get('significance',0) for section in sections if section['category']==key),default=0) for key in CATEGORIES}
         sections.sort(key=lambda section:(-category_scores[section['category']],list(CATEGORIES).index(section['category']),-section.get('significance',0)))
     editorial_incomplete=bool(hierarchy and (not hierarchy.get('complete',False) or hierarchy.get('omissions')))
@@ -604,13 +607,13 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
     if truncated:
         coverage_incomplete=True
         coverage_note += label(language,' Выборка ограничена последними 2000 записями.',' Input is bounded to the latest 2000 observations.')
-    if radar == 'ai-engineering':
+    if radar == 'ai-engineering' and not all(section.get('ranking_key') for section in sections):
         sections.sort(key=lambda section: category_priority(section.get('category')))
     intro=[]
     for section in sections[:3]:
         if section['paragraphs'] and sum(len(p)+1 for p in intro)+len(section['paragraphs'][0])<=1500:
             intro.append(section['paragraphs'][0])
-    source_labels={'original_research':('Первоначальное исследование','Original research'),'official_statement':('Официальное заявление','Official statement'),'government_advisory':('Рекомендации ведомства','Government advisory'),'independent_evaluation':('Независимая оценка','Independent evaluation'),'community_discussion':('Обсуждение','Discussion'),'unconfirmed':('Не подтверждено','Unconfirmed'),'author_opinion':('Мнение автора','Author opinion')}
+    source_labels={'original_research':('Первоначальное исследование','Original research'),'official_statement':('Официальное заявление','Official statement'),'government_advisory':('Рекомендации ведомства','Government advisory'),'independent_evaluation':('Независимая оценка','Independent evaluation'),'community_discussion':('Обсуждение','Discussion'),'unconfirmed':('Не подтверждено','Unconfirmed'),'author_opinion':('Мнение автора','Author opinion'),'attributed_publication':('Вторичная публикация','Secondary reporting'),'statement_unclassified':('Источник не классифицирован','Unclassified source')}
     for section in sections:
         for source in section['sources']:
             if source.get('kind') in source_labels:
@@ -796,16 +799,34 @@ def _blocks(article):
     prefixes={'opinion':label(lang,'Мнение автора. ','Author opinion. '),
               'unverified':label(lang,'Не подтверждено. ','Unverified. ')}
     for n, section in enumerate(article['sections'],1):
-        topic=section.get('category')
-        if topic in CATEGORIES and topic != last_category:
-            blocks.append(('subheading',CATEGORIES[topic][0 if lang=='ru' else 1]))
+        topic=section.get('editorial_category')
+        if topic in CATEGORY_LABELS and topic != last_category:
+            blocks.append(('subheading',category_label(topic, lang)))
             last_category=topic
+        elif topic is None and section.get('category') in CATEGORIES and section.get('category') != last_category:
+            blocks.append(('subheading',CATEGORIES[section['category']][0 if lang=='ru' else 1]))
+            last_category=section['category']
+        tags = [category_label(tag, lang) for tag in section.get('secondary_tags', []) if tag in CATEGORY_LABELS]
+        if tags:
+            blocks.append(('paragraph',label(lang,'Темы: ','Topics: ')+', '.join(tags)))
+        override = section.get('editorial_override')
+        if override:
+            blocks.append(('paragraph',label(lang,'Редакторский приоритет: ','Editorial priority: ')+override['explanation']))
         claims=section.get('claims',[])
         title_prefix=prefixes.get(claims[0]['kind'],'') if claims else ''
         blocks.append(('subheading',str(n)+'. '+title_prefix+section['title']))
         for index, paragraph in enumerate(section['paragraphs']):
             body=paragraph[len(section['title']):].strip() if paragraph.startswith(section['title']) else paragraph
             prefix=prefixes.get(claims[index]['kind'],'') if index<len(claims) else ''
+            if index < len(claims) and claims[index].get('claim_status') not in (None, 'observed'):
+                status=claims[index]['claim_status']
+                status_labels={'source_claim':label(lang,'Заявление источника. ','Source claim. '),
+                               'experimental_result':label(lang,'Результат эксперимента. ','Experimental result. '),
+                               'prediction':label(lang,'Прогноз. ','Prediction. '),
+                               'interpretation':label(lang,'Интерпретация. ','Interpretation. '),
+                               'unconfirmed':label(lang,'Не подтверждено. ','Unconfirmed. '),
+                               'unknown':label(lang,'Статус не установлен. ','Status unknown. ')}
+                prefix = status_labels.get(status, prefix)
             if body:blocks.append(('paragraph',prefix+body))
         if section.get('independence')=='shared_text_not_independent_confirmation':
             blocks.append(('paragraph',label(lang,'Повторные публикации заявления не считаются независимыми подтверждениями.','Republished statements are not independent confirmations.')))

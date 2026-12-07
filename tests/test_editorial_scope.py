@@ -46,6 +46,24 @@ class EditorialScopeTests(unittest.TestCase):
         rendered=render_markdown(article)
         self.assertEqual(rendered.count('Безопасность ИИ'),1)
 
+    def test_structured_story_categories_roles_status_and_tags_render_localized(self):
+        from radar.articles import render_markdown
+        article={'language':'en','title':'Digest','hours':24,'generated_at':'2026-12-03',
+                 'fixture':True,'mode':'ai','introduction':'Checked summary.',
+                 'sections':[{'title':'Model security evaluation', 'editorial_category':'ai_security',
+                              'secondary_tags':['ai_research'], 'editorial_override':{'reason':'urgency',
+                              'explanation':'Active exploit reports require early coverage.'},
+                              'paragraphs':['The lab measured 12 cases.'],
+                              'claims':[{'kind':'sourced_fact','claim_status':'experimental_result'}],
+                              'sources':[{'url':'https://example.org/paper','label':'Original research · Lab',
+                                          'role':'original_research'}]}],
+                 'coverage_note':'Fixture.'}
+        rendered=render_markdown(article)
+        self.assertIn('AI security',rendered)
+        self.assertIn('AI research',rendered)
+        self.assertIn('Editorial priority: Active exploit reports require early coverage.',rendered)
+        self.assertIn('Experimental result.',rendered)
+
     def test_existing_installation_filters_accept_security_story_without_config_reset(self):
         import socket
         import tempfile
