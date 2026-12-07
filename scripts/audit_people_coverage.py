@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Build an offline, evidence-linked audit of the 92 original people."""
+
+import json
+import sys
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+
+from radar.channels import (  # noqa: E402
+    apply_publication_qualifications,
+    bundled_registry,
+    load_publication_qualifications,
+    resolve_channels,
+)
+from radar.config import read_file, validate_bundle  # noqa: E402
+from radar.core import parse_json  # noqa: E402
+from radar.inventory import BASELINE, MATRIX, reconcile  # noqa: E402
+
+STATUSES = {
+    'verified_publication_channels',
+    'no_verified_free_channel',
+    'inconclusive',
+    'not_researched',
+}
+
+
+def classify_person(*, qualified, candidate_channels, research_evidence):
+    """Classify publication coverage without treating a query label as evidence."""
+    if qualified:
+        return 'verified_publication_channels'
+    if candidate_channels and research_evidence:
+        return 'inconclusive'
+    if research_evidence:
+        return 'no_verified_free_channel'
+    return 'not_researched'
+
+
+def _load(root, name):
+    return parse_json(read_file(root / name))
+
+
+def audit(root=ROOT):
+    root = Path(root)
+    baseline = _load(root, BASELINE)
+    matrix_doc = _load(root, MATRIX)
+    matrix = {row['record_id']: row for row in matrix_doc['records']}
+    if len(matrix) != len(matrix_doc['records']):
+        raise ValueError('duplicate source access matrix identity')
+
+    bundle, blocks, policies = bundled_registry(root)
+    validate_bundle(root / 'presets/ai-engineering', root)
+    inventory = reconcile(root)
+    plans = resolve_channels(bundle, bundle, blocks, record_policies=policies)
+    receipts = load_publication_qualifications(root)
+    qualified = apply_publication_qualifications(plans, receipts)
+    people = {f'people:{entry["id"]}': entry for entry in bundle['people']['entries']}
+
+    seeds = [row for row in baseline['records'] if row['registry'] == 'people']
+    seed_ids = [row['baseline_id'] for row in seeds]
+    if len(seed_ids) != 92 or len(set(seed_ids)) != 92:
+        raise ValueError('the immutable people baseline must contain 92 unique identities')
+    missing = sorted(set(seed_ids) - people.keys())
+    if missing:
+        raise ValueError(f'missing original people from preset: {missing}')
+
+    rows = []
+    for seed in seeds:
+        ident = seed['baseline_id']
+        entry = people[ident]
+        research = matrix.get(ident, {})
+        authored = [plan for plan in qualified.values()
+                    if ident in plan.get('author_record_ids', [])]
+        exact = [plan for plan in authored if plan['publication_qualified']]
+        candidate = [plan for plan in authored if not plan['publication_qualified']]
+        evidence_rows = (
+            [('validation', item) for item in research.get('validation_evidence', [])]
+            + [('identity', item) for item in research.get('identity_evidence', [])]
+            + [('activity', item) for item in research.get('activity_evidence', [])]
+        )
+        # A recorded search status alone does not show that a source was opened.
+        evidence_rows = [(kind, item) for kind, item in evidence_rows
+                         if item.get('url') and (item.get('checked_on') or item.get('observed_on'))]
+        status = classify_person(qualified=exact, candidate_channels=candidate,
+                                 research_evidence=bool(evidence_rows))
+
+        evidence = []
+        for kind, item in evidence_rows:
+            evidence.append({
+                'url': item['url'],
+                'evidence_type': item.get('evidence_kind', f'{kind}_review'),
+                'observed_on': item.get('observed_on') or item.get('checked_on'),
+                'publication_date': item.get('publication_date'),
+                'scope': item.get('detail', item.get('scope')),
+            })
+
+        channels = []
+        for plan in sorted(authored, key=lambda item: item['id']):
+            receipt = receipts.get(plan['id']) if plan['publication_qualified'] else None
+            channel = {
+                'channel_id': plan['id'],
+                'endpoint': plan['endpoint'],
+                'adapter': plan['adapter_id'],
+                'person_id': ident,
+                'access_class': plan['access'],
+                'publication_scope': (
+                    'Dated substantive publications observed in the exact-plan qualification sample.'
+                    if plan['publication_qualified'] else
+                    'Unverified; no current exact-plan qualification receipt.'
+                ),
+                'publication_qualified': bool(plan['publication_qualified']),
+                'runtime_admission': 'qualification_only_not_activation',
+            }
+            if receipt:
+                channel['qualification'] = {
+                    'checked_on': _load(root, 'docs/publication-qualifications.json')['checked_on'],
+                    'evidence_url': receipt['sample']['url'],
+                    'evidence_type': 'exact_plan_publication_qualification',
+                    'published_at': receipt['sample']['published_at'],
+                    'substantive_dated_items': receipt['substantive_dated_items'],
+                    'fingerprint': receipt['fingerprint'],
+                    'provided_text_characters': receipt['sample']['provided_text_characters'],
+                }
+                evidence.append({
+                    'url': receipt['sample']['url'],
+                    'evidence_type': 'exact_plan_publication_qualification',
+                    'observed_on': _load(root, 'docs/publication-qualifications.json')['checked_on'],
+                    'publication_date': receipt['sample']['published_at'],
+                    'scope': f"{receipt['substantive_dated_items']} dated substantive items from {plan['endpoint']}",
+                    'channel_id': plan['id'],
+                    'access_class': plan['access'],
+                })
+            else:
+                channel['reason'] = (
+                    'No current exact endpoint, adapter, and fingerprint qualification receipt.'
+                )
+            channels.append(channel)
+
+        if status == 'verified_publication_channels' and not any(
+                channel.get('qualification') for channel in channels):
+            raise ValueError(f'{ident} is verified without a qualification receipt')
+        if status not in STATUSES:
+            raise ValueError(f'invalid person coverage status for {ident}')
+        evidence = [item for item in evidence if item.get('url')]
+        last_evidence_date = max((item['observed_on'] for item in evidence), default=None)
+        rows.append({
+            'person_id': ident,
+            'name': entry['name'],
+            'baseline_member': True,
+            'terminal_research_status': status,
+            'research_status': research.get('research_status', 'not_researched'),
+            'identity_status': research.get('identity_status', 'unverified'),
+            'last_evidence_observed_on': last_evidence_date,
+            'evidence': evidence,
+            'channels': channels,
+            'reason': (
+                None if status == 'verified_publication_channels' else
+                '; '.join(research.get('missing_evidence', [])) or
+                ('No reviewed author channel is represented in the bundled channel registry.'
+                 if not authored else
+                 'Candidate author channels lack a current exact-plan qualification receipt.')
+            ),
+            'next_review_state': {
+                'verified_publication_channels': 'recheck_on_preset_or_qualification_change',
+                'no_verified_free_channel': 'new_public_evidence_required',
+                'inconclusive': 'resolve_candidate_identity_access_or_qualification',
+                'not_researched': 'research_not_started',
+            }[status],
+        })
+
+    counts = Counter(row['terminal_research_status'] for row in rows)
+    if sum(counts.values()) != 92:
+        raise ValueError('terminal coverage states do not reconcile to the 92-person denominator')
+    additions = sorted(set(people) - set(seed_ids))
+    qualification_date = _load(root, 'docs/publication-qualifications.json')['checked_on']
+    matrix_date = matrix_doc.get('checked_on')
+    checked_on = max(date.fromisoformat(value) for value in (qualification_date, matrix_date) if value)
+    qualified_channels = [channel for row in rows for channel in row['channels']
+                          if channel['publication_qualified']]
+    unqualified_channels = [channel for row in rows for channel in row['channels']
+                            if not channel['publication_qualified']]
+    reconciled_people = [row for row in inventory['records'] if row['registry'] == 'people']
+    unexplained_people = [row['baseline_id'] for row in reconciled_people
+                          if row['disposition'] not in {'exact_match', 'corrected'}]
+    return {
+        'schema_version': 1,
+        'checked_on': checked_on.isoformat(),
+        'denominator': {'original_seed_people': 92, 'additional_people': len(additions)},
+        'status_counts': {status: counts.get(status, 0) for status in sorted(STATUSES)},
+        'identity_reconciliation': {
+            'seed_people_reconciled': {
+                'count': len(reconciled_people) - len(unexplained_people),
+                'total': len(reconciled_people),
+            },
+            'evidence_verified_seed_identities': inventory['counts']['people_identities_verified'],
+            'seed_people_with_verified_usable_channel': inventory['counts']['people_with_verified_usable_channel'],
+            'unexplained_seed_people': unexplained_people,
+            'matrix_checked_on': matrix_date,
+        },
+        'channel_coverage': {
+            'seed_people_with_qualified_publication_channel': sum(
+                any(channel['publication_qualified'] for channel in row['channels']) for row in rows),
+            'qualified_publication_channels': len(qualified_channels),
+            'unqualified_author_channels': len(unqualified_channels),
+        },
+        'additional_people_ids': additions,
+        'scope': (
+            'Offline evidence audit. Verified status requires a successful exact-plan '
+            'publication qualification receipt. It does not grant runtime approval, '
+            'prove ongoing availability, or establish exhaustive author coverage.'
+        ),
+        'people': rows,
+    }
+
+
+def main():
+    result = audit()
+    target = ROOT / 'docs/people-source-coverage.json'
+    target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps({'path': str(target), 'denominator': result['denominator'],
+                      'status_counts': result['status_counts']}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

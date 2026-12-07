@@ -1,0 +1,70 @@
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+
+from audit_people_coverage import audit, classify_person  # noqa: E402
+
+
+class PeopleSourceCoverageReportTests(unittest.TestCase):
+    def test_terminal_status_requires_actual_dated_evidence(self):
+        self.assertEqual(classify_person(
+            qualified=False, candidate_channels=False, research_evidence=False,
+        ), 'not_researched')
+        self.assertEqual(classify_person(
+            qualified=False, candidate_channels=False, research_evidence=True,
+        ), 'no_verified_free_channel')
+        self.assertEqual(classify_person(
+            qualified=False, candidate_channels=True, research_evidence=True,
+        ), 'inconclusive')
+        self.assertEqual(classify_person(
+            qualified=True, candidate_channels=True, research_evidence=False,
+        ), 'verified_publication_channels')
+
+    def test_report_reconciles_seed_and_additions_with_qualification_receipts(self):
+        report = audit(ROOT)
+        self.assertEqual(report['denominator'], {
+            'original_seed_people': 92, 'additional_people': 9,
+        })
+        self.assertEqual(sum(report['status_counts'].values()), 92)
+        self.assertEqual(len(report['people']), 92)
+        self.assertEqual(len({row['person_id'] for row in report['people']}), 92)
+        self.assertEqual(report['identity_reconciliation']['seed_people_reconciled'], {
+            'count': 92, 'total': 92,
+        })
+        self.assertEqual(report['identity_reconciliation']['unexplained_seed_people'], [])
+
+        for person in report['people']:
+            evidence = person['evidence']
+            if person['terminal_research_status'] in {
+                'no_verified_free_channel', 'inconclusive',
+            }:
+                self.assertTrue(evidence, person['person_id'])
+            for item in evidence:
+                self.assertTrue(item['url'])
+                self.assertTrue(item['evidence_type'])
+                self.assertTrue(item['observed_on'])
+                date.fromisoformat(item['observed_on'])
+            if person['terminal_research_status'] == 'verified_publication_channels':
+                self.assertTrue(any(channel.get('qualification') for channel in person['channels']))
+            for channel in person['channels']:
+                self.assertTrue(channel['person_id'])
+                self.assertTrue(channel['publication_scope'])
+
+        qualified = [channel for person in report['people'] for channel in person['channels']
+                     if channel['publication_qualified']]
+        self.assertEqual(report['channel_coverage']['qualified_publication_channels'], len(qualified))
+        self.assertEqual(
+            report['channel_coverage']['seed_people_with_qualified_publication_channel'],
+            sum(any(channel['publication_qualified'] for channel in person['channels'])
+                for person in report['people']),
+        )
+        self.assertTrue(all(channel['runtime_admission'] == 'qualification_only_not_activation'
+                            for person in report['people'] for channel in person['channels']))
+
+
+if __name__ == '__main__':
+    unittest.main()
