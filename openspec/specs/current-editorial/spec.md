@@ -37,12 +37,14 @@ of a joint statement as independent corroboration.
 The issue planner MUST assign each eligible story four ordinal signals from 0
 to 3: evidence strength, practical impact, relevance to the active radar, and
 novelty in the reporting window. Signal definitions MUST be versioned in the
-editorial profile. The default score MUST be `0.35*relevance + 0.30*impact +
-0.25*evidence_strength + 0.10*novelty`; uncertain claims MUST cap evidence
-strength at 1 until corroborated or resolved. Engagement MUST NOT affect the
-score. Stories MUST be ordered by descending score, descending evidence
-strength, publication time ascending, then stable story identity ascending.
-An editor override MUST use a bounded reason and a reader-visible explanation.
+editorial profile. The score MUST be calculated exactly in integer hundredths
+as `35*relevance + 30*impact + 25*evidence_strength + 10*novelty`; uncertain
+claims MUST cap evidence strength at 1 until corroborated or resolved.
+Engagement MUST NOT affect the score. Stories MUST be ordered by descending
+score, descending evidence strength, publication time ascending, then stable
+story identity ascending. An editor override MUST come from a trusted
+non-model input, default to none, and use a bounded reason and reader-visible
+explanation. Model output MUST NOT set or change an editorial override.
 
 ### Requirement: Assign evidence-supported categories
 Each story MUST have one primary category from `ai_tools`, `ai_security`,
@@ -50,7 +52,9 @@ Each story MUST have one primary category from `ai_tools`, `ai_security`,
 Zero or more supported secondary tags MAY use those values. Category selection
 MUST use story evidence and profile rules, never source role alone. Localized
 display labels MUST come from a versioned map. Categories MUST NOT duplicate
-stories, and unsupported sections MUST be omitted.
+stories, and unsupported sections MUST be omitted. `expert_opinion` support
+requires explicit opinion language in evidence from a practitioner-analysis
+source; source role alone is insufficient.
 
 ### Requirement: Default the standard AI Engineering edition to Russian
 The standard AI Engineering edition MUST use Russian explanatory prose unless

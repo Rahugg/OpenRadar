@@ -628,10 +628,9 @@ def _prompt(evidence, *, language, period, phase, correction):
         'Report only directly conflicting statements; do not infer contradictions from omissions. Findings are model-proposed and unverified. '
         'Use only the supplied evidence object keys in paragraph citations and contradiction citations. Event `evidence_id` values in provenance '
         'are stable source IDs; they are descriptive and cannot replace the supplied model evidence IDs. '
-        'Preserve names and technical identifiers. Return category, editorial_category, secondary_tags, '
-        'ranking_signals (each ordinal 0–3 for evidence_strength, practical_impact, relevance, novelty), and at most '
-        'Return JSON with category and contradictions in addition to the editorial metadata and story paragraphs. '
-        'three concise paragraphs. Each paragraph has text, kind and evidence_ids. Cite the supplied IDs '
+        'Preserve names and technical identifiers. Return a JSON object with category, editorial_category, '
+        'secondary_tags, ranking_signals (each ordinal 0–3 for evidence_strength, practical_impact, relevance, novelty), '
+        'at most three concise paragraphs, and contradictions. Each paragraph has text, kind and evidence_ids. Cite the supplied IDs '
         'that support each paragraph. Cover every supplied ID. Omit quotes in the response, URLs, headlines and filler. '
         + ('Пиши кратко и естественно по-русски. Согласуй слова, сохрани смысл и время глаголов. '
            'Сохраняй отрицания, числа, единицы и существенные подробности источника. '
@@ -746,7 +745,7 @@ def _publication_contract(text, kind, evidence, language, phase):
     return kind
 
 
-def _validate(raw, evidence, language, phase):
+def _validate(raw, evidence, language, phase, *, trusted_editorial_override=None):
     if not isinstance(raw, str) or len(raw) > 8192:
         raise ValueError('invalid edition model output')
     data = json.loads(raw, object_pairs_hook=unique_pairs)
@@ -843,9 +842,12 @@ def _validate(raw, evidence, language, phase):
                                            common_origin=any(ev.get('common_origin') for ev in evidence.values()))
     # rank_score validates the exact signal set and ordinal bounds.
     score = rank_score(signals, claim_statuses=statuses)
+    override = (validate_editorial_override(trusted_editorial_override.get('reason'),
+                                            trusted_editorial_override.get('explanation'))
+                if trusted_editorial_override is not None else None)
     story.update(editorial_category=assignment['primary'], secondary_tags=list(assignment['secondary']),
                  ranking_signals=signals, ranking_score=score, claim_statuses=statuses,
-                 source_roles=sorted(set(source_roles)), editorial_override=None)
+                 source_roles=sorted(set(source_roles)), editorial_override=override)
     return story
 
 
@@ -1064,7 +1066,7 @@ def _metrics(value):
     return result
 
 
-def _run_attempt(con, job_id, reserved, *, run, now, frozen, progress):
+def _run_attempt(con, job_id, reserved, *, run, now, frozen, progress, editorial_overrides):
     number, unit, phase, evidence, correction, started_at, lease_until, key = reserved
     metrics = {}
     result = None
@@ -1091,7 +1093,9 @@ def _run_attempt(con, job_id, reserved, *, run, now, frozen, progress):
             if metrics.get('done_reason') == 'length':
                 code = 'model_output_limit'
             else:
-                result = _validate(raw, evidence, frozen['language'], phase)
+                trusted_override = editorial_overrides.get(unit.story_id) if unit is not None else None
+                result = _validate(raw, evidence, frozen['language'], phase,
+                                   trusted_editorial_override=trusted_override)
                 if unit is not None:
                     result = _story(result, evidence, unit)
                 else:
@@ -1274,7 +1278,8 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
 
 
 def analyze(con, job_id, *, model, language, period, run, now=time.time, progress=None,
-            budget=PASS_CALLS, max_attempts=TOTAL_CALLS, finish_reason=None, cancelled=None):
+            budget=PASS_CALLS, max_attempts=TOTAL_CALLS, finish_reason=None, cancelled=None,
+            editorial_overrides=None):
     """Compose or resume checked stories from the exact frozen source fragments."""
     budget, max_attempts = _limits(budget, max_attempts)
     if con.in_transaction:
@@ -1289,7 +1294,21 @@ def analyze(con, job_id, *, model, language, period, run, now=time.time, progres
         raise ValueError('edition period or language differs from frozen corpus')
     frozen['requested_model'] = model
     units, blank_parts = _plan(frozen['items'], frozen.get('event_candidates'))
+    if editorial_overrides is None:
+        editorial_overrides = {}
+    if not isinstance(editorial_overrides, dict):
+        raise ValueError('editorial overrides must be a mapping')
+    unit_ids = {unit.story_id for unit in units}
+    if not set(editorial_overrides) <= unit_ids:
+        raise ValueError('editorial override references an unknown story')
+    for override in editorial_overrides.values():
+        if not isinstance(override, dict) or set(override) != {'reason', 'explanation'}:
+            raise ValueError('invalid editorial override')
+        validate_editorial_override(override['reason'], override['explanation'])
     cached = _cache_matches(con, frozen['items'], units, model, language) if not finish_reason and frozen['finished_at'] is None else {}
+    for unit in units:
+        if unit.story_id in editorial_overrides:
+            cached.pop(unit.key, None)
     calls = 0
     while True:
         if cancelled and cancelled():
@@ -1299,4 +1318,5 @@ def analyze(con, job_id, *, model, language, period, run, now=time.time, progres
         if job is not None:
             return _report(frozen, job, units, blank_parts, attempts, calls)
         if reserved is not None:
-            calls += _run_attempt(con, job_id, reserved, run=run, now=now, frozen=frozen, progress=progress)
+            calls += _run_attempt(con, job_id, reserved, run=run, now=now, frozen=frozen, progress=progress,
+                                  editorial_overrides=editorial_overrides)

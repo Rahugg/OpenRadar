@@ -7,7 +7,7 @@ VERSION = 'personal-tech-methods-3'
 # Stable editorial metadata contract. Increment when signal meanings, weights,
 # category labels, or tie-breaking rules change; cache callers can include this
 # identity without conflating it with source collection permissions.
-EDITORIAL_PROFILE_VERSION = 'evidence-ranking-1'
+EDITORIAL_PROFILE_VERSION = 'evidence-ranking-2'
 SOURCE_ROLES = (
     'original_research', 'official_statement', 'government_advisory',
     'independent_evaluation', 'practitioner_analysis', 'secondary_reporting',
@@ -83,12 +83,17 @@ def claim_status_for_kind(kind, text='', source_text=''):
 
 
 def supported_categories(text, roles=()):
-    """Return categories supported by explicit frozen text/role signals."""
+    """Return categories supported by explicit frozen text and source metadata."""
     text = text or ''
     supported = set()
     for legacy, pattern in _PATTERNS.items():
         if re.search(pattern, text, re.I):
             supported.add(LEGACY_CATEGORY_MAP[legacy])
+    expert_language = re.search(
+        r'\b(?:in my view|in my opinion|I (?:think|believe|argue|recommend)|'
+        r'по моему мнению|на мой взгляд|считает|полагает|рекомендует)\b', text, re.I)
+    if expert_language and 'practitioner_analysis' in set(roles):
+        supported.add('expert_opinion')
     if not supported:
         supported.add('other_development')
     return frozenset(supported)
@@ -143,7 +148,7 @@ def validate_story_metadata(source_role, claim_status, source_ids, evidence_ids,
 
 
 def rank_score(signals, *, claim_statuses=()):
-    """Return reproducible weighted score; uncertain claims cap evidence at 1."""
+    """Return exact weighted score in hundredths; uncertainty caps evidence at 1."""
     if not isinstance(signals, dict) or set(signals) != set(RANKING_SIGNALS):
         raise ValueError('invalid editorial score signals')
     if any(type(signals[key]) is not int or not 0 <= signals[key] <= 3 for key in RANKING_SIGNALS):
@@ -154,8 +159,8 @@ def rank_score(signals, *, claim_statuses=()):
     evidence_strength = signals['evidence_strength']
     if UNCERTAIN_CLAIM_STATUSES.intersection(claim_statuses):
         evidence_strength = min(evidence_strength, 1)
-    return (0.35 * signals['relevance'] + 0.30 * signals['practical_impact'] +
-            0.25 * evidence_strength + 0.10 * signals['novelty'])
+    return (35 * signals['relevance'] + 30 * signals['practical_impact'] +
+            25 * evidence_strength + 10 * signals['novelty'])
 
 
 def ranking_key(signals, *, claim_statuses=(), publication_time=None, story_identity):

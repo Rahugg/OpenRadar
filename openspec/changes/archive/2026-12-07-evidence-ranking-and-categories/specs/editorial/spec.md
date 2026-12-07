@@ -33,14 +33,16 @@ described as independent corroboration.
 The issue planner MUST assign each eligible story four ordinal signals from 0
 to 3: evidence strength, practical impact, relevance to the active radar, and
 novelty in the reporting window. Signal definitions MUST be versioned in the
-editorial profile. The default score MUST be `0.35*relevance + 0.30*impact +
-0.25*evidence_strength + 0.10*novelty`; uncertainty MUST cap evidence strength
-at 1 until corroborated or explicitly resolved. Engagement/popularity MUST
-NOT enter the score. Stories MUST be sorted by descending score, then
-descending evidence strength, then publication time ascending, then stable
-story identity ascending. An editor override MUST include a bounded reason
-code (`urgency`, `user_priority`, `coverage_balance`, `chronology`) and a short
-reader-visible explanation; unsupported override codes MUST fail validation.
+editorial profile. The score MUST be calculated exactly in integer hundredths
+as `35*relevance + 30*impact + 25*evidence_strength + 10*novelty`; uncertainty
+MUST cap evidence strength at 1 until corroborated or explicitly resolved.
+Engagement/popularity MUST NOT enter the score. Stories MUST be sorted by
+descending score, then descending evidence strength, publication time ascending, then stable
+story identity ascending. An editor override MUST come from trusted non-model
+input, default to none, and include a bounded reason code (`urgency`,
+`user_priority`, `coverage_balance`, `chronology`) with a short reader-visible
+explanation; unsupported override codes MUST fail validation. Model output
+MUST NOT set or change overrides.
 
 #### Scenario: High impact advisory outranks routine release
 - GIVEN the advisory has higher relevance and impact scores than a routine
@@ -66,8 +68,9 @@ The standard profile MUST choose one primary category from `ai_tools`,
 `ai_security`, `ai_research`, `ai_engineering`, `expert_opinion`, or
 `other_development`. Zero or more secondary tags MAY use those values.
 Category selection MUST use story evidence and profile rules, never source role
-alone. Unsupported categories MUST be omitted. Display labels MUST be
-localized from a versioned label map; categories MUST NOT cause duplicate story
+alone. `expert_opinion` requires explicit opinion language from a
+practitioner-analysis source. Unsupported categories MUST be omitted. Display
+labels MUST be localized from a versioned label map; categories MUST NOT cause duplicate story
 rendering.
 
 #### Scenario: Evidence supports two themes

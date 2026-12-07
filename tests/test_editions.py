@@ -245,12 +245,27 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(story['category'], 'research')
         self.assertEqual(story['editorial_category'], 'ai_research')
         self.assertEqual(story['secondary_tags'], ['ai_security', 'ai_tools'])
-        self.assertEqual(story['ranking_score'], 1.9)
+        self.assertEqual(story['ranking_score'], 190)  # exact hundredths
         self.assertEqual((story['ranking_score'], story['ranking_key'], story['editorial_category'],
                           story['secondary_tags']),
                          (repeated['ranking_score'], repeated['ranking_key'], repeated['editorial_category'],
                           repeated['secondary_tags']))
         self.assertEqual(story['story_part_indices'], [0, 1])
+
+    def test_trusted_override_is_applied_and_never_saved_as_model_cache_metadata(self):
+        item = material('override', 'The team tested 12 examples.')
+        frozen = self.freeze(item)
+        unit = editions._plan(frozen['items'])[0][0]
+        trusted = {'reason': 'urgency', 'explanation': 'Проверенный срок публикации.'}
+        first = self.analyze(editorial_overrides={unit.story_id: trusted})
+        self.assertEqual(first['sections'][0]['editorial_override'], trusted)
+
+        editions.freeze(self.con, 'second-job', radar='fixture', period='primary', language='ru',
+                        items=[item], now=lambda: self.clock)
+        second = editions.analyze(self.con, 'second-job', model='fixture@digest',
+                                  period='primary', language='ru', run=self.run_model,
+                                  now=lambda: self.clock)
+        self.assertIsNone(second['sections'][0]['editorial_override'])
 
     def test_oversized_story_parts_keep_one_identity_and_render_once(self):
         long_text = ('The team tested 12 examples. ' * 110)

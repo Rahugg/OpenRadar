@@ -41,7 +41,7 @@ class EvidenceRankingContractTests(unittest.TestCase):
         self.assertIn('Результат эксперимента.', rendered)
 
     def test_profile_versions_and_category_labels_are_explicit(self):
-        self.assertEqual(EDITORIAL_PROFILE_VERSION, 'evidence-ranking-1')
+        self.assertEqual(EDITORIAL_PROFILE_VERSION, 'evidence-ranking-2')
         self.assertEqual(RANKING_SIGNAL_VERSION, 'ordinal-0-3-v1')
         self.assertEqual(CATEGORY_LABEL_VERSION, 'ai-editorial-ru-en-v1')
         self.assertEqual(len(PRIMARY_CATEGORIES), 6)
@@ -59,13 +59,13 @@ class EvidenceRankingContractTests(unittest.TestCase):
     def test_weighted_score_uses_the_versioned_formula(self):
         signals = {'relevance': 3, 'practical_impact': 2,
                    'evidence_strength': 3, 'novelty': 1}
-        self.assertAlmostEqual(rank_score(signals), 2.50)
+        self.assertEqual(rank_score(signals), 250)
 
     def test_uncertainty_caps_evidence_until_resolved(self):
         signals = {'relevance': 1, 'practical_impact': 1,
                    'evidence_strength': 3, 'novelty': 1}
-        self.assertAlmostEqual(rank_score(signals, claim_statuses=['unconfirmed']), 1.0)
-        self.assertAlmostEqual(rank_score(signals, claim_statuses=['observed']), 1.5)
+        self.assertEqual(rank_score(signals, claim_statuses=['unconfirmed']), 100)
+        self.assertEqual(rank_score(signals, claim_statuses=['observed']), 150)
 
     def test_unconfirmed_high_engagement_rumor_does_not_outscore_corroborated_fixture(self):
         # Engagement is intentionally fixture metadata, never a ranking input.
@@ -85,7 +85,7 @@ class EvidenceRankingContractTests(unittest.TestCase):
         rumor_score = rank_score(rumor['signals'], claim_statuses=rumor['claim_statuses'])
         corroborated_score = rank_score(corroborated['signals'],
                                         claim_statuses=corroborated['claim_statuses'])
-        self.assertEqual(rumor_score, 2.5)  # evidence capped at 1
+        self.assertEqual(rumor_score, 250)  # hundredths; evidence capped at 1
         self.assertGreater(corroborated_score, rumor_score)
 
     def test_independent_sources_raise_fallback_evidence_but_shared_origin_does_not(self):
@@ -126,6 +126,19 @@ class EvidenceRankingContractTests(unittest.TestCase):
         tie_b = ranking_key(signals, publication_time='2026-12-01T00:00:00Z', story_identity='b')
         self.assertLess(tie_a, tie_b)
 
+    def test_mathematically_equal_scores_use_time_before_identity_without_float_drift(self):
+        impact = {'relevance': 0, 'practical_impact': 1,
+                  'evidence_strength': 0, 'novelty': 0}
+        novelty = {'relevance': 0, 'practical_impact': 0,
+                   'evidence_strength': 0, 'novelty': 3}
+        self.assertEqual(rank_score(impact), 30)
+        self.assertEqual(rank_score(novelty), 30)
+        later_but_small_id = ranking_key(impact, publication_time='2026-12-01T00:00:01Z',
+                                         story_identity='a')
+        earlier = ranking_key(novelty, publication_time='2026-12-01T00:00:00Z',
+                              story_identity='z')
+        self.assertLess(earlier, later_but_small_id)
+
     def test_publication_time_must_have_timezone(self):
         with self.assertRaises(ValueError):
             ranking_key({'relevance': 0, 'practical_impact': 0,
@@ -140,6 +153,29 @@ class EvidenceRankingContractTests(unittest.TestCase):
             with self.subTest(reason=reason, explanation=explanation[:20]):
                 with self.assertRaises(ValueError):
                     validate_editorial_override(reason, explanation)
+
+    def test_model_cannot_set_editorial_override_but_trusted_input_can(self):
+        import json
+        from radar import editions
+
+        evidence = {'E1': {'text': 'The team tested 12 examples.',
+                           'url': 'https://example.org/report', 'published_at': '2026-12-03T04:00:00+00:00',
+                           'kind': 'original_research'}}
+        raw = json.dumps({'category': 'research', 'paragraphs': [
+            {'text': 'Команда проверила 12 примеров.', 'kind': 'claim', 'evidence_ids': ['E1']}
+        ], 'editorial_override': {'reason': 'urgency', 'explanation': 'Model says urgent.'}})
+        with self.assertRaises(ValueError):
+            editions._validate(raw, evidence, 'ru', 'story')
+
+        without_model_override = json.dumps({'category': 'research', 'paragraphs': [
+            {'text': 'Команда проверила 12 примеров.', 'kind': 'claim', 'evidence_ids': ['E1']}
+        ]})
+        checked = editions._validate(
+            without_model_override, evidence, 'ru', 'story',
+            trusted_editorial_override={'reason': 'urgency', 'explanation': 'Проверенный срок.'},
+        )
+        self.assertEqual(checked['editorial_override'],
+                         {'reason': 'urgency', 'explanation': 'Проверенный срок.'})
 
     def test_story_role_and_claim_status_reference_frozen_ids(self):
         self.assertEqual(
@@ -172,6 +208,15 @@ class EvidenceRankingContractTests(unittest.TestCase):
 
     def test_empty_category_evidence_uses_explicit_other_bucket(self):
         self.assertEqual(supported_categories(''), frozenset({'other_development'}))
+
+    def test_expert_opinion_requires_opinion_text_and_practitioner_source(self):
+        self.assertIn('expert_opinion', supported_categories(
+            'In my view, this evaluation method misses important cases.',
+            ['practitioner_analysis']))
+        self.assertNotIn('expert_opinion', supported_categories(
+            'The evaluation method processed 20 cases.', ['practitioner_analysis']))
+        self.assertNotIn('expert_opinion', supported_categories(
+            'In my view, this evaluation method misses important cases.', ['other']))
 
     def test_category_requires_one_supported_primary_and_unique_supported_tags(self):
         result = validate_category_assignment('ai_security', ['ai_engineering'],
