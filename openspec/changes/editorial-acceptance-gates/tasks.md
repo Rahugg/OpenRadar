@@ -17,5 +17,6 @@
 
 - `evals/editorial_acceptance.json`: 12 synthetic annotated cases covering all required scenarios.
 - `scripts/accept_editorial.py`: offline corpus and reviewer-record gate; no model/network calls.
+- Malformed reviewer and adjudicator score mappings fail closed with validation errors instead of exceptions (`tests.test_editorial_acceptance`).
 - `evals/editorial_acceptance_rubric.md`: anchors, hard gates, reviewer protocol and bounded evaluation procedure.
 - No actual model-quality run or reviewer scoring was supplied; proposal remains active and model quality remains unverified.

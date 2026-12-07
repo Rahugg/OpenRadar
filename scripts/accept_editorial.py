@@ -115,8 +115,8 @@ def _review_scores(reviews: dict, cases: dict[str, dict]) -> list[str]:
             if not isinstance(result, dict):
                 errors.append(f"{reviewer}/{case_id}: case result must be an object")
                 continue
-            scores = result.get("scores", {}) if isinstance(result, dict) else {}
-            if set(scores) != set(DIMENSIONS) or any(
+            scores = result.get("scores")
+            if not isinstance(scores, dict) or set(scores) != set(DIMENSIONS) or any(
                     type(scores.get(key)) is not int or not 0 <= scores[key] <= 4
                     for key in DIMENSIONS):
                 errors.append(f"{reviewer}/{case_id}: six integer 0..4 scores required")
@@ -289,10 +289,15 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
                 if not isinstance(adjudication, dict) or not isinstance(adjudication.get("reviewer_id"), str) or adjudication.get("reviewer_id") in (record["reviews"]["reviewer_a"]["reviewer_id"], record["reviews"]["reviewer_b"]["reviewer_id"]):
                     errors.append(f"{case_id}: independent third reviewer required")
                     continue
-                if type(adjudication.get("scores", {}).get(dim)) is not int or not 0 <= adjudication["scores"][dim] <= 4 or not isinstance(adjudication.get("rationale"), str) or not adjudication["rationale"].strip():
+                adjudication_scores = adjudication.get("scores")
+                if (not isinstance(adjudication_scores, dict) or
+                        type(adjudication_scores.get(dim)) is not int or
+                        not 0 <= adjudication_scores[dim] <= 4 or
+                        not isinstance(adjudication.get("rationale"), str) or
+                        not adjudication["rationale"].strip()):
                     errors.append(f"{case_id}: third reviewer scores and rationale required")
                     continue
-                final_scores[case_id][dim] = adjudication["scores"][dim]
+                final_scores[case_id][dim] = adjudication_scores[dim]
             else:
                 final_scores[case_id][dim] = (left + right) / 2
     if errors:

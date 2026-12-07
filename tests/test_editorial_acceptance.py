@@ -131,6 +131,28 @@ class EditorialAcceptanceTests(unittest.TestCase):
         accepted = validate_record(record, self.corpus)
         self.assertTrue(accepted['accepted'], accepted['errors'])
 
+    def test_malformed_review_and_adjudication_scores_fail_closed(self):
+        record = self.record()
+        record['reviews']['reviewer_a']['cases']['direct-claim']['scores'] = []
+        rejected = validate_record(record, self.corpus)
+        self.assertFalse(rejected['accepted'])
+        self.assertTrue(any('six integer 0..4 scores required' in error
+                            for error in rejected['errors']))
+
+        record = self.record()
+        record['reviews']['reviewer_b']['cases']['direct-claim']['scores']['factual_accuracy'] = 2
+        record['adjudications'] = {
+            'direct-claim': {
+                'reviewer_id': 'reviewer_c',
+                'scores': [],
+                'rationale': 'Malformed score mapping must fail closed.',
+            }
+        }
+        rejected = validate_record(record, self.corpus)
+        self.assertFalse(rejected['accepted'])
+        self.assertTrue(any('third reviewer scores and rationale required' in error
+                            for error in rejected['errors']))
+
     def test_budget_incomplete_and_private_payloads_cannot_pass(self):
         record = self.record()
         record['passes'] = [5, 3, 4]
