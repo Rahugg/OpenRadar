@@ -56,6 +56,32 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(len(bundle['people']['entries']), 101)
         self.assertEqual(len(bundle['sources']['entries']), 92)
 
+    def test_bundle_rejects_schema_version_two_in_every_registry_and_channels_file(self):
+        import re
+        import shutil
+        cases = (
+            ('people.yaml', r'people\.yaml\.schema_version: invalid fixed configuration value'),
+            ('sources.yaml', r'sources\.yaml\.schema_version: invalid fixed configuration value'),
+            ('projects.yaml', r'projects\.yaml\.schema_version: invalid fixed configuration value'),
+            ('discovery.yaml', r'discovery\.yaml\.schema_version: invalid fixed configuration value'),
+            ('channels.json', r'channels\.json: invalid channel configuration: invalid channels document'),
+        )
+        for filename, error in cases:
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / 'preset'
+                shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                path = target / filename
+                document = json.loads(path.read_text())
+                document['schema_version'] = 2
+                path.write_text(json.dumps(document))
+                before = {entry.name: entry.read_bytes() for entry in target.iterdir() if entry.is_file()}
+
+                with self.assertRaisesRegex(ValueError, error):
+                    validate_bundle(target, ROOT)
+
+                after = {entry.name: entry.read_bytes() for entry in target.iterdir() if entry.is_file()}
+                self.assertEqual(after, before, 'validation must not mutate bundle files')
+
     def test_schema_rejects_secret_fields_executable_hooks_and_bool_integers(self):
         config = json.loads((ROOT / 'presets/ai-engineering/radar.yaml').read_text())
         schema = json.loads((ROOT / 'schemas/radar.schema.json').read_text())

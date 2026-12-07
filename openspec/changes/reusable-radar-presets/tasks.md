@@ -112,6 +112,9 @@
   Evidence: `test_bundle_requires_channels_and_ai_seed_manifest_with_file_paths`,
   `test_channel_reference_errors_name_the_bundle_file`, and
   `test_bundle_rejects_duplicate_canonical_registry_urls_with_both_ids`.
+  Schema version 2 is rejected at each registry file and `channels.json`, with
+  file-specific errors and unchanged bundle bytes; evidence:
+  `test_bundle_rejects_schema_version_two_in_every_registry_and_channels_file`.
   Bundled startup restores the `channels.json` mapping for pre-mapping saved
   databases before validating and persisting the normalized config/bundle;
   evidence: `test_bundled_startup_normalizes_legacy_saved_database_channel_path`.
