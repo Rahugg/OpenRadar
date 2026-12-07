@@ -12,3 +12,14 @@
 - [x] 2.3 Verify deadline finalization remains SQLite-only and respects current 4/60/60-minute model bounds. Evidence: existing deadline/finalization coverage in `tests/test_digest_recovery_review.py`; full suite passes.
 - [x] 2.4 Verify cancellation, outbox unknown-state/no-replay, and Telegram labels for all state combinations. Evidence: outbox and progress regression suites plus explicit unknown delivery-state fixture.
 - [x] 2.5 Update `docs/telegram.md` and add offline fixtures for complete, partial, empty, failed, cancelled, resumed, and ambiguous-delivery issues. Evidence: `tests/test_explicit_issue_statuses.py` and existing delivery, recovery, and Telegram progress suites.
+
+## Verification evidence
+
+- Focused regression suites: 41 tests passed across
+  `test_explicit_issue_statuses`, `test_digest_recovery_review`, and
+  `test_partial_delivery_status`.
+- Full unit/regression suite: 529 tests passed, 3 skipped on develop commit
+  `11759675504abbb1d776b4e7e4f03f38fa64c382` (2026-12-06).
+- The implementation landed in PR #10. Live Telegram delivery remains covered
+  by deterministic outbox fixtures; this suite does not verify a live bot
+  pairing or Telegram network handoff.
