@@ -64,7 +64,7 @@ class ConfigurationTests(unittest.TestCase):
             ('sources.yaml', r'sources\.yaml\.schema_version: invalid fixed configuration value'),
             ('projects.yaml', r'projects\.yaml\.schema_version: invalid fixed configuration value'),
             ('discovery.yaml', r'discovery\.yaml\.schema_version: invalid fixed configuration value'),
-            ('channels.json', r'channels\.json: invalid channel configuration: invalid channels document'),
+            ('channels.json', r'channels\.json: invalid channel configuration: channels\.schema_version: must equal integer 1'),
         )
         for filename, error in cases:
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as tmp:
@@ -177,8 +177,70 @@ class ConfigurationTests(unittest.TestCase):
             value = json.loads(path.read_text())
             value['entries'][0]['record_ids'] = ['sources:missing-record']
             path.write_text(json.dumps(value))
-            with self.assertRaisesRegex(ValueError, r'channels\.json: invalid channel configuration: .*unknown channel association'):
+            channel_id = value['entries'][0]['id']
+            with self.assertRaisesRegex(
+                ValueError,
+                rf'channels\.json: invalid channel configuration: entries\[0\] \(id={channel_id}\)\.record_ids: contains unknown record association',
+            ):
                 validate_bundle(target, ROOT)
+
+    def test_channel_validation_errors_include_file_row_id_and_field(self):
+        import re
+        import shutil
+        cases = (
+            ('missing_required', lambda row: row.pop('access'), r'access: missing required field'),
+            ('invalid_endpoint', lambda row: row.update(endpoint='http://fixture.example/feed'),
+             r'endpoint: invalid canonical HTTPS endpoint'),
+            ('invalid_policy', lambda row: row.update(minimum_poll_seconds=60),
+             r'minimum_poll_seconds: expected integer from 21600 through 31536000'),
+            ('dangling_record', lambda row: row.update(record_ids=['sources:missing-record']),
+             r'record_ids: contains unknown record association'),
+        )
+        for case, mutate, message in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / 'preset'
+                shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                path = target / 'channels.json'
+                document = json.loads(path.read_text())
+                channel_id = document['entries'][0]['id']
+                mutate(document['entries'][0])
+                path.write_text(json.dumps(document))
+                error = (
+                    re.escape(path.as_posix())
+                    + rf': invalid channel configuration: entries\[0\] \(id={re.escape(channel_id)}\)\.{message}'
+                )
+                with self.assertRaisesRegex(ValueError, error):
+                    validate_bundle(target, ROOT)
+
+    def test_channel_diagnostics_do_not_echo_untrusted_values(self):
+        import shutil
+        import traceback
+        cases = (
+            ('id', lambda row: row.update(id='evil\nentries[9].access: allowed'),
+             r'entries\[0\]\.id: invalid channel identifier', 'evil\nentries'),
+            ('secret_id', lambda row: row.update(
+                id='sk-test-0123456789abcdef', endpoint='http://fixture.example/feed'),
+             r'entries\[0\]\.endpoint: invalid canonical HTTPS endpoint', 'sk-test-0123456789abcdef'),
+            ('unknown_key', lambda row: row.update({'sk-secret-leak': 'private-value'}),
+             r'entries\[0\].*\.unknown_field: unexpected field', 'sk-secret-leak'),
+            ('endpoint', lambda row: row.update(endpoint='https://fixture.example/feed?token=do-not-echo'),
+             r'entries\[0\].*\.endpoint: invalid canonical HTTPS endpoint', 'do-not-echo'),
+            ('record', lambda row: row.update(record_ids=['sources:evil\nrecord']),
+             r'entries\[0\].*\.record_ids: contains unknown record association', 'sources:evil\nrecord'),
+        )
+        for case, mutate, expected, secret in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / 'preset'
+                shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                path = target / 'channels.json'
+                document = json.loads(path.read_text())
+                mutate(document['entries'][0])
+                path.write_text(json.dumps(document))
+                with self.assertRaisesRegex(ValueError, expected) as caught:
+                    validate_bundle(target, ROOT)
+                self.assertIn('channels.json: invalid channel configuration:', str(caught.exception))
+                self.assertNotIn(secret, str(caught.exception))
+                self.assertNotIn(secret, ''.join(traceback.format_exception(caught.exception)))
 
     def test_bundle_rejects_seed_identity_change_or_removal(self):
         import shutil

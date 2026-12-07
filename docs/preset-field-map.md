@@ -57,7 +57,13 @@ are optional and stay absent when omitted.
 | `kind` | Optional schema enum. | Sources: `channels.resolve_channels` selects supported HN, GitHub releases, Reddit, X, or feed branches. Projects: it must be `github_repository` or `project_candidate` for repository release derivation. Discovery: `people.preset_coverage`/`inventory._record` classify directory/search/profile types; no collection plan is made. People: used only inside nested `channels[].kind`. |
 | `category` | Optional string. | People: `config._seed_identity` and `inventory._identity` preserve/check identity category. No collection-plan consumer found. |
 | `priority` | Optional string. | People and sources: `channels.resolve_channels` copies it to generated candidate plans. Projects: same for derived release plans. Any other use is inventory reporting in `inventory._record`. Discovery has no planner consumer. |
-| `activity_evidence` | Optional list of evidence objects. | `inventory._record` carries it into people audit output; no request or approval effect. |
+| `activity_evidence` | Optional list of objects; each object has only the fields below. | `inventory._record` carries the list into people audit output; no request or approval effect. |
+| `activity_evidence[].url` | Required URI in each evidence object. | `inventory._record` includes it among evidence URLs; otherwise preserved as evidence metadata. |
+| `activity_evidence[].date` | Optional string or null, at most 100 characters. | Preserved in inventory activity evidence; no request or approval effect. |
+| `activity_evidence[].checked_on` | Optional string, at most 100 characters. | Preserved in inventory activity evidence; no request or approval effect. |
+| `activity_evidence[].description` | Optional string, at most 2,000 characters. | Preserved in inventory activity evidence; no request or approval effect. |
+| `activity_evidence[].evidence_kind` | Optional string, at most 100 characters. | Preserved in inventory activity evidence; no request or approval effect. |
+| `activity_evidence[].notes` | Optional string, at most 2,000 characters. | Preserved in inventory activity evidence; no request or approval effect. |
 | `channels` | Optional nested list (schema validates item shape). | People: `channels.resolve_channels` reads supported feed `kind`, `url`, and `collection_endpoint` to derive a policy-unknown candidate. Nested `verification`, `enabled`, and `notes` have no planner consumer. Other registry types: no consumer found. |
 | `collection_endpoint` | Optional URI or null. | Sources: `channels.resolve_channels` uses it with supported `kind` to derive a candidate. Discovery: no planner use. People: only nested `channels[].collection_endpoint` is read. Projects: repository, not this field, drives release derivation. |
 | `notes` | Optional string, at most 4,000 characters. | No collection-plan consumer found; preserved as record metadata. |
@@ -113,19 +119,19 @@ Required row fields: `id`, `endpoint`, `record_ids`, `author_record_ids`,
 
 | Field | Validator | Exact consumer or limit |
 | --- | --- | --- |
-| `schema_version` | `channels.validate_channels`, exact integer `1`. | No runtime consumer. |
+| `schema_version` | `channels.validate_channels`, exact integer `1`. | No runtime consumer. Root errors are reported as `channels.schema_version: ...` and wrapped with the selected file path. |
 | `id` | `channels.validate_channels`, unique within document. | `channels.resolve_channels`, `scheduler.collection_readiness`, and `Collector.approve` (`src/radar/channels.py`, `src/radar/scheduler.py`, `src/radar/collect.py`) use it as plan and approval key. |
 | `endpoint` | `channels.validate_channels`, exact canonical HTTPS URL and hostname checks. | `channels.resolve_channels` builds the plan; adapter dispatch in `collect.Collector` (`src/radar/collect.py`) handles supported adapters. URL validation alone does not qualify an endpoint. |
 | `adapter_id` | `channels.validate_channels` checks its identifier; runtime support is separate. | `channels.resolve_channels` marks recognized mechanisms wired; `collect.Collector` dispatches supported adapters. |
 | `record_ids` | `channels.validate_channels` requires existing unique associations. | `channels.resolve_channels`, `scheduler` and inventory preserve catalog linkage/provenance. |
-| `author_record_ids` | `channels.validate_channels` requires subset of person IDs and evidence for authors. | `channels.publication_channel`, `people.review`, and `people.coverage` (`src/radar/channels.py`, `src/radar/people.py`) use author scope; it does not establish identity truth by itself. |
+| `author_record_ids` | `channels.validate_channels` requires subset of person IDs and evidence for authors. | `people.review` and `people.coverage` (`src/radar/people.py`) use author associations to scope and attribute author-channel coverage; `channels.publication_channel` does not read this field. It does not establish identity truth by itself. |
 | `access` | `channels.validate_channels` enum. | `channels.policy_state`, `channels.resolve_channels`, and `collect.Collector` gate eligibility/requests. Blocked states stay blocked as applicable. |
 | `auth_required` | `channels.validate_channels` boolean or null. | `channels.policy_state` and `collect.Collector` participate in policy gates. |
 | `policy_evidence` | `channels.validate_channels` requires canonical evidence URLs and requires nonempty evidence for public/authorized states. | Carried by plans and reviewed by qualification/inventory paths; presence alone is not qualification. |
 | `identity_evidence` | `channels.validate_channels` requires canonical URLs; author associations require it. | Preserved in plan and inventory provenance. It does not independently approve an author. |
 | `priority` | `channels.validate_channels` enum: `core`, `secondary`, `discovery`. | `scheduler` uses it for selection ordering; `Application.run` forwards the plan. |
 | `minimum_poll_seconds` | `channels.validate_channels`, integer 21,600–31,536,000. | `scheduler.collection_readiness` and scheduling helpers enforce polling/backoff floor. |
-| `rotation_group` | `channels.validate_channels` identifier. | `scheduler` groups plans for rotation. |
+| `rotation_group` | `channels.validate_channels` identifier. | `scheduler.collect_selected` (`src/radar/scheduler.py`) returns it as coverage metadata; `inventory._record` (`src/radar/inventory.py`) carries it into coverage audit output. The current scheduler does not use it to group selection. |
 | `fixture_tested` | Optional boolean, validated by `channels.validate_channels`. | `inventory._channel_index` (`src/radar/inventory.py`) reports fixture evidence; omission reads as false. It does not mean live-verified or approved. |
 | `article_paths` | Optional; if either linked-publication field is present, both must satisfy checks in `channels.validate_channels`. | `publications.scope_allows`, `publications.collect_linked`, and `people.review` (`src/radar/publications.py`, `src/radar/people.py`) constrain linked-article scope. |
 | `article_policy_evidence` | Optional paired canonical URL list, checked by `channels.validate_channels`. | `publications.scope_allows` (`src/radar/publications.py`) requires it for linked-article access; evidence does not grant collection approval. |
@@ -135,8 +141,9 @@ Required row fields: `id`, `endpoint`, `record_ids`, `author_record_ids`,
 The file is UTF-8 Markdown, at most 20,000 characters. `config.validate_bundle`
 checks its size and decodes UTF-8; there is no separate Markdown schema. The
 loader stores its text as `report_template`; `Application.run` in
-`src/radar/app.py` passes it to `inference.summarize_with_evidence`
-(`src/radar/inference.py`) as guidance. It does not replace endpoint,
+`src/radar/app.py` and the digest path in `articles.prepare` (`src/radar/articles.py`)
+pass it to `inference.summarize_with_evidence` (`src/radar/inference.py`) as
+guidance. It does not replace endpoint,
 publication, or approval policy, and no Markdown heading or phrase activates a
 channel. Omission is invalid for a preset; exports use `report.md` unless the
 declared `files.report` basename selects another `.md` file.
@@ -158,17 +165,25 @@ declared `files.report` basename selects another `.md` file.
   missing `radar.files.channels` mapping before validating the older saved row.
 - `validate_schema` includes the file path and field path for missing,
   unexpected, type, fixed-value, and range errors. Seed-manifest errors include
-  its path; some are generic (for example, digest mismatch), while nested
-  migration validation can identify a field. `validate_bundle` wraps channel
-  parse/validation failures with the selected filename, but
-  `channels.validate_channels` often raises a generic message rather than a
-  row/field path. Checked examples: `test_bundle_schema_errors_identify_the_file_and_field`
-  verifies a radar field path; `test_channel_reference_errors_name_the_bundle_file`
-  verifies the channel filename and wrapped unknown-association message; the
-  schema-version matrix verifies the channels filename wrapper. These do not
-  establish field-path detail for every channel error. `read_file` rejects
-  symlinks, non-regular files, and files over 2 MiB; preset file names must be
-  basenames within the bundle directory.
+  its path; some remain file-level (for example, a digest mismatch), while
+  nested migration validation identifies the affected field. Channel row
+  validation reports `entries[index]`, includes `(id=...)` only for valid,
+  bounded, non-token-like channel IDs, and names the failing field;
+  `validate_bundle` wraps that message with the selected channel file path.
+  Channel document/root errors have a
+  `channels.<field>` path but no row ID. Malformed JSON and filesystem errors
+  remain file-level because no row can be identified. Checked examples:
+  `test_bundle_schema_errors_identify_the_file_and_field` covers a radar field;
+  `test_channel_validation_errors_include_file_row_id_and_field` covers a
+  missing field, bad endpoint, policy range, and dangling association with file,
+  row, ID, and field; `test_channel_reference_errors_name_the_bundle_file`
+  asserts the wrapped association path. `test_channel_diagnostics_do_not_echo_untrusted_values`
+  verifies invalid IDs, unknown keys, URLs, and references do not get copied
+  into error text. Some non-channel file-level failures remain less specific:
+  unexpected preset files, oversized/invalid-UTF-8 report templates, and
+  immutable manifest digest mismatches do not all include a field path.
+  `read_file` rejects symlinks, non-regular files, and files over 2 MiB; preset
+  file names must be basenames within the bundle directory.
 - `report.md` has no default for preset validation. Export chooses its declared
   `.md` basename; omitted optional registry fields remain omitted on import.
 - Error formatting differs by validator: `validate_schema` reports a file plus

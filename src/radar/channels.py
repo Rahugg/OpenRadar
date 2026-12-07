@@ -116,56 +116,126 @@ def service_bucket(endpoint):
 
 
 def validate_channels(document, bundle):
+    optional = {'fixture_tested', 'article_paths', 'article_policy_evidence'}
+    allowed_fields = REQUIRED | optional | {'schema_version', 'entries', 'row'}
+
+    def safe_field(value):
+        if isinstance(value, str) and value in allowed_fields:
+            return value
+        if isinstance(value, str) and re.fullmatch(
+                r'(?:policy_evidence|identity_evidence|article_policy_evidence)\[\d{1,4}\]', value):
+            return value
+        return 'unknown_field'
+
+    def safe_id(value):
+        if not isinstance(value, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,79}', value):
+            return False
+        if re.match(r'(?i)^(?:sk[-_]|gh[pousr]_|github_pat_|xox[baprs]-|akia)', value):
+            return False
+        # Long separator-free identifiers resemble opaque keys more than channel slugs.
+        return len(value) < 32 or '-' in value or '_' in value
+
     ids = {f'{registry}:{row["id"]}' for registry in REGISTRIES for row in bundle[registry]['entries']}
-    if (not isinstance(document, dict) or set(document) != {'schema_version', 'entries'}
-            or type(document['schema_version']) is not int or document['schema_version'] != 1
-            or not isinstance(document['entries'], list) or len(document['entries']) > 2000):
-        raise ValueError('invalid channels document')
+    if not isinstance(document, dict):
+        raise ValueError('channels: expected object')
+    unexpected = sorted(document.keys() - {'schema_version', 'entries'}, key=str)
+    missing = sorted({'schema_version', 'entries'} - document.keys())
+    if unexpected:
+        raise ValueError('channels.unknown_field: unexpected field')
+    if missing:
+        raise ValueError(f'channels.{missing[0]}: missing required field')
+    if type(document['schema_version']) is not int or document['schema_version'] != 1:
+        raise ValueError('channels.schema_version: must equal integer 1')
+    if not isinstance(document['entries'], list):
+        raise ValueError('channels.entries: expected array')
+    if len(document['entries']) > 2000:
+        raise ValueError('channels.entries: item limit exceeded (2000)')
     seen = set()
     endpoint_adapters = {}
-    for row in document['entries']:
-        if not isinstance(row, dict) or not REQUIRED <= row.keys() <= REQUIRED | {'fixture_tested','article_paths','article_policy_evidence'}:
-            raise ValueError('invalid channel fields')
+
+    def invalid(index, row, field, message):
+        location = f'entries[{index}]'
+        if isinstance(row, dict) and safe_id(row.get('id')):
+            location += f' (id={row["id"]})'
+        raise ValueError(f'{location}.{safe_field(field)}: {message}') from None
+
+    def canonical_evidence(index, row, field, values):
+        for offset, link in enumerate(values):
+            try:
+                canonical_url(link)
+            except (TypeError, ValueError):
+                invalid(index, row, f'{field}[{offset}]', 'invalid canonical URL')
+
+    for index, row in enumerate(document['entries']):
+        if not isinstance(row, dict):
+            invalid(index, row, 'row', 'expected channel object')
+        missing = sorted(REQUIRED - row.keys())
+        if missing:
+            invalid(index, row, missing[0], 'missing required field')
+        unexpected = sorted(row.keys() - REQUIRED - optional, key=str)
+        if unexpected:
+            invalid(index, row, 'unknown_field', 'unexpected field')
         for key in ('id', 'adapter_id', 'rotation_group'):
             if not isinstance(row[key], str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,79}', row[key]):
-                raise ValueError('invalid channel identifier')
+                invalid(index, row, key, 'invalid channel identifier')
         if row['id'] in seen:
-            raise ValueError('duplicate channel id')
+            invalid(index, row, 'id', 'duplicate channel id')
         seen.add(row['id'])
         url = row['endpoint']
-        if canonical_url(url) != url or not url.isascii() or urlsplit(url).netloc != urlsplit(url).hostname:
-            raise ValueError('expected exact canonical HTTPS endpoint')
+        try:
+            canonical = canonical_url(url)
+        except (TypeError, ValueError):
+            invalid(index, row, 'endpoint', 'invalid canonical HTTPS endpoint')
+        if canonical != url or not url.isascii() or urlsplit(url).netloc != urlsplit(url).hostname:
+            invalid(index, row, 'endpoint', 'expected exact canonical HTTPS endpoint')
         host = urlsplit(url).hostname
-        if not re.fullmatch(r'(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}', host):
-            raise ValueError('reviewed DNS name required')
+        if not isinstance(host, str) or not re.fullmatch(r'(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}', host):
+            invalid(index, row, 'endpoint', 'reviewed DNS name required')
         adapter = row['adapter_id']
         if adapter != endpoint_adapters.setdefault(url, adapter):
-            raise ValueError('conflicting adapter at shared endpoint')
+            invalid(index, row, 'adapter_id', 'conflicting adapter at shared endpoint')
         for key in ('record_ids', 'author_record_ids', 'policy_evidence', 'identity_evidence'):
             values = row[key]
             if (not isinstance(values, list) or len(values) > 500 or not all(isinstance(x, str) for x in values)
                     or len(values) != len(set(values))):
-                raise ValueError('invalid channel associations or evidence')
+                invalid(index, row, key, 'expected unique string array (maximum 500 items)')
         records, authors = set(row['record_ids']), set(row['author_record_ids'])
-        if not records or not records <= ids or not authors <= records:
-            raise ValueError('unknown channel association')
-        if authors and (not row['identity_evidence'] or not all(r.startswith('people:') for r in authors)
-                        or adapter in ('releases', 'hn')):
-            raise ValueError('unsupported author association')
-        for link in row['policy_evidence'] + row['identity_evidence']:
-            canonical_url(link)
-        if (row['access'] not in ACCESS or row['priority'] not in {'core', 'secondary', 'discovery'}
-                or (row['auth_required'] is not None and type(row['auth_required']) is not bool)
-                or type(row.get('fixture_tested', False)) is not bool
-                or type(row['minimum_poll_seconds']) is not int or not 21600 <= row['minimum_poll_seconds'] <= 31536000):
-            raise ValueError('invalid channel policy')
+        if not records:
+            invalid(index, row, 'record_ids', 'at least one record association is required')
+        if not records <= ids:
+            invalid(index, row, 'record_ids', 'contains unknown record association')
+        if not authors <= records:
+            invalid(index, row, 'author_record_ids', 'author associations must be included in record_ids')
+        if authors and not row['identity_evidence']:
+            invalid(index, row, 'identity_evidence', 'author associations require identity evidence')
+        if authors and not all(r.startswith('people:') for r in authors):
+            invalid(index, row, 'author_record_ids', 'author associations must reference people records')
+        if authors and adapter in ('releases', 'hn'):
+            invalid(index, row, 'author_record_ids', 'unsupported author association for adapter')
+        canonical_evidence(index, row, 'policy_evidence', row['policy_evidence'])
+        canonical_evidence(index, row, 'identity_evidence', row['identity_evidence'])
+        if not isinstance(row['access'], str) or row['access'] not in ACCESS:
+            invalid(index, row, 'access', 'invalid channel access state')
+        if not isinstance(row['priority'], str) or row['priority'] not in {'core', 'secondary', 'discovery'}:
+            invalid(index, row, 'priority', 'invalid channel priority')
+        if row['auth_required'] is not None and type(row['auth_required']) is not bool:
+            invalid(index, row, 'auth_required', 'expected boolean or null')
+        if type(row.get('fixture_tested', False)) is not bool:
+            invalid(index, row, 'fixture_tested', 'expected boolean')
+        if type(row['minimum_poll_seconds']) is not int or not 21600 <= row['minimum_poll_seconds'] <= 31536000:
+            invalid(index, row, 'minimum_poll_seconds', 'expected integer from 21600 through 31536000')
         if 'article_paths' in row or 'article_policy_evidence' in row:
             from radar.publications import valid_paths
-            if adapter not in WEB_FEEDS or not valid_paths(row.get('article_paths')) or not isinstance(row.get('article_policy_evidence'),list) or not 1<=len(row['article_policy_evidence'])<=10:
-                raise ValueError('invalid linked-publication scope')
-            for link in row['article_policy_evidence']:canonical_url(link)
+            if adapter not in WEB_FEEDS:
+                invalid(index, row, 'adapter_id', 'linked-publication scope requires a web-feed adapter')
+            if not valid_paths(row.get('article_paths')):
+                invalid(index, row, 'article_paths', 'invalid linked-publication paths')
+            article_evidence = row.get('article_policy_evidence')
+            if (not isinstance(article_evidence, list) or not 1 <= len(article_evidence) <= 10):
+                invalid(index, row, 'article_policy_evidence', 'expected 1 to 10 evidence URLs')
+            canonical_evidence(index, row, 'article_policy_evidence', article_evidence)
         if row['access'] in {'public_allowed', 'authorized_optional'} and not row['policy_evidence']:
-            raise ValueError('eligible channel requires policy evidence')
+            invalid(index, row, 'policy_evidence', 'eligible channel requires policy evidence')
 
 
 def matrix_blocks(records):

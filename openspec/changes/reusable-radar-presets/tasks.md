@@ -152,11 +152,19 @@
   records v1/default/unknown-field/error semantics. It also inventories the
   bundled identity-baseline root, record and migration fields, digest pins, and
   validation/reconcile/import/startup/export consumers; it clarifies that
-  channel errors are filename-wrapped but often not row/field-specific. The map
-  is a source audit, not a claim that all fields have runtime effects. No
-  fixture coverage or overall file-runtime coverage is inferred from the map;
-  top-level inventory/default/error-path tasks 1 and 2 remain unchecked pending
-  comprehensive coverage.
+  channel document errors are file-wrapped while row errors carry index, ID
+  when available, and field. The map is a source audit, not a claim that all
+  fields have runtime effects. No fixture coverage or overall file-runtime
+  coverage is inferred from the map. Channel row path evidence:
+  `test_channel_validation_errors_include_file_row_id_and_field` covers
+  missing required field, endpoint, poll-policy range, and dangling association;
+  `test_channel_diagnostics_do_not_echo_untrusted_values` checks rejected
+  multiline/token-like IDs, unknown keys, URLs, and association values are not
+  copied into diagnostics or rendered exception chains. File-level
+  malformed input and baseline digest errors remain outside this matrix;
+  unexpected-file and invalid/oversized report-template errors still lack full
+  path/field detail. Top-level inventory/default/error-path tasks 1 and 2 remain
+  unchecked pending comprehensive coverage.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
