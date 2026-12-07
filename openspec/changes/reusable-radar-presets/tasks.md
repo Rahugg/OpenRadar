@@ -123,9 +123,11 @@
   suitability. The docs preserve the limits of current custom-subject fixtures
   and do not imply general preset schema migration support. The linked
   `docs/preset-field-map.md` maps declared fields to validators, observed
-  consumers, and inert/validation-only behavior; it is a source audit, not a
-  claim that all fields have runtime effects. No fixture coverage is inferred
-  from the map.
+  consumers and exact code paths, separates registry-specific behavior, and
+  records v1/default/unknown-field/error semantics. It is a source audit, not a
+  claim that all fields have runtime effects. No fixture coverage or overall
+  file-runtime coverage is inferred from the map; those broader tasks remain
+  open.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
