@@ -1,11 +1,11 @@
 # Tasks
 
-- [ ] Specify and verify native `./run` prerequisite/order: `uv` check, locked sync, private data location, local/no-AI choice, model verification/download consent, source approval/coverage, private Telegram pairing and collection start.
-- [ ] Verify first-run cancel/resume/retry for missing Ollama/model, declined download, network failure, pairing failure and interrupted setup; no partial secret or unsafe approval state.
-- [ ] Specify non-TTY behavior with explicit options and actionable errors; no implicit provider/cloud activation.
-- [ ] Verify token hidden entry, one-time private-chat pairing, user/chat allowlist, reset and provider-side rotation/revocation instructions.
+- [x] Specify and verify native `./run` prerequisite/order: `uv` check, locked sync, private data location, local/no-AI choice, model verification/download consent, source approval/coverage, private Telegram pairing and collection start.
+- [x] Verify first-run cancel/resume/retry for missing Ollama/model, declined download, network failure, pairing failure and interrupted setup; no partial secret or unsafe approval state.
+- [x] Specify non-TTY behavior with explicit options and actionable errors; no implicit provider/cloud activation.
+- [x] Verify token hidden entry, one-time private-chat pairing, user/chat allowlist, reset and provider-side rotation/revocation instructions.
 - [ ] Verify clean Git and release-archive install on each claimed native platform without IDE or agent tools; record exact host/architecture evidence.
-- [ ] Document and verify no-AI/extractive output limitations, local model identity and storage, optional cloud destination/data/cost consent, request bounds and no automatic fallback.
+- [x] Document and verify no-AI/extractive output limitations, local model identity and storage, optional cloud destination/data/cost consent, request bounds and no automatic fallback.
 - [ ] Document and verify native update, schema migration recovery, backup/restore, data retention/deletion limitations and troubleshooting.
 - [ ] Do not claim Docker parity from native evidence. Research current official Docker/Compose/uv/Ollama docs before container changes and record dated evidence.
 - [ ] Build Docker with shared application source/schema/lock; inspect all stages/context/layers for synthetic secret, `.env`, database, report, private config and model-weight canaries.
@@ -14,3 +14,21 @@
 - [ ] Scan dependencies/final image and record digests/tool versions/results; verify ARM64 and AMD64 build/runtime separately, marking emulated or untested targets explicitly.
 - [ ] Keep local model host routing/Linux Ollama experimental until routing, isolation and hardware behavior are separately verified; no public image without explicit authorization.
 - [ ] Verify native daily/weekly issue and delivery gates first; verify Docker separately before claiming that target supported.
+
+## Verification evidence
+
+- Non-TTY startup without a saved pairing must fail with the interactive setup command and must not prompt or start polling: `tests/test_startup.py::StartupTests::test_non_tty_start_without_pairing_fails_actionably_before_polling`.
+- Installation, provider/credential behavior, backup/restore, data deletion limits, and Docker verification limits are documented in `docs/installation.md`, `docs/credential-management.md`, and `docs/docker.md`.
+- Local Docker Compose configuration check passed on Darwin 25.6.0 arm64 with Docker Compose v5.1.0: `docker compose --env-file /dev/null config --quiet`.
+- Offline regressions confirm declined Telegram pairing leaves no token or pairing file and a later retry succeeds (`tests/test_telegram_bot.py::TelegramBotTests::test_pairing_cancel_does_not_save_token_and_can_be_retried`); failed local model verification does not persist AI activation (`tests/test_startup.py::StartupTests::test_local_model_verification_failure_does_not_save_activation`).
+- Offline regressions confirm interrupted pairing-file persistence removes the already-written token (`tests/test_telegram_bot.py::TelegramBotTests::test_pairing_write_failure_removes_partial_token`) and non-TTY reset requires `--yes` before deleting local pairing files (`tests/test_startup.py::StartupTests::test_non_tty_reset_requires_explicit_yes_and_only_removes_local_pairing`).
+- A mocked Telegram identity request failure leaves no local credential and a later pairing retry succeeds (`tests/test_telegram_bot.py::TelegramBotTests::test_pairing_network_failure_saves_nothing_and_can_be_retried`).
+- Offline tests verify `getpass` handles the token without echo and explicit non-TTY IDs plus a protected token file start without prompting (`tests/test_telegram_bot.py::TelegramBotTests::test_interactive_pairing_uses_hidden_token_prompt`, `tests/test_startup.py::StartupTests::test_non_tty_start_accepts_explicit_private_ids_and_secret_file`).
+- Fake-`uv` launcher tests verify the missing-prerequisite error, locked dependency sync before startup, failure short-circuiting, and argument/environment forwarding (`tests/test_launcher.py`). A mocked model-verification failure confirms no sources are approved and the Telegram poller never starts (`tests/test_startup.py::StartupTests::test_start_does_not_approve_sources_before_model_verification`).
+- Offline startup tests cover missing Ollama and model-download network failure: both keep AI unactivated and stop before verification/polling; the failed-download error says there is no cloud fallback (`tests/test_startup.py::StartupTests::test_missing_ollama_keeps_selected_local_model_inactive`, `tests/test_startup.py::StartupTests::test_model_download_network_failure_keeps_ai_inactive`).
+- Non-interactive guided setup creates the selected data directory with mode `0700` and its SQLite file with mode `0600`, and starts in no-AI mode (`tests/test_startup.py::StartupTests::test_guided_setup_uses_private_data_directory_outside_checkout`). Declining token-file storage never prompts for or saves a token (`tests/test_telegram_bot.py::TelegramBotTests::test_interactive_pairing_decline_never_prompts_for_or_saves_token`).
+- An existing data directory with unsafe permissions is refused without silently changing its mode (`tests/test_startup.py::StartupTests::test_guided_setup_refuses_insecure_existing_data_directory_without_chmod`).
+- Cloud activation consent names the configured endpoint, sent data and possible cost; declining leaves AI inactive, and explicit opt-in preserves default limits (`tests/test_startup.py::StartupTests::test_cloud_activation_notice_names_destination_data_and_cost_and_requires_consent`). Offline reservations enforce request-count and estimated-spend caps before extra calls (`tests/test_inference_credentials_delivery.py::Task3Tests::test_cloud_request_and_estimated_spend_budgets_stop_before_extra_requests`).
+- Tasks 1, 2 and 4 are marked complete based on the offline launcher, setup, pairing, allowlist and recovery regressions above. This evidence does not cover live Telegram/Ollama or platform release behavior.
+- Installation instructions now give an explicit non-TTY start command, the checked-out Git update sequence, backup-before-migration recovery, and local reset versus provider-side token revocation steps. These docs do not claim a clean-install/platform run or prove live migration recovery.
+- Clean native install, live Telegram/Ollama, Docker image/runtime/security scan, and cross-platform coverage remain unverified; do not archive this proposal or claim those targets supported yet.

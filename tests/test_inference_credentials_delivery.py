@@ -12,6 +12,7 @@ from radar.credentials import CredentialStore, read_secret_file, sanitize_text
 from radar.delivery import chunk_message, deliver_telegram
 from radar.inference import (
     evaluate_benchmark_corpus,
+    reserve_provider_budget,
     summarize_with_evidence,
     validate_loopback_ollama_url,
     validate_grounded_output,
@@ -74,6 +75,28 @@ class Task3Tests(unittest.TestCase):
             verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:cloud', owned_no_cloud=True, transport=mock_ollama)
         verified = verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:4b', owned_no_cloud=True, transport=mock_ollama)
         self.assertEqual(verified['model'], 'qwen3.5:4b')
+
+    def test_cloud_request_and_estimated_spend_budgets_stop_before_extra_requests(self):
+        with Application(self.sandbox()) as app:
+            reserve_provider_budget(app.con, 'openai', '2026-12-07',
+                                    max_requests_per_day=1,
+                                    max_estimated_usd_per_day=0.50,
+                                    estimated_usd_per_request=0.02)
+            with self.assertRaisesRegex(ValueError, 'daily request limit'):
+                reserve_provider_budget(app.con, 'openai', '2026-12-07',
+                                        max_requests_per_day=1,
+                                        max_estimated_usd_per_day=0.50,
+                                        estimated_usd_per_request=0.02)
+
+            reserve_provider_budget(app.con, 'anthropic', '2026-12-07',
+                                    max_requests_per_day=10,
+                                    max_estimated_usd_per_day=0.02,
+                                    estimated_usd_per_request=0.02)
+            with self.assertRaisesRegex(ValueError, 'estimated spend limit'):
+                reserve_provider_budget(app.con, 'anthropic', '2026-12-07',
+                                        max_requests_per_day=10,
+                                        max_estimated_usd_per_day=0.02,
+                                        estimated_usd_per_request=0.02)
 
     def test_grounding_retry_and_extractive_fallback(self):
         data = self.sandbox()
