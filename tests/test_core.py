@@ -37,6 +37,22 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_feed('<!DOCTYPE rss [<!ENTITY x "boom">]><rss/>'.encode('utf-16'), 'rss')
 
+    def test_rss_parser_rejects_local_and_network_external_entities_without_io(self):
+        with tempfile.TemporaryDirectory() as directory:
+            secret = Path(directory) / 'local-secret.txt'
+            secret.write_text('SYNTHETIC_LOCAL_FILE_CANARY', encoding='utf-8')
+            payloads = (
+                f'<!DOCTYPE rss [<!ENTITY xxe SYSTEM "{secret.as_uri()}">]>'
+                '<rss><channel><item><title>&xxe;</title></item></channel></rss>',
+                '<!DOCTYPE rss [<!ENTITY xxe SYSTEM "http://127.0.0.1:9/xxe">]>'
+                '<rss><channel><item><title>&xxe;</title></item></channel></rss>',
+                '<!DOCTYPE rss [<!ENTITY a "ha"><!ENTITY b "&a;&a;&a;&a;">]>'
+                '<rss><channel><item><title>&b;</title></item></channel></rss>',
+            )
+            for payload in payloads:
+                with self.subTest(payload=payload[:70]), self.assertRaisesRegex(ValueError, 'DTD forbidden'):
+                    parse_feed(payload.encode(), 'hostile-xml-fixture')
+
     def test_releases_distinguish_versions_and_ignore_drafts(self):
         rows = [{'id': n, 'name': 'Release', 'tag_name': f'v{n}', 'html_url': f'https://example.org/releases/{n}', 'published_at': '2026-12-01T00:00:00Z', 'draft': False} for n in [1, 2]]
         rows.append(dict(rows[0], id=3, draft=True))

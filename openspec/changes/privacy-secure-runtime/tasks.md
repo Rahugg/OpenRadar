@@ -52,6 +52,12 @@
   an empty environment and a hostname-only final argument. These assertions
   cover the supported subprocess sites exercised here, not a full secret-flow,
   child-process, or runtime matrix.
+- Offline XML parser regression for `radar.core.parse_feed` uses a temporary
+  local-file canary and rejects local-file, loopback-HTTP, and internal entity
+  declarations at the DTD boundary. The core-test harness forbids socket
+  connections; these fixtures show this RSS/Atom path fails before entity I/O.
+  They do not establish safety of other XML parsers or complete parser/SSRF
+  coverage.
 - Offline Telegram delivery canary: a synthetic token is embedded in a failed
   transport exception; the full returned result and persisted delivery ledger
   expose only a generic error, and a SQLite backup contains neither the token
