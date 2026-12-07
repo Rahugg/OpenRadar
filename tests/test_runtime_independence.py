@@ -64,6 +64,10 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 text = skill.read_text()
                 self.assertIn("## Contract", text)
                 self.assertIn("shared operating contract", text)
+                self.assertIn("[shared operating contract](../README.md#shared-operating-contract)", text)
+                contract_path = (skill.parent / "../README.md").resolve()
+                self.assertEqual(contract_path, (ROOT / "skills/README.md").resolve())
+                self.assertTrue(contract_path.is_file(), skill)
                 self.assertIn("Prerequisites:", text)
                 self.assertIn("Scope:", text)
                 self.assertIn("Permitted tools:", text)
@@ -75,6 +79,7 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 self.assertIn("Regression cases:", text)
 
         contract = (ROOT / "skills/README.md").read_text().casefold()
+        self.assertIn("## shared operating contract", contract)
         self.assertTrue((ROOT / "evals/cases.json").is_file())
         self.assertNotIn("docs/review/skill-evaluations.md", contract)
         for required in (
