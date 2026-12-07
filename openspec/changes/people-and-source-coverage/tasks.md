@@ -20,3 +20,7 @@
 - The denominator regression now reconciles the report's additional-person IDs
   against the current bundled people registry and checks disjointness from the
   seed set, so catalog additions cannot silently drift from the count.
+- Qualification regression checks bind each qualified person-channel row back
+  to the exact receipt's endpoint, adapter, fingerprint, sample URL, and linked
+  person evidence. This validates local provenance links without asserting
+  current source availability or new research outcomes.

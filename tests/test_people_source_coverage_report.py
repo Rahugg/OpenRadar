@@ -69,6 +69,11 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                 (ROOT / 'presets/ai-engineering/channels.json').read_text()
             )['entries']
         }
+        qualification_receipts = {
+            row['source']: row for row in json.loads(
+                (ROOT / 'docs/publication-qualifications.json').read_text()
+            )['entries']
+        }
         for person in report['people']:
             for channel in person['channels']:
                 declared = declared_channels[channel['channel_id']]
@@ -77,6 +82,17 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                 self.assertEqual(channel['endpoint'], declared['endpoint'])
                 self.assertEqual(channel['adapter'], declared['adapter_id'])
                 self.assertEqual(channel['associated_record_ids'], sorted(declared['record_ids']))
+                if channel['publication_qualified']:
+                    receipt = qualification_receipts[channel['channel_id']]
+                    self.assertEqual(receipt['endpoint'], channel['endpoint'])
+                    self.assertEqual(receipt['adapter'], channel['adapter'])
+                    self.assertEqual(channel['qualification']['fingerprint'], receipt['fingerprint'])
+                    self.assertEqual(channel['qualification']['evidence_url'], receipt['sample']['url'])
+                    self.assertTrue(any(
+                        item.get('channel_id') == channel['channel_id']
+                        and item['url'] == receipt['sample']['url']
+                        for item in person['evidence']
+                    ))
 
         qualified = [channel for person in report['people'] for channel in person['channels']
                      if channel['publication_qualified']]
