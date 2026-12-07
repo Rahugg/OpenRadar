@@ -161,6 +161,14 @@ class LinkedPublicationTests(unittest.TestCase):
         app=SimpleNamespace(con=con,plans={'fixture':{'fingerprint':'fixture-v1'}},scope='ai-engineering',
             select_channels=lambda radar:None,approved=lambda:['fixture'],gate=lambda source:None,now=lambda:10,
             collect_for_digest=lambda *args,**kwargs:self.fail('terminal job must not re-enter source collection'))
-        self.assertEqual(collection_jobs.advance(app,'fixed-job')['linked_publications']['pending'],1)
+        future=collection_jobs.advance(app,'fixed-job')
+        self.assertEqual(future['linked_publications']['pending'],1)
+        self.assertEqual(future['linked_publications']['next_at'],40)
+        self.assertEqual(con.execute('SELECT next_at FROM linked_article_checks').fetchone(),(40,))
+        con.execute('UPDATE linked_article_checks SET next_at=5')
+        due=collection_jobs.advance(app,'fixed-job')
+        self.assertEqual(due['linked_publications']['pending'],1)
+        self.assertEqual(due['linked_publications']['next_at'],5)
+        self.assertEqual(con.execute('SELECT next_at FROM linked_article_checks').fetchone(),(5,))
         self.assertEqual(app.run_id,'fixed-job')
         self.assertEqual(con.execute('SELECT state,next_at FROM collection_jobs').fetchone(),('ready_for_analysis',None))

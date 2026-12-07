@@ -183,7 +183,7 @@ def pending_summary(reader, *, start, end):
             continue
         if state in ('fetched','cached','unchanged','restricted','stale','invalid'):
             continue
-        if next_at and next_at>reader.now():
+        if next_at is not None:
             pending+=1;deadlines.append(next_at)
         else:
             pending+=1;deadlines.append(reader.now()+30)
