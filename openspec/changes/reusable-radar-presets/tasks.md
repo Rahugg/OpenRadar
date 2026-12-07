@@ -83,8 +83,15 @@
   Evidence: `test_bundle_requires_channels_and_ai_seed_manifest_with_file_paths`,
   `test_channel_reference_errors_name_the_bundle_file`, and
   `test_bundle_rejects_duplicate_canonical_registry_urls_with_both_ids`.
-- [x] Document the version-1 bundle files, validation/import commands and
-  activation boundary in `docs/presets.md`.
+- [x] Documented version-1 authoring, export, validation, preview/import,
+  selection, replacement, fixture, and approval workflows in `docs/presets.md`.
+  Checked against `Application.import_preset`/`preview_import`, preset review
+  and approval, channel gates, and CLI run exit behavior. Aggregate preset
+  approval persists registry fingerprints but approves only eligible,
+  non-excluded channels; policy-blocked candidates remain inactive. Per-channel
+  approval checks runtime public-access policy, not publication qualification or
+  subject suitability. The docs preserve the limits of current custom-subject
+  fixtures and do not imply schema migration support.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.

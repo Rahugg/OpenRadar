@@ -74,24 +74,51 @@ uv run --locked radar preset validate PATH
 uv run --locked radar preset import PATH --preview --data-dir DATA_DIR
 uv run --locked radar preset import PATH --data-dir DATA_DIR
 uv run --locked radar list --data-dir DATA_DIR
-uv run --locked radar run RADAR_ID --data-dir DATA_DIR
+uv run --locked radar run RADAR_ID --fixtures --data-dir DATA_DIR
 ```
 
 For an existing radar ID, import requires `--replace`; preview the proposed
-replacement first. Replacement preserves local keyword, exclusion, report,
-and other supported overrides, retains removed registry entries, and adds new
-registry entries disabled. It does not approve channels. Review eligible
-channels separately, then approve the reviewed scope:
+replacement first. Replacement preserves the existing radar's name, keywords,
+exclusions, freshness, report settings, timezone, and language. It replaces
+the `report.md` template from the imported bundle. For registry records, an
+existing record with the same ID is retained wholesale, removed records are
+retained, and new records are added disabled. Replacement does not approve
+channels.
+
+Use `source review-preset` to inspect the aggregate preset scope. Its approval
+saves the reviewed registry-record scope and approves only currently eligible
+channels that are not excluded. The saved scope includes registry fingerprints,
+including records associated with policy-unknown, unsupported,
+credential-required, or otherwise blocked candidates. Saving those fingerprints
+does not approve or activate their channels. The separate `source approve`
+command applies to one exact channel ID and rejects channels blocked by the
+runtime public-access policy. It does not establish publication qualification
+or subject suitability. Both paths leave policy-blocked channels inactive.
+
+For aggregate scope approval:
 
 ```sh
 uv run --locked radar source review-preset --radar RADAR_ID --data-dir DATA_DIR
 uv run --locked radar source approve-preset --radar RADAR_ID --review FINGERPRINT --yes --data-dir DATA_DIR
+uv run --locked radar run RADAR_ID --data-dir DATA_DIR
 ```
 
-Only channels that meet the existing qualification rules can be approved;
-policy-unknown, unsupported, excluded, or credential-required channels remain
-inactive. A valid bundle or successful import does not establish that arbitrary
-custom subjects have complete application support.
+For a single exact channel instead, list channel IDs and approve the selected
+eligible channel:
+
+```sh
+uv run --locked radar source list --radar RADAR_ID --data-dir DATA_DIR
+uv run --locked radar source approve SOURCE_ID --radar RADAR_ID --yes --data-dir DATA_DIR
+uv run --locked radar run RADAR_ID --data-dir DATA_DIR
+```
+
+`--fixtures` generates a synthetic demonstration and does not collect sources.
+Run without `--fixtures` only after at least one runtime-collectable channel is
+approved;
+otherwise the CLI reports `No eligible sources approved` and exits with status
+2. Approval does not establish endpoint availability. A valid bundle or
+successful import does not establish that arbitrary custom subjects have
+complete application support.
 
 Preset and registry schemas are version 1. There is no preset schema migration
 command or implicit migration path: update the bundle to the supported schema
