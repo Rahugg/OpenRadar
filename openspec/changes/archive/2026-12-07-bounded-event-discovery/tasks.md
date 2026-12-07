@@ -17,8 +17,8 @@
 
 ## Verification evidence
 
-- `PYTHONPATH=src:tests python3 -W error -m unittest test_event_discovery test_editions test_linked_publications -q` — 69 passed.
-- `PYTHONPATH=src:tests python3 -W error -m unittest discover -s tests -q` — 554 passed, 3 skipped.
+- `PYTHONPATH=src:tests python3 -W error -m unittest test_event_discovery test_editions test_linked_publications -q` — 70 passed.
+- `PYTHONPATH=src:tests python3 -W error -m unittest discover -s tests -q` — 555 passed, 3 skipped.
 - `git diff --check` — clean.
 
 ## Acceptance boundary

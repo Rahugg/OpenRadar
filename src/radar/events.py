@@ -155,25 +155,25 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
                 left_root, right_root = root(i), root(j)
                 if left_root != right_root:
                     parent[right_root] = left_root
-                    if left_refers and not right_refers:
-                        referrer, target = lead, other
-                    elif right_refers and not left_refers:
-                        referrer, target = other, lead
-                    else:
-                        referrer, target = None, None
-                    links.append((i, j, 'exact_reference',
-                                  ['canonical_reference'] if referrer else ['mutual_canonical_reference'],
-                                  {'canonical_reference': target['url']} if target else
-                                  {'canonical_references': sorted([lead['url'], other['url']])},
-                                  referrer['evidence_id'] if referrer else None,
-                                  target['evidence_id'] if target else None))
+                if left_refers and not right_refers:
+                    referrer, target = lead, other
+                elif right_refers and not left_refers:
+                    referrer, target = other, lead
+                else:
+                    referrer, target = None, None
+                links.append((i, j, 'exact_reference',
+                              ['canonical_reference'] if referrer else ['mutual_canonical_reference'],
+                              {'canonical_reference': target['url']} if target else
+                              {'canonical_references': sorted([lead['url'], other['url']])},
+                              referrer['evidence_id'] if referrer else None,
+                              target['evidence_id'] if target else None))
                 continue
             if (lead['text_length'] >= 80 and other['text_length'] >= 80 and
                     lead['text_fingerprint'] == other['text_fingerprint']):
                 left_root, right_root = root(i), root(j)
                 if left_root != right_root:
                     parent[right_root] = left_root
-                    links.append((i, j, 'identical_collected_text', ['identical_collected_text'], {}, None, None))
+                links.append((i, j, 'identical_collected_text', ['identical_collected_text'], {}, None, None))
                 continue
             shared_entities = lead['entities'] & other['entities']
             shared_actions = lead['actions'] & other['actions']

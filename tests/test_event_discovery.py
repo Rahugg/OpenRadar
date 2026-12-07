@@ -71,6 +71,33 @@ class EventDiscoveryTests(unittest.TestCase):
         self.assertEqual(bundle['linked_original_evidence_ids'], [])
         self.assertNotIn('source_evidence_id', bundle['relationships'][0])
 
+    def test_reference_edges_survive_when_originals_share_common_origin(self):
+        lead_url = 'https://example.org/lead'
+        original_b_url = 'https://research.example/paper-b'
+        original_c_url = 'https://research.example/paper-c'
+        lead = item(lead_url, 'OpenAI reports a model evaluation',
+                    'OpenAI reports a model evaluation with detailed results and limitations. '
+                    f'Originals: {original_b_url} {original_c_url}')
+        shared_text = ('Independent evaluation describes model tests, dataset design, measured '
+                       'limitations, and complete methodology for the reported results.')
+        original_b = item(original_b_url, 'Independent evaluation published', shared_text,
+                          source='research')
+        original_c = item(original_c_url, 'Independent evaluation published', shared_text,
+                          source='research')
+        bundle, = event_candidates([lead, original_b, original_c])
+        ids_by_url = {row['url']: row['evidence_id'] for row in bundle['provenance']}
+        self.assertEqual(bundle['lead_evidence_id'], ids_by_url[lead_url])
+        self.assertEqual(bundle['linked_original_evidence_ids'],
+                         sorted([ids_by_url[original_b_url], ids_by_url[original_c_url]]))
+        directional = {(row['source_evidence_id'], row['target_evidence_id'])
+                       for row in bundle['relationships'] if row['rule'] == 'exact_reference'}
+        self.assertEqual(directional, {
+            (ids_by_url[lead_url], ids_by_url[original_b_url]),
+            (ids_by_url[lead_url], ids_by_url[original_c_url]),
+        })
+        self.assertTrue(any(row['rule'] == 'identical_collected_text'
+                            for row in bundle['relationships']))
+
     def test_prompt_handoff_retains_lead_linked_originals_and_channel_provenance(self):
         import json
         import sqlite3
