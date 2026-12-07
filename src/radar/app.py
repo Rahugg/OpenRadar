@@ -173,19 +173,23 @@ class Application(Collector):
         origin = self.con.execute('SELECT mode FROM radar_channel_origin WHERE radar=?', (ident,)).fetchone()
         if ident == 'ai-engineering' and (origin is None or origin[0] == 'bundled') and 'channels' in self.reviewed:
             bundle['channels'] = self.reviewed['channels']
+        files = bundle['radar'].setdefault('files', {})
+        files['channels'] = files.get('channels') or 'channels.json'
+        bundle.setdefault('channels', {'schema_version': 1, 'entries': []})
         validate_saved_bundle(bundle, self.root)
         directory.mkdir(mode=0o700)  # no overwrite or merge with private files
         # Preserve declared custom file names for imported presets.
-        files = bundle['radar'].get('files', {})
         write_private(directory / 'radar.yaml', (json.dumps(bundle['radar'], indent=2) + '\n').encode())
         for kind in ('people', 'sources', 'projects', 'discovery'):
             name = files.get(kind, kind + '.yaml')
             write_private(directory / name, (json.dumps(bundle[kind], indent=2) + '\n').encode())
-        if 'channels' in bundle:
-            channel_name = files.get('channels', 'channels.json')
-            write_private(directory / channel_name, (json.dumps(bundle['channels'], indent=2) + '\n').encode())
+        channel_name = files['channels']
+        write_private(directory / channel_name, (json.dumps(bundle['channels'], indent=2) + '\n').encode())
         report_name = files.get('report', 'report.md')
         write_private(directory / report_name, bundle['report_template'].encode())
+        if ident == 'ai-engineering':
+            baseline = read_file(self.root / PRESET / 'identity-baseline.json')
+            write_private(directory / 'identity-baseline.json', baseline)
 
     def select_channels(self, ident, *, explicit=False):
         saved = self.con.execute('SELECT bundle FROM radars WHERE id=?', (ident,)).fetchone()

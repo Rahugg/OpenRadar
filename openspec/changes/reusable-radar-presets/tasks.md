@@ -9,3 +9,26 @@
 - [ ] Add a non-AI fixture proving topic, source, project, discovery, channel, and editorial behavior derives from its bundle.
 - [ ] Prove catalog/discovery records never create collection or approval without the shared exact-plan state machine.
 - [ ] Document bundle creation, validation, selection, defaults, and compatibility for users.
+
+## Implemented increment (proposal remains open)
+
+- `src/radar/config.py` now reports schema failures with file/field paths and
+  verifies the bundled seed manifest against a pinned digest and current
+  identity, URL, and category fields.
+- Focused verification: 18 configuration and inventory tests passed.
+- Full unit/regression suite: 532 passed, 3 skipped; `git diff --check` passed.
+- This does not complete custom non-AI runtime coverage, cross-file migration
+  support, per-file consumer fixtures, or the full user bundle workflow. Keep
+  the proposal open and its remaining tasks unchecked.
+
+- [x] Require explicit `channels.json` mapping and the AI Engineering seed
+  manifest; report missing files and invalid channel references by file path.
+  Reject duplicate canonical identity URLs within a registry with both IDs.
+  Evidence: `test_bundle_requires_channels_and_ai_seed_manifest_with_file_paths`,
+  `test_channel_reference_errors_name_the_bundle_file`, and
+  `test_bundle_rejects_duplicate_canonical_registry_urls_with_both_ids`.
+- [x] Document the version-1 bundle files, validation/import commands and
+  activation boundary in `docs/presets.md`.
+- [x] Add an offline non-AI bundle fixture for topic configuration, project
+  release planning, editorial eligibility and inert discovery inputs.
+  Evidence: `test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert`.

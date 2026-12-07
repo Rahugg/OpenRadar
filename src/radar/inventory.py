@@ -287,7 +287,7 @@ def reconcile(root, channels=None, runtime_states=None):
     by_id = {record['record_id']: record for record in matrix['records']}
     if matrix.get('schema_version') != 1 or len(by_id) != len(matrix['records']):
         raise ValueError('invalid source access matrix')
-    bundle = validate_bundle(root / 'presets/ai-engineering', root)
+    bundle = validate_bundle(root / 'presets/ai-engineering', root, validate_seed=False)
     current = {f'{registry}:{entry["id"]}': entry for registry in REGISTRY_COUNTS for entry in bundle[registry]['entries']}
     corrections = _load_corrections(matrix, original_ids, current)
     smoke = _read(root, SMOKE) if (root / SMOKE).is_file() else {}

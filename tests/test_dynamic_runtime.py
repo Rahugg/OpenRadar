@@ -9,7 +9,7 @@ from unittest.mock import patch
 import socket
 
 from radar.app import Application
-from radar.channels import matrix_record_policies, resolve_channels
+from radar.channels import editorial_channel, matrix_record_policies, publication_channel, resolve_channels
 from radar.collect import Response
 from radar.config import validate_bundle
 
@@ -74,6 +74,45 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(generated['endpoint'], endpoint)
         self.assertEqual(generated['record_ids'], ['people:' + person_id])
         self.assertEqual(generated['access'], 'policy_unknown')
+
+    def test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert(self):
+        radar_path = self.preset / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='astronomy', name='Astronomy', description='Astronomy research',
+                     topics=['Stellar evolution'], keywords=['stellar evolution'])
+        radar_path.write_text(json.dumps(radar))
+        (self.preset / 'identity-baseline.json').unlink()
+
+        projects_path = self.preset / 'projects.yaml'
+        projects = json.loads(projects_path.read_text())
+        project = next(row for row in projects['entries'] if row['id'] == 'openai-codex')
+        project.update(name='Observatory Research', kind='github_repository',
+                       repository='fixture/observatory', url='https://github.com/fixture/observatory')
+        projects['entries'] = [project]
+        projects_path.write_text(json.dumps(projects))
+
+        discovery_path = self.preset / 'discovery.yaml'
+        discovery = json.loads(discovery_path.read_text())
+        discovery['entries'] = [{'id': 'observatory-directory', 'name': 'Observatory directory',
+                                 'kind': 'directory', 'url': 'https://directory.example/observatories',
+                                 'collection_endpoint': 'https://directory.example/feed.xml',
+                                 'verification': 'verified', 'enabled': False}]
+        discovery_path.write_text(json.dumps(discovery))
+
+        release_url = 'https://api.github.com/repos/fixture/observatory/releases?per_page=5'
+        self.write([channel('observatory-releases', release_url, ['projects:openai-codex'],
+                            adapter_id='releases')])
+        bundle = validate_bundle(self.preset, self.root)
+        plans = resolve_channels(bundle, bundle, {})
+        plan = plans['observatory-releases']
+
+        self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
+        self.assertEqual(bundle['projects']['entries'][0]['repository'], 'fixture/observatory')
+        self.assertEqual(plan['record_ids'], ['projects:openai-codex'])
+        self.assertTrue(editorial_channel('astronomy', plan))
+        self.assertTrue(publication_channel('astronomy', plan))
+        self.assertFalse(any(record.startswith('discovery:') for row in plans.values()
+                             for record in row['record_ids']))
 
     def test_project_candidates_need_exact_access_matrix_approval(self):
         bundle = validate_bundle(self.preset, self.root)
