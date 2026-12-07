@@ -330,6 +330,7 @@ def _validate_merge_proposal(proposal, evidence, left_identity, right_identity):
     planner does not generate merge proposals or spend additional model calls.
     """
     if (not isinstance(proposal, dict) or set(proposal) != {'matches'} or
+            not isinstance(evidence, dict) or
             not isinstance(proposal['matches'], list)):
         return False, 'invalid_merge_proposal'
     matched = set()
@@ -345,7 +346,9 @@ def _validate_merge_proposal(proposal, evidence, left_identity, right_identity):
                 left_id not in evidence or right_id not in evidence):
             continue
         left, right = evidence[left_id], evidence[right_id]
-        if (left.get('material_identity') != left_identity or
+        if (not isinstance(left, dict) or not isinstance(right, dict) or
+                not isinstance(left.get('text'), str) or not isinstance(right.get('text'), str) or
+                left.get('material_identity') != left_identity or
                 right.get('material_identity') != right_identity):
             continue
         normalized = re.sub(r'\W+', ' ', value.casefold()).strip()

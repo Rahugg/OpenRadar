@@ -21,3 +21,8 @@
 Evidence for 2.4: `tests/test_editions.py::EditionTests.test_omissions_name_unchecked_story_parts`
 asserts that every range omitted from an unchecked oversized story part matches
 that part's deterministic fragment spans exactly.
+
+Evidence for merge-proposal input hardening: `tests/test_editions.py::EditionTests.test_merge_proposal_rejects_malformed_evidence_without_raising`
+confirms non-object evidence maps, malformed evidence rows, and non-text evidence
+are rejected without exceptions. Optional merge proposal generation/integration
+remains unimplemented; task 2.2 stays open.

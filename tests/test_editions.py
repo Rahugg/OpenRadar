@@ -175,6 +175,24 @@ class EditionTests(unittest.TestCase):
                 self.assertFalse(accepted)
                 self.assertEqual(reason, 'merge_requires_two_evidence_backed_attributes')
 
+    def test_merge_proposal_rejects_malformed_evidence_without_raising(self):
+        proposal = {'matches': [
+            {'attribute': 'actor', 'value': 'Acme', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+            {'attribute': 'action', 'value': 'launched', 'left_evidence_id': 'L1', 'right_evidence_id': 'R1'},
+        ]}
+        malformed = (
+            None,
+            {'L1': None, 'R1': {'material_identity': 'right', 'text': 'Acme launched'}},
+            {'L1': {'material_identity': 'left', 'text': []},
+             'R1': {'material_identity': 'right', 'text': 'Acme launched'}},
+        )
+        for evidence in malformed:
+            with self.subTest(evidence=evidence):
+                accepted, reason = editions._validate_merge_proposal(proposal, evidence, 'left', 'right')
+                self.assertFalse(accepted)
+                self.assertIn(reason, ('invalid_merge_proposal',
+                                       'merge_requires_two_evidence_backed_attributes'))
+
     def test_duplicate_input_does_not_duplicate_evidence_or_story_identity(self):
         item = material('duplicate')
         units, _ = editions._plan([item, item])
