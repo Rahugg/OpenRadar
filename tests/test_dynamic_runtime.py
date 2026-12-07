@@ -114,6 +114,38 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(any(record.startswith('discovery:') for row in plans.values()
                              for record in row['record_ids']))
 
+    def test_custom_file_mapping_survives_import_export_and_reloads(self):
+        """Declared component names must drive both the loader and exporter."""
+        with self.app() as app:
+            files = {
+                'people': 'authors.yml', 'sources': 'publishers.yaml',
+                'projects': 'repositories.yml', 'discovery': 'leads.yaml',
+                'channels': 'routes.json', 'report': 'briefing.md',
+            }
+            radar_path = self.preset / 'radar.yaml'
+            radar = json.loads(radar_path.read_text())
+            radar.update(id='mapping-fixture', name='Mapping fixture', files=files)
+            radar_path.write_text(json.dumps(radar))
+            for kind, name in files.items():
+                if kind == 'report':
+                    (self.preset / 'report.md').rename(self.preset / name)
+                elif kind == 'channels':
+                    (self.preset / 'channels.json').rename(self.preset / name)
+                else:
+                    (self.preset / f'{kind}.yaml').rename(self.preset / name)
+            (self.preset / 'identity-baseline.json').unlink()
+            bundle = validate_bundle(self.preset, self.root)
+            self.assertEqual(bundle['radar']['files'], files)
+            app.import_preset(self.preset)
+            exported = self.root / 'mapping-export'
+            app.export('mapping-fixture', exported)
+            reloaded = validate_bundle(exported, self.root)
+
+        self.assertEqual(reloaded['radar']['files'], files)
+        self.assertEqual(reloaded['people'], bundle['people'])
+        self.assertEqual(reloaded['channels'], bundle['channels'])
+        self.assertEqual(reloaded['report_template'], bundle['report_template'])
+
     def test_project_candidates_need_exact_access_matrix_approval(self):
         bundle = validate_bundle(self.preset, self.root)
         matrix = json.loads((self.root / 'docs/source-access-matrix.json').read_text())

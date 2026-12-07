@@ -20,6 +20,10 @@
 - This does not complete custom non-AI runtime coverage, cross-file migration
   support, per-file consumer fixtures, or the full user bundle workflow. Keep
   the proposal open and its remaining tasks unchecked.
+- Added `test_custom_file_mapping_survives_import_export_and_reloads` to prove
+  declared custom component filenames are honored by validation, application
+  import/export, and reloading. It covers mapping behavior only; remaining
+  per-file runtime effects and migration requirements are still open.
 
 - [x] Require explicit `channels.json` mapping and the AI Engineering seed
   manifest; report missing files and invalid channel references by file path.
