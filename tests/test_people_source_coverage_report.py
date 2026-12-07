@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from datetime import date
@@ -53,6 +54,20 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
             for channel in person['channels']:
                 self.assertTrue(channel['person_id'])
                 self.assertTrue(channel['publication_scope'])
+
+        declared_channels = {
+            row['id']: row for row in json.loads(
+                (ROOT / 'presets/ai-engineering/channels.json').read_text()
+            )['entries']
+        }
+        for person in report['people']:
+            for channel in person['channels']:
+                declared = declared_channels[channel['channel_id']]
+                self.assertEqual(channel['person_id'], person['person_id'])
+                self.assertIn(person['person_id'], declared['author_record_ids'])
+                self.assertEqual(channel['endpoint'], declared['endpoint'])
+                self.assertEqual(channel['adapter'], declared['adapter_id'])
+                self.assertEqual(channel['associated_record_ids'], sorted(declared['record_ids']))
 
         qualified = [channel for person in report['people'] for channel in person['channels']
                      if channel['publication_qualified']]

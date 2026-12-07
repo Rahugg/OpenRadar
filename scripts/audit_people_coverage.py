@@ -105,6 +105,9 @@ def audit(root=ROOT):
                 'endpoint': plan['endpoint'],
                 'adapter': plan['adapter_id'],
                 'person_id': ident,
+                # Preserve the exact preset associations for attribution audits.
+                # These IDs establish registry links, not syndication lineage.
+                'associated_record_ids': sorted(plan.get('record_ids', [])),
                 'access_class': plan['access'],
                 'publication_scope': (
                     'Dated substantive publications observed in the exact-plan qualification sample.'

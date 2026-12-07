@@ -37,3 +37,8 @@ the reviewed evidence, and 5 not researched. The 81 unqualified author-channel
 records are leads, not active sources. These counts describe the retained audit
 evidence; they do not prove that no other free channel exists. Qualification
 does not approve a source for collection.
+
+Each reported author channel includes its exact person ID and associated preset
+record IDs. Those associations establish configured attribution only. The
+preset does not currently record syndicated-copy or common-origin lineage, so
+the report does not infer that separate publications are independent.

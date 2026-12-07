@@ -9,3 +9,11 @@
 - [x] Report seed denominator (92), additions, and counts by terminal person status and verified channel coverage with dated evidence. Snapshot checked 2026-12-05; see `docs/source-coverage.md` and `docs/people-source-coverage.json`.
 - [x] Ensure research status never grants eligibility, qualification, or approval; link admission to `qualified-free-coverage` state transitions. The report labels qualification receipts separately and uses `qualification_only_not_activation`; tests assert this boundary.
 - [x] Update coverage documentation only from observed evidence and disclose unknowns/failures. See `docs/source-coverage.md` for snapshot date and scope limits.
+
+## Verified in this increment
+
+- The offline report now preserves each author channel's exact associated preset
+  record IDs and the person ID; regression checks compare these fields to the
+  channel manifest.
+- Syndication/common-origin lineage is not represented by the preset and is
+  still an open research/data-model task. The report does not infer independence.
