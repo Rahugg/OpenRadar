@@ -113,6 +113,7 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
     for index, item in enumerate(items):
         if not isinstance(item, Item) or not item.source or not _substantive(item):
             continue
+        normalized_description = re.sub(r'\W+', ' ', item.description.casefold()).strip()
         candidates.append({
             'index': index, 'evidence_id': _stable_id(item), 'source_id': item.source,
             'channel_ids': sorted({row[0] for row in item.channel_provenance if row and row[0]}),
@@ -121,6 +122,8 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
             'url': item.url, 'title': item.title, 'item': item,
             'entities': _entities(item.title), 'actions': _actions(item.title + ' ' + item.description),
             'references': _references(item), 'timestamp': _date(item),
+            'text_fingerprint': hashlib.sha256(normalized_description.encode()).hexdigest(),
+            'text_length': len(normalized_description),
         })
         candidates[-1]['event_terms'] = _event_terms(item.title, candidates[-1]['entities'],
                                                      candidates[-1]['actions'])
@@ -153,9 +156,8 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
                     links.append((i, j, 'exact_reference', ['canonical_reference'],
                                   {'canonical_reference': lead['url'] if lead['url'] in other['references'] else other['url']}))
                 continue
-            left_text = re.sub(r'\W+', ' ', lead['item'].description.casefold()).strip()
-            right_text = re.sub(r'\W+', ' ', other['item'].description.casefold()).strip()
-            if len(left_text) >= 80 and left_text == right_text:
+            if (lead['text_length'] >= 80 and other['text_length'] >= 80 and
+                    lead['text_fingerprint'] == other['text_fingerprint']):
                 left_root, right_root = root(i), root(j)
                 if left_root != right_root:
                     parent[right_root] = left_root
@@ -200,9 +202,8 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
         common_origin = []
         seen_text = {}
         for row in rows:
-            text = re.sub(r'\W+', ' ', row['item'].description.casefold()).strip()
-            fingerprint = hashlib.sha256(text.encode()).hexdigest()
-            if len(text) >= 80:
+            fingerprint = row['text_fingerprint']
+            if row['text_length'] >= 80:
                 if fingerprint in seen_text:
                     common_origin.append({'evidence_ids': [seen_text[fingerprint], row['evidence_id']],
                                           'relation': 'identical_collected_text',
@@ -220,13 +221,20 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
                 state = result.get('state', 'review_required') if isinstance(result, dict) else 'review_required'
                 reason = result.get('reason') if isinstance(result, dict) else 'no_approved_article_scope'
             resolved_links.append({'url': url, 'state': state, 'reason': reason})
+        relationships = [{'evidence_ids': [candidates[i]['evidence_id'], candidates[j]['evidence_id']],
+                          'rule': rule, 'matched_fields': fields,
+                          'matched_values': values, 'window_seconds': window_seconds}
+                         for i, j, rule, fields, values in matching]
+        lead_evidence_id = evidence_ids[0]
+        linked_original_evidence_ids = sorted({evidence_id for edge in relationships
+                                               if edge['rule'] == 'exact_reference'
+                                               and lead_evidence_id in edge['evidence_ids']
+                                               for evidence_id in edge['evidence_ids']
+                                               if evidence_id != lead_evidence_id})
         bundles.append({'event_id': event_id, 'rule_version': RULE_VERSION,
-                        'evidence_ids': evidence_ids, 'lead_evidence_id': evidence_ids[0],
-                        'provenance': provenance,
-                        'relationships': [{'evidence_ids': [candidates[i]['evidence_id'], candidates[j]['evidence_id']],
-                                           'rule': rule, 'matched_fields': fields,
-                                           'matched_values': values, 'window_seconds': window_seconds}
-                                          for i, j, rule, fields, values in matching],
+                        'evidence_ids': evidence_ids, 'lead_evidence_id': lead_evidence_id,
+                        'linked_original_evidence_ids': linked_original_evidence_ids,
+                        'provenance': provenance, 'relationships': relationships,
                         'common_origin': common_origin, 'contradictions': [],
                         'contradictions_state': 'to_be_assessed_from_supplied_evidence',
                         'unresolved_links': resolved_links,

@@ -100,6 +100,9 @@ sources can produce one supported story rather than unrelated duplicate
 headlines. If only one usable source exists, the story MUST state that scope
 and MUST NOT imply corroboration. Event matching is not a guarantee that every
 related source on the internet was found.
+The model prompt MUST preserve source and channel provenance rows, and MUST
+distinguish stable source evidence IDs from the model evidence IDs that are
+allowed in citations.
 
 #### Scenario: Event evidence reaches the story composer
 - GIVEN an event candidate has a lead and one or more permitted related

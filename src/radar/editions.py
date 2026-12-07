@@ -251,6 +251,9 @@ def _group_details(items, event_bundles=None):
                     'event_id': bundle['event_id'], 'evidence_id': row['evidence_id'],
                     'rule_version': bundle['rule_version'], 'match_rules': rules,
                     'evidence_ids': list(bundle['evidence_ids']),
+                    'lead_evidence_id': bundle['lead_evidence_id'],
+                    'linked_original_evidence_ids': list(bundle['linked_original_evidence_ids']),
+                    'provenance': bundle['provenance'],
                     'relationships': bundle['relationships'], 'common_origin_events': bundle['common_origin'],
                     'contradictions': bundle['contradictions'],
                     'contradictions_state': bundle['contradictions_state'],
@@ -474,8 +477,23 @@ def _evidence(items, unit, event_bundles=None):
                                       'independent_confirmation': edge['independent_confirmation']})
         bundle_ids = sorted({model_id for source_id in event['evidence_ids']
                              for model_id in model_ids_by_member.get(source_id, [])})
+        provenance = []
+        for row in event['provenance']:
+            provenance.append({
+                'evidence_id': row['evidence_id'],
+                'model_evidence_ids': sorted(model_ids_by_member.get(row['evidence_id'], [])),
+                'source_id': row['source_id'], 'channel_ids': row['channel_ids'],
+                'author': row['author'], 'published_at': row['published_at'],
+                'date_state': row['date_state'], 'url': row['url'],
+                'relevance': row['relevance'], 'uncertainty': row['uncertainty'],
+            })
+        lead_model_ids = sorted(model_ids_by_member.get(event['lead_evidence_id'], []))
         evidence[eid]['event_context'] = {
             'event_id': event['event_id'], 'rule_version': event['rule_version'],
+            'lead_evidence_id': event['lead_evidence_id'],
+            'lead_model_evidence_ids': lead_model_ids,
+            'linked_original_evidence_ids': event['linked_original_evidence_ids'],
+            'provenance': provenance,
             'evidence_ids': bundle_ids, 'relationships': relationships,
             'common_origin': common_origin, 'contradictions': [],
             'contradictions_state': event['contradictions_state'],
@@ -580,6 +598,8 @@ def _prompt(evidence, *, language, period, phase, correction):
         'Also return contradictions as an array, empty if none are apparent. Each finding must cite two distinct source URLs '
         'within the same event_context and provide one exact contiguous quote (up to 300 characters) from each cited evidence ID. '
         'Report only directly conflicting statements; do not infer contradictions from omissions. Findings are model-proposed and unverified. '
+        'Use only the supplied evidence object keys in paragraph citations and contradiction citations. Event `evidence_id` values in provenance '
+        'are stable source IDs; they are descriptive and cannot replace the supplied model evidence IDs. '
         'Preserve names and technical identifiers. Return JSON with category and at most '
         'three concise paragraphs. Each paragraph has text, kind and evidence_ids. Cite the supplied IDs '
         'that support each paragraph. Cover every supplied ID. Omit quotes in the response, URLs, headlines and filler. '
@@ -594,7 +614,9 @@ def _prompt(evidence, *, language, period, phase, correction):
                      'qualifications and supplied IDs. Return a shorter response within the same schema. ')
     # Full source text is sent. Cap ancillary display metadata to protect the context.
     display = {eid: {key: ev[key][:160] if key in ('author', 'title') else ev[key]
-                     for key in ('text', 'url', 'title', 'author', 'kind', 'content_scope', 'published_at', 'event_context')
+                     for key in ('text', 'url', 'title', 'author', 'kind', 'source', 'external_id',
+                                 'material_identity', 'channel_provenance', 'all_channel_provenance',
+                                 'references', 'content_scope', 'published_at', 'event_context')
                      if key in ev and (key != 'url' or len(ev[key]) <= 256)} for eid, ev in evidence.items()}
     return guidance + '\n' + json.dumps({'phase': phase, 'evidence': display}, ensure_ascii=False,
                                          separators=(',', ':'))

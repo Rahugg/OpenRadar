@@ -50,6 +50,36 @@ class EventDiscoveryTests(unittest.TestCase):
         self.assertEqual(bundle['contradictions'], [])
         self.assertEqual(bundle['contradictions_state'], 'to_be_assessed_from_supplied_evidence')
 
+    def test_prompt_handoff_retains_lead_linked_originals_and_channel_provenance(self):
+        import json
+        import sqlite3
+        from radar.editions import _evidence, _plan, _prompt, freeze
+        first = item('https://example.org/lead', 'OpenAI reports a model evaluation',
+                     'OpenAI reports a model evaluation with detailed results and limitations. '
+                     'Original source: https://research.example/paper')
+        second = item('https://research.example/paper', 'Independent evaluation published',
+                      'A separate evaluation describes the model tests, dataset, and measured limitations.',
+                      source='research')
+        con = sqlite3.connect(':memory:')
+        self.addCleanup(con.close)
+        frozen = freeze(con, 'event-provenance', radar='ai-engineering', period='primary',
+                        language='en', items=[first, second], now=lambda: 1000)
+        bundle, = frozen['event_candidates']
+        units, _ = _plan(frozen['items'], frozen['event_candidates'])
+        evidence = _evidence(frozen['items'], units[0])
+        context = next(iter(evidence.values()))['event_context']
+        self.assertEqual(context['lead_evidence_id'], bundle['lead_evidence_id'])
+        self.assertEqual(context['linked_original_evidence_ids'], bundle['linked_original_evidence_ids'])
+        self.assertTrue(context['provenance'])
+        self.assertEqual({row['source_id'] for row in context['provenance']}, {'feed', 'research'})
+        self.assertTrue(all(row['channel_ids'] and row['model_evidence_ids'] for row in context['provenance']))
+        prompt = _prompt(evidence, language='en', period='primary', phase='story', correction=None)
+        payload = json.loads(prompt[prompt.rfind('\n') + 1:])
+        prompt_evidence = next(iter(payload['evidence'].values()))
+        self.assertEqual(prompt_evidence['event_context']['lead_evidence_id'], bundle['lead_evidence_id'])
+        self.assertIn('channel_provenance', prompt_evidence)
+        self.assertIn('all_channel_provenance', prompt_evidence)
+
     def test_shared_named_entity_action_and_time_match_deterministically(self):
         first = item('https://example.org/a', 'OpenAI announces new safety evaluation',
                      'The evaluation compares model performance under documented attack conditions.')
