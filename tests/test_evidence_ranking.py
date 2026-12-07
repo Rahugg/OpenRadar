@@ -10,6 +10,36 @@ from radar.editorial import (
 
 
 class EvidenceRankingContractTests(unittest.TestCase):
+    def test_russian_rendering_preserves_name_date_number_uncertainty_limit_and_citation(self):
+        from radar.articles import render_markdown
+
+        source_url = 'https://example.org/lab-report'
+        article = {
+            'language': 'ru', 'title': 'Выпуск', 'hours': 24,
+            'as_of': '2026-12-04T00:00:00Z', 'generated_at': '2026-12-04T00:00:00Z',
+            'fixture': True, 'coverage_note': 'Синтетический тест.',
+            'material_count': 1, 'sections': [{
+                'editorial_category': 'ai_research', 'secondary_tags': [],
+                'title': 'Лабораторное исследование',
+                'claims': [{'kind': 'claim', 'claim_status': 'experimental_result'}],
+                'paragraphs': [
+                    'Лаборатория «Север» сообщила 3 декабря 2026 года, что экспериментально проверила 18 из 20 сценариев на одной конфигурации оборудования. Предварительный результат ограничен этой выборкой и не подтверждает перенос на другие условия.'
+                ],
+                'sources': [{'url': source_url, 'label': 'Лаборатория «Север»'}],
+            }],
+        }
+
+        rendered = render_markdown(article)
+
+        for preserved in (
+            'Лаборатория «Север»', '3 декабря 2026 года', '18 из 20',
+            'Предварительный результат', 'ограничен этой выборкой',
+            f'[Оригинал: Лаборатория «Север»](<{source_url}>)',
+        ):
+            with self.subTest(preserved=preserved):
+                self.assertIn(preserved, rendered)
+        self.assertIn('Результат эксперимента.', rendered)
+
     def test_profile_versions_and_category_labels_are_explicit(self):
         self.assertEqual(EDITORIAL_PROFILE_VERSION, 'evidence-ranking-1')
         self.assertEqual(RANKING_SIGNAL_VERSION, 'ordinal-0-3-v1')
