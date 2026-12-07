@@ -219,6 +219,7 @@ class StartupTests(unittest.TestCase):
             patch('radar.inference._http_json', return_value=(200, {'models': []})),
         ):
             server.__enter__()
+            popen.assert_called_once()
             argv = popen.call_args.args[0]
             env = popen.call_args.kwargs['env']
             self.assertEqual(argv, ['/synthetic/ollama', 'serve'])

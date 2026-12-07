@@ -120,6 +120,7 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(resolve('api.github.com'), ['8.8.8.8'])
         argv = run.call_args.args[0]
         child_env = run.call_args.kwargs['env']
+        run.assert_called_once()
         self.assertEqual(argv[-1], 'api.github.com')
         self.assertEqual(child_env, {})
         self.assertEqual(run.call_args.kwargs['timeout'], 5)
