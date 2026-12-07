@@ -58,6 +58,12 @@
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
   This does not establish full per-file runtime effects or custom approval
   workflows; those proposal tasks remain open.
+- A custom `people.yaml` Atom endpoint resolves to its exact generated channel
+  after `Application.import_preset`; the channel contains only its person record,
+  remains `policy_unknown` and `not_approved`, and triggers zero transport calls.
+  Evidence: `test_imported_custom_person_feed_stays_unqualified_and_unapproved`.
+  This does not qualify arbitrary author endpoints or complete import/security
+  coverage.
 - A custom preset's `report.md` content reaches the runtime digest inference
   call after import. Evidence: `test_custom_report_component_reaches_digest_inference`.
   The test supplies synthetic selected material and patches inference; it proves

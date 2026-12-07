@@ -60,22 +60,40 @@ class RuntimeTests(unittest.TestCase):
         return Application(self.root / 'data', self.root, now=lambda: self.now, sleep=self.sleep,
                            jitter=lambda: 0, transport=self.wire, **limits)
 
-    def test_registry_resolves_additional_person_channel_alongside_predefined_channel(self):
-        bundle = validate_bundle(self.preset, self.root)
-        person_id = next(
-            record[7:]
-            for row in bundle['channels']['entries']
-            for record in row['record_ids']
-            if record.startswith('people:')
-        )
-        person = next(row for row in bundle['people']['entries'] if row['id'] == person_id)
+    def test_imported_custom_person_feed_stays_unqualified_and_unapproved(self):
+        custom = self.root / 'presets/author-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='author-fixture', name='Author fixture',
+                     topics=['Stellar evolution'], keywords=['spectroscopy'])
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
+        people_path = custom / 'people.yaml'
+        people = json.loads(people_path.read_text())
+        person = people['entries'][0]
+        person_id = person['id']
         endpoint = 'https://author.example/publications.atom'
         person['channels'] = [{'kind': 'atom', 'url': endpoint, 'collection_endpoint': endpoint}]
+        people_path.write_text(json.dumps(people))
+
+        bundle = validate_bundle(custom, self.root)
         plans = resolve_channels(bundle, bundle, {})
         generated = plans[f'p-{person_id}-0']
         self.assertEqual(generated['endpoint'], endpoint)
         self.assertEqual(generated['record_ids'], ['people:' + person_id])
         self.assertEqual(generated['access'], 'policy_unknown')
+
+        with self.app() as app:
+            app.import_preset(custom)
+            channels, states = app.channel_snapshot('author-fixture')
+            imported = next(row for row in channels if row['id'] == f'p-{person_id}-0')
+            self.assertEqual(imported['endpoint'], endpoint)
+            self.assertEqual(imported['record_ids'], ['people:' + person_id])
+            self.assertEqual(states[imported['id']]['state'], 'policy_unknown')
+            self.assertEqual(states[imported['id']]['approval_state'], 'not_approved')
+            self.assertFalse(self.calls)
 
     def test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery(self):
         custom = self.root / 'presets/astronomy'
