@@ -204,7 +204,11 @@ class RuntimeTests(unittest.TestCase):
         def transport(url, headers):
             requests.append(url)
             if url.endswith('/robots.txt'):
+                if url != 'https://api.github.com/robots.txt':
+                    raise AssertionError('unexpected robots host')
                 return Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /\n')
+            if url != endpoint:
+                raise AssertionError('unexpected non-robots endpoint')
             return Response(200, {'content-type': 'application/json'}, b'[]')
 
         with Application(self.root / 'imported-data', self.root, now=lambda: self.now,
@@ -224,7 +228,10 @@ class RuntimeTests(unittest.TestCase):
             app.approve('github-codex')
             after_approval = app.run('imported-channel-fixture', sources=['github-codex'])
 
-        self.assertEqual(requests.count(endpoint), 1)
+        robots = [url for url in requests if url.endswith('/robots.txt')]
+        non_robots = [url for url in requests if not url.endswith('/robots.txt')]
+        self.assertTrue(all(url == 'https://api.github.com/robots.txt' for url in robots))
+        self.assertEqual(non_robots, [endpoint])
         self.assertGreater(after_approval['attempts'], 0)
         self.assertEqual(after_approval['coverage'][0]['state'], 'fetched')
 
