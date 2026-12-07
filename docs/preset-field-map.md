@@ -64,6 +64,43 @@ are optional and stay absent when omitted.
 | `repository` | Optional string. | Sources: used by `channels.resolve_channels` for `github_releases`; projects: used for `github_repository`/`project_candidate` release derivation. People/discovery: no planner consumer found. |
 | `usage` | Optional string. | No runtime consumer found. |
 
+## Bundled `identity-baseline.json`
+
+`validate_bundle` requires this file only for the bundled `ai-engineering`
+radar when seed validation is enabled. `_validate_seed_manifest` in
+`src/radar/config.py` checks its exact root shape: `schema_version` (integer
+`1`), fixed `provenance`, `records`, and optional `migrations`. The shipped
+file includes all four fields. Other root keys are rejected.
+
+| Field | Required shape and validation | Consumer or limit |
+| --- | --- | --- |
+| `schema_version` | Required exact integer `1`. | `_validate_seed_manifest`; no runtime selection effect. |
+| `provenance` | Required exact pinned text. | `_validate_seed_manifest` checks it; `inventory.reconcile` reports it as `baseline_provenance`. |
+| `records` | Required list with independent canonical digest and exact counts: 92 people, 73 sources, 32 projects, 9 discovery. Each record requires exactly `baseline_id`, `registry`, `category`, `original_name`, `original_handle`, `original_url`. | `_validate_seed_manifest` checks shape/counts/digest and, in normal preset validation, compares each effective current identity's name, handle/URL, and category. `inventory.reconcile` uses these original records as the reconciliation baseline. |
+| `records[].baseline_id` | Required `registry:id`; unique across original records. Registry must be people, sources, projects, or discovery. | Keys lineage and inventory reconciliation; seed IDs remain unchanged in original records. |
+| `records[].registry` | Required registry name; determines the expected registry and field mapping. | `_validate_seed_manifest` checks per-registry counts and resolves the current entry. |
+| `records[].category` | Required original category/kind value. | `_validate_seed_manifest` checks current `people.category` or other-registry `kind`; `inventory._record` reports topical relevance. |
+| `records[].original_name` | Required original display name. | `_validate_seed_manifest` detects unreviewed name changes; `inventory._original_identity` reconstructs original identity. |
+| `records[].original_handle` | Required original X handle or null. | `_validate_seed_manifest` checks the current people handle and reconstructs its X profile URL; `inventory._original_identity` preserves it. |
+| `records[].original_url` | Required original URL or null. | `_validate_seed_manifest` compares the current profile/source/project/discovery URL where applicable; `inventory._original_identity` reconstructs the original identity. |
+| `migrations` | Optional list; if present, its canonical digest must equal the separately pinned reviewed list. The checked-in list is currently empty. | `_validate_seed_manifest` validates each migration and emits CLI lineage metadata separately. It is not copied into the saved radar bundle. |
+| `migrations[].baseline_id` | Required original `registry:id`; one migration per original ID. | `_validate_seed_manifest` resolves the immutable source; `Application.import_preset` and bundled startup use it to remove/migrate the obsolete ID; `inventory.reconcile` maps it to the authorized current ID. |
+| `migrations[].current_id` | Required valid ID in the same registry; effective destinations must be unique; chains/cycles are rejected. | `_validate_seed_manifest` requires a target record and prevents collision with unchanged baseline IDs. `Application.import_preset` and startup apply the ID mapping. |
+| `migrations[].identity` | Required exact object with `name`, `x_handle`, `url`, `category`, matching the current target. URLs must be canonical. | `_validate_seed_manifest` checks the target fields; CLI validation reports both original and current identities. |
+| `migrations[].reason` | Required non-empty text, at most 2,000 characters. | Preserved in migration validation output and `inventory.reconcile` audit output; it does not itself authorize collection. |
+| `migrations[].checked_on` | Required ISO date text. | `_validate_seed_manifest` checks it; inventory uses it as correction verification date. |
+| `migrations[].evidence_urls` | Required non-empty list of unique canonical URLs. | `_validate_seed_manifest` checks it; `inventory.reconcile` records evidence for the identity correction. Evidence does not approve a channel. |
+
+`validate_bundle(..., include_seed_migrations=True)` returns migration metadata
+as a separate value. `radar preset validate` (`src/radar/cli.py`) displays that
+lineage; `Application.import_preset` applies mappings when replacing an existing
+radar; bundled startup applies only the pinned reviewed mappings to an older
+bundled database. `inventory.reconcile` reads the manifest once and passes the
+same bytes to `_validate_seed_manifest` before using its authenticated mappings.
+The manifest is not embedded as migration metadata in the user radar's saved
+bundle. `Application.export` includes the baseline file only when exporting the
+`ai-engineering` radar; it writes the checked-in manifest bytes.
+
 ## `channels.json`
 
 The root requires integer `schema_version: 1` and `entries` (at most 2,000).
@@ -120,10 +157,18 @@ declared `files.report` basename selects another `.md` file.
   saved-database compatibility case is separate: bundled startup restores a
   missing `radar.files.channels` mapping before validating the older saved row.
 - `validate_schema` includes the file path and field path for missing,
-  unexpected, type, fixed-value, and range errors. `validate_bundle` prefixes
-  channel parse/validation errors with the selected channels file. `read_file`
-  rejects symlinks, non-regular files, and files over 2 MiB; preset file names
-  must be basenames within the bundle directory.
+  unexpected, type, fixed-value, and range errors. Seed-manifest errors include
+  its path; some are generic (for example, digest mismatch), while nested
+  migration validation can identify a field. `validate_bundle` wraps channel
+  parse/validation failures with the selected filename, but
+  `channels.validate_channels` often raises a generic message rather than a
+  row/field path. Checked examples: `test_bundle_schema_errors_identify_the_file_and_field`
+  verifies a radar field path; `test_channel_reference_errors_name_the_bundle_file`
+  verifies the channel filename and wrapped unknown-association message; the
+  schema-version matrix verifies the channels filename wrapper. These do not
+  establish field-path detail for every channel error. `read_file` rejects
+  symlinks, non-regular files, and files over 2 MiB; preset file names must be
+  basenames within the bundle directory.
 - `report.md` has no default for preset validation. Export chooses its declared
   `.md` basename; omitted optional registry fields remain omitted on import.
 - Error formatting differs by validator: `validate_schema` reports a file plus

@@ -149,10 +149,14 @@
   and do not imply general preset schema migration support. The linked
   `docs/preset-field-map.md` maps declared fields to validators, observed
   consumers and exact code paths, separates registry-specific behavior, and
-  records v1/default/unknown-field/error semantics. It is a source audit, not a
-  claim that all fields have runtime effects. No fixture coverage or overall
-  file-runtime coverage is inferred from the map; those broader tasks remain
-  open.
+  records v1/default/unknown-field/error semantics. It also inventories the
+  bundled identity-baseline root, record and migration fields, digest pins, and
+  validation/reconcile/import/startup/export consumers; it clarifies that
+  channel errors are filename-wrapped but often not row/field-specific. The map
+  is a source audit, not a claim that all fields have runtime effects. No
+  fixture coverage or overall file-runtime coverage is inferred from the map;
+  top-level inventory/default/error-path tasks 1 and 2 remain unchecked pending
+  comprehensive coverage.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
