@@ -27,6 +27,12 @@
 - `validate_saved_bundle` now applies the same canonical identity URL uniqueness
   rule as directory validation, closing the saved import/export validation gap.
   Evidence: `test_saved_bundle_rejects_duplicate_canonical_registry_urls`.
+- Imported non-AI runtime coverage now follows a custom project record into its
+  derived release candidate and channel snapshot. The candidate remains
+  `policy_unknown`, is not approved, and causes no collection request.
+  Evidence: `test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert`.
+  This does not establish full per-file runtime effects or custom approval
+  workflows; those proposal tasks remain open.
 
 - [x] Require explicit `channels.json` mapping and the AI Engineering seed
   manifest; report missing files and invalid channel references by file path.

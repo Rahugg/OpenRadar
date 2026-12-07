@@ -76,14 +76,16 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(generated['access'], 'policy_unknown')
 
     def test_non_ai_bundle_plans_its_project_channel_and_keeps_discovery_inert(self):
-        radar_path = self.preset / 'radar.yaml'
+        custom = self.root / 'presets/astronomy'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
         radar = json.loads(radar_path.read_text())
         radar.update(id='astronomy', name='Astronomy', description='Astronomy research',
                      topics=['Stellar evolution'], keywords=['stellar evolution'])
         radar_path.write_text(json.dumps(radar))
-        (self.preset / 'identity-baseline.json').unlink()
+        (custom / 'identity-baseline.json').unlink()
 
-        projects_path = self.preset / 'projects.yaml'
+        projects_path = custom / 'projects.yaml'
         projects = json.loads(projects_path.read_text())
         project = next(row for row in projects['entries'] if row['id'] == 'openai-codex')
         project.update(name='Observatory Research', kind='github_repository',
@@ -91,20 +93,17 @@ class RuntimeTests(unittest.TestCase):
         projects['entries'] = [project]
         projects_path.write_text(json.dumps(projects))
 
-        discovery_path = self.preset / 'discovery.yaml'
+        discovery_path = custom / 'discovery.yaml'
         discovery = json.loads(discovery_path.read_text())
         discovery['entries'] = [{'id': 'observatory-directory', 'name': 'Observatory directory',
                                  'kind': 'directory', 'url': 'https://directory.example/observatories',
                                  'collection_endpoint': 'https://directory.example/feed.xml',
                                  'verification': 'verified', 'enabled': False}]
         discovery_path.write_text(json.dumps(discovery))
-
-        release_url = 'https://api.github.com/repos/fixture/observatory/releases?per_page=5'
-        self.write([channel('observatory-releases', release_url, ['projects:openai-codex'],
-                            adapter_id='releases')])
-        bundle = validate_bundle(self.preset, self.root)
+        (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
+        bundle = validate_bundle(custom, self.root)
         plans = resolve_channels(bundle, bundle, {})
-        plan = plans['observatory-releases']
+        plan = plans['pr-openai-codex-releases']
 
         self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
         self.assertEqual(bundle['projects']['entries'][0]['repository'], 'fixture/observatory')
@@ -113,6 +112,17 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(publication_channel('astronomy', plan))
         self.assertFalse(any(record.startswith('discovery:') for row in plans.values()
                              for record in row['record_ids']))
+        self.assertEqual(plan['endpoint'], 'https://api.github.com/repos/fixture/observatory/releases?per_page=5')
+
+        # Exercise the imported runtime path. Registry data may define a candidate
+        # plan, but it cannot inherit approval or start collection by itself.
+        with self.app() as app:
+            app.import_preset(custom)
+            channels, states = app.channel_snapshot('astronomy')
+            self.assertIn('pr-openai-codex-releases', {row['id'] for row in channels})
+            self.assertEqual(states['pr-openai-codex-releases']['state'], 'policy_unknown')
+            self.assertEqual(states['pr-openai-codex-releases']['approval_state'], 'not_approved')
+            self.assertFalse(self.calls)
 
     def test_custom_file_mapping_survives_import_export_and_reloads(self):
         """Declared component names must drive both the loader and exporter."""
