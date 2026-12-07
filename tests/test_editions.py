@@ -291,6 +291,13 @@ class EditionTests(unittest.TestCase):
         omitted = [part for row in report['omissions'] for part in row.get('story_parts', [])]
         self.assertEqual({(part['story_id'], part['part_index']) for part in omitted},
                          {(report['sections'][0]['story_id'], 1)})
+        unchecked = next(unit for unit in editions._plan([first, second])[0]
+                         if unit.part_index == 1)
+        omitted_ranges = [tuple(span) for row in report['omissions']
+                          if row.get('identity') in {first.identity, second.identity}
+                          for span in row['ranges']]
+        self.assertEqual(omitted_ranges,
+                         [(start, end) for _, start, end in unchecked.fragments])
 
     def test_invalid_story_does_not_erase_success(self):
         bad, good = material('bad'), material('good')
