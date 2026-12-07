@@ -37,6 +37,12 @@
   call after import. Evidence: `test_custom_report_component_reaches_digest_inference`.
   The test supplies synthetic selected material and patches inference; it proves
   component wiring, not model quality or the remaining per-file runtime effects.
+- An imported custom radar containing an unchanged reviewed channel is
+  request-inert before local approval; after explicit approval, the shared
+  collector uses its mocked exact endpoint. Evidence:
+  `test_imported_exact_channel_requires_local_approval_before_fetch`.
+  This covers one exact reviewed channel path, not migrations or arbitrary
+  imported endpoint qualification.
 
 - [x] Require explicit `channels.json` mapping and the AI Engineering seed
   manifest; report missing files and invalid channel references by file path.

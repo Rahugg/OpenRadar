@@ -190,6 +190,44 @@ class RuntimeTests(unittest.TestCase):
 
         self.assertEqual(received, [instruction])
 
+    def test_imported_exact_channel_requires_local_approval_before_fetch(self):
+        custom = self.root / 'presets/imported-channel-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='imported-channel-fixture', name='Imported channel fixture')
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        endpoint = 'https://api.github.com/repos/openai/codex/releases?per_page=5'
+        requests = []
+
+        def transport(url, headers):
+            requests.append(url)
+            if url.endswith('/robots.txt'):
+                return Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /\n')
+            return Response(200, {'content-type': 'application/json'}, b'[]')
+
+        with Application(self.root / 'imported-data', self.root, now=lambda: self.now,
+                         sleep=self.sleep, jitter=lambda: 0, transport=transport) as app:
+            app.import_preset(custom)
+            plan = app.plans['github-codex']
+            self.assertEqual(plan['access'], 'public_allowed')
+            self.assertNotIn('github-codex', app.approved())
+
+            before_approval = app.run('imported-channel-fixture', sources=['github-codex'])
+            self.assertEqual(before_approval['attempts'], 0)
+            self.assertEqual(requests, [])
+            self.assertEqual(before_approval['coverage'][0]['state'], 'disabled')
+            _, states = app.channel_snapshot('imported-channel-fixture')
+            self.assertEqual(states['github-codex']['approval_state'], 'not_approved')
+
+            app.approve('github-codex')
+            after_approval = app.run('imported-channel-fixture', sources=['github-codex'])
+
+        self.assertEqual(requests.count(endpoint), 1)
+        self.assertGreater(after_approval['attempts'], 0)
+        self.assertEqual(after_approval['coverage'][0]['state'], 'fetched')
+
     def test_project_candidates_need_exact_access_matrix_approval(self):
         bundle = validate_bundle(self.preset, self.root)
         matrix = json.loads((self.root / 'docs/source-access-matrix.json').read_text())
