@@ -49,9 +49,21 @@ class CoreTests(unittest.TestCase):
                 '<!DOCTYPE rss [<!ENTITY a "ha"><!ENTITY b "&a;&a;&a;&a;">]>'
                 '<rss><channel><item><title>&b;</title></item></channel></rss>',
             )
-            for payload in payloads:
-                with self.subTest(payload=payload[:70]), self.assertRaisesRegex(ValueError, 'DTD forbidden'):
-                    parse_feed(payload.encode(), 'hostile-xml-fixture')
+            with (
+                patch('builtins.open', side_effect=AssertionError('Python file open forbidden')) as builtin_open,
+                patch('io.open', side_effect=AssertionError('Path file open forbidden')) as io_open,
+                patch('os.open', side_effect=AssertionError('OS file open forbidden')) as os_open,
+                patch.object(socket.socket, 'connect') as connect,
+                patch.object(socket.socket, 'connect_ex', autospec=True) as connect_ex,
+            ):
+                for payload in payloads:
+                    with self.subTest(payload=payload[:70]), self.assertRaisesRegex(ValueError, '^DTD forbidden$'):
+                        parse_feed(payload.encode(), 'hostile-xml-fixture')
+                builtin_open.assert_not_called()
+                io_open.assert_not_called()
+                os_open.assert_not_called()
+                connect.assert_not_called()
+                connect_ex.assert_not_called()
 
     def test_releases_distinguish_versions_and_ignore_drafts(self):
         rows = [{'id': n, 'name': 'Release', 'tag_name': f'v{n}', 'html_url': f'https://example.org/releases/{n}', 'published_at': '2026-12-01T00:00:00Z', 'draft': False} for n in [1, 2]]

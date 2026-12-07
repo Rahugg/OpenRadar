@@ -54,9 +54,10 @@
   child-process, or runtime matrix.
 - Offline XML parser regression for `radar.core.parse_feed` uses a temporary
   local-file canary and rejects local-file, loopback-HTTP, and internal entity
-  declarations at the DTD boundary. The core-test harness forbids socket
-  connections; these fixtures show this RSS/Atom path fails before entity I/O.
-  They do not establish safety of other XML parsers or complete parser/SSRF
+  declarations with the exact `DTD forbidden` error. During parsing, Python
+  built-in, `io`, and `os` file-open hooks plus socket `connect`/`connect_ex`
+  are asserted unused. This covers these RSS/Atom fixtures and APIs only; it
+  does not establish safety of other XML parsers or complete parser/SSRF
   coverage.
 - Offline Telegram delivery canary: a synthetic token is embedded in a failed
   transport exception; the full returned result and persisted delivery ledger
