@@ -87,11 +87,12 @@
   selection, replacement, fixture, and approval workflows in `docs/presets.md`.
   Checked against `Application.import_preset`/`preview_import`, preset review
   and approval, channel gates, and CLI run exit behavior. Aggregate preset
-  approval persists registry fingerprints but approves only eligible,
-  non-excluded channels; policy-blocked candidates remain inactive. Per-channel
-  approval checks runtime public-access policy, not publication qualification or
-  subject suitability. The docs preserve the limits of current custom-subject
-  fixtures and do not imply schema migration support.
+  approval persists registry fingerprints and can write approval rows for
+  policy-blocked custom plans in its review set; the runtime collection gate
+  still rejects plans with blocked policy state. Per-channel approval checks
+  runtime public-access policy, not publication qualification or subject
+  suitability. The docs preserve the limits of current custom-subject fixtures
+  and do not imply schema migration support.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.

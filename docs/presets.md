@@ -45,7 +45,7 @@ Preview the import against an existing radar, then import it explicitly:
 
 ```sh
 uv run --locked radar preset import PATH --preview --data-dir DATA_DIR
-uv run --locked radar preset import PATH --data-dir DATA_DIR
+uv run --locked radar preset import PATH --replace --data-dir DATA_DIR
 ```
 
 ## Author and select a preset
@@ -86,14 +86,16 @@ retained, and new records are added disabled. Replacement does not approve
 channels.
 
 Use `source review-preset` to inspect the aggregate preset scope. Its approval
-saves the reviewed registry-record scope and approves only currently eligible
-channels that are not excluded. The saved scope includes registry fingerprints,
-including records associated with policy-unknown, unsupported,
-credential-required, or otherwise blocked candidates. Saving those fingerprints
-does not approve or activate their channels. The separate `source approve`
-command applies to one exact channel ID and rejects channels blocked by the
-runtime public-access policy. It does not establish publication qualification
-or subject suitability. Both paths leave policy-blocked channels inactive.
+saves registry fingerprints and writes approval rows for the plans in the
+aggregate review set that are not excluded. That set is based on publication
+qualification and article scope; it can include custom plans whose runtime
+policy state is blocked, such as `policy_unknown`, unsupported, or
+credential-required plans. A stored approval row does not override the runtime
+collection gate: `collect.py` checks policy state and refuses blocked plans.
+The separate `source approve` command applies to one exact channel ID and
+rejects plans blocked by the runtime public-access policy. It does not establish
+publication qualification or subject suitability. Neither path makes a
+policy-blocked plan collectable.
 
 For aggregate scope approval:
 
