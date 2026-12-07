@@ -161,3 +161,31 @@ def collect_linked(reader, *, start, end, limit=4):
         outcomes.append({'source':source,'url':url,'state':state,'error_code':error,'next_at':next_at})
     return items,{'outcomes':outcomes,'pending':pending,'truncated':len(rows)>2000,
                   'next_at':min(deadlines) if deadlines else None,'attempts':reader.attempts-before}
+
+
+def pending_summary(reader, *, start, end):
+    """Read pending linked-publication work without dispatching article requests."""
+    from datetime import datetime, timezone
+    initialize(reader.con)
+    lower=datetime.fromtimestamp(start,timezone.utc).isoformat()
+    upper=datetime.fromtimestamp(end,timezone.utc).isoformat()
+    rows=reader.con.execute('SELECT DISTINCT p.source,p.fingerprint,p.url,c.state,c.next_at '
+        'FROM article_scope_proofs p JOIN items i ON i.url=p.parent '
+        'JOIN observations o ON o.identity=i.identity '
+        'LEFT JOIN linked_article_checks c ON c.radar=p.radar AND c.source=p.source AND c.fingerprint=p.fingerprint AND c.url=p.url '
+        'WHERE p.radar=? AND COALESCE(o.published_at,o.submitted_at)>=? AND COALESCE(o.published_at,o.submitted_at)<=? '
+        'ORDER BY COALESCE(c.checked_at,0),p.source,p.url LIMIT 2001',
+        (reader.scope,lower,upper)).fetchall()
+    pending=0;deadlines=[]
+    for source,fingerprint,_url,state,next_at in rows[:2000]:
+        plan=reader.plans.get(source)
+        if not plan or plan.get('fingerprint')!=fingerprint or source not in reader.approved() or reader.gate(source) is not None:
+            continue
+        if state in ('fetched','cached','unchanged','restricted','stale','invalid'):
+            continue
+        if next_at and next_at>reader.now():
+            pending+=1;deadlines.append(next_at)
+        else:
+            pending+=1;deadlines.append(reader.now()+30)
+    return {'outcomes':[],'pending':pending,'truncated':len(rows)>2000,
+            'next_at':min(deadlines) if deadlines else None,'attempts':0}

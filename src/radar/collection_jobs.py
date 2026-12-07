@@ -163,9 +163,16 @@ def advance(app, job, *, progress=None):
     # A replay of an already satisfied job must not re-enter the collector.
     # This keeps terminal evidence immutable and avoids side effects from an
     # otherwise empty collection pass.
-    result=(app.collect_for_digest(radar,period,on_progress=progress,
-                                   sources=scheduled_sources,window_end=end)
-            if scheduled_sources else {'outcomes': []})
+    if scheduled_sources:
+        result=app.collect_for_digest(radar,period,on_progress=progress,
+                                      sources=scheduled_sources,window_end=end)
+    else:
+        result={'outcomes': []}
+        if radar == 'ai-engineering':
+            from radar.publications import pending_summary
+            window_start=(snapshot or {}).get('window_start',
+                end - (168 if period == 'weekly' else 24) * 3600)
+            result['linked_publications']=pending_summary(app,start=window_start,end=end)
     # A source belongs to one endpoint plan in a frozen job. If the collector
     # reports it more than once in a pass, do not let the last row silently
     # overwrite the primary outcome or inflate the append-only attempt ledger.

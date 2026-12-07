@@ -37,6 +37,10 @@ Resuming a job whose expected sources already have terminal fetched/cache
 outcomes skips an empty collector pass and keeps its attempt history unchanged.
 `test_resuming_terminal_job_does_not_collect_or_append_attempts` verifies this
 offline; cooldown, reservation, and next-due replay still need separate checks.
+When such a pass has pending linked-publication work, it now reads the durable
+link queue summary without re-entering source collection; the pending count and
+next permitted time remain visible. The regression is
+`test_pending_article_does_not_delay_available_digest_and_preserves_run_identity`.
 
 The deferred-budget resume regression now also compares the frozen window,
 preset version, denominator, and source fingerprint across a retry. Its

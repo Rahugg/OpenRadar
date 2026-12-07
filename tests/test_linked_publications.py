@@ -150,8 +150,17 @@ class LinkedPublicationTests(unittest.TestCase):
         collection_jobs.initialize(con)
         con.execute('CREATE TABLE attempts (run TEXT)')
         con.execute("INSERT INTO collection_jobs VALUES ('fixed-job','ai-engineering','primary','ru',1,'collecting','{}','{}',NULL,NULL)")
-        app=SimpleNamespace(con=con,plans={},select_channels=lambda radar:None,now=lambda:10,
-            collect_for_digest=lambda *args,**kwargs:{'outcomes':[],'linked_publications':{'pending':1,'next_at':40}})
+        from radar.publications import initialize as initialize_publications
+        initialize_publications(con)
+        con.execute('CREATE TABLE items (identity TEXT,url TEXT,title TEXT,source TEXT,published_at TEXT,submitted_at TEXT,retrieved_at TEXT,version TEXT)')
+        con.execute('CREATE TABLE observations (identity TEXT,source TEXT,title TEXT,author TEXT,published_at TEXT,submitted_at TEXT,description TEXT,first_retrieved_at TEXT,retrieved_at TEXT)')
+        con.execute("INSERT INTO items VALUES ('parent','https://publisher.example/story','Story','publisher','1970-01-01T00:00:00+00:00',NULL,'1970-01-01T00:00:00+00:00','v1')")
+        con.execute("INSERT INTO observations VALUES ('parent','publisher','Story','','1970-01-01T00:00:00+00:00',NULL,'body','1970-01-01T00:00:00+00:00','1970-01-01T00:00:00+00:00')")
+        con.execute("INSERT INTO article_scope_proofs VALUES ('ai-engineering','fixture','fixture-v1','https://publisher.example/story','https://publisher.example/article/',0)")
+        con.execute("INSERT INTO linked_article_checks VALUES ('ai-engineering','fixture','fixture-v1','https://publisher.example/article/','pending',1,40,NULL)")
+        app=SimpleNamespace(con=con,plans={'fixture':{'fingerprint':'fixture-v1'}},scope='ai-engineering',
+            select_channels=lambda radar:None,approved=lambda:['fixture'],gate=lambda source:None,now=lambda:10,
+            collect_for_digest=lambda *args,**kwargs:self.fail('terminal job must not re-enter source collection'))
         self.assertEqual(collection_jobs.advance(app,'fixed-job')['linked_publications']['pending'],1)
         self.assertEqual(app.run_id,'fixed-job')
         self.assertEqual(con.execute('SELECT state,next_at FROM collection_jobs').fetchone(),('ready_for_analysis',None))
