@@ -48,6 +48,56 @@ uv run --locked radar preset import PATH --preview --data-dir DATA_DIR
 uv run --locked radar preset import PATH --data-dir DATA_DIR
 ```
 
+## Author and select a preset
+
+Start from an exported radar or copy a bundle directory, then give a custom
+radar a new `id` and edit its declared files. Keep the required version-1
+fields in `radar.yaml`, all four registry files, `channels.json`, and
+`report.md`. The `files` map names those files; the names must match the files
+on disk. Registry entries require an ID, name, verification state, and enabled
+flag. An enabled entry must be marked `verified`. Optional registry values
+stay absent when omitted; the loader does not fill them in. Channel declarations
+must use exact canonical HTTPS endpoints and refer to existing catalog IDs.
+
+Export an existing radar to a new directory when you want a valid starting
+bundle:
+
+```sh
+uv run --locked radar preset export ai-engineering PATH --data-dir DATA_DIR
+```
+
+After editing, validate and inspect the import preview before importing. Then
+list radars and use the custom radar ID explicitly:
+
+```sh
+uv run --locked radar preset validate PATH
+uv run --locked radar preset import PATH --preview --data-dir DATA_DIR
+uv run --locked radar preset import PATH --data-dir DATA_DIR
+uv run --locked radar list --data-dir DATA_DIR
+uv run --locked radar run RADAR_ID --data-dir DATA_DIR
+```
+
+For an existing radar ID, import requires `--replace`; preview the proposed
+replacement first. Replacement preserves local keyword, exclusion, report,
+and other supported overrides, retains removed registry entries, and adds new
+registry entries disabled. It does not approve channels. Review eligible
+channels separately, then approve the reviewed scope:
+
+```sh
+uv run --locked radar source review-preset --radar RADAR_ID --data-dir DATA_DIR
+uv run --locked radar source approve-preset --radar RADAR_ID --review FINGERPRINT --yes --data-dir DATA_DIR
+```
+
+Only channels that meet the existing qualification rules can be approved;
+policy-unknown, unsupported, excluded, or credential-required channels remain
+inactive. A valid bundle or successful import does not establish that arbitrary
+custom subjects have complete application support.
+
+Preset and registry schemas are version 1. There is no preset schema migration
+command or implicit migration path: update the bundle to the supported schema
+and validate it before import. The bundled `ai-engineering` identity baseline
+is separately immutable and has no automatic migration path.
+
 Validation and import do not approve collection. A channel can be collected
 only after it passes the applicable exact-plan qualification and approval
 flow. Discovery, people and source catalog records alone never activate a
