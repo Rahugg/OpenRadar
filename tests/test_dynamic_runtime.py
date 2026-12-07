@@ -106,7 +106,7 @@ class RuntimeTests(unittest.TestCase):
         discovery['entries'] = [{'id': 'observatory-directory', 'name': 'Observatory directory',
                                  'kind': 'directory', 'url': 'https://directory.example/observatories',
                                  'collection_endpoint': 'https://directory.example/feed.xml',
-                                 'verification': 'verified', 'enabled': False}]
+                                 'verification': 'verified', 'enabled': True}]
         discovery_path.write_text(json.dumps(discovery))
         (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
         no_endpoint_bundle = validate_bundle(custom, self.root)
@@ -125,11 +125,15 @@ class RuntimeTests(unittest.TestCase):
 
         self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
         self.assertEqual(bundle['projects']['entries'][0]['repository'], 'fixture/observatory')
+        self.assertTrue(bundle['discovery']['entries'][0]['enabled'])
         self.assertEqual(plan['record_ids'], ['projects:openai-codex'])
         self.assertTrue(editorial_channel('astronomy', plan))
         self.assertTrue(publication_channel('astronomy', plan))
         self.assertFalse(any(record.startswith('discovery:') for row in plans.values()
                              for record in row['record_ids']))
+        self.assertNotIn('discovery:observatory-directory', {
+            record for row in plans.values() for record in row['record_ids']
+        })
         self.assertEqual(plan['endpoint'], 'https://api.github.com/repos/fixture/observatory/releases?per_page=5')
         self.assertEqual(source_plan['endpoint'], 'https://hacker-news.firebaseio.com/v0/newstories.json')
         self.assertEqual(source_plan['adapter_id'], 'hn')

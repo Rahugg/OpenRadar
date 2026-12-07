@@ -40,6 +40,11 @@
   remains `policy_unknown` and unapproved after import. This proves one
   `sources.yaml` field effect only; broader file/runtime tracing stays open.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
+- The same offline non-AI fixture marks its custom discovery record `enabled: true`
+  with a candidate endpoint and confirms no planned channel references it.
+  This proves that a discovery entry does not become a collection plan through
+  this planner path; it does not prove broader discovery import or approval
+  behavior. Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
 - Imported non-AI runtime coverage now follows a custom project record into its
   derived release candidate and channel snapshot. The candidate remains
   `policy_unknown`, is not approved, and causes no collection request.
