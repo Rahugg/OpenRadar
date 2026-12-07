@@ -82,6 +82,12 @@ class ImmediateDigestTests(unittest.TestCase):
         app.plans={'good':app.plans['good']}
         app.con.execute("UPDATE collection_jobs SET manifest=?,outcomes='{}' WHERE id='job'",
                         (json.dumps({'good':'good'}),))
+        frozen={'schema_version':1,'radar':'ai-engineering','preset_version':'fixture-v1',
+                'period':'primary','window_start':-86300,'window_end':100,
+                'expected_sources':['good'],'plans':[{'source':'good','fingerprint':'good',
+                'tier':'core','decision':'due','next_due_at':100,'cache_age_seconds':None}]}
+        app.con.execute('INSERT INTO collection_job_snapshots VALUES (?,?)',
+                        ('job',json.dumps(frozen,sort_keys=True)))
         calls=[]
         def collect(*args,**kwargs):
             calls.append(1)
@@ -95,10 +101,23 @@ class ImmediateDigestTests(unittest.TestCase):
         app.collect_for_digest=collect
         first=collection_jobs.advance(app,'job')
         self.assertEqual(first['channel_outcome_counts']['deferred'],1)
+        self.assertEqual(first['coverage_snapshot']['outcomes']['good']['state'],'deferred_budget')
         app.con.execute("UPDATE collection_jobs SET state='waiting_for_allowed_requests'")
         resumed=collection_jobs.advance(app,'job')
         self.assertEqual(resumed['channel_outcome_counts']['fetched_with_relevant_material'],1)
         self.assertEqual(resumed['collection_request_attempts_for_job'],2)
+        self.assertEqual(resumed['coverage_snapshot']['expected_sources'],['good'])
+        self.assertEqual(resumed['coverage_snapshot']['preset_version'],'fixture-v1')
+        self.assertEqual(resumed['coverage_snapshot']['window_start'],-86300)
+        self.assertEqual(resumed['coverage_snapshot']['window_end'],100)
+        self.assertEqual(resumed['coverage_snapshot']['outcomes']['good']['state'],'fetched')
+        self.assertEqual(resumed['coverage_snapshot']['outcomes']['good']['fingerprint'],'good')
+        history=app.con.execute('SELECT state FROM collection_job_attempts WHERE job=? ORDER BY id',
+                                ('job',)).fetchall()
+        self.assertEqual(history,[('deferred_budget',),('fetched',)])
+        stored=json.loads(app.con.execute('SELECT snapshot FROM collection_job_snapshots WHERE job=?',
+                                          ('job',)).fetchone()[0])
+        self.assertEqual(stored,frozen)
 
     def test_old_source_wait_is_woken_without_resetting_health_or_budget(self):
         app=self.app();app.scope='ai-engineering'

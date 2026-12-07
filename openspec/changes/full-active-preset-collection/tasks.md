@@ -37,3 +37,11 @@ Resuming a job whose expected sources already have terminal fetched/cache
 outcomes skips an empty collector pass and keeps its attempt history unchanged.
 `test_resuming_terminal_job_does_not_collect_or_append_attempts` verifies this
 offline; cooldown, reservation, and next-due replay still need separate checks.
+
+The deferred-budget resume regression now also compares the frozen window,
+preset version, denominator, and source fingerprint across a retry. Its
+append-only attempt ledger retains both the initial `deferred_budget` and the
+later `fetched` result while the current coverage snapshot reports the latest
+primary outcome. `test_wait_then_resume_keeps_reserved_attempts_cumulative`
+verifies these properties with offline fixtures. This does not verify crash
+recovery of transport reservations or scheduled cooldown replay.
