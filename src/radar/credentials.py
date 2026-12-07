@@ -66,7 +66,13 @@ def read_secret_file(path):
             raise ValueError('secret file permissions must be 0600 or stricter')
         if hasattr(os, 'getuid') and st.st_uid != os.getuid():
             raise ValueError('secret file must be owned by current user')
-        raw = os.read(fd, 8192)
+        # Read one byte beyond the supported limit so an oversized file cannot
+        # be silently truncated into an apparently valid credential.
+        if st.st_size > 8192:
+            raise ValueError('secret file size limit')
+        raw = os.read(fd, 8193)
+        if len(raw) > 8192:
+            raise ValueError('secret file size limit')
     finally:
         os.close(fd)
     value = raw.decode('utf-8').strip()

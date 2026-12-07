@@ -3,7 +3,9 @@ import os
 import stat
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest.mock import patch
 
 from radar.app import Application
 from radar.cli import main
@@ -12,6 +14,7 @@ from radar.credentials import CredentialStore, read_secret_file, sanitize_text
 from radar.delivery import chunk_message, deliver_telegram
 from radar.inference import (
     evaluate_benchmark_corpus,
+    _http_json,
     summarize_with_evidence,
     validate_loopback_ollama_url,
     validate_grounded_output,
@@ -45,6 +48,14 @@ class Task3Tests(unittest.TestCase):
             read_secret_file(sec)
         os.chmod(sec, 0o600)
         self.assertEqual(read_secret_file(sec), canary)
+        sec.write_text('x' * 8192 + '\n')
+        with self.assertRaises(ValueError):
+            read_secret_file(sec)
+        sec.write_text(canary + '\n')
+        link = Path(temp.name) / 'secret-link'
+        link.symlink_to(sec)
+        with self.assertRaises((OSError, ValueError)):
+            read_secret_file(link)
 
         store = CredentialStore()
         res = store.connect('openai', source='file', secret_file=sec)
@@ -54,6 +65,43 @@ class Task3Tests(unittest.TestCase):
         disc = store.disconnect('openai')
         self.assertTrue(disc['removed'])
         self.assertEqual(store.resolve('openai'), (None, 'missing'))
+
+    def test_provider_transport_exception_redacts_synthetic_credential(self):
+        canary = 'sk-synthetic-provider-error-canary-9472'
+
+        class FailingOpener:
+            def open(self, request, timeout):
+                self.request = request
+                raise urllib.error.URLError(f'provider echoed {canary}')
+
+        opener = FailingOpener()
+        with patch('urllib.request.build_opener', return_value=opener):
+            with self.assertRaisesRegex(ValueError, 'network error') as raised:
+                _http_json(
+                    'https://api.openai.com/v1/responses',
+                    method='POST',
+                    payload={'input': 'synthetic test only'},
+                    headers={'Authorization': f'Bearer {canary}'},
+                    tls=True,
+                    secrets=(canary,),
+                )
+
+        self.assertNotIn(canary, str(raised.exception))
+        self.assertEqual(opener.request.get_header('Authorization'), f'Bearer {canary}')
+
+    def test_local_runtime_failure_redacts_synthetic_credential_in_report_reason(self):
+        data = self.sandbox()
+        canary = 'sk-synthetic-local-runtime-canary-8201'
+        items = [Item('fixture', 'https://example.com/item', 'Fixture item', description='Synthetic evidence.')]
+        with Application(data) as app:
+            app.configure_ai('ai-engineering', mode='local', model='qwen3:4b', activate=True)
+            with patch('radar.inference.verify_local_ollama_model', side_effect=RuntimeError(f'failed {canary}')):
+                result = summarize_with_evidence(
+                    app.con, 'ai-engineering', items, api_key=canary,
+                    owned_no_cloud=True,
+                )
+        self.assertTrue(result['fallback_used'])
+        self.assertNotIn(canary, result['fallback_reason'])
 
     def test_local_ollama_locality_and_cloud_alias_rejection(self):
         with self.assertRaises(ValueError):

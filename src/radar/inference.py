@@ -775,7 +775,9 @@ def summarize_with_evidence(
                 transport=transport,
             )
         except Exception as exc:
-            return extractive_summary(items, fallback_reason=str(exc))
+            # Fallback reasons are persisted in reports. Treat local-runtime
+            # failures as potentially secret-bearing diagnostic text too.
+            return extractive_summary(items, fallback_reason=sanitize_text(str(exc), (api_key,) if api_key else ()))
     elif mode in CLOUD_PROVIDERS:
         if not settings['activated'] or not settings['privacy_notice_accepted'] or not settings['model']:
             return extractive_summary(items, fallback_reason=f'{mode} not explicitly activated')
