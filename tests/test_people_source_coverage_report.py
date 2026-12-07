@@ -150,9 +150,13 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(article['access_class'], 'public_page_opened')
         self.assertEqual(article['retrieval_method'], 'browser_open')
         self.assertIn('no separate byline', article['scope'])
+        self.assertIn('authorship is supported by its placement on Addy Osmani’s own site',
+                      article['scope'])
+        self.assertIn('matching “Personal Blog” listing', article['scope'])
         self.assertIn('Does not establish RSS availability or collection permission',
                       article['scope'])
         self.assertIn('no feed contents', article['retrieval_scope'])
+        self.assertIn('API terms, or collection terms reviewed', article['retrieval_scope'])
         self.assertIn('no feed endpoint or collection policy verified', addy['reason'])
         self.assertFalse(any(channel.get('qualification') for channel in addy['channels']))
 
