@@ -363,24 +363,28 @@ class Store:
         if version not in (0, 1, 2, 3):
             self.con.close()
             raise ValueError('unsupported database version')
-        with self.con:
-            self.con.execute('CREATE TABLE IF NOT EXISTS items (identity TEXT PRIMARY KEY, url TEXT NOT NULL, title TEXT NOT NULL, source TEXT NOT NULL, published_at TEXT, submitted_at TEXT, retrieved_at TEXT NOT NULL, version TEXT NOT NULL)')
-            self.con.execute('CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, markdown TEXT NOT NULL)')
-            columns = {r[1] for r in self.con.execute('PRAGMA table_info(items)')}
-            for column in ('author', 'description', 'first_retrieved_at'):
-                if column not in columns:
-                    self.con.execute(f"ALTER TABLE items ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
-            self.con.execute("UPDATE items SET first_retrieved_at=retrieved_at WHERE first_retrieved_at=''")
-            self.con.execute('CREATE TABLE IF NOT EXISTS observations (identity TEXT NOT NULL REFERENCES items(identity), source TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, published_at TEXT, submitted_at TEXT, description TEXT NOT NULL, first_retrieved_at TEXT NOT NULL, retrieved_at TEXT NOT NULL, PRIMARY KEY(identity,source))')
-            if 'external_id' not in {r[1] for r in self.con.execute('PRAGMA table_info(observations)')}:
-                self.con.execute("CREATE TABLE observations_v3 (identity TEXT NOT NULL REFERENCES items(identity), source TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, published_at TEXT, submitted_at TEXT, description TEXT NOT NULL, first_retrieved_at TEXT NOT NULL, retrieved_at TEXT NOT NULL, external_id TEXT NOT NULL, PRIMARY KEY(identity,source,external_id))")
-                self.con.execute("INSERT INTO observations_v3 SELECT identity,source,title,author,published_at,submitted_at,description,first_retrieved_at,retrieved_at,'' FROM observations")
-                self.con.execute('DROP TABLE observations')
-                self.con.execute('ALTER TABLE observations_v3 RENAME TO observations')
-            self.con.execute('CREATE TABLE IF NOT EXISTS observation_channels (identity TEXT, source TEXT, external_id TEXT, channel TEXT, record_id TEXT, author_channel INTEGER NOT NULL, PRIMARY KEY(identity,source,external_id,channel,record_id), FOREIGN KEY(identity,source,external_id) REFERENCES observations(identity,source,external_id))')
-            if version < 3:
-                self.con.execute("INSERT OR IGNORE INTO observations SELECT identity,source,title,author,published_at,submitted_at,description,first_retrieved_at,retrieved_at,'' FROM items")
-            self.con.execute('PRAGMA user_version=3')
+        try:
+            with self.con:
+                self.con.execute('CREATE TABLE IF NOT EXISTS items (identity TEXT PRIMARY KEY, url TEXT NOT NULL, title TEXT NOT NULL, source TEXT NOT NULL, published_at TEXT, submitted_at TEXT, retrieved_at TEXT NOT NULL, version TEXT NOT NULL)')
+                self.con.execute('CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, markdown TEXT NOT NULL)')
+                columns = {r[1] for r in self.con.execute('PRAGMA table_info(items)')}
+                for column in ('author', 'description', 'first_retrieved_at'):
+                    if column not in columns:
+                        self.con.execute(f"ALTER TABLE items ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+                self.con.execute("UPDATE items SET first_retrieved_at=retrieved_at WHERE first_retrieved_at=''")
+                self.con.execute('CREATE TABLE IF NOT EXISTS observations (identity TEXT NOT NULL REFERENCES items(identity), source TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, published_at TEXT, submitted_at TEXT, description TEXT NOT NULL, first_retrieved_at TEXT NOT NULL, retrieved_at TEXT NOT NULL, PRIMARY KEY(identity,source))')
+                if 'external_id' not in {r[1] for r in self.con.execute('PRAGMA table_info(observations)')}:
+                    self.con.execute("CREATE TABLE observations_v3 (identity TEXT NOT NULL REFERENCES items(identity), source TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, published_at TEXT, submitted_at TEXT, description TEXT NOT NULL, first_retrieved_at TEXT NOT NULL, retrieved_at TEXT NOT NULL, external_id TEXT NOT NULL, PRIMARY KEY(identity,source,external_id))")
+                    self.con.execute("INSERT INTO observations_v3 SELECT identity,source,title,author,published_at,submitted_at,description,first_retrieved_at,retrieved_at,'' FROM observations")
+                    self.con.execute('DROP TABLE observations')
+                    self.con.execute('ALTER TABLE observations_v3 RENAME TO observations')
+                self.con.execute('CREATE TABLE IF NOT EXISTS observation_channels (identity TEXT, source TEXT, external_id TEXT, channel TEXT, record_id TEXT, author_channel INTEGER NOT NULL, PRIMARY KEY(identity,source,external_id,channel,record_id), FOREIGN KEY(identity,source,external_id) REFERENCES observations(identity,source,external_id))')
+                if version < 3:
+                    self.con.execute("INSERT OR IGNORE INTO observations SELECT identity,source,title,author,published_at,submitted_at,description,first_retrieved_at,retrieved_at,'' FROM items")
+                self.con.execute('PRAGMA user_version=3')
+        except BaseException:
+            self.con.close()
+            raise
 
     def __enter__(self):
         return self

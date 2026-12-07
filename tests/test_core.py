@@ -153,6 +153,59 @@ class CoreTests(unittest.TestCase):
                 self.assertEqual(store.con.execute('select first_retrieved_at from items').fetchone()[0], '2026-12-01T00:00:00+00:00')
                 self.assertEqual(store.con.execute('select count(*) from observations').fetchone()[0], 1)
 
+    def test_version_two_migration_failure_rolls_back_and_closes_connection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'legacy.sqlite3'
+            con = sqlite3.connect(path)
+            con.executescript('''
+                CREATE TABLE items (identity TEXT PRIMARY KEY,url TEXT NOT NULL,title TEXT NOT NULL,source TEXT NOT NULL,published_at TEXT,submitted_at TEXT,retrieved_at TEXT NOT NULL,version TEXT NOT NULL,author TEXT NOT NULL DEFAULT '',description TEXT NOT NULL DEFAULT '',first_retrieved_at TEXT NOT NULL DEFAULT '');
+                CREATE TABLE reports (id INTEGER PRIMARY KEY,created_at TEXT NOT NULL,markdown TEXT NOT NULL);
+                CREATE TABLE observations (identity TEXT NOT NULL REFERENCES items(identity),source TEXT NOT NULL,title TEXT NOT NULL,author TEXT NOT NULL,published_at TEXT,submitted_at TEXT,description TEXT NOT NULL,first_retrieved_at TEXT NOT NULL,retrieved_at TEXT NOT NULL,PRIMARY KEY(identity,source));
+                PRAGMA user_version=2;
+            ''')
+            item = ('legacy-v2', 'https://example.org/legacy-v2', 'Legacy item', 'fixture', None, None,
+                    '2026-12-01T00:00:00+00:00', '', 'Author', 'Saved description', '2026-12-01T00:00:00+00:00')
+            con.execute('INSERT INTO items VALUES (?,?,?,?,?,?,?,?,?,?,?)', item)
+            con.execute('INSERT INTO reports VALUES (1,?,?)', ('2026-12-01T00:00:00+00:00', 'Saved report'))
+            con.execute('INSERT INTO observations VALUES (?,?,?,?,?,?,?,?,?)',
+                        ('legacy-v2', 'fixture', 'Legacy item', 'Author', None, None, 'Saved description',
+                         '2026-12-01T00:00:00+00:00', '2026-12-01T00:00:00+00:00'))
+            con.commit()
+            con.close()
+            os.chmod(path, 0o600)
+
+            real_connect = sqlite3.connect
+            opened = []
+
+            def deny_late_table_creation(action, first, second, database, trigger):
+                if action == sqlite3.SQLITE_CREATE_TABLE and first == 'observation_channels':
+                    return sqlite3.SQLITE_DENY
+                return sqlite3.SQLITE_OK
+
+            def connect_with_late_failure(*args, **kwargs):
+                connection = real_connect(*args, **kwargs)
+                connection.set_authorizer(deny_late_table_creation)
+                opened.append(connection)
+                return connection
+
+            with patch('radar.core.sqlite3.connect', side_effect=connect_with_late_failure):
+                with self.assertRaises(sqlite3.DatabaseError):
+                    Store(path)
+
+            self.assertEqual(len(opened), 1)
+            with self.assertRaises(sqlite3.ProgrammingError):
+                opened[0].execute('SELECT 1')
+
+            with sqlite3.connect(path) as recovered:
+                self.assertEqual(recovered.execute('PRAGMA user_version').fetchone()[0], 2)
+                self.assertEqual(recovered.execute('SELECT title FROM items WHERE identity=?', ('legacy-v2',)).fetchone()[0], 'Legacy item')
+                self.assertEqual(recovered.execute('SELECT markdown FROM reports WHERE id=1').fetchone()[0], 'Saved report')
+                self.assertEqual(recovered.execute('SELECT description FROM observations WHERE identity=?', ('legacy-v2',)).fetchone()[0], 'Saved description')
+                tables = {row[0] for row in recovered.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                self.assertNotIn('observations_v3', tables)
+                self.assertNotIn('observation_channels', tables)
+                self.assertNotIn('external_id', {row[1] for row in recovered.execute('PRAGMA table_info(observations)')})
+
 
 if __name__ == '__main__':
     unittest.main()
