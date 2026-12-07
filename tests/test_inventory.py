@@ -30,6 +30,36 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(canonical.encode()).hexdigest(),
                          '493b366a3c5b5f181e7123182c9fce2e986d86ae6988761c484afb58f56b900d')
 
+    def test_unsupported_manifest_schema_migration_fails_without_identity_mutation(self):
+        from radar.inventory import reconcile
+
+        root = self.sandbox()
+        manifest_path = root / MANIFEST
+        matrix_path = root / MATRIX
+        manifest = json.loads(manifest_path.read_text())
+        matrix = json.loads(matrix_path.read_text())
+        original_ids = [row['baseline_id'] for row in manifest['records']]
+        original_records = manifest['records']
+        original_evidence = {
+            row['record_id']: row.get('identity_evidence', [])
+            for row in matrix['records'] if row.get('identity_evidence')
+        }
+
+        # Version 2 is intentionally unsupported: there is no reviewed migration.
+        manifest['schema_version'] = 2
+        manifest_path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'invalid original inventory'):
+            reconcile(root, channels=[])
+
+        after_manifest = json.loads(manifest_path.read_text())
+        after_matrix = json.loads(matrix_path.read_text())
+        self.assertEqual([row['baseline_id'] for row in after_manifest['records']], original_ids)
+        self.assertEqual(after_manifest['records'], original_records)
+        self.assertEqual({
+            row['record_id']: row.get('identity_evidence', [])
+            for row in after_matrix['records'] if row.get('identity_evidence')
+        }, original_evidence)
+
     def test_added_person_cannot_replace_missing_original(self):
         from radar.inventory import reconcile
 

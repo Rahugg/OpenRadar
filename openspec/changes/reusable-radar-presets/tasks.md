@@ -26,6 +26,11 @@
   per-file runtime effects and migration requirements are still open.
 - `validate_saved_bundle` now applies the same canonical identity URL uniqueness
   rule as directory validation, closing the saved import/export validation gap.
+- Offline fixture requests an unsupported identity manifest schema version 2.
+  `reconcile` rejects it as `invalid original inventory`; the fixture confirms
+  all original baseline IDs/records and matrix identity evidence remain unchanged.
+  No schema-2 migration is implemented or implied; explicit migration support
+  remains open.
   Evidence: `test_saved_bundle_rejects_duplicate_canonical_registry_urls`.
 - Imported non-AI runtime coverage now follows a custom project record into its
   derived release candidate and channel snapshot. The candidate remains
