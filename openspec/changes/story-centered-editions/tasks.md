@@ -26,3 +26,9 @@ Evidence for merge-proposal input hardening: `tests/test_editions.py::EditionTes
 confirms non-object evidence maps, malformed evidence rows, and non-text evidence
 are rejected without exceptions. Optional merge proposal generation/integration
 remains unimplemented; task 2.2 stays open.
+
+Evidence for saved-payload compatibility and reader rendering: `tests/test_telegram_newspaper.py::TelegramNewspaperTests.test_weekly_editorial_result_flows_into_reader_facing_article`
+round-trips story sections through JSON, then verifies source links and
+common-origin reference metadata survive into the rendered weekly article.
+Full persisted History/upgrade compatibility remains to be verified, so task
+3.4 stays open.
