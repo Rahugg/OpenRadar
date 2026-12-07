@@ -125,15 +125,19 @@ class RuntimeTests(unittest.TestCase):
 
         self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
         self.assertEqual(bundle['projects']['entries'][0]['repository'], 'fixture/observatory')
-        self.assertTrue(bundle['discovery']['entries'][0]['enabled'])
+        discovery_entry = bundle['discovery']['entries'][0]
+        self.assertEqual(discovery_entry['id'], 'observatory-directory')
+        self.assertEqual(discovery_entry['collection_endpoint'], 'https://directory.example/feed.xml')
+        self.assertTrue(discovery_entry['enabled'])
         self.assertEqual(plan['record_ids'], ['projects:openai-codex'])
         self.assertTrue(editorial_channel('astronomy', plan))
         self.assertTrue(publication_channel('astronomy', plan))
-        self.assertFalse(any(record.startswith('discovery:') for row in plans.values()
-                             for record in row['record_ids']))
-        self.assertNotIn('discovery:observatory-directory', {
-            record for row in plans.values() for record in row['record_ids']
-        })
+        discovery_record = 'discovery:observatory-directory'
+        self.assertFalse(any(
+            discovery_record in row['record_ids']
+            or row['endpoint'] == discovery_entry['collection_endpoint']
+            for row in plans.values()
+        ))
         self.assertEqual(plan['endpoint'], 'https://api.github.com/repos/fixture/observatory/releases?per_page=5')
         self.assertEqual(source_plan['endpoint'], 'https://hacker-news.firebaseio.com/v0/newstories.json')
         self.assertEqual(source_plan['adapter_id'], 'hn')
@@ -151,6 +155,11 @@ class RuntimeTests(unittest.TestCase):
             imported_source = next(row for row in channels if row['id'] == 's-observatory-news-hn')
             self.assertEqual(imported_source['endpoint'], 'https://hacker-news.firebaseio.com/v0/newstories.json')
             self.assertEqual(imported_source['record_ids'], ['sources:observatory-news'])
+            self.assertFalse(any(
+                discovery_record in row['record_ids']
+                or row['endpoint'] == discovery_entry['collection_endpoint']
+                for row in channels
+            ))
             self.assertEqual(states['pr-openai-codex-releases']['state'], 'policy_unknown')
             self.assertEqual(states['pr-openai-codex-releases']['approval_state'], 'not_approved')
             self.assertEqual(states['s-observatory-news-hn']['state'], 'policy_unknown')
