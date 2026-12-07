@@ -22,3 +22,18 @@ On December 5, 2026, the owner-authorized bounded qualification checked the exac
 Five requested engineering publications had no verified free working path in that review: AWS Builders' Library, Netflix TechBlog, Discord Engineering, Uber Engineering and Swiggy Bytes. They remain research gaps, not active channels. A separate source may replace one only after its exact public endpoint passes the same evidence and policy checks. One temporary outage must not remove a source automatically.
 
 These records are a dated qualification, not a current uptime monitor. An issue lists channels that failed its own collection pass and distinguishes failures from channels checked without a relevant publication. A healthy channel can be quiet for a day; a failed channel does not prove that its publisher had no news. The system does not claim exhaustive coverage.
+
+## People coverage audit
+
+The [generated per-person audit](people-source-coverage.json) reconciles the
+fixed 92-person seed and reports additions separately. It is built offline by
+`python3 scripts/audit_people_coverage.py`; tests verify that a search-status
+label alone cannot be treated as observed evidence and that a verified channel
+has an exact-plan qualification receipt.
+
+The snapshot checked on December 5, 2026 records 19 people with 22 qualified
+author channels, 58 inconclusive people, 10 with no verified free channel in
+the reviewed evidence, and 5 not researched. The 81 unqualified author-channel
+records are leads, not active sources. These counts describe the retained audit
+evidence; they do not prove that no other free channel exists. Qualification
+does not approve a source for collection.

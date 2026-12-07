@@ -1,11 +1,11 @@
 # Tasks
 
-- [ ] Reconcile all 92 immutable seed people against stable identity keys; report additions separately.
-- [ ] Assign every seed person a terminal research status; record evidence URL/type/date, channel identity, publication scope, access class, and reason/next review where applicable.
+- [x] Reconcile all 92 immutable seed people against stable identity keys; report additions separately. Offline report: `docs/people-source-coverage.json` (`seed_people_reconciled` 92/92; nine additional people are separate).
+- [x] Assign every seed person a terminal research status; record evidence URL/type/date, channel identity, publication scope, access class, and reason/next review where applicable. Offline report includes dated evidence and explicit `not_researched` gaps.
 - [ ] Research substantive author channels across known platforms; distinguish author publications from profile pages, GitHub commits/activity, and unverified accounts.
 - [ ] Inventory organizations, official/government advisories, independent evaluations, research, practitioner publications, discovery, and permitted communities with role/provenance evidence.
 - [ ] Preserve inaccessible, unsupported, stale, negative, and inconclusive results; investigate alternatives without claiming equivalence absent evidence.
 - [ ] Link publication attribution to exact channel and person IDs; preserve syndication/common-origin lineage.
-- [ ] Report seed denominator (92), additions, and counts by terminal person status and verified channel coverage with dated evidence.
-- [ ] Ensure research status never grants eligibility, qualification, or approval; link admission to `qualified-free-coverage` state transitions.
-- [ ] Update coverage documentation only from observed evidence and disclose unknowns/failures.
+- [x] Report seed denominator (92), additions, and counts by terminal person status and verified channel coverage with dated evidence. Snapshot checked 2026-12-05; see `docs/source-coverage.md` and `docs/people-source-coverage.json`.
+- [x] Ensure research status never grants eligibility, qualification, or approval; link admission to `qualified-free-coverage` state transitions. The report labels qualification receipts separately and uses `qualification_only_not_activation`; tests assert this boundary.
+- [x] Update coverage documentation only from observed evidence and disclose unknowns/failures. See `docs/source-coverage.md` for snapshot date and scope limits.
