@@ -228,6 +228,16 @@ class Task3Tests(unittest.TestCase):
             self.assertEqual(out['chunks'][1]['status'], 'unknown')
             self.assertNotIn(token, out['chunks'][1]['error'])
             self.assertNotIn('api.telegram.org/bot', out['chunks'][1]['error'])
+            serialized_result = json.dumps(out)
+            self.assertNotIn(token, serialized_result)
+            self.assertNotIn(f'https://api.telegram.org/bot{token}', serialized_result)
+            ledger_error = app.con.execute(
+                'SELECT error FROM deliveries WHERE report_id=? AND chat_id=? AND chunk_index=1',
+                (rid, '999'),
+            ).fetchone()[0]
+            self.assertEqual(ledger_error, 'ambiguous delivery outcome: TimeoutError')
+            self.assertNotIn(token, ledger_error)
+            self.assertNotIn(f'https://api.telegram.org/bot{token}', ledger_error)
 
             backup = data.parent / 'delivery-backup.sqlite3'
             app.backup(backup)
