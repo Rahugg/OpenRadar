@@ -1,6 +1,9 @@
-# Delta for bounded event discovery
+# Current bounded event discovery contract
 
-## ADDED Requirements
+Based on the bounded event discovery proposal and deterministic offline
+implementation. Live recall and editorial acceptance remain unverified.
+
+## Requirements
 
 ### Requirement: Discover candidate events beyond preset people
 The runtime SHOULD evaluate substantive publications from approved discovery
@@ -34,6 +37,8 @@ Python MUST create event relationships only from collected evidence and
 deterministic, versioned match rules. At minimum, a match requires the same
 canonical referenced work/event identifier, or an explicit shared canonical
 entity plus compatible action/event terms within the configured time window.
+The deterministic action/time path also requires a shared non-generic event
+term so distinct objects from the same actor stay separate.
 Topic similarity, shared publisher, syndicated text, or model-generated
 similarity alone MUST NOT merge events. Ambiguous candidates MUST remain
 separate or be marked `possible_related`, not silently merged. The rule version,

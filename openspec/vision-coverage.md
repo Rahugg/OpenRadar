@@ -44,7 +44,7 @@ after its evidence is recorded in the corresponding archived OpenSpec change.
 | 5 | Python independently collects publications | `full-active-preset-collection` | Implemented and verified; see `changes/archive/2026-12-06-full-active-preset-collection/tasks.md` |
 | 6 | Runtime has no coding-agent dependency | `runtime-independence-and-skills` | Not audited |
 | 7 | Exclude routine release/activity noise | `current-editorial`; `evidence-ranking-and-categories` | Not audited |
-| 8 | Discover meaningful events outside the preset people list | `bounded-event-discovery` | Not audited |
+| 8 | Discover meaningful events outside the preset people list | `bounded-event-discovery` | Deterministic offline implementation verified; no live editorial recall review. Evidence: `changes/archive/2026-12-07-bounded-event-discovery/tasks.md`. |
 | 9 | Group related publications into one supported story | `story-centered-editions` | Not audited |
 | 10 | Analyze all relevant collected material within bounded budgets | `bounded-local-editorial-pipeline` | Not audited |
 | 11 | Produce natural, useful Russian prose | `bounded-local-editorial-pipeline` | Not audited |
