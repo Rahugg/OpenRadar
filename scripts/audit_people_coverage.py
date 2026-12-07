@@ -39,6 +39,18 @@ def classify_person(*, qualified, candidate_channels, research_evidence):
     return 'not_researched'
 
 
+def validate_seed_research_rows(seed_ids, research_records):
+    """Reject missing or duplicate research rows for immutable seed identities."""
+    seed_ids = set(seed_ids)
+    people_rows = [row for row in research_records if row.get('registry') == 'people']
+    research_ids = [row.get('record_id') for row in people_rows]
+    if len(research_ids) != len(set(research_ids)):
+        raise ValueError('duplicate people research matrix identity')
+    missing = sorted(seed_ids - set(research_ids))
+    if missing:
+        raise ValueError(f'missing research matrix rows for seed people: {missing}')
+
+
 def _load(root, name):
     return parse_json(read_file(root / name))
 
@@ -63,6 +75,7 @@ def audit(root=ROOT):
     seed_ids = [row['baseline_id'] for row in seeds]
     if len(seed_ids) != 92 or len(set(seed_ids)) != 92:
         raise ValueError('the immutable people baseline must contain 92 unique identities')
+    validate_seed_research_rows(seed_ids, matrix_doc['records'])
     missing = sorted(set(seed_ids) - people.keys())
     if missing:
         raise ValueError(f'missing original people from preset: {missing}')

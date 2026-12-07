@@ -24,3 +24,7 @@
   to the exact receipt's endpoint, adapter, fingerprint, sample URL, and linked
   person evidence. This validates local provenance links without asserting
   current source availability or new research outcomes.
+- Seed research reconciliation now fails explicitly if an immutable seed person
+  lacks a unique people row in the source-access matrix; catalog additions remain
+  separate rows. Offline tests cover missing and duplicate matrix identities so
+  missing evidence cannot silently default to `not_researched`.
