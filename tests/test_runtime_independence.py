@@ -2,6 +2,7 @@
 
 import ast
 from contextlib import closing
+import json
 import os
 import shutil
 import sqlite3
@@ -10,6 +11,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from radar.config import validate_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,7 +156,7 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 ["doctor", "--data-dir", str(data)],
                 ["setup", "--non-interactive", "--data-dir", str(data)],
                 ["list", "--data-dir", str(data)],
-                ["run", "ai-engineering", "--fixtures", "--output",
+                ["run", "ai-engineering", "--fixtures", "--format", "json", "--output",
                  str(Path(temporary) / "report.json"), "--data-dir", str(data)],
                 ["digest", "ai-engineering", "--fixtures", "--data-dir", str(data)],
                 ["preset", "export", "ai-engineering", str(Path(temporary) / "preset-export"),
@@ -169,6 +172,18 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 0, f"{args}: {result.stderr}")
                 outputs.append(result.stdout + result.stderr)
+
+            report_path = Path(temporary) / "report.json"
+            self.assertTrue(report_path.is_file(), "fixture run did not create report.json")
+            self.assertGreater(report_path.stat().st_size, 0, "fixture report is empty")
+            json.loads(report_path.read_text())
+
+            export_path = Path(temporary) / "preset-export"
+            exported_bundle = validate_bundle(export_path, root)
+            self.assertEqual(exported_bundle["radar"]["id"], "ai-engineering")
+            channels_name = exported_bundle["radar"].get("files", {}).get("channels", "channels.json")
+            self.assertIsNotNone(channels_name, "preset did not declare its channels filename")
+            self.assertTrue((export_path / channels_name).is_file(), "preset channel export is missing")
 
             self.assertFalse(marker.exists(), "a development-agent executable was invoked")
             self.assertFalse(Path(env["AGENT_LOOKUP_MARKER"]).exists(), "a development-agent executable was looked up")
