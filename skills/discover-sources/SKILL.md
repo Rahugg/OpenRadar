@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: Selected stable IDs, existing evidence and source access policy; public access tools if available.
 - Scope: Plan collection mechanisms; do not implement a crawler, enable sources or inspect credentials.
+- Permitted tools: Bounded public documentation/search/read and small policy-compliant endpoint checks.
+- Forbidden inputs/actions: Secret values, paid access, bulk probing, login bypass, or inferred/guessed endpoints.
 - Output: Per-source access matrix plus disabled patch: exact endpoint or null, method, scope, auth/cost, limits, timestamps, cache, evidence, failure and missing prerequisites.
+- Known limits: A verified public endpoint still needs policy, receipt, schema and explicit approval before activation.
+- Validation: Compare with the cited no-social and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: no-social, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.

@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: A niche, terminology and exclusions; optional non-secret directory seeds.
 - Scope: Discover candidate sources of sources; directories are not scheduled news feeds.
+- Permitted tools: Bounded public search/read and offline candidate-list comparison.
+- Forbidden inputs/actions: Credentials, private reports, bulk probing, or treating a directory as an authorized feed.
 - Output: Directory table: stable ID, maintainer, canonical URL, dates, ranking method, useful entries, limits; disabled discovery patch.
+- Known limits: Page access and list inclusion do not verify candidate identity, current activity, or collection permission.
+- Validation: Compare with the cited curated-first and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: curated-first, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.
