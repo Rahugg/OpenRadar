@@ -46,6 +46,12 @@
   do not change the numeric destination or origin-form request and do not appear
   in request bytes. This covers this transport path only; other transports and
   the broader proxy/SSRF matrix remain open.
+- Offline external-process secret-boundary regressions use synthetic provider
+  and Telegram values. `OwnedOllamaServer`'s `pull` and `serve` child argv and
+  curated environment contain neither value; the isolated DNS helper child gets
+  an empty environment and a hostname-only final argument. These assertions
+  cover the supported subprocess sites exercised here, not a full secret-flow,
+  child-process, or runtime matrix.
 - Offline Telegram delivery canary: a synthetic token is embedded in a failed
   transport exception; the full returned result and persisted delivery ledger
   expose only a generic error, and a SQLite backup contains neither the token

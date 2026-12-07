@@ -111,10 +111,23 @@ class TransportTests(unittest.TestCase):
 
     def test_dns_helper_has_empty_environment_and_hard_timeout(self):
         class Result: stdout = b'["8.8.8.8"]'
-        with patch('subprocess.run', return_value=Result()) as run:
+        provider_secret = 'synthetic-provider-secret-canary'
+        telegram_secret = 'synthetic-telegram-secret-canary'
+        with patch.dict(os.environ, {
+            'OPENAI_API_KEY': provider_secret,
+            'TELEGRAM_BOT_TOKEN': telegram_secret,
+        }), patch('radar.net.subprocess.run', return_value=Result()) as run:
             self.assertEqual(resolve('api.github.com'), ['8.8.8.8'])
-        self.assertEqual(run.call_args.kwargs['env'], {})
+        argv = run.call_args.args[0]
+        child_env = run.call_args.kwargs['env']
+        self.assertEqual(argv[-1], 'api.github.com')
+        self.assertEqual(child_env, {})
         self.assertEqual(run.call_args.kwargs['timeout'], 5)
+        argv_text = '\0'.join(map(str, argv))
+        env_text = '\0'.join(f'{key}={value}' for key, value in child_env.items())
+        for secret in (provider_secret, telegram_secret):
+            self.assertNotIn(secret, argv_text)
+            self.assertNotIn(secret, env_text)
 
     def test_header_compression_size_and_header_injection_rejections(self):
         cases = [

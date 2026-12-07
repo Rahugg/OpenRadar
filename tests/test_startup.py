@@ -180,16 +180,56 @@ class StartupTests(unittest.TestCase):
     def test_owned_server_environment_isolated_and_pull_limited(self):
         server=OwnedOllamaServer(self.data)
         server.exe='/synthetic/ollama'; server.proc=MagicMock(); server.proc.poll.return_value=None
-        with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN':TOKEN, 'OLLAMA_HOST':'http://example.invalid', 'OPENAI_API_KEY':'SYNTHETIC'}), patch('radar.inference.subprocess.run') as run:
+        provider_secret = 'synthetic-provider-secret-canary'
+        telegram_secret = 'synthetic-telegram-secret-canary'
+        with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN':telegram_secret, 'OLLAMA_HOST':'http://example.invalid', 'OPENAI_API_KEY':provider_secret}), patch('radar.inference.subprocess.run') as run:
             server.pull_model('qwen3.5:4b')
+            argv=run.call_args.args[0]
             env=run.call_args.kwargs['env']
             self.assertEqual(env['OLLAMA_NO_CLOUD'],'1')
             self.assertEqual(env['OLLAMA_HOST'],'127.0.0.1:11435')
             self.assertNotIn('TELEGRAM_BOT_TOKEN',env)
             self.assertNotIn('OPENAI_API_KEY',env)
+            argv_text = '\0'.join(map(str, argv))
+            env_text = '\0'.join(f'{key}={value}' for key, value in env.items())
+            self.assertNotIn(provider_secret, argv_text)
+            self.assertNotIn(telegram_secret, argv_text)
+            self.assertNotIn(provider_secret, env_text)
+            self.assertNotIn(telegram_secret, env_text)
             self.assertFalse(run.call_args.kwargs['shell'])
             with self.assertRaises(ValueError): server.pull_model('malicious:cloud')
             run.assert_called_once()
+
+    def test_owned_serve_child_excludes_explicit_secret_values(self):
+        server = OwnedOllamaServer(self.data/'models')
+        provider_secret = 'synthetic-provider-secret-canary'
+        telegram_secret = 'synthetic-telegram-secret-canary'
+        proc = MagicMock()
+        proc.poll.return_value = None
+        port_probe = MagicMock()
+        port_probe.__enter__.return_value.connect_ex.return_value = 1
+        with (
+            patch.dict(os.environ, {
+                'OPENAI_API_KEY': provider_secret,
+                'TELEGRAM_BOT_TOKEN': telegram_secret,
+            }),
+            patch.object(OwnedOllamaServer, 'executable', return_value='/synthetic/ollama'),
+            patch('radar.inference.socket.socket', return_value=port_probe),
+            patch('radar.inference.subprocess.Popen', return_value=proc) as popen,
+            patch('radar.inference._http_json', return_value=(200, {'models': []})),
+        ):
+            server.__enter__()
+            argv = popen.call_args.args[0]
+            env = popen.call_args.kwargs['env']
+            self.assertEqual(argv, ['/synthetic/ollama', 'serve'])
+            self.assertNotIn('OPENAI_API_KEY', env)
+            self.assertNotIn('TELEGRAM_BOT_TOKEN', env)
+            argv_text = '\0'.join(map(str, argv))
+            env_text = '\0'.join(f'{key}={value}' for key, value in env.items())
+            for secret in (provider_secret, telegram_secret):
+                self.assertNotIn(secret, argv_text)
+                self.assertNotIn(secret, env_text)
+            server.__exit__(None, None, None)
 
     def test_owned_server_accepts_9b_and_rejects_unreviewed_downloads(self):
         server = OwnedOllamaServer(self.data)
