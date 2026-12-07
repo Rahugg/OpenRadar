@@ -121,7 +121,11 @@
   still rejects plans with blocked policy state. Per-channel approval checks
   runtime public-access policy, not publication qualification or subject
   suitability. The docs preserve the limits of current custom-subject fixtures
-  and do not imply general preset schema migration support.
+  and do not imply general preset schema migration support. The linked
+  `docs/preset-field-map.md` maps declared fields to validators, observed
+  consumers, and inert/validation-only behavior; it is a source audit, not a
+  claim that all fields have runtime effects. No fixture coverage is inferred
+  from the map.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.

@@ -26,6 +26,10 @@ fields. Optional registry fields stay absent; validation does not synthesize
 values for them. Bundle paths must be plain basenames without directory
 traversal. A channel must reference existing record IDs, and duplicate
 canonical identity URLs within a registry are rejected with both record IDs.
+See the [preset field map](preset-field-map.md) for schema rules, current
+consumer paths, and validation-only or inert fields. It records selected
+runtime behavior and known limits; it does not claim every schema field is
+consumed or that arbitrary subjects are supported.
 
 The bundled `ai-engineering` preset also requires `identity-baseline.json`.
 That versioned manifest pins the original 92 people, 73 sources, 32 projects
