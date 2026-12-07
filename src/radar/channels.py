@@ -46,16 +46,60 @@ def load_publication_qualifications(root):
     if (not isinstance(data, dict) or type(data.get('schema_version')) is not int or data['schema_version'] != 1
             or not isinstance(data.get('entries'), list)):
         raise ValueError('invalid publication qualification catalog')
-    date.fromisoformat(data['checked_on'])
+    try:
+        checked_on = date.fromisoformat(data['checked_on'])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError('invalid publication qualification review date') from exc
+    entries = data['entries']
+    if any(not isinstance(row, dict) or not isinstance(row.get('source'), str) for row in entries):
+        raise ValueError('invalid publication qualification entries')
+    entry_ids = {row['source'] for row in entries}
+    if len(entry_ids) != len(entries):
+        raise ValueError('duplicate publication qualification source')
+    reconciliation = data.get('reconciliation')
+    if not isinstance(reconciliation, dict):
+        raise ValueError('missing publication qualification reconciliation')
+    try:
+        review_date = date.fromisoformat(reconciliation['review_date'])
+        denominator = reconciliation['eligible_plan_denominator']
+        authorized = reconciliation['requests_authorized_maximum']
+        used = reconciliation['requests_used']
+        qualified_count = reconciliation['qualified_count']
+        unqualified_count = reconciliation['not_qualified_count']
+        missing_rows = reconciliation['unrecorded_outcomes']
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError('invalid publication qualification reconciliation') from exc
+    counts = (denominator, authorized, used, qualified_count, unqualified_count)
+    if (review_date != checked_on or any(type(count) is not int or count < 0 for count in counts)
+            or used > authorized or qualified_count != len(entries)
+            or not isinstance(missing_rows, list) or unqualified_count != len(missing_rows)
+            or denominator != qualified_count + unqualified_count):
+        raise ValueError('inconsistent publication qualification reconciliation')
     found = {}
-    for row in data['entries']:
+    missing_ids = set()
+    for row in missing_rows:
+        if (not isinstance(row, dict) or not isinstance(row.get('source'), str)
+                or row['source'] in missing_ids or row['source'] in entry_ids
+                or not re.fullmatch(r'[a-f0-9]{64}', row.get('fingerprint', ''))
+                or row.get('adapter') not in ADAPTERS or row.get('outcome') != 'not_recorded'
+                or row.get('checked_at') is not None or not isinstance(row.get('reason'), str) or not row['reason']):
+            raise ValueError('invalid unrecorded qualification outcome')
+        canonical_url(row.get('endpoint', ''))
+        missing_ids.add(row['source'])
+    for row in entries:
         if (not isinstance(row, dict) or not isinstance(row.get('source'), str)
                 or row['source'] in found or not re.fullmatch(r'[a-f0-9]{64}', row.get('fingerprint', ''))
                 or row.get('adapter') not in ADAPTERS
                 or type(row.get('substantive_dated_items')) is not int or row['substantive_dated_items'] < 1
+                or row.get('access_basis') != 'public_allowed'
+                or not isinstance(row.get('scope'), str) or not row['scope']
+                or row.get('reviewed_on') != checked_on.isoformat()
+                or not isinstance(row.get('identity_evidence'), list) or not row['identity_evidence']
+                or not isinstance(row.get('policy_evidence'), list) or not row['policy_evidence']
                 or not isinstance(row.get('sample'), dict)
                 or type(row['sample'].get('provided_text_characters')) is not int
-                or row['sample']['provided_text_characters'] < 80 or not row['sample'].get('published_at')):
+                or row['sample']['provided_text_characters'] < 80 or not row['sample'].get('published_at')
+                or not row['sample'].get('title')):
             raise ValueError('invalid publication collection proof')
         stamp = row['sample']['published_at']
         if not isinstance(stamp, str):
@@ -65,6 +109,8 @@ def load_publication_qualifications(root):
             raise ValueError('publication timestamp requires timezone')
         canonical_url(row['endpoint'])
         canonical_url(row['sample']['url'])
+        for evidence_url in (*row['identity_evidence'], *row['policy_evidence']):
+            canonical_url(evidence_url)
         found[row['source']] = row
     return found
 

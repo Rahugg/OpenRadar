@@ -44,3 +44,9 @@
   seed-record preservation evidence.
   Task 3.4 remains open because the original ten per-plan outcomes and
   timestamps were not retained. This proposal is not ready to archive.
+- Qualification catalog loading now rejects inconsistent denominator arithmetic,
+  overlapping or duplicate plan IDs, malformed unrecorded outcomes, and receipts
+  missing scope, dated review, identity/policy evidence, or sample title.
+- Verification in this increment: focused qualification and launch tests passed
+  (15); runtime validation passed; strict OpenSpec validation and `git diff
+  --check` passed. No live requests were made.

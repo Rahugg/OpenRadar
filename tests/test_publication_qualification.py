@@ -98,6 +98,35 @@ class PublicationQualificationTests(unittest.TestCase):
                     self.assertIsNone(row['checked_at'])
                     self.assertFalse(plan['publication_qualified'])
 
+    def test_qualification_catalog_rejects_inconsistent_denominators_and_incomplete_receipts(self):
+        import copy
+        import json
+        from radar.channels import load_publication_qualifications
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / 'docs').mkdir()
+            source = Path(__file__).resolve().parents[1] / 'docs/publication-qualifications.json'
+            path = root / 'docs/publication-qualifications.json'
+            original = json.loads(source.read_text())
+            path.write_text(json.dumps(original))
+            cases = []
+            bad_denominator = copy.deepcopy(original)
+            bad_denominator['reconciliation']['eligible_plan_denominator'] += 1
+            cases.append(bad_denominator)
+            missing_evidence = copy.deepcopy(original)
+            del missing_evidence['entries'][0]['policy_evidence']
+            cases.append(missing_evidence)
+            overlapping_outcome = copy.deepcopy(original)
+            overlapping_outcome['reconciliation']['unrecorded_outcomes'][0]['source'] = original['entries'][0]['source']
+            cases.append(overlapping_outcome)
+            for index, data in enumerate(cases):
+                with self.subTest(case=index):
+                    path.write_text(json.dumps(data))
+                    with self.assertRaises(ValueError):
+                        load_publication_qualifications(root)
+            path.write_text(json.dumps(original))
+            self.assertEqual(len(load_publication_qualifications(root)), 29)
+
     def test_transient_collection_failure_keeps_exact_qualification_and_approval(self):
         from radar.net import Response
         responses=iter((Response(404,{'content-type':'text/plain'},b''), OSError('temporary outage')))
