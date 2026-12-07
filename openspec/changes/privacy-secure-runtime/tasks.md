@@ -35,3 +35,9 @@
   `tests.test_transport` and `tests.test_collection`: 24 passed;
   `openspec validate privacy-secure-runtime --strict` and `git diff --check`
   passed. The broader TLS/proxy/redirect matrix remains open.
+- Offline redirect regression: `Collector` rejects redirects with external,
+  loopback HTTP, `file:` and credential-bearing `Location` values, charges one
+  attempt, makes no second transport call, and does not cache the redirect.
+  This verifies the current no-follow behavior only; redirect target parsing,
+  alternate transport implementations, proxy behavior, DNS rebinding and the
+  broader SSRF matrix remain unverified.

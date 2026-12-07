@@ -101,6 +101,28 @@ class CollectionTests(unittest.TestCase):
                 self.assertEqual(c.attempts, 1)
                 self.now[0] += 21601
 
+    def test_redirect_locations_never_dispatch_a_second_request(self):
+        targets = (
+            'https://attacker.invalid/steal',
+            'http://127.0.0.1/admin',
+            'file:///etc/passwd',
+            'https://user:secret@api.github.com/private',
+        )
+        for target in targets:
+            with self.subTest(target=target), self.collector() as c:
+                self.calls.clear()
+                self.responses = [Response(302, {'location': target}, b'')]
+                c.approve('github-codex')
+                result = c.fetch('github-codex')
+                self.assertEqual(result.state, 'failed')
+                self.assertEqual(result.error_code, 'http_redirect_rejected')
+                self.assertEqual(c.attempts, 1)
+                self.assertEqual(len(self.calls), 1)
+                self.assertNotIn(target, [url for url, _ in self.calls])
+                self.assertEqual(c.con.execute('select count(*) from fetch_cache').fetchone()[0], 0)
+                self.assertNotIn('secret', repr(result))
+                self.now[0] += 21601
+
     def test_failures_trip_persistent_circuit(self):
         for i in range(3):
             with self.collector() as c:
