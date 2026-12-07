@@ -121,6 +121,20 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('Confirm the exact advertised feed and access', geoffrey['reason'])
         self.assertFalse(any(channel.get('qualification') for channel in geoffrey['channels']))
 
+        hamel = next(person for person in report['people']
+                     if person['person_id'] == 'people:hamelhusain')
+        self.assertEqual(hamel['terminal_research_status'], 'inconclusive')
+        article = next(item for item in hamel['evidence']
+                       if item['url'] == 'https://hamel.dev/blog/posts/decision-model-evals/')
+        self.assertEqual(article['evidence_type'], 'opened_primary_page')
+        self.assertEqual(article['observed_on'], '2026-12-07')
+        self.assertEqual(article['publication_date'], '2026-10-20')
+        self.assertEqual(article['access_class'], 'public_page_opened')
+        self.assertEqual(article['retrieval_method'], 'browser_open')
+        self.assertIn('no feed contents', article['retrieval_scope'])
+        self.assertIn('Verify the exact advertised publication endpoint', hamel['reason'])
+        self.assertFalse(any(channel.get('qualification') for channel in hamel['channels']))
+
         declared_channels = {
             row['id']: row for row in json.loads(
                 (ROOT / 'presets/ai-engineering/channels.json').read_text()

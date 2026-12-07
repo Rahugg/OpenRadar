@@ -1810,7 +1810,7 @@
         }
       ],
       "missing_evidence": [
-        "Verify an advertised machine endpoint and policy; keep missing endpoint null."
+        "Verify the exact advertised publication endpoint and its access/collection policy; preserve coauthor attribution."
       ],
       "status": "pending",
       "enabled": false,
@@ -1821,7 +1821,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "primary_person_and_dated_work",
+      "research_status": "primary_identity_and_dated_coauthored_publication_feed_pending",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
@@ -1844,10 +1844,13 @@
         },
         {
           "url": "https://hamel.dev/blog/posts/decision-model-evals/",
-          "detail": "Article result also credits coauthor Antaripa Saha.",
-          "evidence_kind": "search_snippet_only",
-          "observed_on": "2026-12-01",
-          "publication_date": "2026-10-20"
+          "detail": "First-party Hamel’s Blog article, titled “How To Use Decision Models for Evals,” published 20 Oct 2026. The page lists Hamel Husain and Antaripa Saha as authors and contains substantive technical discussion of decision thresholds, evaluator scope, and eval practice. Confirms coauthored publication, not feed membership or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-07",
+          "publication_date": "2026-10-20",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single article page inspected; no feed contents, API terms, or collection terms reviewed."
         }
       ],
       "technical_author_identity_status": "verified",

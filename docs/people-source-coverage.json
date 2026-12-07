@@ -1373,17 +1373,17 @@
       "name": "Hamel Husain",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "primary_person_and_dated_work",
+      "research_status": "primary_identity_and_dated_coauthored_publication_feed_pending",
       "identity_status": "verified",
       "queries_executed": false,
       "evidence_gaps": [
-        "Verify an advertised machine endpoint and policy; keep missing endpoint null."
+        "Verify the exact advertised publication endpoint and its access/collection policy; preserve coauthor attribution."
       ],
       "next_research_queries": [
         "Hamel Husain official publishing feed API terms",
         "Hamel Husain original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-07",
       "evidence": [
         {
           "url": "https://hamel.dev/",
@@ -1415,10 +1415,13 @@
         },
         {
           "url": "https://hamel.dev/blog/posts/decision-model-evals/",
-          "evidence_type": "search_snippet_only",
-          "observed_on": "2026-12-01",
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-07",
           "publication_date": "2026-10-20",
-          "scope": "Article result also credits coauthor Antaripa Saha."
+          "scope": "First-party Hamel’s Blog article, titled “How To Use Decision Models for Evals,” published 20 Oct 2026. The page lists Hamel Husain and Antaripa Saha as authors and contains substantive technical discussion of decision thresholds, evaluator scope, and eval practice. Confirms coauthored publication, not feed membership or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single article page inspected; no feed contents, API terms, or collection terms reviewed."
         }
       ],
       "channels": [
@@ -1437,7 +1440,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Verify an advertised machine endpoint and policy; keep missing endpoint null.",
+      "reason": "Verify the exact advertised publication endpoint and its access/collection policy; preserve coauthor attribution.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {

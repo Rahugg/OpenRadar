@@ -38,3 +38,9 @@
   technical discussion. Recorded the primary-page observation and retained the
   explicit feed-membership/access gap. Person status remains `inconclusive`;
   this does not establish RSS presence, collection permission, or qualification.
+- Opened Hamel Husain's first-party article at
+  `https://hamel.dev/blog/posts/decision-model-evals/`: the page names Hamel
+  Husain and Antaripa Saha as authors, publishes it on 20 Oct 2026, and contains
+  substantive evaluation-method discussion. Recorded coauthor, date, access, and
+  single-page retrieval scope; feed endpoint and collection policy remain open.
+  Status remains `inconclusive`, with no qualification or activation implied.
