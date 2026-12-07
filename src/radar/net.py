@@ -116,6 +116,9 @@ def fetch_https(url, headers, *, allowed_urls=(), resolver=resolve, dial=None, c
         if key not in ('If-None-Match', 'If-Modified-Since', 'Accept') or not isinstance(value, str) or len(value) > 1024 or '\r' in value or '\n' in value:
             raise ValueError('unsafe public header')
         safe_headers[key] = value
+    ctx = context if context is not None else trusted_context()
+    if not ctx.check_hostname or ctx.verify_mode != ssl.CERT_REQUIRED:
+        raise ValueError('TLS verification required')
     start = time.monotonic()
     addresses = public_addresses(resolver(u.hostname))
     address = ipaddress.ip_address(addresses[0])
@@ -136,9 +139,6 @@ def fetch_https(url, headers, *, allowed_urls=(), resolver=resolve, dial=None, c
         sock.settimeout(min(5, max(0.001, 30 - (time.monotonic() - start))))
         sockaddr = (str(address), 443, 0, 0) if address.version == 6 else (str(address), 443)
         sock.connect(sockaddr)  # numeric, checked address; no second hostname lookup
-        ctx = context if context is not None else trusted_context()
-        if not ctx.check_hostname or ctx.verify_mode != ssl.CERT_REQUIRED:
-            raise ValueError('TLS verification required')
         sock = ctx.wrap_socket(sock, server_hostname=u.hostname, do_handshake_on_connect=False)
         sock.settimeout(min(5, max(0.001, 30 - (time.monotonic() - start))))
         sock.do_handshake()

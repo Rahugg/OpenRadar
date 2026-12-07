@@ -30,3 +30,8 @@
 - Credential resolution regression: a repository-style `.env` file and ambient
   provider variable are ignored by default; the variable is read only when
   `allow_env=True` is explicitly selected. Uses synthetic values only.
+- Offline TLS-ordering regression: contexts without hostname verification or
+  certificate verification fail before DNS resolution or socket creation.
+  `tests.test_transport` and `tests.test_collection`: 24 passed;
+  `openspec validate privacy-secure-runtime --strict` and `git diff --check`
+  passed. The broader TLS/proxy/redirect matrix remains open.

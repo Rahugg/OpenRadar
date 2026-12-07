@@ -108,6 +108,22 @@ class TransportTests(unittest.TestCase):
                     context=FakeTLS(),
                 )
 
+    def test_unverified_tls_context_is_rejected_before_dns_or_socket(self):
+        for check_hostname, verify_mode in (
+            (False, ssl.CERT_REQUIRED),
+            (True, ssl.CERT_NONE),
+        ):
+            context = FakeTLS()
+            context.check_hostname = check_hostname
+            context.verify_mode = verify_mode
+            with self.subTest(check_hostname=check_hostname, verify_mode=verify_mode), self.assertRaises(ValueError):
+                fetch_https(
+                    URL, {}, allowed_urls={URL},
+                    resolver=lambda _host: self.fail('unsafe TLS reached DNS'),
+                    dial=lambda _family: self.fail('unsafe TLS reached socket'),
+                    context=context,
+                )
+
     def test_private_and_transition_ipv6_answers_are_rejected(self):
         for address in (
             '::', '::1', 'fc00::1', 'fe80::1', 'ff02::1',
