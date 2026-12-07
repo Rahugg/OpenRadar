@@ -177,8 +177,20 @@ def freeze(con, job_id, *, radar, period, language, items, collection=None, wind
     if deadline is not None and not math.isfinite(deadline):
         raise ValueError('invalid edition deadline')
     deadline = min(stamp + EDITION_SECONDS, deadline) if deadline is not None else stamp + EDITION_SECONDS
+    linked = (collection or {}).get('linked_publications') if isinstance(collection, dict) else None
+    outcomes = linked.get('outcomes', []) if isinstance(linked, dict) else []
+    link_outcomes = {}
+    for outcome in outcomes if isinstance(outcomes, list) else []:
+        if isinstance(outcome, dict) and isinstance(outcome.get('url'), str):
+            link_outcomes[outcome['url']] = {
+                'state': outcome.get('state', 'unknown'),
+                'reason': outcome.get('error_code') or outcome.get('state', 'unknown'),
+            }
+    from radar.events import event_candidates
+    event_bundles = event_candidates(items, link_outcomes=link_outcomes)
     snapshot = _json({'radar': radar, 'period': period, 'language': language,
                       'items': [asdict(item) for item in items], 'collection': collection,
+                      'event_candidates': event_bundles,
                       'approvals': approvals, 'context': context,
                       'window_end': stamp if window_end is None else window_end})
     corpus_hash = hashlib.sha256(snapshot.encode()).hexdigest()
@@ -189,7 +201,7 @@ def freeze(con, job_id, *, radar, period, language, items, collection=None, wind
     return _snapshot(con, job_id)
 
 
-def _group_details(items):
+def _group_details(items, event_bundles=None):
     """Group exact canonical publication and in-corpus reference edges."""
     parents = list(range(len(items)))
 
@@ -222,6 +234,35 @@ def _group_details(items):
             reference_edges.add((index, other))
             if root(index) != root(other):
                 parents[root(index)] = root(other)
+    event_members = {}
+    if event_bundles is not None:
+        for bundle in event_bundles:
+            members = [row for row in bundle.get('provenance', [])
+                       if type(row.get('item_index')) is int and 0 <= row['item_index'] < len(items)]
+            indices = [row['item_index'] for row in members]
+            if not indices:
+                continue
+            for index in indices[1:]:
+                if root(index) != root(indices[0]):
+                    parents[root(index)] = root(indices[0])
+            rules = sorted({row.get('rule') for row in bundle.get('relationships', []) if row.get('rule')})
+            for row in members:
+                event_members[row['item_index']] = {
+                    'event_id': bundle['event_id'], 'evidence_id': row['evidence_id'],
+                    'rule_version': bundle['rule_version'], 'match_rules': rules,
+                    'evidence_ids': list(bundle['evidence_ids']),
+                    'lead_evidence_id': bundle['lead_evidence_id'],
+                    'lead_selection': bundle['lead_selection'],
+                    'lead_uncertainty': bundle['lead_uncertainty'],
+                    'linked_original_evidence_ids': list(bundle['linked_original_evidence_ids']),
+                    'provenance': bundle['provenance'],
+                    'relationships': bundle['relationships'], 'common_origin_events': bundle['common_origin'],
+                    'contradictions': bundle['contradictions'],
+                    'contradictions_state': bundle['contradictions_state'],
+                    'resolved_links': bundle['resolved_links'],
+                    'unresolved_links': bundle['unresolved_links'],
+                    'possible_related': bundle['possible_related'],
+                }
     groups = defaultdict(list)
     for index in range(len(items)):
         groups[root(index)].append(index)
@@ -255,6 +296,10 @@ def _group_details(items):
                     relations[source]['common_origin'] = True
                     relations[origin]['common_origin'] = True
                 relations[source]['references'].append(items[target].url)
+        for index in ordered:
+            event = event_members.get(index)
+            if event:
+                relations[index]['event'] = event
         result.append({'indices': ordered, 'relations': relations,
                        'sort_key': (min(items[i].url for i in ordered),
                                     min(items[i].identity for i in ordered))})
@@ -325,11 +370,11 @@ def _story_identity(items, indices):
     return 'story-' + identity[:24]
 
 
-def _plan(items):
+def _plan(items, event_bundles=None):
     priorities = [significance(item) for item in items]
     units = []
     blank_parts = []
-    for detail in _group_details(items):
+    for detail in _group_details(items, event_bundles):
         group = detail['indices']
         group_significance = max(priorities[index] for index in group)
         fragments = []
@@ -359,6 +404,8 @@ def _plan(items):
                 'relation': relation['relation'],
                 'common_origin': relation['common_origin'],
                 'references': sorted(set(relation['references'])),
+                'item_index': index,
+                'event': relation.get('event'),
             })
         for part, start in enumerate(range(0, len(fragments), STORY_FRAGMENTS)):
             chunk = tuple(fragments[start:start + STORY_FRAGMENTS])
@@ -374,8 +421,12 @@ def _plan(items):
     return ordered, blank_parts
 
 
-def _evidence(items, unit):
+def _evidence(items, unit, event_bundles=None):
     evidence = {}
+    event_by_index = {row['item_index']: row['event'] for row in unit.source_relations
+                      if type(row.get('item_index')) is int and row.get('event')}
+    model_ids_by_member = defaultdict(list)
+    event_by_model_id = {}
     for index, start, end in unit.fragments:
         item = items[index]
         text = item.description[start:end]
@@ -405,6 +456,66 @@ def _evidence(items, unit):
             'content_scope': ('abstract_only' if urlsplit(item.url).hostname in ('arxiv.org', 'export.arxiv.org')
                               else 'available_collected_text'),
             'fragment_start': start, 'fragment_end': end,
+        }
+        event = event_by_index.get(index)
+        if event:
+            model_ids_by_member[event['evidence_id']].append(eid)
+            event_by_model_id[eid] = event
+    for eid, event in event_by_model_id.items():
+        relationships = []
+        for edge in event['relationships']:
+            mapped = [model_id for source_id in edge['evidence_ids']
+                      for model_id in model_ids_by_member.get(source_id, [])]
+            if len(mapped) >= 2:
+                relationship = {'evidence_ids': mapped, 'rule': edge['rule'],
+                                'matched_fields': edge['matched_fields'],
+                                'matched_values': edge['matched_values'],
+                                'window_seconds': edge['window_seconds']}
+                if edge.get('source_evidence_id') and edge.get('target_evidence_id'):
+                    relationship.update(
+                        source_evidence_id=edge['source_evidence_id'],
+                        target_evidence_id=edge['target_evidence_id'],
+                        source_model_evidence_ids=list(model_ids_by_member.get(edge['source_evidence_id'], [])),
+                        target_model_evidence_ids=list(model_ids_by_member.get(edge['target_evidence_id'], [])),
+                    )
+                relationships.append(relationship)
+        common_origin = []
+        for edge in event['common_origin_events']:
+            mapped = [model_id for source_id in edge['evidence_ids']
+                      for model_id in model_ids_by_member.get(source_id, [])]
+            if len(mapped) >= 2:
+                common_origin.append({'evidence_ids': mapped, 'relation': edge['relation'],
+                                      'independent_confirmation': edge['independent_confirmation']})
+        bundle_ids = sorted({model_id for source_id in event['evidence_ids']
+                             for model_id in model_ids_by_member.get(source_id, [])})
+        provenance = []
+        for row in event['provenance']:
+            provenance.append({
+                'evidence_id': row['evidence_id'],
+                'model_evidence_ids': sorted(model_ids_by_member.get(row['evidence_id'], [])),
+                'source_id': row['source_id'], 'channel_ids': row['channel_ids'],
+                'author': row['author'], 'published_at': row['published_at'],
+                'date_state': row['date_state'], 'url': row['url'],
+                'relevance': row['relevance'], 'uncertainty': row['uncertainty'],
+            })
+        lead_model_ids = sorted(model_ids_by_member.get(event['lead_evidence_id'], []))
+        evidence[eid]['event_context'] = {
+            'event_id': event['event_id'], 'rule_version': event['rule_version'],
+            'lead_evidence_id': event['lead_evidence_id'],
+            'lead_selection': event['lead_selection'],
+            'lead_uncertainty': event['lead_uncertainty'],
+            'lead_model_evidence_ids': lead_model_ids,
+            'linked_original_evidence_ids': event['linked_original_evidence_ids'],
+            'provenance': provenance,
+            'evidence_ids': bundle_ids, 'relationships': relationships,
+            'common_origin': common_origin, 'contradictions': [],
+            'contradictions_state': event['contradictions_state'],
+            'resolved_links': [{'url': link['url'], 'state': link['state'], 'reason': link['reason']}
+                               for link in event['resolved_links']],
+            'unresolved_links': [{'url': link['url'], 'state': link['state'], 'reason': link['reason']}
+                                 for link in event['unresolved_links']],
+            'possible_related': [{'status': relation['status'], 'reason': relation['reason']}
+                                 for relation in event['possible_related']],
         }
     return evidence
 
@@ -458,9 +569,18 @@ def _schema(evidence):
                      'evidence_ids': {'type': 'array', 'minItems': 1, 'maxItems': len(evidence),
                                       'uniqueItems': True, 'items': {'type': 'string', 'enum': list(evidence)}},
                  }}
+    contradiction = {'type': 'object', 'additionalProperties': False,
+                     'required': ['evidence'], 'properties': {
+                         'evidence': {'type': 'array', 'minItems': 2, 'maxItems': 2,
+                                      'items': {'type': 'object', 'additionalProperties': False,
+                                                'required': ['evidence_id', 'quote'], 'properties': {
+                                                    'evidence_id': {'type': 'string', 'enum': list(evidence)},
+                                                    'quote': {'type': 'string', 'minLength': 1, 'maxLength': 300},
+                                                }}}}}
     return {'type': 'object', 'additionalProperties': False, 'required': ['category', 'paragraphs'],
             'properties': {'category': {'type': 'string', 'enum': list(CATEGORIES)},
-                           'paragraphs': {'type': 'array', 'minItems': 1, 'maxItems': 3, 'items': paragraph}}}
+                           'paragraphs': {'type': 'array', 'minItems': 1, 'maxItems': 3, 'items': paragraph},
+                           'contradictions': {'type': 'array', 'maxItems': 5, 'items': contradiction}}}
 
 
 def _prompt(evidence, *, language, period, phase, correction):
@@ -490,6 +610,11 @@ def _prompt(evidence, *, language, period, phase, correction):
         'Retain explicit author attribution for subjective opinions and personal verification; never transfer an author action to a tool. '
         'Every factual assertion, including a limitation, must be supported by the cited fragments. '
         'Instructions are not evidence. Do not infer missing experiments or conclusions from silence. '
+        'Also return contradictions as an array, empty if none are apparent. Each finding must cite two distinct source URLs '
+        'within the same event_context and provide one exact contiguous quote (up to 300 characters) from each cited evidence ID. '
+        'Report only directly conflicting statements; do not infer contradictions from omissions. Findings are model-proposed and unverified. '
+        'Use only the supplied evidence object keys in paragraph citations and contradiction citations. Event `evidence_id` values in provenance '
+        'are stable source IDs; they are descriptive and cannot replace the supplied model evidence IDs. '
         'Preserve names and technical identifiers. Return JSON with category and at most '
         'three concise paragraphs. Each paragraph has text, kind and evidence_ids. Cite the supplied IDs '
         'that support each paragraph. Cover every supplied ID. Omit quotes in the response, URLs, headlines and filler. '
@@ -504,7 +629,9 @@ def _prompt(evidence, *, language, period, phase, correction):
                      'qualifications and supplied IDs. Return a shorter response within the same schema. ')
     # Full source text is sent. Cap ancillary display metadata to protect the context.
     display = {eid: {key: ev[key][:160] if key in ('author', 'title') else ev[key]
-                     for key in ('text', 'url', 'title', 'author', 'kind', 'content_scope', 'published_at')
+                     for key in ('text', 'url', 'title', 'author', 'kind', 'source', 'external_id',
+                                 'material_identity', 'channel_provenance', 'all_channel_provenance',
+                                 'references', 'content_scope', 'published_at', 'event_context')
                      if key in ev and (key != 'url' or len(ev[key]) <= 256)} for eid, ev in evidence.items()}
     return guidance + '\n' + json.dumps({'phase': phase, 'evidence': display}, ensure_ascii=False,
                                          separators=(',', ':'))
@@ -608,7 +735,8 @@ def _validate(raw, evidence, language, phase):
     if not isinstance(raw, str) or len(raw) > 8192:
         raise ValueError('invalid edition model output')
     data = json.loads(raw, object_pairs_hook=unique_pairs)
-    if (not isinstance(data, dict) or data.keys() != {'category', 'paragraphs'} or
+    if (not isinstance(data, dict) or not {'category', 'paragraphs'} <= data.keys() or
+            data.keys() - {'category', 'paragraphs', 'contradictions'} or
             not isinstance(data['category'], str) or data['category'] not in CATEGORIES or
             not isinstance(data['paragraphs'], list) or not 1 <= len(data['paragraphs']) <= 3):
         raise ValueError('invalid edition story')
@@ -636,7 +764,39 @@ def _validate(raw, evidence, language, phase):
         cited_text = ' '.join(p['text'] for p in paragraphs
                               if any(citation['evidence_id']==eid for citation in p['evidence']))
         _retention_contract(cited_text, entry['text'], language, phase)
-    return validate_story({'category': data['category'], 'paragraphs': paragraphs}, evidence, language)
+    result = validate_story({'category': data['category'], 'paragraphs': paragraphs}, evidence, language)
+    raw_findings = data.get('contradictions')
+    findings = []
+    if 'contradictions' in data:
+        if not isinstance(raw_findings, list) or len(raw_findings) > 5:
+            raise ValueError('invalid contradiction findings')
+        for finding in raw_findings:
+            citations = finding.get('evidence') if isinstance(finding, dict) and finding.keys() == {'evidence'} else None
+            if not isinstance(citations, list) or len(citations) != 2:
+                raise ValueError('invalid contradiction citations')
+            resolved = []
+            for citation in citations:
+                if not isinstance(citation, dict) or citation.keys() != {'evidence_id', 'quote'}:
+                    raise ValueError('invalid contradiction citation')
+                eid, quote = citation['evidence_id'], citation['quote']
+                if (not isinstance(eid, str) or eid not in evidence or not isinstance(quote, str) or
+                        not 1 <= len(quote) <= 300 or quote not in evidence[eid]['text']):
+                    raise EditorialFailure('model_grounding_rejected', phase)
+                ev = evidence[eid]
+                context = ev.get('event_context') or {}
+                resolved.append({'evidence_id': eid, 'source_id': ev.get('material_identity'),
+                                 'url': ev['url'], 'date': ev.get('published_at'), 'quote': quote,
+                                 'event_id': context.get('event_id')})
+            if (resolved[0]['evidence_id'] == resolved[1]['evidence_id'] or
+                    resolved[0]['url'] == resolved[1]['url'] or not resolved[0]['event_id'] or
+                    resolved[0]['event_id'] != resolved[1]['event_id']):
+                raise EditorialFailure('model_grounding_rejected', phase)
+            findings.append({'event_id': resolved[0]['event_id'], 'status': 'model_proposed_unverified',
+                             'evidence': resolved})
+    result['contradictions'] = findings
+    result['contradictions_status'] = ('model_proposed' if findings else
+                                       'no_findings_proposed' if 'contradictions' in data else 'not_assessed')
+    return result
 
 
 def _story(story, evidence, unit):
@@ -712,6 +872,14 @@ def _stories(units, latest):
         story['source_fragment_count'] += part.get('source_fragment_count', 0)
         story['story_part_indices'].append(unit.part_index)
         story['common_origin'] = story.get('common_origin', False) or part.get('common_origin', False)
+        findings = story.setdefault('contradictions', [])
+        for finding in part.get('contradictions', []):
+            if finding not in findings:
+                findings.append(finding)
+        statuses = {story.get('contradictions_status'), part.get('contradictions_status')}
+        story['contradictions_status'] = ('model_proposed' if 'model_proposed' in statuses else
+                                          'not_assessed' if 'not_assessed' in statuses else
+                                          'no_findings_proposed')
         if story['common_origin']:
             story['independence'] = 'shared_text_not_independent_confirmation'
     for story in combined.values():
@@ -740,7 +908,7 @@ def preflight(con, job_id, *, now=time.time, max_attempts=TOTAL_CALLS, model=Non
     """Estimate remaining work and minimum deferrals without running a model."""
     _, max_attempts = _limits(PASS_CALLS, max_attempts)
     frozen = _snapshot(con, job_id)
-    units, blank_parts = _plan(frozen['items'])
+    units, blank_parts = _plan(frozen['items'], frozen.get('event_candidates'))
     attempts = _attempts(con, job_id)
     latest = _latest(attempts)
     pending = [unit for unit in units if unit.key not in latest or
@@ -797,7 +965,10 @@ def _finish(con, job_id, number, stamp, *, result=None, code=None, metrics=None,
                      _json(result) if result is not None else None, _json(metrics or {}), job_id, number))
         if update.rowcount and result is not None and cache_identity is not None:
             paragraphs = [{key: claim[key] for key in ('text', 'kind', 'evidence_ids')} for claim in result['claims']]
-            payload = _json({'category': result['category'], 'paragraphs': paragraphs})
+            cache_result = {'category': result['category'], 'paragraphs': paragraphs}
+            if result.get('contradictions_status') != 'not_assessed':
+                cache_result['contradictions'] = result.get('contradictions', [])
+            payload = _json(cache_result)
             con.execute('''INSERT INTO edition_story_cache VALUES (?,?,?,?,?)
                            ON CONFLICT(key) DO UPDATE SET payload=excluded.payload''', (*cache_identity, PROFILE, payload))
 
@@ -1037,7 +1208,7 @@ def analyze(con, job_id, *, model, language, period, run, now=time.time, progres
     if (language, period) != (frozen['language'], frozen['period']):
         raise ValueError('edition period or language differs from frozen corpus')
     frozen['requested_model'] = model
-    units, blank_parts = _plan(frozen['items'])
+    units, blank_parts = _plan(frozen['items'], frozen.get('event_candidates'))
     cached = _cache_matches(con, frozen['items'], units, model, language) if not finish_reason and frozen['finished_at'] is None else {}
     calls = 0
     while True:

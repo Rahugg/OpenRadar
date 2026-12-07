@@ -302,6 +302,45 @@ class EditionTests(unittest.TestCase):
                     self.assertEqual(report['attempts_total'], 2)
                     self.assertEqual(report['omissions'][0]['reason'], reason)
 
+    def test_structured_contradictions_require_grounded_same_event_quotes(self):
+        evidence = {
+            'E1': {'text': 'Компания запустила Atlas.', 'url': 'https://one.example/a',
+                   'published_at': '2026-12-03', 'material_identity': 'source-one',
+                   'event_context': {'event_id': 'event-a'}},
+            'E2': {'text': 'Компания не запускала Atlas.', 'url': 'https://two.example/b',
+                   'published_at': '2026-12-04', 'material_identity': 'source-two',
+                   'event_context': {'event_id': 'event-a'}},
+        }
+        base = {'category': 'research', 'paragraphs': [{'text': 'Компания запустила Atlas, но другая публикация сообщает, что компания не запускала Atlas.',
+                'kind': 'claim', 'evidence_ids': ['E1', 'E2']}],
+                'contradictions': [{'evidence': [
+                    {'evidence_id': 'E1', 'quote': 'Компания запустила Atlas.'},
+                    {'evidence_id': 'E2', 'quote': 'Компания не запускала Atlas.'}]}]}
+        result = editions._validate(json.dumps(base), evidence, 'ru', 'story')
+        self.assertEqual(result['contradictions'][0]['status'], 'model_proposed_unverified')
+        self.assertEqual(result['contradictions'][0]['event_id'], 'event-a')
+        self.assertEqual(editions._validate(json.dumps({**base, 'contradictions': []}), evidence,
+                                            'ru', 'story')['contradictions_status'], 'no_findings_proposed')
+        self.assertEqual(editions._validate(json.dumps({k: v for k, v in base.items()
+                                                        if k != 'contradictions'}), evidence,
+                                            'ru', 'story')['contradictions_status'], 'not_assessed')
+        schema = editions._schema(evidence)
+        self.assertEqual(schema['properties']['contradictions']['maxItems'], 5)
+        bad_quote = json.loads(json.dumps(base))
+        bad_quote['contradictions'][0]['evidence'][1]['quote'] = 'Компания сообщила Atlas.'
+        bad_id = json.loads(json.dumps(base))
+        bad_id['contradictions'][0]['evidence'][1]['evidence_id'] = 'E999'
+        bad_event = json.loads(json.dumps(base))
+        evidence['E3'] = {**evidence['E2'], 'url': 'https://three.example/c',
+                          'event_context': {'event_id': 'event-b'}}
+        bad_event['contradictions'][0]['evidence'][1]['evidence_id'] = 'E3'
+        same_source = json.loads(json.dumps(base))
+        same_source['contradictions'][0]['evidence'][1]['evidence_id'] = 'E1'
+        for raw in (bad_quote, bad_id, bad_event, same_source):
+            with self.subTest(raw=raw):
+                with self.assertRaises(editions.EditorialFailure):
+                    editions._validate(json.dumps(raw), evidence, 'ru', 'story')
+
     def test_failed_attempts_survive_restart_and_budget_cannot_be_refilled(self):
         self.freeze(material('bad'), material('good'))
 
