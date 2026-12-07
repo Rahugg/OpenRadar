@@ -150,8 +150,11 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 ["doctor", "--data-dir", str(data)],
                 ["setup", "--non-interactive", "--data-dir", str(data)],
                 ["list", "--data-dir", str(data)],
-                ["run", "ai-engineering", "--fixtures", "--data-dir", str(data)],
+                ["run", "ai-engineering", "--fixtures", "--output",
+                 str(Path(temporary) / "report.json"), "--data-dir", str(data)],
                 ["digest", "ai-engineering", "--fixtures", "--data-dir", str(data)],
+                ["preset", "export", "ai-engineering", str(Path(temporary) / "preset-export"),
+                 "--data-dir", str(data)],
                 ["backup", str(Path(temporary) / "backup.sqlite3"), "--data-dir", str(data)],
                 ["restore", str(Path(temporary) / "backup.sqlite3"), str(Path(temporary) / "restored")],
             )
@@ -173,6 +176,8 @@ class RuntimeIndependenceTests(unittest.TestCase):
             # in the canary check. Agent configuration itself is intentionally
             # excluded: it is the hostile input fixture, not product output.
             artifacts = [*data.rglob("*"), Path(temporary) / "backup.sqlite3",
+                         Path(temporary) / "report.json",
+                         *(Path(temporary) / "preset-export").rglob("*"),
                          *(Path(temporary) / "restored").rglob("*")]
             for artifact in artifacts:
                 if artifact.is_file():
