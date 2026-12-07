@@ -1030,17 +1030,17 @@
       "name": "Geoffrey Huntley",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "primary_identity_recent_work_snippet",
+      "research_status": "primary_identity_and_dated_author_publication_feed_pending",
       "identity_status": "verified",
       "queries_executed": false,
       "evidence_gaps": [
-        "Open dated article and confirm exact advertised feed rather than infer one from Ghost."
+        "Confirm the exact advertised feed and access; do not infer feed membership from the Ghost page."
       ],
       "next_research_queries": [
         "Geoffrey Huntley official publishing feed API terms",
         "Geoffrey Huntley original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-07",
       "evidence": [
         {
           "url": "https://ghuntley.com/",
@@ -1065,10 +1065,13 @@
         },
         {
           "url": "https://ghuntley.com/answer/",
-          "evidence_type": "search_snippet_only",
-          "observed_on": "2026-12-01",
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-07",
           "publication_date": "2026-11-12",
-          "scope": "The answer to AI is engineering; title surfaced on homepage, exact date from snippet."
+          "scope": "Primary personal-site article by Geoffrey Huntley, dated 12 Nov 2026. Substantive first-person write-up of an AI DevCon talk on Nix, agents, security incident response, loops, and testing. Confirms a dated author publication; does not establish RSS membership or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single article page inspected; RSS contents and collection terms not reviewed. RSS endpoint could not be opened through this research tool, which does not establish a source-side restriction."
         }
       ],
       "channels": [
@@ -1087,7 +1090,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Open dated article and confirm exact advertised feed rather than infer one from Ghost.",
+      "reason": "Confirm the exact advertised feed and access; do not infer feed membership from the Ghost page.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {

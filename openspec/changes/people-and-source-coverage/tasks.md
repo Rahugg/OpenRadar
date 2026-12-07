@@ -33,3 +33,8 @@
   focused regression checks `_akhaliq` remains explicitly unresearched with its
   recorded query state and gaps intact. Missing query state remains unknown;
   this adds no identity, channel, or eligibility claim.
+- Opened Geoffrey Huntley's first-party post at `https://ghuntley.com/answer/`:
+  page byline and date show Geoffrey Huntley, 12 Nov 2026, with substantive
+  technical discussion. Recorded the primary-page observation and retained the
+  explicit feed-membership/access gap. Person status remains `inconclusive`;
+  this does not establish RSS presence, collection permission, or qualification.

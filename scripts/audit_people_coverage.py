@@ -117,6 +117,8 @@ def audit(root=ROOT):
                 'observed_on': item.get('observed_on') or item.get('checked_on'),
                 'publication_date': item.get('publication_date'),
                 'scope': item.get('detail', item.get('scope')),
+                **({key: item[key] for key in ('access_class', 'retrieval_method', 'retrieval_scope')
+                    if key in item}),
             })
 
         channels = []

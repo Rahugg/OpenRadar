@@ -1287,7 +1287,7 @@
         }
       ],
       "missing_evidence": [
-        "Open dated article and confirm exact advertised feed rather than infer one from Ghost."
+        "Confirm the exact advertised feed and access; do not infer feed membership from the Ghost page."
       ],
       "status": "pending",
       "enabled": false,
@@ -1298,7 +1298,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "primary_identity_recent_work_snippet",
+      "research_status": "primary_identity_and_dated_author_publication_feed_pending",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
@@ -1314,10 +1314,13 @@
       "activity_evidence": [
         {
           "url": "https://ghuntley.com/answer/",
-          "detail": "The answer to AI is engineering; title surfaced on homepage, exact date from snippet.",
-          "evidence_kind": "search_snippet_only",
-          "observed_on": "2026-12-01",
-          "publication_date": "2026-11-12"
+          "detail": "Primary personal-site article by Geoffrey Huntley, dated 12 Nov 2026. Substantive first-person write-up of an AI DevCon talk on Nix, agents, security incident response, loops, and testing. Confirms a dated author publication; does not establish RSS membership or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-07",
+          "publication_date": "2026-11-12",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single article page inspected; RSS contents and collection terms not reviewed. RSS endpoint could not be opened through this research tool, which does not establish a source-side restriction."
         }
       ],
       "technical_author_identity_status": "verified",
