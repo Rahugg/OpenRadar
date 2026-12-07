@@ -383,9 +383,10 @@ def resolve_channels(bundle, reviewed, blocks, *, registry_fallback=True, record
     return plans
 
 
-def bundled_registry(root=None):
+def bundled_registry(root=None, *, with_seed_migrations=False):
     from radar.config import read_file, validate_bundle
     root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
-    reviewed = validate_bundle(root / PRESET, root)
+    reviewed, migrations = validate_bundle(root / PRESET, root, include_seed_migrations=True)
     records = parse_json(read_file(root / MATRIX))['records']
-    return reviewed, matrix_blocks(records), matrix_record_policies(records)
+    result = (reviewed, matrix_blocks(records), matrix_record_policies(records))
+    return (*result, migrations) if with_seed_migrations else result

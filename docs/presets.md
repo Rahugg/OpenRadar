@@ -29,9 +29,16 @@ canonical identity URLs within a registry are rejected with both record IDs.
 
 The bundled `ai-engineering` preset also requires `identity-baseline.json`.
 That versioned manifest pins the original 92 people, 73 sources, 32 projects
-and 9 discovery records. Additions remain outside that baseline. Changing or
-removing a pinned identity requires a separately reviewed migration; there is
-no automatic migration path.
+and 9 discovery records with an independent digest over the original records.
+Additions remain outside that baseline. A reviewed identity correction can be
+recorded as a manifest migration with the old baseline ID, new same-registry ID,
+exact current identity, reason, checked date, and canonical evidence URLs.
+Validation preserves the original identity and reports the old/new lineage in
+`preset validate` output; it does not add migration metadata to imported radars.
+The migration list is separately pinned. On startup, the application applies
+only those reviewed mappings to an older bundled `ai-engineering` database;
+unreviewed or inferred mappings are never applied. This is not a general preset
+schema migration framework.
 
 ## Validate and import
 
@@ -83,7 +90,10 @@ exclusions, freshness, report settings, timezone, and language. It replaces
 the `report.md` template from the imported bundle. For registry records, an
 existing record with the same ID is retained wholesale, removed records are
 retained, and new records are added disabled. Replacement does not approve
-channels.
+channels. For a reviewed seed migration, replacement removes the obsolete
+baseline ID and imports its mapped current record disabled, avoiding two
+records for the same identity. Unrelated existing records and radar settings
+remain preserved.
 
 Use `source review-preset` to inspect the aggregate preset scope. Its approval
 saves registry fingerprints and writes approval rows for the plans in the
@@ -124,8 +134,9 @@ complete application support.
 
 Preset and registry schemas are version 1. There is no preset schema migration
 command or implicit migration path: update the bundle to the supported schema
-and validate it before import. The bundled `ai-engineering` identity baseline
-is separately immutable and has no automatic migration path.
+and validate it before import. The `ai-engineering` baseline IDs and original
+identity keys remain immutable; only explicit, separately reviewed entries in
+its pinned migration list can map an original ID to a current same-registry ID.
 
 Validation and import do not approve collection. A channel can be collected
 only after it passes the applicable exact-plan qualification and approval

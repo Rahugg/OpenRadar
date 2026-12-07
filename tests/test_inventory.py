@@ -4,12 +4,18 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = Path('presets/ai-engineering/identity-baseline.json')
 MATRIX = Path('docs/source-access-matrix.json')
 PEOPLE = Path('presets/ai-engineering/people.yaml')
+
+
+def migration_digest(migrations):
+    encoded = json.dumps(migrations, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(encoded).hexdigest()
 
 
 class InventoryTests(unittest.TestCase):
@@ -45,12 +51,12 @@ class InventoryTests(unittest.TestCase):
             for row in matrix['records'] if row.get('identity_evidence')
         }
 
-        # Version 2 is intentionally unsupported: there is no reviewed migration.
+        # Unsupported schema versions remain read-only errors.
         manifest['schema_version'] = 2
         manifest_path.write_text(json.dumps(manifest))
         manifest_bytes_before = manifest_path.read_bytes()
         matrix_bytes_before = matrix_path.read_bytes()
-        with self.assertRaisesRegex(ValueError, 'invalid original inventory'):
+        with self.assertRaisesRegex(ValueError, 'invalid seed manifest schema'):
             reconcile(root, channels=[])
 
         self.assertEqual(manifest_path.read_bytes(), manifest_bytes_before)
@@ -94,16 +100,19 @@ class InventoryTests(unittest.TestCase):
 
         bundle['entries'][0]['id'] = 'canonical-person'
         (root / PEOPLE).write_text(json.dumps(bundle))
-        matrix = json.loads((root / MATRIX).read_text())
-        matrix['identity_corrections'] = {
-            'people:poteto': {'canonical_id': 'people:canonical-person',
-                             'identity': {'name': 'Corrected Fixture Name', 'x_handle': 'poteto',
-                                          'url': 'https://x.com/poteto', 'category': 'agentic-engineering'},
-                             'checked_on': '2026-12-01', 'evidence_urls': ['https://example.org/author'],
-                             'reason': 'Fixture evidence for a reviewed identity correction.'},
+        manifest_path = root / MANIFEST
+        manifest = json.loads(manifest_path.read_text())
+        migration = {
+            'baseline_id': 'people:poteto', 'current_id': 'people:canonical-person',
+            'identity': {'name': 'Corrected Fixture Name', 'x_handle': 'poteto',
+                         'url': 'https://x.com/poteto', 'category': 'agentic-engineering'},
+            'checked_on': '2026-12-01', 'evidence_urls': ['https://example.org/author'],
+            'reason': 'Fixture evidence for a reviewed identity correction.',
         }
-        (root / MATRIX).write_text(json.dumps(matrix))
-        result = reconcile(root, channels=[])
+        manifest['migrations'] = [migration]
+        manifest_path.write_text(json.dumps(manifest))
+        with patch('radar.config.SEED_MIGRATIONS_SHA256', migration_digest([migration])):
+            result = reconcile(root, channels=[])
         self.assertEqual(result['unexplained_originals'], [])
         self.assertEqual(result['new_entries'], reconcile(ROOT,channels=[])['new_entries'])
         person = next(r for r in result['records'] if r['baseline_id'] == 'people:poteto')
@@ -111,10 +120,12 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(person['original_name'], 'Lauren Tan')
         self.assertEqual(person['identity_status'], 'corrected')
 
-        matrix['identity_corrections']['people:poteto']['evidence_urls'] = []
-        (root / MATRIX).write_text(json.dumps(matrix))
-        with self.assertRaises(ValueError):
-            reconcile(root, channels=[])
+        bad_migration = {**migration, 'evidence_urls': []}
+        manifest['migrations'] = [bad_migration]
+        manifest_path.write_text(json.dumps(manifest))
+        with patch('radar.config.SEED_MIGRATIONS_SHA256', migration_digest([bad_migration])):
+            with self.assertRaisesRegex(ValueError, 'canonical evidence URLs are required'):
+                reconcile(root, channels=[])
 
     def test_channel_totals_require_policy_and_author_evidence(self):
         from radar.inventory import reconcile

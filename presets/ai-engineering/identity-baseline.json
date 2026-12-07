@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "provenance": "Stable public identity baseline for the curated catalog. Contains no collection history, research log, or runtime approval state.",
+  "migrations": [],
   "records": [
     {
       "baseline_id": "people:poteto",

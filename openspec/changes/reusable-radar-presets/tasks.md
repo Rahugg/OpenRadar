@@ -14,8 +14,10 @@
 
 - `src/radar/config.py` now reports schema failures with file/field paths and
   verifies the bundled seed manifest against a pinned digest and current
-  identity, URL, and category fields.
-- Focused verification: 18 configuration and inventory tests passed.
+  identity, handle, URL, and category fields.
+- Focused verification: 29 configuration and inventory tests passed after the
+  reviewed migration increment; strict OpenSpec validation and `git diff --check`
+  passed.
 - Full unit/regression suite: 532 passed, 3 skipped; `git diff --check` passed.
 - This does not complete custom non-AI runtime coverage, cross-file migration
   support, per-file consumer fixtures, or the full user bundle workflow. Keep
@@ -27,13 +29,30 @@
 - `validate_saved_bundle` now applies the same canonical identity URL uniqueness
   rule as directory validation, closing the saved import/export validation gap.
   Evidence: `test_saved_bundle_rejects_duplicate_canonical_registry_urls`.
-- Offline fixture requests an unsupported identity manifest schema version 2.
+- Offline fixture requests unsupported identity manifest schema version 2.
   `reconcile` rejects it as `invalid original inventory`; the fixture confirms
-  all original baseline IDs/records and matrix identity evidence remain unchanged.
-  It also byte-compares both files before and after the failed reconciliation.
-  No schema-2 migration is implemented or implied; explicit migration support
-  remains open. Evidence:
+  all original baseline IDs/records and matrix identity evidence remain
+  unchanged. It byte-compares both files around failed reconciliation. Evidence:
   `test_unsupported_manifest_schema_migration_fails_without_identity_mutation`.
+- Added a narrowly scoped, separately pinned `identity-baseline.json` migration
+  list. Original records have an independent fixed digest. Each migration names
+  one old baseline ID, a same-registry current ID and exact identity, reason,
+  checked date, and canonical evidence URLs. Validation rejects duplicate old
+  IDs, collisions with unchanged effective IDs, and mismatched current identity;
+  `reconcile` consumes the same authorized mapping. CLI validation reports
+  original/current identity and lineage without storing migration metadata in
+  the imported bundle. Existing-radar replacement removes the obsolete
+  baseline ID, imports the mapped current record disabled, and preserves local
+  radar settings and unrelated records. Startup applies only these pinned
+  mappings to older bundled databases before merging other disabled reviewed
+  candidates; it validates the full bundle before persisting. Chains and cycles
+  are rejected. No general preset schema migration is implemented.
+  Evidence: `test_reviewed_seed_migration_validates_without_entering_saved_bundle`,
+  `test_invalid_seed_migration_rejected_without_mutation`,
+  `test_seed_migration_cannot_collide_with_unchanged_destination`,
+  `test_seed_source_has_at_most_one_migration`,
+  `test_unpinned_seed_migration_is_rejected`, and
+  `test_original_identity_changes_require_evidence_backed_mapping`.
 - In the offline non-AI fixture, a custom source record with no collection
   endpoint produces no source plan; adding its declared Hacker News endpoint
   produces `s-observatory-news-hn` associated with that source record. The plan
@@ -83,6 +102,9 @@
   Evidence: `test_bundle_requires_channels_and_ai_seed_manifest_with_file_paths`,
   `test_channel_reference_errors_name_the_bundle_file`, and
   `test_bundle_rejects_duplicate_canonical_registry_urls_with_both_ids`.
+  Bundled startup restores the `channels.json` mapping for pre-mapping saved
+  databases before validating and persisting the normalized config/bundle;
+  evidence: `test_bundled_startup_normalizes_legacy_saved_database_channel_path`.
 - [x] Documented version-1 authoring, export, validation, preview/import,
   selection, replacement, fixture, and approval workflows in `docs/presets.md`.
   Checked against `Application.import_preset`/`preview_import`, preset review
@@ -92,7 +114,7 @@
   still rejects plans with blocked policy state. Per-channel approval checks
   runtime public-access policy, not publication qualification or subject
   suitability. The docs preserve the limits of current custom-subject fixtures
-  and do not imply schema migration support.
+  and do not imply general preset schema migration support.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.

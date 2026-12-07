@@ -1,15 +1,56 @@
 import copy
+import contextlib
+import hashlib
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from radar.config import validate_bundle, validate_saved_bundle, validate_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def migration_digest(migrations):
+    encoded = json.dumps(migrations, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
 class ConfigurationTests(unittest.TestCase):
+    def test_bundled_startup_normalizes_legacy_saved_database_channel_path(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            sandbox = Path(tmp)
+            shutil.copytree(ROOT / 'presets', sandbox / 'presets')
+            shutil.copytree(ROOT / 'schemas', sandbox / 'schemas')
+            (sandbox / 'docs').mkdir()
+            shutil.copyfile(ROOT / 'docs/source-access-matrix.json', sandbox / 'docs/source-access-matrix.json')
+            from radar.app import Application
+
+            with Application(sandbox / 'data', sandbox) as app:
+                config, bundle = app.con.execute(
+                    'SELECT config, bundle FROM radars WHERE id=?', ('ai-engineering',)
+                ).fetchone()
+                config = json.loads(config)
+                bundle = json.loads(bundle)
+                config['files'].pop('channels')
+                bundle['radar']['files'].pop('channels')
+                app.con.execute('UPDATE radars SET config=?, bundle=? WHERE id=?',
+                                (json.dumps(config), json.dumps(bundle), 'ai-engineering'))
+
+            # Reopening runs bundled startup selection against the legacy row.
+            with Application(sandbox / 'data', sandbox) as app:
+                config, bundle = app.con.execute(
+                    'SELECT config, bundle FROM radars WHERE id=?', ('ai-engineering',)
+                ).fetchone()
+                config = json.loads(config)
+                bundle = json.loads(bundle)
+                self.assertEqual(config['files']['channels'], 'channels.json')
+                self.assertEqual(bundle['radar']['files']['channels'], 'channels.json')
+                validate_saved_bundle(bundle, sandbox)
+
     def test_full_seed_bundle_uses_runtime_schema(self):
         bundle = validate_bundle(ROOT / 'presets/ai-engineering', ROOT)
         self.assertEqual(len(bundle['people']['entries']), 101)
@@ -115,24 +156,304 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_bundle_rejects_seed_identity_change_or_removal(self):
         import shutil
-        for change in ('name', 'remove'):
+        for change in ('name', 'handle', 'remove'):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
                 target = Path(tmp) / 'preset'; shutil.copytree(ROOT / 'presets/ai-engineering', target)
                 p = target / 'people.yaml'; value = json.loads(p.read_text())
                 if change == 'name':
                     value['entries'][0]['name'] = 'Changed identity'
+                elif change == 'handle':
+                    value['entries'][0]['x_handle'] = 'changed_handle'
                 else:
                     value['entries'] = value['entries'][1:]
                 p.write_text(json.dumps(value))
-                expected = r'identity-baseline\.json: changed baseline identity people:poteto\.name' if change == 'name' else r'identity-baseline\.json: missing baseline identity people:poteto'
+                expected = (r'identity-baseline\.json: changed baseline identity people:poteto\.name'
+                            if change == 'name' else
+                            r'identity-baseline\.json: changed baseline identity people:poteto\.x_handle'
+                            if change == 'handle' else
+                            r'identity-baseline\.json: missing baseline identity people:poteto')
                 with self.assertRaisesRegex(ValueError, expected): validate_bundle(target, ROOT)
+
+    def test_seed_manifest_schema_version_requires_exact_integer(self):
+        import shutil
+        for version in (True, 1.0):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / 'preset'
+                shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                path = target / 'identity-baseline.json'
+                manifest = json.loads(path.read_text())
+                manifest['schema_version'] = version
+                path.write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, 'invalid seed manifest schema'):
+                    validate_bundle(target, ROOT)
 
     def test_seed_manifest_is_pinned(self):
         import shutil
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / 'preset'; shutil.copytree(ROOT / 'presets/ai-engineering', target)
             p = target / 'identity-baseline.json'; value = json.loads(p.read_text()); value['records'].pop(); p.write_text(json.dumps(value))
-            with self.assertRaisesRegex(ValueError, r'identity-baseline\.json: immutable seed manifest changed'):
+            with self.assertRaisesRegex(ValueError, r'identity-baseline\.json: immutable seed records changed'):
+                validate_bundle(target, ROOT)
+
+    def test_reviewed_seed_migration_validates_without_entering_saved_bundle(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            sandbox = Path(tmp)
+            shutil.copytree(ROOT / 'presets', sandbox / 'presets')
+            shutil.copytree(ROOT / 'schemas', sandbox / 'schemas')
+            (sandbox / 'docs').mkdir()
+            shutil.copyfile(ROOT / 'docs/source-access-matrix.json', sandbox / 'docs/source-access-matrix.json')
+            target = sandbox / 'presets/ai-engineering'
+            from radar.app import Application
+            with Application(sandbox / 'data', sandbox) as app:
+                app.edit('ai-engineering', name='User Radar Name', keywords=['local-keyword'],
+                         exclude=['local-exclusion'])
+                original_registry_count = len(json.loads(app.con.execute(
+                    'SELECT bundle FROM radars WHERE id=?', ('ai-engineering',)
+                ).fetchone()[0])['people']['entries'])
+            people_path = target / 'people.yaml'
+            people = json.loads(people_path.read_text())
+            person = next(row for row in people['entries'] if row['id'] == 'poteto')
+            person['id'] = 'canonical-person'
+            person['name'] = 'Corrected Fixture Name'
+            person['x_handle'] = 'canonicalhandle'
+            person['profile_url'] = 'https://authors.example/canonical-person'
+            people_path.write_text(json.dumps(people))
+            channels_path = target / 'channels.json'
+            channels = json.loads(channels_path.read_text())
+            for channel in channels['entries']:
+                channel['record_ids'] = [
+                    'people:canonical-person' if value == 'people:poteto' else value
+                    for value in channel['record_ids']
+                ]
+                channel['author_record_ids'] = [
+                    'people:canonical-person' if value == 'people:poteto' else value
+                    for value in channel['author_record_ids']
+                ]
+            channels_path.write_text(json.dumps(channels))
+            manifest_path = target / 'identity-baseline.json'
+            manifest = json.loads(manifest_path.read_text())
+            migration = {
+                'baseline_id': 'people:poteto',
+                'current_id': 'people:canonical-person',
+                'identity': {'name': person['name'], 'x_handle': person.get('x_handle'),
+                             'url': person.get('profile_url'), 'category': person['category']},
+                'reason': 'Synthetic evidence-backed identity correction.',
+                'checked_on': '2026-12-07',
+                'evidence_urls': ['https://example.org/identity'],
+            }
+            manifest['migrations'] = [migration]
+            manifest_path.write_text(json.dumps(manifest))
+            source_paths = [manifest_path, sandbox / 'docs/source-access-matrix.json',
+                            people_path, channels_path]
+            source_bytes = {path: path.read_bytes() for path in source_paths}
+            with patch('radar.config.SEED_MIGRATIONS_SHA256', migration_digest([migration])):
+                bundle, migrations = validate_bundle(target, sandbox, include_seed_migrations=True)
+                plain_bundle = validate_bundle(target, sandbox)
+                from radar.inventory import reconcile
+                reconciled = reconcile(sandbox, channels=[])
+                from radar.cli import main
+                with patch('radar.cli.project_root', return_value=sandbox), contextlib.redirect_stdout(io.StringIO()) as output:
+                    status = main(['preset', 'validate', str(target)])
+                with Application(sandbox / 'data', sandbox) as app:
+                    preview = app.preview_import(target)
+                    self.assertFalse(any(row['action'].startswith('migrate identity')
+                                         for row in preview['changes']))
+                    before_replace = json.loads(app.con.execute(
+                        'SELECT bundle FROM radars WHERE id=?', ('ai-engineering',)
+                    ).fetchone()[0])
+                    before_people = {entry['id']: entry for entry in before_replace['people']['entries']}
+                    self.assertNotIn('poteto', before_people)
+                    self.assertIn('canonical-person', before_people)
+                    self.assertFalse(before_people['canonical-person']['enabled'])
+                    before_people['canonical-person']['enabled'] = True
+                    before_people['canonical-person']['verification'] = 'verified'
+                    before_people['canonical-person']['notes'] = 'Local fixture metadata'
+                    before_replace['people']['entries'] = list(before_people.values())
+                    app.con.execute('UPDATE radars SET bundle=? WHERE id=?',
+                                    (json.dumps(before_replace), 'ai-engineering'))
+                    app.import_preset(target, replace=True)
+                    app.import_preset(target, replace=True)
+                    saved = json.loads(app.con.execute(
+                        'SELECT bundle FROM radars WHERE id=?', ('ai-engineering',)
+                    ).fetchone()[0])
+                    saved_config = json.loads(app.con.execute(
+                        'SELECT config FROM radars WHERE id=?', ('ai-engineering',)
+                    ).fetchone()[0])
+                with Application(sandbox / 'data', sandbox) as app:
+                    saved = json.loads(app.con.execute(
+                        'SELECT bundle FROM radars WHERE id=?', ('ai-engineering',)
+                    ).fetchone()[0])
+
+            self.assertEqual(len(migrations), 1)
+            self.assertEqual(migrations[0]['baseline_id'], 'people:poteto')
+            self.assertEqual(migrations[0]['current_id'], 'people:canonical-person')
+            self.assertEqual(migrations[0]['original_identity']['name'], 'Lauren Tan')
+            self.assertEqual(migrations[0]['identity'], migration['identity'])
+            self.assertNotIn('migrations', bundle)
+            self.assertNotIn('migrations', plain_bundle)
+            self.assertNotIn('migrations', saved)
+            self.assertEqual(len(bundle['people']['entries']), len(people['entries']))
+            saved_people = {entry['id']: entry for entry in saved['people']['entries']}
+            self.assertNotIn('poteto', saved_people)
+            self.assertIn('canonical-person', saved_people)
+            self.assertTrue(saved_people['canonical-person']['enabled'])
+            self.assertEqual(saved_people['canonical-person']['verification'], 'verified')
+            self.assertEqual(saved_people['canonical-person']['notes'], 'Local fixture metadata')
+            self.assertEqual(len(saved_people), original_registry_count)
+            self.assertEqual(saved_config['name'], 'User Radar Name')
+            self.assertEqual(saved_config['keywords'], ['local-keyword'])
+            self.assertEqual(saved_config['exclude'], ['local-exclusion'])
+            corrected = next(row for row in reconciled['records'] if row['baseline_id'] == 'people:poteto')
+            self.assertEqual(corrected['current_canonical_id'], 'people:canonical-person')
+            self.assertEqual(corrected['identity_correction']['reason'], migration['reason'])
+            self.assertEqual(reconciled['counts']['baseline_reconciled'], {'count': 206, 'total': 206})
+            self.assertEqual(status, 0)
+            validation_output = json.loads(output.getvalue())
+            self.assertEqual(validation_output['seed_migrations'][0]['baseline_id'], 'people:poteto')
+            self.assertEqual(validation_output['seed_migrations'][0]['original_identity']['name'], 'Lauren Tan')
+            self.assertEqual(validation_output['seed_migrations'][0]['identity']['name'], 'Corrected Fixture Name')
+            self.assertEqual(validation_output['seed_migrations'][0]['reason'], migration['reason'])
+            self.assertEqual(validation_output['seed_migrations'][0]['lineage'],
+                             {'baseline_id': 'people:poteto', 'current_id': 'people:canonical-person'})
+            self.assertEqual({path: path.read_bytes() for path in source_paths}, source_bytes)
+
+    def test_invalid_seed_migration_rejected_without_mutation(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'preset'
+            shutil.copytree(ROOT / 'presets/ai-engineering', target)
+            manifest_path = target / 'identity-baseline.json'
+            manifest = json.loads(manifest_path.read_text())
+            migration = {
+                'baseline_id': 'people:poteto', 'current_id': 'sources:src-001',
+                'identity': {'name': 'Wrong registry', 'x_handle': None, 'url': 'https://example.org/id',
+                             'category': 'wrong'},
+                'reason': 'Synthetic invalid mapping.', 'checked_on': '2026-12-07',
+                'evidence_urls': ['https://example.org/evidence'],
+            }
+            manifest['migrations'] = [migration]
+            manifest_path.write_text(json.dumps(manifest))
+            people_path = target / 'people.yaml'
+            channels_path = target / 'channels.json'
+            before = {path: path.read_bytes() for path in (manifest_path, people_path, channels_path)}
+            with patch('radar.config.SEED_MIGRATIONS_SHA256', migration_digest([migration])):
+                with self.assertRaisesRegex(ValueError, 'migration must keep the original registry'):
+                    validate_bundle(target, ROOT)
+            self.assertEqual({path: path.read_bytes() for path in before}, before)
+
+    def test_seed_migration_cannot_collide_with_unchanged_destination(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'preset'
+            shutil.copytree(ROOT / 'presets/ai-engineering', target)
+            people = json.loads((target / 'people.yaml').read_text())['entries']
+            destination = next(row for row in people if row['id'] == 'mattpocockuk')
+            manifest_path = target / 'identity-baseline.json'
+            manifest = json.loads(manifest_path.read_text())
+            migration = {
+                'baseline_id': 'people:poteto', 'current_id': 'people:mattpocockuk',
+                'identity': {'name': destination['name'], 'x_handle': destination.get('x_handle'),
+                             'url': destination.get('profile_url'), 'category': destination['category']},
+                'reason': 'Synthetic collision fixture.', 'checked_on': '2026-12-07',
+                'evidence_urls': ['https://example.org/evidence'],
+            }
+            manifest['migrations'] = [migration]
+            manifest_path.write_text(json.dumps(manifest))
+            before = manifest_path.read_bytes()
+            with patch('radar.config.SEED_MIGRATIONS_SHA256', migration_digest([migration])):
+                with self.assertRaisesRegex(ValueError, 'migration chains and cycles are not supported'):
+                    validate_bundle(target, ROOT)
+            self.assertEqual(manifest_path.read_bytes(), before)
+
+    def test_seed_migration_chains_are_rejected(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'preset'
+            shutil.copytree(ROOT / 'presets/ai-engineering', target)
+            people = {row['id']: row for row in json.loads((target / 'people.yaml').read_text())['entries']}
+            first_target = people['mattpocockuk']
+            second_target = people['poteto']
+            migrations = [
+                {'baseline_id': 'people:poteto', 'current_id': 'people:mattpocockuk',
+                 'identity': {'name': first_target['name'], 'x_handle': first_target.get('x_handle'),
+                              'url': first_target.get('profile_url'), 'category': first_target['category']},
+                 'reason': 'Synthetic chain fixture.', 'checked_on': '2026-12-07',
+                 'evidence_urls': ['https://example.org/first']},
+                {'baseline_id': 'people:mattpocockuk', 'current_id': 'people:canonical-person',
+                 'identity': {'name': second_target['name'], 'x_handle': second_target.get('x_handle'),
+                              'url': second_target.get('profile_url'), 'category': second_target['category']},
+                 'reason': 'Synthetic chain fixture.', 'checked_on': '2026-12-07',
+                 'evidence_urls': ['https://example.org/second']},
+            ]
+            manifest_path = target / 'identity-baseline.json'
+            manifest = json.loads(manifest_path.read_text())
+            manifest['migrations'] = migrations
+            manifest_path.write_text(json.dumps(manifest))
+            before = manifest_path.read_bytes()
+            with patch('radar.config.SEED_MIGRATIONS_SHA256', migration_digest(migrations)):
+                with self.assertRaisesRegex(ValueError, 'migration chains and cycles are not supported'):
+                    validate_bundle(target, ROOT)
+            self.assertEqual(manifest_path.read_bytes(), before)
+
+    def test_seed_source_has_at_most_one_migration(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'preset'
+            shutil.copytree(ROOT / 'presets/ai-engineering', target)
+            manifest_path = target / 'identity-baseline.json'
+            manifest = json.loads(manifest_path.read_text())
+            person = next(row for row in json.loads((target / 'people.yaml').read_text())['entries']
+                          if row['id'] == 'poteto')
+            migration = {
+                'baseline_id': 'people:poteto', 'current_id': 'people:poteto',
+                'identity': {'name': person['name'], 'x_handle': person.get('x_handle'),
+                             'url': person.get('profile_url'), 'category': person['category']},
+                'reason': 'Synthetic duplicate source mapping.', 'checked_on': '2026-12-07',
+                'evidence_urls': ['https://example.org/evidence'],
+            }
+            manifest['migrations'] = [migration, migration]
+            manifest_path.write_text(json.dumps(manifest))
+            before = manifest_path.read_bytes()
+            with patch('radar.config.SEED_MIGRATIONS_SHA256', migration_digest([migration, migration])):
+                with self.assertRaisesRegex(ValueError, 'duplicate seed migration people:poteto'):
+                    validate_bundle(target, ROOT)
+            self.assertEqual(manifest_path.read_bytes(), before)
+
+    def test_same_id_migration_preserves_local_fields_on_reapply(self):
+        from radar.app import _apply_seed_migrations
+        person = next(row for row in json.loads((ROOT / 'presets/ai-engineering/people.yaml').read_text())['entries']
+                      if row['id'] == 'poteto')
+        existing = {**person, 'enabled': True, 'verification': 'verified',
+                    'notes': 'Local notes survive identity correction.'}
+        incoming = {**person, 'name': 'Corrected Same ID', 'x_handle': 'newhandle',
+                    'profile_url': 'https://authors.example/newhandle'}
+        migration = {'baseline_id': 'people:poteto', 'current_id': 'people:poteto',
+                     'identity': {'name': incoming['name'], 'x_handle': incoming['x_handle'],
+                                  'url': incoming['profile_url'], 'category': incoming['category']}}
+
+        migrated = _apply_seed_migrations('people', [existing], [incoming], [migration])
+        reapplied = _apply_seed_migrations('people', migrated, [incoming], [migration])
+
+        self.assertEqual(len(migrated), 1)
+        self.assertEqual(migrated[0]['name'], 'Corrected Same ID')
+        self.assertEqual(migrated[0]['profile_url'], 'https://authors.example/newhandle')
+        self.assertEqual(migrated[0]['x_handle'], 'newhandle')
+        self.assertTrue(migrated[0]['enabled'])
+        self.assertEqual(migrated[0]['verification'], 'verified')
+        self.assertEqual(migrated[0]['notes'], 'Local notes survive identity correction.')
+        self.assertEqual(reapplied, migrated)
+
+    def test_unpinned_seed_migration_is_rejected(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'preset'
+            shutil.copytree(ROOT / 'presets/ai-engineering', target)
+            manifest_path = target / 'identity-baseline.json'
+            manifest = json.loads(manifest_path.read_text())
+            manifest['migrations'] = [{'baseline_id': 'people:poteto'}]
+            manifest_path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'seed migrations differ from the reviewed migration set'):
                 validate_bundle(target, ROOT)
 
     def test_nested_secret_and_executable_fields_are_not_importable(self):
