@@ -17,3 +17,6 @@
   channel manifest.
 - Syndication/common-origin lineage is not represented by the preset and is
   still an open research/data-model task. The report does not infer independence.
+- The denominator regression now reconciles the report's additional-person IDs
+  against the current bundled people registry and checks disjointness from the
+  seed set, so catalog additions cannot silently drift from the count.
