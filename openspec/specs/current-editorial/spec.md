@@ -16,8 +16,15 @@ NOT become publication links.
 - THEN that claim MUST be rejected, qualified, or omitted
 
 ### Requirement: Preserve editorial uncertainty and source distinctions
-The edition MUST distinguish verified observations from source claims,
-interpretations, predictions and unknowns. It MUST NOT treat repeated copies
+Each source used by a story MUST have one role: `original_research`,
+`official_statement`, `government_advisory`, `independent_evaluation`,
+`practitioner_analysis`, `secondary_reporting`, `community_discussion`, or
+`other`. Each claim MUST have one status: `observed`, `source_claim`,
+`experimental_result`, `prediction`, `interpretation`, `unconfirmed`, or
+`unknown`. The role describes the source; status describes the claim. Python
+MUST validate enum values and source/evidence IDs. The renderer MUST show
+attribution or uncertainty whenever status is not `observed` or source role
+changes how the claim should be interpreted. It MUST NOT treat repeated copies
 of a joint statement as independent corroboration.
 
 #### Scenario: Sources repeat one official statement
@@ -25,6 +32,36 @@ of a joint statement as independent corroboration.
 - WHEN the story describes corroboration
 - THEN it MUST identify the common origin rather than count copies as
   independent confirmation
+
+### Requirement: Rank stories with a reproducible significance score
+The issue planner MUST assign each eligible story four ordinal signals from 0
+to 3: evidence strength, practical impact, relevance to the active radar, and
+novelty in the reporting window. Signal definitions MUST be versioned in the
+editorial profile. The score MUST be calculated exactly in integer hundredths
+as `35*relevance + 30*impact + 25*evidence_strength + 10*novelty`; uncertain
+claims MUST cap evidence strength at 1 until corroborated or resolved.
+Engagement MUST NOT affect the score. Stories MUST be ordered by descending
+score, descending evidence strength, publication time ascending, then stable
+story identity ascending. An editor override MUST come from a trusted
+non-model input, default to none, and use a bounded reason and reader-visible
+explanation. Model output MUST NOT set or change an editorial override.
+The trusted override map MUST be validated against the frozen story identities
+and preserved unchanged across resumptions of that analysis job.
+
+### Requirement: Assign evidence-supported categories
+Each story MUST have one primary category from `ai_tools`, `ai_security`,
+`ai_research`, `ai_engineering`, `expert_opinion`, or `other_development`.
+Zero or more supported secondary tags MAY use those values. Category selection
+MUST use story evidence and profile rules, never source role alone. Localized
+display labels MUST come from a versioned map. Categories MUST NOT duplicate
+stories, and unsupported sections MUST be omitted. `expert_opinion` support
+requires explicit opinion language in evidence from a practitioner-analysis
+source; source role alone is insufficient.
+
+### Requirement: Default the standard AI Engineering edition to Russian
+The standard AI Engineering edition MUST use Russian explanatory prose unless
+the user overrides the language. It MUST preserve source-supported names,
+technical terms, numbers, claims, uncertainty, limitations and citations.
 
 ### Requirement: Give a story a stable identity across deterministic grouping
 Production editorial planning MUST derive a story identity from sorted

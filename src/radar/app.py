@@ -262,9 +262,11 @@ class Application(Collector):
         from radar.people import approve
         return approve(self, ident, fingerprint, authors_only=False)
 
-    def digest(self, ident, period='primary', *, language='ru', on_progress=None, **options):
+    def digest(self, ident, period='primary', *, language='ru', on_progress=None,
+               editorial_overrides=None, **options):
         from radar.articles import prepare
-        return prepare(self,ident,period,language=language,on_progress=on_progress,**options)
+        return prepare(self,ident,period,language=language,on_progress=on_progress,
+                       editorial_overrides=editorial_overrides,**options)
 
     def collect_for_digest(self, ident, period='primary', *, on_progress=None, sources=None, window_end=None):
         """Refresh approved editorial channels, persisting observations only."""

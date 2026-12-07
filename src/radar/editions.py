@@ -10,7 +10,12 @@ from dataclasses import asdict, dataclass
 from urllib.parse import urlsplit
 
 from radar.core import Item, unique_pairs
-from radar.editorial import CATEGORIES
+from radar.editorial import (
+    CATEGORIES, EDITORIAL_PROFILE_VERSION, PRIMARY_CATEGORIES, RANKING_SIGNALS,
+    claim_status_for_kind, fallback_ranking_signals, primary_category, rank_score,
+    ranking_key, source_role_for_kind, supported_categories,
+    validate_category_assignment, validate_story_metadata, validate_editorial_override,
+)
 from radar.inference import CLAIM_KINDS, InferenceCancelled, _numeric_values
 from radar.newspaper import (
     ANALYSIS_PAUSE_SECONDS, AnalysisPending, EditorialFailure,
@@ -164,7 +169,7 @@ def migrate_acceptance_profile(con, job_id, *, expected_corpus_hash, expected_mo
 
 
 def freeze(con, job_id, *, radar, period, language, items, collection=None, window_end=None,
-           approvals=None, context=None, deadline=None, now=time.time):
+           approvals=None, context=None, deadline=None, now=time.time, editorial_overrides=None):
     """Freeze the first selected corpus, coverage and approval provenance for a job."""
     if not job_id or period not in ('primary', 'weekly') or language not in ('ru', 'en'):
         raise ValueError('invalid edition identity')
@@ -188,6 +193,10 @@ def freeze(con, job_id, *, radar, period, language, items, collection=None, wind
             }
     from radar.events import event_candidates
     event_bundles = event_candidates(items, link_outcomes=link_outcomes)
+    units, _ = _plan(items, event_bundles)
+    overrides = validate_editorial_overrides(editorial_overrides, {unit.story_id for unit in units})
+    if context is not None:
+        context = {**context, 'editorial_overrides': overrides}
     snapshot = _json({'radar': radar, 'period': period, 'language': language,
                       'items': [asdict(item) for item in items], 'collection': collection,
                       'event_candidates': event_bundles,
@@ -523,7 +532,7 @@ def _evidence(items, unit, event_bundles=None):
 def _cache_key(evidence, model, language):
     # Lists preserve fragment order. The hash also covers full source metadata,
     # including provenance outside the bounded display fields in the prompt.
-    data = _json([PROFILE, model, language, list(evidence.items())])
+    data = _json([PROFILE, EDITORIAL_PROFILE_VERSION, model, language, list(evidence.items())])
     return hashlib.sha256(data.encode()).hexdigest()
 
 
@@ -546,7 +555,8 @@ def _cache_matches(con, items, units, model, language):
 def _overview_evidence(stories):
     evidence = {}
     available = OVERVIEW_CHARS
-    for story in sorted(stories, key=lambda story: -story['significance']):
+    for story in sorted(stories, key=lambda story: story.get('ranking_key',
+                       (-float(story.get('significance', 0)), 0, 0, story.get('story_id', '')))):
         text = '\n\n'.join(story['paragraphs'])
         if len(text) > available:
             continue
@@ -557,6 +567,22 @@ def _overview_evidence(stories):
         if len(evidence) == OVERVIEW_STORIES:
             break
     return evidence
+
+
+def validate_editorial_overrides(overrides, story_ids):
+    """Validate trusted overrides against the frozen stories for this job."""
+    if overrides is None:
+        return {}
+    if not isinstance(overrides, dict) or any(not isinstance(key, str) or not key for key in overrides):
+        raise ValueError('editorial overrides must be a story-id mapping')
+    if not set(overrides) <= set(story_ids):
+        raise ValueError('editorial override references an unknown story')
+    checked = {}
+    for story_id, value in overrides.items():
+        if not isinstance(value, dict) or set(value) != {'reason', 'explanation'}:
+            raise ValueError('invalid editorial override')
+        checked[story_id] = validate_editorial_override(value['reason'], value['explanation'])
+    return dict(sorted(checked.items()))
 
 
 def _schema(evidence):
@@ -579,6 +605,13 @@ def _schema(evidence):
                                                 }}}}}
     return {'type': 'object', 'additionalProperties': False, 'required': ['category', 'paragraphs'],
             'properties': {'category': {'type': 'string', 'enum': list(CATEGORIES)},
+                           'editorial_category': {'type': 'string', 'enum': list(PRIMARY_CATEGORIES)},
+                           'secondary_tags': {'type': 'array', 'uniqueItems': True,
+                                              'items': {'type': 'string', 'enum': list(PRIMARY_CATEGORIES)}},
+                           'ranking_signals': {'type': 'object', 'additionalProperties': False,
+                                               'required': list(RANKING_SIGNALS),
+                                               'properties': {key: {'type': 'integer', 'minimum': 0, 'maximum': 3}
+                                                              for key in RANKING_SIGNALS}},
                            'paragraphs': {'type': 'array', 'minItems': 1, 'maxItems': 3, 'items': paragraph},
                            'contradictions': {'type': 'array', 'maxItems': 5, 'items': contradiction}}}
 
@@ -615,8 +648,9 @@ def _prompt(evidence, *, language, period, phase, correction):
         'Report only directly conflicting statements; do not infer contradictions from omissions. Findings are model-proposed and unverified. '
         'Use only the supplied evidence object keys in paragraph citations and contradiction citations. Event `evidence_id` values in provenance '
         'are stable source IDs; they are descriptive and cannot replace the supplied model evidence IDs. '
-        'Preserve names and technical identifiers. Return JSON with category and at most '
-        'three concise paragraphs. Each paragraph has text, kind and evidence_ids. Cite the supplied IDs '
+        'Preserve names and technical identifiers. Return a JSON object with category, editorial_category, '
+        'secondary_tags, ranking_signals (each ordinal 0–3 for evidence_strength, practical_impact, relevance, novelty), '
+        'at most three concise paragraphs, and contradictions. Each paragraph has text, kind and evidence_ids. Cite the supplied IDs '
         'that support each paragraph. Cover every supplied ID. Omit quotes in the response, URLs, headlines and filler. '
         + ('Пиши кратко и естественно по-русски. Согласуй слова, сохрани смысл и время глаголов. '
            'Сохраняй отрицания, числа, единицы и существенные подробности источника. '
@@ -731,12 +765,14 @@ def _publication_contract(text, kind, evidence, language, phase):
     return kind
 
 
-def _validate(raw, evidence, language, phase):
+def _validate(raw, evidence, language, phase, *, trusted_editorial_override=None):
     if not isinstance(raw, str) or len(raw) > 8192:
         raise ValueError('invalid edition model output')
     data = json.loads(raw, object_pairs_hook=unique_pairs)
+    allowed = {'category', 'paragraphs', 'contradictions', 'editorial_category',
+               'secondary_tags', 'ranking_signals'}
     if (not isinstance(data, dict) or not {'category', 'paragraphs'} <= data.keys() or
-            data.keys() - {'category', 'paragraphs', 'contradictions'} or
+            not data.keys() <= allowed or
             not isinstance(data['category'], str) or data['category'] not in CATEGORIES or
             not isinstance(data['paragraphs'], list) or not 1 <= len(data['paragraphs']) <= 3):
         raise ValueError('invalid edition story')
@@ -796,14 +832,51 @@ def _validate(raw, evidence, language, phase):
     result['contradictions'] = findings
     result['contradictions_status'] = ('model_proposed' if findings else
                                        'no_findings_proposed' if 'contradictions' in data else 'not_assessed')
-    return result
+    story = result
+    roles = {eid: source_role_for_kind(ev.get('kind')) for eid, ev in evidence.items()}
+    source_ids = list(evidence)
+    source_roles = [roles[eid] for eid in source_ids]
+    statuses = []
+    for claim in story['claims']:
+        claim_source_ids = claim['evidence_ids']
+        claim_roles = [roles[eid] for eid in claim_source_ids]
+        status = claim_status_for_kind(claim['kind'], claim['text'],
+                                       ' '.join(evidence[eid]['text'] for eid in claim_source_ids))
+        validate_story_metadata(claim_roles[0], status, claim_source_ids, claim_source_ids,
+                                allowed_source_ids=source_ids, allowed_evidence_ids=evidence)
+        claim['claim_status'] = status
+        claim['source_roles'] = sorted(set(claim_roles))
+        statuses.append(status)
+    source_text = ' '.join(ev['text'] for ev in evidence.values())
+    supported = supported_categories(source_text, source_roles)
+    primary = data.get('editorial_category')
+    if primary is None:
+        primary = primary_category(data['category'], supported)
+    tags = data.get('secondary_tags')
+    if tags is None:
+        tags = [value for value in PRIMARY_CATEGORIES if value in supported and value != primary]
+    assignment = validate_category_assignment(primary, tags, supported)
+    signals = data.get('ranking_signals')
+    if signals is None:
+        signals = fallback_ranking_signals(source_text, source_roles, len(set(ev['url'] for ev in evidence.values())),
+                                           common_origin=any(ev.get('common_origin') for ev in evidence.values()))
+    # rank_score validates the exact signal set and ordinal bounds.
+    score = rank_score(signals, claim_statuses=statuses)
+    override = (validate_editorial_override(trusted_editorial_override.get('reason'),
+                                            trusted_editorial_override.get('explanation'))
+                if trusted_editorial_override is not None else None)
+    story.update(editorial_category=assignment['primary'], secondary_tags=list(assignment['secondary']),
+                 ranking_signals=signals, ranking_score=score, claim_statuses=statuses,
+                 source_roles=sorted(set(source_roles)), editorial_override=override)
+    return story
 
 
 def _story(story, evidence, unit):
     sources = {}
     for ev in evidence.values():
         sources.setdefault(ev['url'], {'url': ev['url'], 'label': ev['author'][:120] or urlsplit(ev['url']).hostname,
-                                       'date': ev['published_at'], 'kind': ev['kind']})
+                                       'date': ev['published_at'], 'kind': ev['kind'],
+                                       'role': source_role_for_kind(ev['kind'])})
     related = {row['url']: row for row in unit.source_relations}
     for source in sources.values():
         relation = related.get(source['url'], {})
@@ -812,13 +885,19 @@ def _story(story, evidence, unit):
         source['common_origin'] = bool(relation.get('common_origin'))
         source['references'] = relation.get('references', [])
     common_origin = any(source['common_origin'] for source in sources.values())
+    statuses = story.get('claim_statuses', [])
+    signals = story.get('ranking_signals') or fallback_ranking_signals(
+        ' '.join(ev['text'] for ev in evidence.values()), [s['role'] for s in sources.values()],
+        len(sources), common_origin=common_origin)
+    score = rank_score(signals, claim_statuses=statuses)
     story.update(story_id=unit.story_id, story_part_index=unit.part_index,
-                 story_part_count=unit.part_count, secondary_tags=[],
+                 story_part_count=unit.part_count,
                  sources=list(sources.values()), source_relations=list(unit.source_relations),
                  source_evidence=dict(evidence),
                  common_origin=common_origin,
                  source_fragment_count=len(evidence), related_materials=unit.related_materials,
                  significance=unit.significance,
+                 ranking_signals=signals, ranking_score=score,
                  independence='shared_text_not_independent_confirmation' if common_origin else 'not_established')
     return story
 
@@ -847,15 +926,22 @@ def _stories(units, latest):
         if unit.key not in latest or latest[unit.key][-1]['status'] not in CHECKED:
             continue
         part = json.loads(latest[unit.key][-1]['result'])
+        primary = part.get('editorial_category', primary_category(part.get('category'),
+                    supported_categories(' '.join(ev['text'] for ev in part.get('source_evidence', {}).values()),
+                                         part.get('source_roles', []))))
         part_tags = {tag for tag in part.get('secondary_tags', [])
-                     if isinstance(tag, str) and tag in CATEGORIES and tag != part.get('category')}
+                     if isinstance(tag, str) and tag in PRIMARY_CATEGORIES and tag != primary}
         story = combined.get(unit.story_id)
         if story is None:
             story = dict(part)
+            story.setdefault('story_id', unit.story_id)
             story['paragraphs'] = list(part.get('paragraphs', []))
             story['sources'] = list(part.get('sources', []))
             story['source_evidence'] = dict(part.get('source_evidence', {}))
             story['secondary_tags'] = sorted(part_tags)
+            story['editorial_category'] = primary
+            story['claim_statuses'] = list(part.get('claim_statuses', []))
+            story['ranking_signals'] = dict(part.get('ranking_signals', {}))
             story['story_part_indices'] = [unit.part_index]
             combined[unit.story_id] = story
             continue
@@ -865,10 +951,11 @@ def _stories(units, latest):
             source_by_url.setdefault(source['url'], source)
         story['sources'] = list(source_by_url.values())
         story['source_evidence'].update(part.get('source_evidence', {}))
-        if part.get('category') in CATEGORIES and part['category'] != story.get('category'):
-            part_tags.add(part['category'])
+        story['claim_statuses'].extend(part.get('claim_statuses', []))
+        if primary != story.get('editorial_category'):
+            part_tags.add(primary)
         story['secondary_tags'] = sorted((set(story.get('secondary_tags', [])) | part_tags) -
-                                         {story.get('category')})
+                                         {story.get('editorial_category')})
         story['source_fragment_count'] += part.get('source_fragment_count', 0)
         story['story_part_indices'].append(unit.part_index)
         story['common_origin'] = story.get('common_origin', False) or part.get('common_origin', False)
@@ -884,7 +971,20 @@ def _stories(units, latest):
             story['independence'] = 'shared_text_not_independent_confirmation'
     for story in combined.values():
         story['story_part_indices'].sort()
-    return list(combined.values())
+        if not story.get('ranking_signals'):
+            source_text = ' '.join(ev.get('text', '') for ev in story.get('source_evidence', {}).values())
+            roles = [source_role_for_kind(ev.get('kind')) for ev in story.get('source_evidence', {}).values()]
+            story['ranking_signals'] = fallback_ranking_signals(source_text, roles, len(story['sources']),
+                                                                 common_origin=story.get('common_origin', False))
+        story['ranking_score'] = rank_score(story['ranking_signals'], claim_statuses=story['claim_statuses'])
+        stamp = min((source.get('date') for source in story['sources'] if source.get('date')), default=None)
+        story['ranking_key'] = ranking_key(story['ranking_signals'], claim_statuses=story['claim_statuses'],
+                                           publication_time=stamp, story_identity=story['story_id'])
+        if story.get('editorial_override'):
+            story['ranking_key'] = (-1, *story['ranking_key'])
+        else:
+            story['ranking_key'] = (0, *story['ranking_key'])
+    return sorted(combined.values(), key=lambda story: story['ranking_key'])
 
 
 def _choose(units, latest):
@@ -965,9 +1065,11 @@ def _finish(con, job_id, number, stamp, *, result=None, code=None, metrics=None,
                      _json(result) if result is not None else None, _json(metrics or {}), job_id, number))
         if update.rowcount and result is not None and cache_identity is not None:
             paragraphs = [{key: claim[key] for key in ('text', 'kind', 'evidence_ids')} for claim in result['claims']]
-            cache_result = {'category': result['category'], 'paragraphs': paragraphs}
+            cache_result = {key: result[key] for key in ('category', 'editorial_category', 'secondary_tags',
+                                                         'ranking_signals') if key in result}
             if result.get('contradictions_status') != 'not_assessed':
                 cache_result['contradictions'] = result.get('contradictions', [])
+            cache_result['paragraphs'] = paragraphs
             payload = _json(cache_result)
             con.execute('''INSERT INTO edition_story_cache VALUES (?,?,?,?,?)
                            ON CONFLICT(key) DO UPDATE SET payload=excluded.payload''', (*cache_identity, PROFILE, payload))
@@ -984,7 +1086,7 @@ def _metrics(value):
     return result
 
 
-def _run_attempt(con, job_id, reserved, *, run, now, frozen, progress):
+def _run_attempt(con, job_id, reserved, *, run, now, frozen, progress, editorial_overrides):
     number, unit, phase, evidence, correction, started_at, lease_until, key = reserved
     metrics = {}
     result = None
@@ -1011,7 +1113,9 @@ def _run_attempt(con, job_id, reserved, *, run, now, frozen, progress):
             if metrics.get('done_reason') == 'length':
                 code = 'model_output_limit'
             else:
-                result = _validate(raw, evidence, frozen['language'], phase)
+                trusted_override = editorial_overrides.get(unit.story_id) if unit is not None else None
+                result = _validate(raw, evidence, frozen['language'], phase,
+                                   trusted_editorial_override=trusted_override)
                 if unit is not None:
                     result = _story(result, evidence, unit)
                 else:
@@ -1194,7 +1298,8 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
 
 
 def analyze(con, job_id, *, model, language, period, run, now=time.time, progress=None,
-            budget=PASS_CALLS, max_attempts=TOTAL_CALLS, finish_reason=None, cancelled=None):
+            budget=PASS_CALLS, max_attempts=TOTAL_CALLS, finish_reason=None, cancelled=None,
+            editorial_overrides=None):
     """Compose or resume checked stories from the exact frozen source fragments."""
     budget, max_attempts = _limits(budget, max_attempts)
     if con.in_transaction:
@@ -1209,7 +1314,20 @@ def analyze(con, job_id, *, model, language, period, run, now=time.time, progres
         raise ValueError('edition period or language differs from frozen corpus')
     frozen['requested_model'] = model
     units, blank_parts = _plan(frozen['items'], frozen.get('event_candidates'))
+    story_ids = {unit.story_id for unit in units}
+    stored_context = frozen.get('context') or {}
+    if 'editorial_overrides' in stored_context:
+        stored_overrides = validate_editorial_overrides(stored_context['editorial_overrides'], story_ids)
+        requested_overrides = validate_editorial_overrides(editorial_overrides, story_ids)
+        if editorial_overrides is not None and requested_overrides != stored_overrides:
+            raise ValueError('editorial overrides changed for frozen analysis job')
+        editorial_overrides = stored_overrides
+    else:
+        editorial_overrides = validate_editorial_overrides(editorial_overrides, story_ids)
     cached = _cache_matches(con, frozen['items'], units, model, language) if not finish_reason and frozen['finished_at'] is None else {}
+    for unit in units:
+        if unit.story_id in editorial_overrides:
+            cached.pop(unit.key, None)
     calls = 0
     while True:
         if cancelled and cancelled():
@@ -1219,4 +1337,5 @@ def analyze(con, job_id, *, model, language, period, run, now=time.time, progres
         if job is not None:
             return _report(frozen, job, units, blank_parts, attempts, calls)
         if reserved is not None:
-            calls += _run_attempt(con, job_id, reserved, run=run, now=now, frozen=frozen, progress=progress)
+            calls += _run_attempt(con, job_id, reserved, run=run, now=now, frozen=frozen, progress=progress,
+                                  editorial_overrides=editorial_overrides)

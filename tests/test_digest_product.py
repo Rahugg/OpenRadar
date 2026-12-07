@@ -152,6 +152,71 @@ class DigestTests(unittest.TestCase):
             self.assertEqual(app.con.execute('SELECT count(*) FROM digest_articles').fetchone()[0],0)
             summarize.assert_not_called()
 
+    def test_digest_trusted_override_renders_and_remains_fixed_across_resume(self):
+        from radar.newspaper import AnalysisPending, EditorialFailure
+
+        def model_output(provider, model, prompt, **kwargs):
+            request = json.loads(prompt.split('\n', 1)[1])
+            evidence_ids = list(request['evidence'])
+            answer = {'category': 'research', 'paragraphs': [{
+                'text': 'Команда проверила 12 примеров в бенчмарке.',
+                'kind': 'claim', 'evidence_ids': evidence_ids,
+            }]}
+            if request['phase'] == 'story' and 'The previous attempt did not pass' not in prompt:
+                answer['editorial_override'] = {
+                    'reason': 'urgency', 'explanation': 'Модель назначила себе приоритет.'
+                }
+            return json.dumps(answer, ensure_ascii=False)
+
+        override = {'reason': 'urgency', 'explanation': 'Проверенный срок публикации.'}
+        with self.app() as app:
+            source = self.author_source(app)
+            app.approve(source)
+            self.seed(app, title='AI benchmark evaluation',
+                      description='The team tested 12 examples in the benchmark.')
+            app.configure_ai('ai-engineering', mode='local', model='qwen3.5:4b', activate=True)
+            with patch('radar.inference.verify_local_ollama_model', return_value={
+                    'model': 'qwen3.5:4b', 'digest': 'synthetic-digest', 'size': 1}), \
+                 patch('radar.inference._call_provider', side_effect=model_output):
+                default = app.digest('ai-engineering', language='ru', owned_no_cloud=True,
+                                     analysis_job_id='override-default')
+                section = default['article']['sections'][0]
+                self.assertIsNone(section['editorial_override'])
+                self.assertNotIn('Редакторский приоритет', default['article']['markdown'])
+
+                story_override = {section['story_id']: override}
+                with self.assertRaises(AnalysisPending):
+                    app.digest('ai-engineering', language='ru', owned_no_cloud=True,
+                               analysis_job_id='override-applied', analysis_budget=1,
+                               editorial_overrides=story_override)
+                with self.assertRaisesRegex(EditorialFailure, 'editorial_override_changed'):
+                    app.digest('ai-engineering', language='ru', owned_no_cloud=True,
+                               analysis_job_id='override-applied',
+                               editorial_overrides={section['story_id']: {
+                                   'reason': 'urgency', 'explanation': 'Изменённое объяснение.'
+                               }})
+                applied = app.digest('ai-engineering', language='ru', owned_no_cloud=True,
+                                     analysis_job_id='override-applied',
+                                     editorial_overrides=story_override)
+                applied_section = applied['article']['sections'][0]
+                self.assertEqual(applied_section['editorial_override'], override)
+                self.assertIn('Редакторский приоритет: Проверенный срок публикации.',
+                              applied['article']['markdown'])
+
+                resumed = app.digest('ai-engineering', language='ru', owned_no_cloud=True,
+                                     analysis_job_id='override-applied',
+                                     editorial_overrides=story_override)
+                self.assertEqual(resumed['report_id'], applied['report_id'])
+                self.assertEqual(app.digest('ai-engineering', language='ru', owned_no_cloud=True,
+                                            analysis_job_id='override-applied')['report_id'],
+                                 applied['report_id'])
+                with self.assertRaisesRegex(EditorialFailure, 'editorial_override_changed'):
+                    app.digest('ai-engineering', language='ru', owned_no_cloud=True,
+                               analysis_job_id='override-applied', editorial_overrides={
+                                   section['story_id']: {'reason': 'urgency',
+                                                         'explanation': 'Изменённое объяснение.'}
+                               })
+
     def test_digest_coverage_counts_hn_item_backoff_as_deferred(self):
         with self.app() as app:
             app.duplicate('ai-engineering','hn-fixture')
