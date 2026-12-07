@@ -17,6 +17,7 @@ from radar.core import Item, excerpt, ranked_items, markdown
 from radar.inference import summarize_with_evidence
 from radar.preferences import label
 from radar.editorial import relevance_terms, relevant_publication, substantive_tool_update, category_priority, category, CATEGORIES, VERSION
+from radar.editorial import CATEGORY_LABELS, LEGACY_CATEGORY_MAP, category_label
 
 _BOT_AUTHOR = re.compile(r'(?:\bbot\b|\[bot\]$|dependabot|github-actions)', re.IGNORECASE)
 _VERSION_ONLY = re.compile(
@@ -347,7 +348,7 @@ def _unavailable_channel_note(collection, language):
 
 
 def begin_analysis(app, job_id, radar, period, *, language, collection=None, window_end=None,
-                   deadline=None, on_progress=None):
+                   deadline=None, on_progress=None, editorial_overrides=None):
     """Resolve a frozen local edition before selecting new input or opening Ollama."""
     from radar import editions
     from radar.newspaper import EditorialFailure
@@ -365,6 +366,13 @@ def begin_analysis(app, job_id, radar, period, *, language, collection=None, win
             raise EditorialFailure('edition_settings_changed', 'preparation')
         if frozen['profile'] != editions.PROFILE:
             raise EditorialFailure('edition_model_profile_mismatch', 'preparation')
+        units, _ = editions._plan(frozen['items'], frozen.get('event_candidates'))
+        story_ids = {unit.story_id for unit in units}
+        stored_overrides = editions.validate_editorial_overrides(
+            context.get('editorial_overrides', {}), story_ids)
+        if (editorial_overrides is not None and
+                editions.validate_editorial_overrides(editorial_overrides, story_ids) != stored_overrides):
+            raise EditorialFailure('editorial_override_changed', 'preparation')
         app.select_channels(radar)
         for channel, fingerprint in (frozen['approvals'] or {}).items():
             if (channel not in app.plans or app.plans[channel]['fingerprint'] != fingerprint or
@@ -372,6 +380,8 @@ def begin_analysis(app, job_id, radar, period, *, language, collection=None, win
                 raise EditorialFailure('edition_approval_changed', 'preparation')
         return frozen
     if not local:
+        if editions.validate_editorial_overrides(editorial_overrides, set()):
+            raise EditorialFailure('editorial_override_requires_local_analysis', 'preparation')
         return None
     config = app.config(radar)
     window_end = app.now() if window_end is None else window_end
@@ -382,7 +392,7 @@ def begin_analysis(app, job_id, radar, period, *, language, collection=None, win
                'counts':_coverage_counts(app,radar,collection,eligible_materials=len(selected))}
     return editions.freeze(app.con,job_id,radar=radar,period=period,language=language,items=selected,
                            collection=collection,window_end=window_end,approvals=approvals,context=context,
-                           deadline=deadline,now=app.now)
+                           deadline=deadline,now=app.now,editorial_overrides=editorial_overrides)
 
 
 def _edition_key(job, frozen, hierarchy):
@@ -402,7 +412,7 @@ def _saved_job(app, job_id):
 
 
 def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
-            collection=None, window_end=None, **options):
+            collection=None, window_end=None, editorial_overrides=None, **options):
     from radar import editions
     from radar.inference import _call_provider, verify_local_ollama_model
     from radar.newspaper import EditorialFailure
@@ -426,10 +436,23 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
         article = saved_job['article']
         if (radar,period,language) != (article['radar'],article['period'],article['language']):
             raise EditorialFailure('edition_request_mismatch','preparation')
+        if editorial_overrides is not None:
+            sections = article.get('sections', [])
+            story_ids = {section.get('story_id') for section in sections if section.get('story_id')}
+            requested = editions.validate_editorial_overrides(editorial_overrides, story_ids)
+            applied = {section['story_id']: section['editorial_override'] for section in sections
+                       if section.get('story_id') and section.get('editorial_override')}
+            if requested != applied:
+                raise EditorialFailure('editorial_override_changed', 'preparation')
         if article['analysis'].get('analysis_job_id') is None:
             return saved_job
     frozen = begin_analysis(app,analysis_job_id,radar,period,language=language,collection=collection,
-                            window_end=window_end,deadline=deadline,on_progress=on_progress)
+                            window_end=window_end,deadline=deadline,on_progress=on_progress,
+                            editorial_overrides=editorial_overrides)
+    if frozen:
+        editorial_overrides = (frozen.get('context') or {}).get('editorial_overrides', {})
+    elif editorial_overrides is None:
+        editorial_overrides = {}
     durable_local = frozen is not None
     if saved_job:
         analysis=saved_job['article']['analysis']
@@ -495,7 +518,8 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
         try:
             hierarchy = editions.analyze(app.con,analysis_job_id,model=model_identity,language=language,period=period,
                                          run=generate,now=app.now,progress=on_progress,budget=budget,
-                                         max_attempts=max_attempts,finish_reason=finish_reason,cancelled=cancelled)
+                                         max_attempts=max_attempts,finish_reason=finish_reason,cancelled=cancelled,
+                                         editorial_overrides=editorial_overrides)
         except editions.AnalysisPending as exc:
             exc.job_id = analysis_job_id
             raise
@@ -571,7 +595,9 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
     hours = 168 if period == 'weekly' else 24
     truncated = selection['truncated']
     editorial_noise = selection['editorial_noise']
-    if radar=='ai-engineering':
+    if sections and all(section.get('ranking_key') for section in sections):
+        sections.sort(key=lambda section: section['ranking_key'])
+    elif radar=='ai-engineering':
         category_scores={key:max((section.get('significance',0) for section in sections if section['category']==key),default=0) for key in CATEGORIES}
         sections.sort(key=lambda section:(-category_scores[section['category']],list(CATEGORIES).index(section['category']),-section.get('significance',0)))
     editorial_incomplete=bool(hierarchy and (not hierarchy.get('complete',False) or hierarchy.get('omissions')))
@@ -604,13 +630,13 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
     if truncated:
         coverage_incomplete=True
         coverage_note += label(language,' Выборка ограничена последними 2000 записями.',' Input is bounded to the latest 2000 observations.')
-    if radar == 'ai-engineering':
+    if radar == 'ai-engineering' and not all(section.get('ranking_key') for section in sections):
         sections.sort(key=lambda section: category_priority(section.get('category')))
     intro=[]
     for section in sections[:3]:
         if section['paragraphs'] and sum(len(p)+1 for p in intro)+len(section['paragraphs'][0])<=1500:
             intro.append(section['paragraphs'][0])
-    source_labels={'original_research':('Первоначальное исследование','Original research'),'official_statement':('Официальное заявление','Official statement'),'government_advisory':('Рекомендации ведомства','Government advisory'),'independent_evaluation':('Независимая оценка','Independent evaluation'),'community_discussion':('Обсуждение','Discussion'),'unconfirmed':('Не подтверждено','Unconfirmed'),'author_opinion':('Мнение автора','Author opinion')}
+    source_labels={'original_research':('Первоначальное исследование','Original research'),'official_statement':('Официальное заявление','Official statement'),'government_advisory':('Рекомендации ведомства','Government advisory'),'independent_evaluation':('Независимая оценка','Independent evaluation'),'community_discussion':('Обсуждение','Discussion'),'unconfirmed':('Не подтверждено','Unconfirmed'),'author_opinion':('Мнение автора','Author opinion'),'attributed_publication':('Вторичная публикация','Secondary reporting'),'statement_unclassified':('Источник не классифицирован','Unclassified source')}
     for section in sections:
         for source in section['sources']:
             if source.get('kind') in source_labels:
@@ -796,16 +822,34 @@ def _blocks(article):
     prefixes={'opinion':label(lang,'Мнение автора. ','Author opinion. '),
               'unverified':label(lang,'Не подтверждено. ','Unverified. ')}
     for n, section in enumerate(article['sections'],1):
-        topic=section.get('category')
-        if topic in CATEGORIES and topic != last_category:
-            blocks.append(('subheading',CATEGORIES[topic][0 if lang=='ru' else 1]))
+        topic=section.get('editorial_category')
+        if topic in CATEGORY_LABELS and topic != last_category:
+            blocks.append(('subheading',category_label(topic, lang)))
             last_category=topic
+        elif topic is None and section.get('category') in CATEGORIES and section.get('category') != last_category:
+            blocks.append(('subheading',CATEGORIES[section['category']][0 if lang=='ru' else 1]))
+            last_category=section['category']
+        tags = [category_label(tag, lang) for tag in section.get('secondary_tags', []) if tag in CATEGORY_LABELS]
+        if tags:
+            blocks.append(('paragraph',label(lang,'Темы: ','Topics: ')+', '.join(tags)))
+        override = section.get('editorial_override')
+        if override:
+            blocks.append(('paragraph',label(lang,'Редакторский приоритет: ','Editorial priority: ')+override['explanation']))
         claims=section.get('claims',[])
         title_prefix=prefixes.get(claims[0]['kind'],'') if claims else ''
         blocks.append(('subheading',str(n)+'. '+title_prefix+section['title']))
         for index, paragraph in enumerate(section['paragraphs']):
             body=paragraph[len(section['title']):].strip() if paragraph.startswith(section['title']) else paragraph
             prefix=prefixes.get(claims[index]['kind'],'') if index<len(claims) else ''
+            if index < len(claims) and claims[index].get('claim_status') not in (None, 'observed'):
+                status=claims[index]['claim_status']
+                status_labels={'source_claim':label(lang,'Заявление источника. ','Source claim. '),
+                               'experimental_result':label(lang,'Результат эксперимента. ','Experimental result. '),
+                               'prediction':label(lang,'Прогноз. ','Prediction. '),
+                               'interpretation':label(lang,'Интерпретация. ','Interpretation. '),
+                               'unconfirmed':label(lang,'Не подтверждено. ','Unconfirmed. '),
+                               'unknown':label(lang,'Статус не установлен. ','Status unknown. ')}
+                prefix = status_labels.get(status, prefix)
             if body:blocks.append(('paragraph',prefix+body))
         if section.get('independence')=='shared_text_not_independent_confirmation':
             blocks.append(('paragraph',label(lang,'Повторные публикации заявления не считаются независимыми подтверждениями.','Republished statements are not independent confirmations.')))

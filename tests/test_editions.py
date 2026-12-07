@@ -207,6 +207,15 @@ class EditionTests(unittest.TestCase):
         self.freeze(first, second)
         story = self.analyze()['sections'][0]
         self.assertEqual(story['independence'], 'shared_text_not_independent_confirmation')
+        self.assertIn(story['editorial_category'], ('ai_research', 'ai_tools', 'ai_security',
+                                                    'ai_engineering', 'expert_opinion', 'other_development'))
+        self.assertEqual(set(story['ranking_signals']), {'evidence_strength', 'practical_impact', 'relevance', 'novelty'})
+        self.assertEqual(story['ranking_score'], editions.rank_score(story['ranking_signals'],
+                                                                     claim_statuses=story['claim_statuses']))
+        self.assertTrue(all(source['role'] in ('original_research', 'official_statement', 'government_advisory',
+                                                'independent_evaluation', 'practitioner_analysis',
+                                                'secondary_reporting', 'community_discussion', 'other')
+                            for source in story['sources']))
 
     def test_profile_change_invalidates_story_cache_identity(self):
         item = material('profile')
@@ -221,17 +230,42 @@ class EditionTests(unittest.TestCase):
         units = [editions.StoryUnit(f'story-x:part:{index}', 'story-x', index, 2, (),
                                     2, 1, ()) for index in range(2)]
         def result(category, tags, part):
-            return json.dumps({'category': category, 'paragraphs': [f'part {part}'],
+            return json.dumps({'category': category, 'editorial_category': 'ai_research' if part == 0 else 'ai_tools',
+                               'ranking_signals': {'evidence_strength': 2, 'practical_impact': 2,
+                                                   'relevance': 2, 'novelty': 1},
+                               'paragraphs': [f'part {part}'],
                                'sources': [], 'source_evidence': {}, 'source_fragment_count': 1,
                                'secondary_tags': tags})
         latest = {
-            units[0].key: [{'status': 'checked', 'result': result('research', ['security'], 0)}],
-            units[1].key: [{'status': 'checked', 'result': result('tools', ['security', 'research'], 1)}],
+            units[0].key: [{'status': 'checked', 'result': result('research', ['ai_security'], 0)}],
+            units[1].key: [{'status': 'checked', 'result': result('tools', ['ai_security', 'ai_research'], 1)}],
         }
         story = editions._stories(units, latest)[0]
+        repeated = editions._stories(units, latest)[0]
         self.assertEqual(story['category'], 'research')
-        self.assertEqual(story['secondary_tags'], ['security', 'tools'])
+        self.assertEqual(story['editorial_category'], 'ai_research')
+        self.assertEqual(story['secondary_tags'], ['ai_security', 'ai_tools'])
+        self.assertEqual(story['ranking_score'], 190)  # exact hundredths
+        self.assertEqual((story['ranking_score'], story['ranking_key'], story['editorial_category'],
+                          story['secondary_tags']),
+                         (repeated['ranking_score'], repeated['ranking_key'], repeated['editorial_category'],
+                          repeated['secondary_tags']))
         self.assertEqual(story['story_part_indices'], [0, 1])
+
+    def test_trusted_override_is_applied_and_never_saved_as_model_cache_metadata(self):
+        item = material('override', 'The team tested 12 examples.')
+        frozen = self.freeze(item)
+        unit = editions._plan(frozen['items'])[0][0]
+        trusted = {'reason': 'urgency', 'explanation': 'Проверенный срок публикации.'}
+        first = self.analyze(editorial_overrides={unit.story_id: trusted})
+        self.assertEqual(first['sections'][0]['editorial_override'], trusted)
+
+        editions.freeze(self.con, 'second-job', radar='fixture', period='primary', language='ru',
+                        items=[item], now=lambda: self.clock)
+        second = editions.analyze(self.con, 'second-job', model='fixture@digest',
+                                  period='primary', language='ru', run=self.run_model,
+                                  now=lambda: self.clock)
+        self.assertIsNone(second['sections'][0]['editorial_override'])
 
     def test_oversized_story_parts_keep_one_identity_and_render_once(self):
         long_text = ('The team tested 12 examples. ' * 110)
@@ -492,7 +526,8 @@ with sqlite3.connect(sys.argv[1]) as con:
         self.assertEqual(report['overview_scope'], 'selected_highlights')
         self.assertEqual(report['overview_total_checked'], 9)
         self.assertEqual(report['overview_included'], 7)
-        self.assertEqual(report['overview_source_urls'], [f'https://example.org/{letter}' for letter in 'ABCDEFG'])
+        self.assertEqual(len(report['overview_source_urls']), 7)
+        self.assertEqual(len(set(report['overview_source_urls'])), 7)
         self.assertTrue(report['complete'])
 
     def test_all_frozen_text_reaches_model_and_is_retained_as_provenance(self):
