@@ -328,6 +328,69 @@ class RuntimeTests(unittest.TestCase):
 
         self.assertEqual(received, [instruction])
 
+    def test_custom_preset_run_filters_before_inference_and_uses_report_guidance(self):
+        custom = self.root / 'presets/runtime-selection-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='runtime-selection-fixture', name='Runtime selection fixture',
+                     topics=['stellar evolution'], keywords=['stellar evolution'],
+                     exclude=['sponsored'])
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        guidance = 'Use only the source excerpt and call out uncertainty.'
+        (custom / 'report.md').write_text(guidance)
+
+        match = Item('simon', 'https://fixture.example/matching',
+                     'Stellar evolution observation',
+                     published_at='2026-12-01T00:00:00+00:00',
+                     description='A new stellar evolution observation from the source.')
+        unrelated = Item('simon', 'https://fixture.example/unrelated',
+                         'Quantum sensor calibration',
+                         published_at='2026-12-01T00:00:00+00:00',
+                         description='A report about sensor calibration.')
+        excluded = Item('simon', 'https://fixture.example/excluded',
+                        'Sponsored stellar evolution update',
+                        published_at='2026-12-01T00:00:00+00:00',
+                        description='A sponsored stellar evolution observation.')
+        inference_inputs = []
+
+        def collect_fixture(reader, sources, **kwargs):
+            self.assertEqual(list(sources), ['simon'])
+            return [match, unrelated, excluded], [{
+                'source': 'simon', 'state': 'fetched', 'endpoint': reader.plans['simon']['endpoint'],
+                'channels': ['simon'], 'record_ids': reader.plans['simon']['record_ids'],
+                'author_record_ids': reader.plans['simon']['author_record_ids'],
+                'attempts': 0, 'scheduled': True, 'parsed': True,
+            }]
+
+        def capture_summary(con, ident, items, **kwargs):
+            inference_inputs.append((ident, [item.title for item in items], kwargs['report_instructions']))
+            return {'mode': 'none', 'executive_summary': '', 'claims': [], 'fallback_used': False}
+
+        with self.app() as app:
+            app.import_preset(custom)
+            app.approve('simon')
+            with (patch('radar.app.collect_selected', side_effect=collect_fixture) as collected,
+                  patch('radar.app.summarize_with_evidence', side_effect=capture_summary) as summarize):
+                result = app.run('runtime-selection-fixture', sources=['simon'])
+
+            collected.assert_called_once()
+            summarize.assert_called_once()
+            self.assertEqual(app.attempts, 0)
+            self.assertEqual(self.calls, [])
+
+        self.assertEqual(inference_inputs, [(
+            'runtime-selection-fixture', [match.title], guidance,
+        )])
+        self.assertIn(match.title, result['report'])
+        self.assertNotIn(unrelated.title, result['report'])
+        self.assertNotIn(excluded.title, result['report'])
+        self.assertEqual(result['context']['filtered'], {
+            'outside_window': 0, 'undated': 0, 'excluded': 1,
+            'irrelevant': 1, 'already_reported': 0,
+        })
+
     def test_imported_exact_channel_requires_local_approval_before_fetch(self):
         custom = self.root / 'presets/imported-channel-fixture'
         shutil.copytree(self.preset, custom)

@@ -106,9 +106,16 @@
   This does not qualify arbitrary author endpoints or complete import/security
   coverage.
 - A custom preset's `report.md` content reaches the runtime digest inference
-  call after import. Evidence: `test_custom_report_component_reaches_digest_inference`.
-  The test supplies synthetic selected material and patches inference; it proves
-  component wiring, not model quality or the remaining per-file runtime effects.
+  call after import. The run-path fixture also mocks only collection and
+  inference, proving its custom `topics`/`keywords`/`exclude` select one
+  deterministic in-window item before inference and rendering, pass report
+  guidance to the inference seam, and omit unrelated/excluded titles. Filter
+  counts are asserted; both transport and model provider requests are absent.
+  Evidence:
+  `test_custom_report_component_reaches_digest_inference` and
+  `test_custom_preset_run_filters_before_inference_and_uses_report_guidance`.
+  These synthetic selections do not prove model quality or remaining per-file
+  runtime effects.
 - An imported custom radar containing an unchanged reviewed channel is
   request-inert before local approval; after explicit approval, the shared
   collector uses its mocked exact endpoint. Evidence:
