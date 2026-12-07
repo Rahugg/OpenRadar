@@ -164,6 +164,17 @@ class RuntimeIndependenceTests(unittest.TestCase):
             self.assertNotIn("SYNTHETIC_PRIVATE_CANARY_9d6f", "\n".join(outputs))
             self.assertNotIn("Hostile fixture", "\n".join(outputs))
 
+            # Include local product artifacts (database, backup, restored data)
+            # in the canary check. Agent configuration itself is intentionally
+            # excluded: it is the hostile input fixture, not product output.
+            artifacts = [*data.rglob("*"), Path(temporary) / "backup.sqlite3",
+                         *(Path(temporary) / "restored").rglob("*")]
+            for artifact in artifacts:
+                if artifact.is_file():
+                    contents = artifact.read_bytes()
+                    self.assertNotIn(b"SYNTHETIC_PRIVATE_CANARY_9d6f", contents, artifact)
+                    self.assertNotIn(b"Hostile fixture", contents, artifact)
+
 
 if __name__ == "__main__":
     unittest.main()
