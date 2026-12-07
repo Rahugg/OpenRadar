@@ -46,9 +46,30 @@ class EventDiscoveryTests(unittest.TestCase):
         bundle = event_candidates([first, second])[0]
         self.assertEqual(len(bundle['evidence_ids']), 2)
         self.assertEqual(bundle['relationships'][0]['rule'], 'exact_reference')
+        source_id = next(row['evidence_id'] for row in bundle['provenance'] if row['url'] == first.url)
+        target_id = next(row['evidence_id'] for row in bundle['provenance'] if row['url'] == second.url)
+        self.assertEqual(bundle['lead_evidence_id'], source_id)
+        self.assertEqual(bundle['lead_selection'], 'explicit_reference_referrer')
+        self.assertEqual(bundle['linked_original_evidence_ids'], [target_id])
+        self.assertEqual(bundle['relationships'][0]['source_evidence_id'], source_id)
+        self.assertEqual(bundle['relationships'][0]['target_evidence_id'], target_id)
         self.assertEqual({p['source_id'] for p in bundle['provenance']}, {'feed', 'research'})
         self.assertEqual(bundle['contradictions'], [])
         self.assertEqual(bundle['contradictions_state'], 'to_be_assessed_from_supplied_evidence')
+
+    def test_mutual_references_do_not_invent_a_referrer_lead(self):
+        first_url, second_url = 'https://example.org/a', 'https://example.net/b'
+        first = item(first_url, 'OpenAI reports a model evaluation',
+                     f'OpenAI reports a model evaluation with results and limitations. See {second_url}')
+        second = item(second_url, 'OpenAI reports a model evaluation',
+                      f'OpenAI reports a model evaluation with results and limitations. See {first_url}',
+                      source='second', date='2026-12-02T12:00:00Z')
+        bundle, = event_candidates([first, second])
+        self.assertEqual(bundle['lead_selection'], 'recent_dated_fallback')
+        later_id = next(row['evidence_id'] for row in bundle['provenance'] if row['url'] == second_url)
+        self.assertEqual(bundle['lead_evidence_id'], later_id)
+        self.assertEqual(bundle['linked_original_evidence_ids'], [])
+        self.assertNotIn('source_evidence_id', bundle['relationships'][0])
 
     def test_prompt_handoff_retains_lead_linked_originals_and_channel_provenance(self):
         import json
@@ -70,6 +91,10 @@ class EventDiscoveryTests(unittest.TestCase):
         context = next(iter(evidence.values()))['event_context']
         self.assertEqual(context['lead_evidence_id'], bundle['lead_evidence_id'])
         self.assertEqual(context['linked_original_evidence_ids'], bundle['linked_original_evidence_ids'])
+        self.assertEqual(context['lead_selection'], 'explicit_reference_referrer')
+        relationship = context['relationships'][0]
+        self.assertEqual(relationship['source_evidence_id'], bundle['lead_evidence_id'])
+        self.assertEqual(relationship['target_evidence_id'], bundle['linked_original_evidence_ids'][0])
         self.assertTrue(context['provenance'])
         self.assertEqual({row['source_id'] for row in context['provenance']}, {'feed', 'research'})
         self.assertTrue(all(row['channel_ids'] and row['model_evidence_ids'] for row in context['provenance']))
@@ -90,6 +115,8 @@ class EventDiscoveryTests(unittest.TestCase):
         self.assertEqual(len(bundles), 1)
         self.assertEqual(bundles[0]['relationships'][0]['rule'], 'entity_action_time')
         self.assertIn('event_term', bundles[0]['relationships'][0]['matched_fields'])
+        self.assertEqual(bundles[0]['lead_selection'], 'recent_dated_fallback')
+        self.assertEqual(bundles[0]['linked_original_evidence_ids'], [])
         self.assertEqual(related_item_groups([first, second], window_seconds=3 * 86400), [[0, 1]])
         from radar.editions import _evidence, _groups, _plan, _prompt, freeze, lookup
         import sqlite3
@@ -158,6 +185,11 @@ class EventDiscoveryTests(unittest.TestCase):
             'https://unknown.example/paper': {'state': 'deferred_budget', 'reason': 'daily_budget'}})[0]
         self.assertEqual(with_reason['unresolved_links'][0]['state'], 'deferred_budget')
         self.assertEqual(with_reason['unresolved_links'][0]['reason'], 'daily_budget')
+        fetched = event_candidates([lead], link_outcomes={
+            'https://unknown.example/paper': {'state': 'fetched', 'reason': 'article_scope_allowed'}})[0]
+        self.assertEqual(fetched['unresolved_links'], [])
+        self.assertEqual(fetched['resolved_links'], [
+            {'url': 'https://unknown.example/paper', 'state': 'fetched', 'reason': 'article_scope_allowed'}])
         import sqlite3
         from radar.editions import freeze
         con = sqlite3.connect(':memory:')

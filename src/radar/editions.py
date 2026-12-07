@@ -252,11 +252,14 @@ def _group_details(items, event_bundles=None):
                     'rule_version': bundle['rule_version'], 'match_rules': rules,
                     'evidence_ids': list(bundle['evidence_ids']),
                     'lead_evidence_id': bundle['lead_evidence_id'],
+                    'lead_selection': bundle['lead_selection'],
+                    'lead_uncertainty': bundle['lead_uncertainty'],
                     'linked_original_evidence_ids': list(bundle['linked_original_evidence_ids']),
                     'provenance': bundle['provenance'],
                     'relationships': bundle['relationships'], 'common_origin_events': bundle['common_origin'],
                     'contradictions': bundle['contradictions'],
                     'contradictions_state': bundle['contradictions_state'],
+                    'resolved_links': bundle['resolved_links'],
                     'unresolved_links': bundle['unresolved_links'],
                     'possible_related': bundle['possible_related'],
                 }
@@ -464,10 +467,18 @@ def _evidence(items, unit, event_bundles=None):
             mapped = [model_id for source_id in edge['evidence_ids']
                       for model_id in model_ids_by_member.get(source_id, [])]
             if len(mapped) >= 2:
-                relationships.append({'evidence_ids': mapped, 'rule': edge['rule'],
-                                      'matched_fields': edge['matched_fields'],
-                                      'matched_values': edge['matched_values'],
-                                      'window_seconds': edge['window_seconds']})
+                relationship = {'evidence_ids': mapped, 'rule': edge['rule'],
+                                'matched_fields': edge['matched_fields'],
+                                'matched_values': edge['matched_values'],
+                                'window_seconds': edge['window_seconds']}
+                if edge.get('source_evidence_id') and edge.get('target_evidence_id'):
+                    relationship.update(
+                        source_evidence_id=edge['source_evidence_id'],
+                        target_evidence_id=edge['target_evidence_id'],
+                        source_model_evidence_ids=list(model_ids_by_member.get(edge['source_evidence_id'], [])),
+                        target_model_evidence_ids=list(model_ids_by_member.get(edge['target_evidence_id'], [])),
+                    )
+                relationships.append(relationship)
         common_origin = []
         for edge in event['common_origin_events']:
             mapped = [model_id for source_id in edge['evidence_ids']
@@ -491,13 +502,17 @@ def _evidence(items, unit, event_bundles=None):
         evidence[eid]['event_context'] = {
             'event_id': event['event_id'], 'rule_version': event['rule_version'],
             'lead_evidence_id': event['lead_evidence_id'],
+            'lead_selection': event['lead_selection'],
+            'lead_uncertainty': event['lead_uncertainty'],
             'lead_model_evidence_ids': lead_model_ids,
             'linked_original_evidence_ids': event['linked_original_evidence_ids'],
             'provenance': provenance,
             'evidence_ids': bundle_ids, 'relationships': relationships,
             'common_origin': common_origin, 'contradictions': [],
             'contradictions_state': event['contradictions_state'],
-            'unresolved_links': [{'state': link['state'], 'reason': link['reason']}
+            'resolved_links': [{'url': link['url'], 'state': link['state'], 'reason': link['reason']}
+                               for link in event['resolved_links']],
+            'unresolved_links': [{'url': link['url'], 'state': link['state'], 'reason': link['reason']}
                                  for link in event['unresolved_links']],
             'possible_related': [{'status': relation['status'], 'reason': relation['reason']}
                                  for relation in event['possible_related']],

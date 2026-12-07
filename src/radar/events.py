@@ -148,20 +148,32 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
     for i, lead in enumerate(candidates):
         for j in range(i + 1, len(candidates)):
             other = candidates[j]
-            shared_refs = lead['url'] in other['references'] or other['url'] in lead['references']
+            left_refers = other['url'] in lead['references']
+            right_refers = lead['url'] in other['references']
+            shared_refs = left_refers or right_refers
             if shared_refs:
                 left_root, right_root = root(i), root(j)
                 if left_root != right_root:
                     parent[right_root] = left_root
-                    links.append((i, j, 'exact_reference', ['canonical_reference'],
-                                  {'canonical_reference': lead['url'] if lead['url'] in other['references'] else other['url']}))
+                    if left_refers and not right_refers:
+                        referrer, target = lead, other
+                    elif right_refers and not left_refers:
+                        referrer, target = other, lead
+                    else:
+                        referrer, target = None, None
+                    links.append((i, j, 'exact_reference',
+                                  ['canonical_reference'] if referrer else ['mutual_canonical_reference'],
+                                  {'canonical_reference': target['url']} if target else
+                                  {'canonical_references': sorted([lead['url'], other['url']])},
+                                  referrer['evidence_id'] if referrer else None,
+                                  target['evidence_id'] if target else None))
                 continue
             if (lead['text_length'] >= 80 and other['text_length'] >= 80 and
                     lead['text_fingerprint'] == other['text_fingerprint']):
                 left_root, right_root = root(i), root(j)
                 if left_root != right_root:
                     parent[right_root] = left_root
-                    links.append((i, j, 'identical_collected_text', ['identical_collected_text'], {}))
+                    links.append((i, j, 'identical_collected_text', ['identical_collected_text'], {}, None, None))
                 continue
             shared_entities = lead['entities'] & other['entities']
             shared_actions = lead['actions'] & other['actions']
@@ -174,7 +186,7 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
                     parent[right_root] = left_root
                     links.append((i, j, 'entity_action_time', ['canonical_entity', 'action_term', 'event_term', 'time_window'],
                                   {'entities': sorted(shared_entities), 'actions': sorted(shared_actions),
-                                   'event_terms': sorted(shared_terms)}))
+                                   'event_terms': sorted(shared_terms)}, None, None))
             elif shared_entities and (delta is None or delta <= window_seconds):
                 if len(possible) < MAX_POSSIBLE_RELATIONS:
                     possible.append((i, j, 'insufficient_match_fields'))
@@ -212,32 +224,61 @@ def event_candidates(items, *, window_seconds=DEFAULT_WINDOW_SECONDS,
                     seen_text[fingerprint] = row['evidence_id']
         references = sorted(set().union(*(row['references'] for row in rows)))
         resolved_links = []
+        unresolved_links = []
         collected_urls = {row['url'] for row in rows}
+        referrers_by_url = {url: [row for row in rows if url in row['references']]
+                            for url in references}
         for url in references:
             result = link_outcomes.get(url)
-            if url in collected_urls and not isinstance(result, dict):
-                state, reason = 'not_fetched', 'already_collected_or_cycle'
+            if isinstance(result, dict) and result.get('state') in ('fetched', 'cached', 'unchanged'):
+                resolved_links.append({'url': url, 'state': result['state'],
+                                       'reason': result.get('reason') or result['state']})
+            elif (url in collected_urls and
+                  any(row['url'] != url for row in referrers_by_url[url])):
+                resolved_links.append({'url': url, 'state': 'collected',
+                                       'reason': 'already_in_event_evidence'})
             else:
                 state = result.get('state', 'review_required') if isinstance(result, dict) else 'review_required'
                 reason = result.get('reason') if isinstance(result, dict) else 'no_approved_article_scope'
-            resolved_links.append({'url': url, 'state': state, 'reason': reason})
-        relationships = [{'evidence_ids': [candidates[i]['evidence_id'], candidates[j]['evidence_id']],
-                          'rule': rule, 'matched_fields': fields,
-                          'matched_values': values, 'window_seconds': window_seconds}
-                         for i, j, rule, fields, values in matching]
-        lead_evidence_id = evidence_ids[0]
+                if reason is None:
+                    reason = state
+                if url in collected_urls:
+                    state, reason = 'not_fetched', 'already_collected_or_cycle'
+                unresolved_links.append({'url': url, 'state': state, 'reason': reason})
+        relationships = []
+        for i, j, rule, fields, values, source_evidence_id, target_evidence_id in matching:
+            relationship = {'evidence_ids': [candidates[i]['evidence_id'], candidates[j]['evidence_id']],
+                            'rule': rule, 'matched_fields': fields,
+                            'matched_values': values, 'window_seconds': window_seconds}
+            if source_evidence_id and target_evidence_id:
+                relationship.update(source_evidence_id=source_evidence_id,
+                                    target_evidence_id=target_evidence_id)
+            relationships.append(relationship)
+        referrers = {edge['source_evidence_id'] for edge in relationships
+                     if edge['rule'] == 'exact_reference' and edge.get('source_evidence_id')}
+        lead_pool = [row for row in rows if row['evidence_id'] in referrers] or rows
+        lead_row = min(lead_pool, key=lambda row: (
+            0 if row['timestamp'] is not None else 1,
+            -(row['timestamp'] or 0), row['index'], row['evidence_id']))
+        lead_evidence_id = lead_row['evidence_id']
+        lead_selection = ('explicit_reference_referrer' if referrers else
+                          'recent_dated_fallback' if any(row['timestamp'] is not None for row in rows)
+                          else 'stable_input_fallback')
+        lead_uncertainty = ('candidate_not_fact_or_source_rank' if referrers else
+                            'presentation_fallback_no_reference_direction')
         linked_original_evidence_ids = sorted({evidence_id for edge in relationships
                                                if edge['rule'] == 'exact_reference'
-                                               and lead_evidence_id in edge['evidence_ids']
-                                               for evidence_id in edge['evidence_ids']
-                                               if evidence_id != lead_evidence_id})
+                                               and edge.get('source_evidence_id') == lead_evidence_id
+                                               for evidence_id in (edge.get('target_evidence_id'),)
+                                               if evidence_id})
         bundles.append({'event_id': event_id, 'rule_version': RULE_VERSION,
                         'evidence_ids': evidence_ids, 'lead_evidence_id': lead_evidence_id,
+                        'lead_selection': lead_selection, 'lead_uncertainty': lead_uncertainty,
                         'linked_original_evidence_ids': linked_original_evidence_ids,
                         'provenance': provenance, 'relationships': relationships,
                         'common_origin': common_origin, 'contradictions': [],
                         'contradictions_state': 'to_be_assessed_from_supplied_evidence',
-                        'unresolved_links': resolved_links,
+                        'resolved_links': resolved_links, 'unresolved_links': unresolved_links,
                         'independence': 'not_established' if not common_origin else 'shared_origin_copy_detected',
                         'possible_related_truncated': possible_truncated})
     for bundle in bundles:

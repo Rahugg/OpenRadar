@@ -6,6 +6,8 @@
 - [x] Preserve duplicate, common-origin, source, date, and channel provenance without claiming independent corroboration.
 - [x] Freeze event bundles with the edition and pass matching evidence context into the story-centered composer; retain unresolved link outcomes and contradiction assessment status.
 - [x] Preserve lead and explicitly linked-original evidence IDs plus source/channel provenance rows in the prompt; only local model evidence IDs are citable.
+- [x] Select the referring item as lead for one-way exact references; use and label deterministic display fallbacks for mutual/non-reference groups, with linked-original IDs following the reference direction.
+- [x] Keep successful fetched/cached/unchanged links in `resolved_links`; reserve `unresolved_links` for incomplete or blocked outcomes.
 - [x] Reuse existing individually approved article-scope, cache, robots, cooldown, page and request-budget controls. Event discovery adds no fetch path or approval state.
 - [x] Add offline fixtures for unknown authors, undated leads, routine/substantive releases, exact references, entity/action/time matches, distinct and ambiguous events, copied text, duplicate inputs, bounded windows, and provenance-preserving prompt handoff.
 - [x] Add fixtures for denied, gated, unapproved, duplicate, cyclic, deferred, and over-budget links; verify freezing candidates neither activates sources nor spends outbound attempts.
@@ -15,8 +17,8 @@
 
 ## Verification evidence
 
-- `PYTHONPATH=src:tests python3 -W error -m unittest test_event_discovery test_editions test_linked_publications -q` — 68 passed.
-- `PYTHONPATH=src:tests python3 -W error -m unittest discover -s tests -q` — 553 passed, 3 skipped.
+- `PYTHONPATH=src:tests python3 -W error -m unittest test_event_discovery test_editions test_linked_publications -q` — 69 passed.
+- `PYTHONPATH=src:tests python3 -W error -m unittest discover -s tests -q` — 554 passed, 3 skipped.
 - `git diff --check` — clean.
 
 ## Acceptance boundary

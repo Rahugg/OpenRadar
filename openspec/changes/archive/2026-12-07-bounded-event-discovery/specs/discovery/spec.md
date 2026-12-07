@@ -1,6 +1,9 @@
-# Delta for bounded event discovery
+# Current bounded event discovery contract
 
-## ADDED Requirements
+Based on the bounded event discovery proposal and deterministic offline
+implementation. Live recall and editorial acceptance remain unverified.
+
+## Requirements
 
 ### Requirement: Discover candidate events beyond preset people
 The runtime SHOULD evaluate substantive publications from approved discovery
@@ -97,6 +100,13 @@ sources can produce one supported story rather than unrelated duplicate
 headlines. If only one usable source exists, the story MUST state that scope
 and MUST NOT imply corroboration. Event matching is not a guarantee that every
 related source on the internet was found.
+For a one-way explicit canonical reference between collected items, the
+referring item MUST be selected as the lead and the referenced item MUST be
+recorded as a linked original. Mutual references and matches without a
+one-way reference MUST use a deterministic dated/input-order fallback and
+label that choice as a display fallback, not evidence of source authority.
+Successfully collected, cached, or unchanged linked items MUST be recorded in
+a resolved-link ledger and MUST NOT appear in unresolved-link outcomes.
 The model prompt MUST preserve source and channel provenance rows, and MUST
 distinguish stable source evidence IDs from the model evidence IDs that are
 allowed in citations.
