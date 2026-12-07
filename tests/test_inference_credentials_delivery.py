@@ -66,6 +66,19 @@ class Task3Tests(unittest.TestCase):
         self.assertTrue(disc['removed'])
         self.assertEqual(store.resolve('openai'), (None, 'missing'))
 
+    def test_provider_credentials_ignore_dotenv_and_ambient_env_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / '.env').write_text('OPENAI_API_KEY=sk-synthetic-dotenv-canary-12345678\n')
+            with (
+                patch('pathlib.Path.cwd', return_value=root),
+                patch.dict(os.environ, {'OPENAI_API_KEY': 'sk-synthetic-env-canary-abcdefgh'}, clear=True),
+                patch('radar.credentials._macos_keyring', return_value=None),
+            ):
+                store = CredentialStore()
+                self.assertEqual(store.resolve('openai'), (None, 'missing'))
+                self.assertEqual(store.resolve('openai', allow_env=True), ('sk-synthetic-env-canary-abcdefgh', 'env'))
+
     def test_provider_transport_exception_redacts_synthetic_credential(self):
         canary = 'sk-synthetic-provider-error-canary-9472'
 

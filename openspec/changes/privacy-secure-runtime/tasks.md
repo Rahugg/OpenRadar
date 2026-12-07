@@ -27,3 +27,6 @@
   platform, and end-to-end canary tasks remain open.
 - A subsequent offline edge-case check rejects scope-qualified IPv6 literals
   returned as DNS answers; DNS must provide an address, not an interface zone.
+- Credential resolution regression: a repository-style `.env` file and ambient
+  provider variable are ignored by default; the variable is read only when
+  `allow_env=True` is explicitly selected. Uses synthetic values only.
