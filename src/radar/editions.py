@@ -169,7 +169,7 @@ def migrate_acceptance_profile(con, job_id, *, expected_corpus_hash, expected_mo
 
 
 def freeze(con, job_id, *, radar, period, language, items, collection=None, window_end=None,
-           approvals=None, context=None, deadline=None, now=time.time):
+           approvals=None, context=None, deadline=None, now=time.time, editorial_overrides=None):
     """Freeze the first selected corpus, coverage and approval provenance for a job."""
     if not job_id or period not in ('primary', 'weekly') or language not in ('ru', 'en'):
         raise ValueError('invalid edition identity')
@@ -193,6 +193,10 @@ def freeze(con, job_id, *, radar, period, language, items, collection=None, wind
             }
     from radar.events import event_candidates
     event_bundles = event_candidates(items, link_outcomes=link_outcomes)
+    units, _ = _plan(items, event_bundles)
+    overrides = validate_editorial_overrides(editorial_overrides, {unit.story_id for unit in units})
+    if context is not None:
+        context = {**context, 'editorial_overrides': overrides}
     snapshot = _json({'radar': radar, 'period': period, 'language': language,
                       'items': [asdict(item) for item in items], 'collection': collection,
                       'event_candidates': event_bundles,
@@ -563,6 +567,22 @@ def _overview_evidence(stories):
         if len(evidence) == OVERVIEW_STORIES:
             break
     return evidence
+
+
+def validate_editorial_overrides(overrides, story_ids):
+    """Validate trusted overrides against the frozen stories for this job."""
+    if overrides is None:
+        return {}
+    if not isinstance(overrides, dict) or any(not isinstance(key, str) or not key for key in overrides):
+        raise ValueError('editorial overrides must be a story-id mapping')
+    if not set(overrides) <= set(story_ids):
+        raise ValueError('editorial override references an unknown story')
+    checked = {}
+    for story_id, value in overrides.items():
+        if not isinstance(value, dict) or set(value) != {'reason', 'explanation'}:
+            raise ValueError('invalid editorial override')
+        checked[story_id] = validate_editorial_override(value['reason'], value['explanation'])
+    return dict(sorted(checked.items()))
 
 
 def _schema(evidence):
@@ -1294,17 +1314,16 @@ def analyze(con, job_id, *, model, language, period, run, now=time.time, progres
         raise ValueError('edition period or language differs from frozen corpus')
     frozen['requested_model'] = model
     units, blank_parts = _plan(frozen['items'], frozen.get('event_candidates'))
-    if editorial_overrides is None:
-        editorial_overrides = {}
-    if not isinstance(editorial_overrides, dict):
-        raise ValueError('editorial overrides must be a mapping')
-    unit_ids = {unit.story_id for unit in units}
-    if not set(editorial_overrides) <= unit_ids:
-        raise ValueError('editorial override references an unknown story')
-    for override in editorial_overrides.values():
-        if not isinstance(override, dict) or set(override) != {'reason', 'explanation'}:
-            raise ValueError('invalid editorial override')
-        validate_editorial_override(override['reason'], override['explanation'])
+    story_ids = {unit.story_id for unit in units}
+    stored_context = frozen.get('context') or {}
+    if 'editorial_overrides' in stored_context:
+        stored_overrides = validate_editorial_overrides(stored_context['editorial_overrides'], story_ids)
+        requested_overrides = validate_editorial_overrides(editorial_overrides, story_ids)
+        if editorial_overrides is not None and requested_overrides != stored_overrides:
+            raise ValueError('editorial overrides changed for frozen analysis job')
+        editorial_overrides = stored_overrides
+    else:
+        editorial_overrides = validate_editorial_overrides(editorial_overrides, story_ids)
     cached = _cache_matches(con, frozen['items'], units, model, language) if not finish_reason and frozen['finished_at'] is None else {}
     for unit in units:
         if unit.story_id in editorial_overrides:

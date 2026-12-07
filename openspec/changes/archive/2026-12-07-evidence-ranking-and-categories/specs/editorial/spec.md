@@ -42,7 +42,8 @@ story identity ascending. An editor override MUST come from trusted non-model
 input, default to none, and include a bounded reason code (`urgency`,
 `user_priority`, `coverage_balance`, `chronology`) with a short reader-visible
 explanation; unsupported override codes MUST fail validation. Model output
-MUST NOT set or change overrides.
+MUST NOT set or change overrides. Trusted maps MUST be checked against frozen
+story identities and remain unchanged across analysis-job resumptions.
 
 #### Scenario: High impact advisory outranks routine release
 - GIVEN the advisory has higher relevance and impact scores than a routine

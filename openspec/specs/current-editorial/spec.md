@@ -45,6 +45,8 @@ score, descending evidence strength, publication time ascending, then stable
 story identity ascending. An editor override MUST come from a trusted
 non-model input, default to none, and use a bounded reason and reader-visible
 explanation. Model output MUST NOT set or change an editorial override.
+The trusted override map MUST be validated against the frozen story identities
+and preserved unchanged across resumptions of that analysis job.
 
 ### Requirement: Assign evidence-supported categories
 Each story MUST have one primary category from `ai_tools`, `ai_security`,

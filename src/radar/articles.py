@@ -348,7 +348,7 @@ def _unavailable_channel_note(collection, language):
 
 
 def begin_analysis(app, job_id, radar, period, *, language, collection=None, window_end=None,
-                   deadline=None, on_progress=None):
+                   deadline=None, on_progress=None, editorial_overrides=None):
     """Resolve a frozen local edition before selecting new input or opening Ollama."""
     from radar import editions
     from radar.newspaper import EditorialFailure
@@ -366,6 +366,13 @@ def begin_analysis(app, job_id, radar, period, *, language, collection=None, win
             raise EditorialFailure('edition_settings_changed', 'preparation')
         if frozen['profile'] != editions.PROFILE:
             raise EditorialFailure('edition_model_profile_mismatch', 'preparation')
+        units, _ = editions._plan(frozen['items'], frozen.get('event_candidates'))
+        story_ids = {unit.story_id for unit in units}
+        stored_overrides = editions.validate_editorial_overrides(
+            context.get('editorial_overrides', {}), story_ids)
+        if (editorial_overrides is not None and
+                editions.validate_editorial_overrides(editorial_overrides, story_ids) != stored_overrides):
+            raise EditorialFailure('editorial_override_changed', 'preparation')
         app.select_channels(radar)
         for channel, fingerprint in (frozen['approvals'] or {}).items():
             if (channel not in app.plans or app.plans[channel]['fingerprint'] != fingerprint or
@@ -373,6 +380,8 @@ def begin_analysis(app, job_id, radar, period, *, language, collection=None, win
                 raise EditorialFailure('edition_approval_changed', 'preparation')
         return frozen
     if not local:
+        if editions.validate_editorial_overrides(editorial_overrides, set()):
+            raise EditorialFailure('editorial_override_requires_local_analysis', 'preparation')
         return None
     config = app.config(radar)
     window_end = app.now() if window_end is None else window_end
@@ -383,7 +392,7 @@ def begin_analysis(app, job_id, radar, period, *, language, collection=None, win
                'counts':_coverage_counts(app,radar,collection,eligible_materials=len(selected))}
     return editions.freeze(app.con,job_id,radar=radar,period=period,language=language,items=selected,
                            collection=collection,window_end=window_end,approvals=approvals,context=context,
-                           deadline=deadline,now=app.now)
+                           deadline=deadline,now=app.now,editorial_overrides=editorial_overrides)
 
 
 def _edition_key(job, frozen, hierarchy):
@@ -403,7 +412,7 @@ def _saved_job(app, job_id):
 
 
 def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
-            collection=None, window_end=None, **options):
+            collection=None, window_end=None, editorial_overrides=None, **options):
     from radar import editions
     from radar.inference import _call_provider, verify_local_ollama_model
     from radar.newspaper import EditorialFailure
@@ -427,10 +436,23 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
         article = saved_job['article']
         if (radar,period,language) != (article['radar'],article['period'],article['language']):
             raise EditorialFailure('edition_request_mismatch','preparation')
+        if editorial_overrides is not None:
+            sections = article.get('sections', [])
+            story_ids = {section.get('story_id') for section in sections if section.get('story_id')}
+            requested = editions.validate_editorial_overrides(editorial_overrides, story_ids)
+            applied = {section['story_id']: section['editorial_override'] for section in sections
+                       if section.get('story_id') and section.get('editorial_override')}
+            if requested != applied:
+                raise EditorialFailure('editorial_override_changed', 'preparation')
         if article['analysis'].get('analysis_job_id') is None:
             return saved_job
     frozen = begin_analysis(app,analysis_job_id,radar,period,language=language,collection=collection,
-                            window_end=window_end,deadline=deadline,on_progress=on_progress)
+                            window_end=window_end,deadline=deadline,on_progress=on_progress,
+                            editorial_overrides=editorial_overrides)
+    if frozen:
+        editorial_overrides = (frozen.get('context') or {}).get('editorial_overrides', {})
+    elif editorial_overrides is None:
+        editorial_overrides = {}
     durable_local = frozen is not None
     if saved_job:
         analysis=saved_job['article']['analysis']
@@ -496,7 +518,8 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
         try:
             hierarchy = editions.analyze(app.con,analysis_job_id,model=model_identity,language=language,period=period,
                                          run=generate,now=app.now,progress=on_progress,budget=budget,
-                                         max_attempts=max_attempts,finish_reason=finish_reason,cancelled=cancelled)
+                                         max_attempts=max_attempts,finish_reason=finish_reason,cancelled=cancelled,
+                                         editorial_overrides=editorial_overrides)
         except editions.AnalysisPending as exc:
             exc.job_id = analysis_job_id
             raise
