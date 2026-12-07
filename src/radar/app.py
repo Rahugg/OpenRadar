@@ -510,17 +510,23 @@ class Application(Collector):
             raise ValueError('restore destination database already exists; refusing overwrite')
         dst_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         src_con = sqlite3.connect(f'file:{src}?mode=ro', uri=True)
+        created = False
         try:
             check = src_con.execute('PRAGMA integrity_check').fetchone()
             if not check or check[0] != 'ok':
                 raise ValueError('backup failed SQLite integrity_check')
             fd = os.open(dst_db, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            created = True
             os.close(fd)
             dst_con = sqlite3.connect(dst_db)
             try:
                 src_con.backup(dst_con)
             finally:
                 dst_con.close()
+        except BaseException:
+            if created:
+                dst_db.unlink(missing_ok=True)
+            raise
         finally:
             src_con.close()
         return dst_db

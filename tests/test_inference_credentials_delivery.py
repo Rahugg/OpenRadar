@@ -1,9 +1,11 @@
 import json
 import os
+import sqlite3
 import stat
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from radar.app import Application
 from radar.cli import main
@@ -222,3 +224,25 @@ class Task3Tests(unittest.TestCase):
             ids = {r['id'] for r in app.list_radars()}
             self.assertTrue({'ai-engineering', 'my-radar', 'my-radar-copy'} <= ids)
             app.prune_retention(max_items=100, max_reports=50)
+
+    def test_failed_restore_removes_partial_database_for_safe_retry(self):
+        data = self.sandbox()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        backup_file = Path(temp.name) / 'backup.sqlite3'
+        restored_dir = Path(temp.name) / 'restored'
+        with Application(data) as app:
+            app.backup(backup_file)
+
+        real_connect = sqlite3.connect
+
+        def fail_target_copy(path, *args, **kwargs):
+            if kwargs.get('uri'):
+                return real_connect(path, *args, **kwargs)
+            raise sqlite3.OperationalError('synthetic target-open failure')
+
+        with patch('radar.app.sqlite3.connect', side_effect=fail_target_copy):
+            with self.assertRaisesRegex(sqlite3.OperationalError, 'synthetic target-open failure'):
+                Application.restore(backup_file, restored_dir)
+
+        self.assertFalse((restored_dir / 'radar.sqlite3').exists())
