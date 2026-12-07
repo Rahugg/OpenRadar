@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] Inventory each preset file, field, current loader, and runtime consumer; record the exact file-to-runtime mapping.
+- [x] Inventory each preset file, field, current loader, and runtime consumer; record the exact file-to-runtime mapping.
 - [ ] Specify required files/fields, field defaults, unknown-field behavior, schema versions, compatibility, and path-specific validation errors.
 - [ ] Add a versioned immutable manifest for the original 92/73/32/9 seed identities, including stable IDs and canonical identity/URL evidence.
 - [ ] Add validation for missing/changed/duplicate seed identities, duplicate canonical URLs, dangling cross-file references, and explicit lineage-preserving migrations.
@@ -161,10 +161,12 @@
   `test_channel_diagnostics_do_not_echo_untrusted_values` checks rejected
   multiline/token-like IDs, unknown keys, URLs, and association values are not
   copied into diagnostics or rendered exception chains. File-level
-  malformed input and baseline digest errors remain outside this matrix;
-  unexpected-file and invalid/oversized report-template errors still lack full
-  path/field detail. Top-level inventory/default/error-path tasks 1 and 2 remain
-  unchecked pending comprehensive coverage.
+  malformed input remains outside this matrix. This increment adds path errors
+  for unexpected files, missing/unsafe/oversized report files, invalid UTF-8,
+  and report-length overflow; identity record/migration digest errors name
+  their manifest component. Task 2 remains unchecked because malformed input
+  and some non-report filesystem errors remain file-level and required/default
+  behavior still needs comprehensive coverage.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.

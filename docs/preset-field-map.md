@@ -9,6 +9,10 @@ below name the consumer functions found in this checkout. This is a code-path
 map, not a promise that every field has a distinct runtime effect or that
 arbitrary subjects are supported.
 
+`README.md` is an optional non-schema companion accepted by the bundle loader;
+`validate_bundle` permits the filename but does not read it as a declared
+component or pass it to runtime consumers.
+
 ## `radar.yaml`
 
 Every field below is required by the radar schema unless marked optional.
@@ -179,9 +183,9 @@ declared `files.report` basename selects another `.md` file.
   row, ID, and field; `test_channel_reference_errors_name_the_bundle_file`
   asserts the wrapped association path. `test_channel_diagnostics_do_not_echo_untrusted_values`
   verifies invalid IDs, unknown keys, URLs, and references do not get copied
-  into error text. Some non-channel file-level failures remain less specific:
-  unexpected preset files, oversized/invalid-UTF-8 report templates, and
-  immutable manifest digest mismatches do not all include a field path.
+  into error text. Unexpected bundle files and report-template read, decode,
+  and size errors identify the selected path; seed-record and migration digest
+  errors identify their manifest component.
   `read_file` rejects symlinks, non-regular files, and files over 2 MiB; preset
   file names must be basenames within the bundle directory.
 - `report.md` has no default for preset validation. Export chooses its declared

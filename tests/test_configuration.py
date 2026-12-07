@@ -109,6 +109,51 @@ class ConfigurationTests(unittest.TestCase):
                     p = target / 'radar.yaml'; value = json.loads(p.read_text()); value['files']['people'] = '../people.yaml'; p.write_text(json.dumps(value))
                 with self.assertRaises(ValueError): validate_bundle(target, ROOT)
 
+    def test_unexpected_bundle_file_error_names_a_sanitized_selected_path(self):
+        import json as json_module
+        import re
+        import shutil
+        for name in ('extra.txt', 'line\nbreak.txt'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / 'preset'
+                shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                unexpected = target / name
+                unexpected.write_text('synthetic')
+                shown = json_module.dumps(unexpected.as_posix(), ensure_ascii=True) if '\n' in name else unexpected.as_posix()
+                with self.assertRaisesRegex(ValueError, re.escape(shown) + r': unexpected preset file') as caught:
+                    validate_bundle(target, ROOT)
+                self.assertNotIn('\n', str(caught.exception))
+
+    def test_report_template_file_errors_name_the_selected_path(self):
+        import re
+        import shutil
+        cases = ('missing', 'symlink', 'file_too_large', 'invalid_utf8', 'template_too_long')
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / 'preset'
+                shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                report_path = target / 'report.md'
+                report_path.unlink()
+                if case == 'symlink':
+                    report_path.symlink_to(target / 'people.yaml')
+                elif case == 'file_too_large':
+                    report_path.write_bytes(b'x' * (2 * 1024 * 1024 + 1))
+                elif case == 'invalid_utf8':
+                    report_path.write_bytes(b'\xff')
+                elif case == 'template_too_long':
+                    report_path.write_bytes(b'x' * 20001)
+                expected = {
+                    'missing': r'report template file is missing',
+                    'symlink': r'symlink report template is forbidden',
+                    'file_too_large': r'report template file is unsafe or exceeds the file-size limit',
+                    'invalid_utf8': r'report template is not valid UTF-8',
+                    'template_too_long': r'report template exceeds 20000 characters',
+                }[case]
+                with self.assertRaisesRegex(
+                    ValueError, re.escape(report_path.as_posix()) + ': ' + expected,
+                ):
+                    validate_bundle(target, ROOT)
+
     def test_bundle_schema_errors_identify_the_file_and_field(self):
         import shutil
         with tempfile.TemporaryDirectory() as tmp:
@@ -255,11 +300,11 @@ class ConfigurationTests(unittest.TestCase):
                 else:
                     value['entries'] = value['entries'][1:]
                 p.write_text(json.dumps(value))
-                expected = (r'identity-baseline\.json: changed baseline identity people:poteto\.name'
+                expected = (r'identity-baseline\.json\.records: changed baseline identity people:poteto\.name'
                             if change == 'name' else
-                            r'identity-baseline\.json: changed baseline identity people:poteto\.x_handle'
+                            r'identity-baseline\.json\.records: changed baseline identity people:poteto\.x_handle'
                             if change == 'handle' else
-                            r'identity-baseline\.json: missing baseline identity people:poteto')
+                            r'identity-baseline\.json\.records: missing baseline identity people:poteto')
                 with self.assertRaisesRegex(ValueError, expected): validate_bundle(target, ROOT)
 
     def test_seed_manifest_schema_version_requires_exact_integer(self):
@@ -280,7 +325,7 @@ class ConfigurationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / 'preset'; shutil.copytree(ROOT / 'presets/ai-engineering', target)
             p = target / 'identity-baseline.json'; value = json.loads(p.read_text()); value['records'].pop(); p.write_text(json.dumps(value))
-            with self.assertRaisesRegex(ValueError, r'identity-baseline\.json: immutable seed records changed'):
+            with self.assertRaisesRegex(ValueError, r'identity-baseline\.json\.records: immutable seed records changed'):
                 validate_bundle(target, ROOT)
 
     def test_reviewed_seed_migration_validates_without_entering_saved_bundle(self):
@@ -541,7 +586,7 @@ class ConfigurationTests(unittest.TestCase):
             manifest = json.loads(manifest_path.read_text())
             manifest['migrations'] = [{'baseline_id': 'people:poteto'}]
             manifest_path.write_text(json.dumps(manifest))
-            with self.assertRaisesRegex(ValueError, 'seed migrations differ from the reviewed migration set'):
+            with self.assertRaisesRegex(ValueError, r'identity-baseline\.json\.migrations: seed migrations differ from the reviewed migration set'):
                 validate_bundle(target, ROOT)
 
     def test_nested_secret_and_executable_fields_are_not_importable(self):

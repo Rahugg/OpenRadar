@@ -24,6 +24,15 @@ SEED_PROVENANCE = ('Stable public identity baseline for the curated catalog. Con
 SEED_COUNTS = {'people': 92, 'sources': 73, 'projects': 32, 'discovery': 9}
 
 
+def _display_path(path):
+    """Render a bounded path without terminal-control or multiline injection."""
+    value = os.fspath(path)
+    truncated = len(value) > 300
+    if truncated:
+        value = value[:297] + '...'
+    return json.dumps(value, ensure_ascii=True) if truncated or not value.isprintable() else value
+
+
 def read_file(path):
     if path.is_symlink():
         raise ValueError('symlink configuration forbidden')
@@ -111,7 +120,16 @@ def _seed_identity(registry, entry):
 
 
 def _validate_seed_manifest(path, bundle, *, check_current=True, raw=None):
-    manifest = parse_json(read_file(path) if raw is None else raw)
+    shown_path = _display_path(path)
+    if raw is None:
+        try:
+            raw = read_file(path)
+        except (OSError, ValueError):
+            raise ValueError(f'{shown_path}: unable to read immutable seed manifest') from None
+    try:
+        manifest = parse_json(raw)
+    except ValueError:
+        raise ValueError(f'{shown_path}: invalid immutable seed manifest JSON') from None
     if (not isinstance(manifest, dict)
             or set(manifest) not in ({'schema_version', 'provenance', 'records'},
                                      {'schema_version', 'provenance', 'records', 'migrations'})
@@ -119,21 +137,21 @@ def _validate_seed_manifest(path, bundle, *, check_current=True, raw=None):
             or manifest.get('schema_version') != 1
             or manifest.get('provenance') != SEED_PROVENANCE
             or not isinstance(manifest.get('records'), list)):
-        raise ValueError(f'{path}: invalid seed manifest schema')
+        raise ValueError(f'{shown_path}: invalid seed manifest schema')
     records = manifest['records']
     if _canonical_digest(records) != SEED_RECORDS_SHA256:
-        raise ValueError(f'{path}: immutable seed records changed; use a reviewed migration')
+        raise ValueError(f'{shown_path}.records: immutable seed records changed; use a reviewed migration')
     migrations = manifest.get('migrations', [])
     if (not isinstance(migrations, list)
             or _canonical_digest(migrations) != SEED_MIGRATIONS_SHA256):
-        raise ValueError(f'{path}: seed migrations differ from the reviewed migration set')
+        raise ValueError(f'{shown_path}.migrations: seed migrations differ from the reviewed migration set')
     counts = Counter()
     identities = set()
     by_baseline_id = {}
     entries = {kind: {entry['id']: entry for entry in bundle[kind]['entries']}
                for kind in SEED_COUNTS}
     for index, record in enumerate(records):
-        where = f'{path}.records[{index}]'
+        where = f'{shown_path}.records[{index}]'
         if (not isinstance(record, dict) or
                 set(record) != {'baseline_id', 'registry', 'category', 'original_name', 'original_handle', 'original_url'}):
             raise ValueError(f'{where}: invalid seed record fields')
@@ -148,12 +166,12 @@ def _validate_seed_manifest(path, bundle, *, check_current=True, raw=None):
         by_baseline_id[baseline_id] = record
         counts[registry] += 1
     if counts != Counter(SEED_COUNTS):
-        raise ValueError(f'{path}: seed registry counts differ from immutable baseline')
+        raise ValueError(f'{shown_path}.records: seed registry counts differ from immutable baseline')
 
     migration_by_id = {}
     destinations = {}
     for index, migration in enumerate(migrations):
-        where = f'{path}.migrations[{index}]'
+        where = f'{shown_path}.migrations[{index}]'
         required = {'baseline_id', 'current_id', 'identity', 'reason', 'checked_on', 'evidence_urls'}
         if not isinstance(migration, dict) or set(migration) != required:
             raise ValueError(f'{where}: invalid seed migration fields')
@@ -212,26 +230,26 @@ def _validate_seed_manifest(path, bundle, *, check_current=True, raw=None):
         migration = migration_by_id.get(baseline_id)
         current_id = migration['current_id'] if migration else baseline_id
         if current_id in destinations:
-            raise ValueError(f'{path}: duplicate effective seed destination {current_id}')
+            raise ValueError(f'{shown_path}.migrations: duplicate effective seed destination {current_id}')
         destinations[current_id] = baseline_id
         registry, entry_id = current_id.split(':', 1)
         entry = entries[registry].get(entry_id)
         if entry is None:
             if check_current:
-                raise ValueError(f'{path}: missing baseline identity {current_id} (from {baseline_id})')
+                raise ValueError(f'{shown_path}.records: missing baseline identity {current_id} (from {baseline_id})')
             continue
         if migration:
             if check_current and _seed_identity(registry, entry) != migration['identity']:
-                raise ValueError(f'{path}: changed migrated identity {baseline_id} -> {current_id}')
+                raise ValueError(f'{shown_path}.migrations: changed migrated identity {baseline_id} -> {current_id}')
             continue
         if not check_current:
             continue
         if entry.get('name') != record['original_name']:
-            raise ValueError(f'{path}: changed baseline identity {baseline_id}.name')
+            raise ValueError(f'{shown_path}.records: changed baseline identity {baseline_id}.name')
         if registry == 'people':
             expected_handle = record['original_handle'][1:] if record['original_handle'] else None
             if entry.get('x_handle') != expected_handle:
-                raise ValueError(f'{path}: changed baseline identity {baseline_id}.x_handle')
+                raise ValueError(f'{shown_path}.records: changed baseline identity {baseline_id}.x_handle')
         identity_field = 'profile_url' if registry == 'people' else 'url'
         expected_url = (f"https://x.com/{record['original_handle'][1:]}"
                         if registry == 'people' and record['original_handle'] else record['original_url'])
@@ -241,10 +259,10 @@ def _validate_seed_manifest(path, bundle, *, check_current=True, raw=None):
             except ValueError:
                 same_url = False
             if not same_url:
-                raise ValueError(f'{path}: changed baseline identity {baseline_id}.{identity_field}')
+                raise ValueError(f'{shown_path}.records: changed baseline identity {baseline_id}.{identity_field}')
         category_field = 'category' if registry == 'people' else 'kind'
         if entry.get(category_field) != record['category']:
-            raise ValueError(f'{path}: changed baseline identity {baseline_id}.{category_field}')
+            raise ValueError(f'{shown_path}.records: changed baseline identity {baseline_id}.{category_field}')
     lineage = []
     for migration in migrations:
         record = by_baseline_id[migration['baseline_id']]
@@ -283,66 +301,88 @@ def validate_bundle(directory, root, *, validate_seed=True, include_seed_migrati
         raise ValueError('invalid preset directory')
     result = {}
     radar_path = directory / 'radar.yaml'
+    shown_radar_path = _display_path(radar_path)
     try:
         result['radar'] = parse_json(read_file(radar_path))
-    except (OSError, ValueError) as exc:
-        raise ValueError(f'{radar_path}: invalid configuration') from exc
-    validate_schema(result['radar'], parse_json(read_file(root / 'schemas/radar.schema.json')), path=str(radar_path))
+    except (OSError, ValueError):
+        raise ValueError(f'{shown_radar_path}: invalid configuration') from None
+    validate_schema(result['radar'], parse_json(read_file(root / 'schemas/radar.schema.json')), path=shown_radar_path)
     files = result['radar'].get('files', {})
     allowed = {'radar.yaml', 'README.md'}
     mapped = {}
     for kind in ('people', 'sources', 'projects', 'discovery'):
         name = files.get(kind, kind + '.yaml')
         if not isinstance(name, str) or '/' in name or name in {'.', '..'}:
-            raise ValueError(f'{radar_path}.files.{kind}: invalid preset file mapping')
+            raise ValueError(f'{shown_radar_path}.files.{kind}: invalid preset file mapping')
         mapped[kind] = name
         allowed.add(name)
     report_name = files.get('report', 'report.md')
     if not isinstance(report_name, str) or '/' in report_name or report_name in {'.', '..'}:
-        raise ValueError(f'{radar_path}.files.report: invalid preset file mapping')
+        raise ValueError(f'{shown_radar_path}.files.report: invalid preset file mapping')
     allowed.add(report_name)
     channels_name = files.get('channels', 'channels.json')
     if not isinstance(channels_name, str) or '/' in channels_name or channels_name in {'.', '..'}:
-        raise ValueError(f'{radar_path}.files.channels: invalid preset file mapping')
+        raise ValueError(f'{shown_radar_path}.files.channels: invalid preset file mapping')
     allowed.add(channels_name)
     # Stable identity metadata is used by offline catalog reconciliation;
     # it is not an active collection plan or approval list.
     allowed.add('identity-baseline.json')
-    if any(p.name not in allowed for p in directory.iterdir()):
-        raise ValueError('unexpected preset file')
+    unexpected = next((p for p in directory.iterdir() if p.name not in allowed), None)
+    if unexpected is not None:
+        raise ValueError(f'{_display_path(unexpected)}: unexpected preset file')
     radar_schema = parse_json(read_file(root / 'schemas/radar.schema.json'))
     registry_schema = parse_json(read_file(root / 'schemas/registry.schema.json'))
     for kind in ('people', 'sources', 'projects', 'discovery'):
         registry_path = directory / mapped[kind]
+        shown_registry_path = _display_path(registry_path)
         try:
             value = parse_json(read_file(registry_path))
-        except (OSError, ValueError) as exc:
-            raise ValueError(f'{registry_path}: invalid registry configuration') from exc
-        validate_schema(value, registry_schema, path=str(registry_path))
+        except (OSError, ValueError):
+            raise ValueError(f'{shown_registry_path}: invalid registry configuration') from None
+        validate_schema(value, registry_schema, path=shown_registry_path)
         ids = [e['id'] for e in value['entries']]
         if len(ids) != len(set(ids)):
             duplicate = next(ident for ident in ids if ids.count(ident) > 1)
-            raise ValueError(f'{registry_path}.entries: duplicate registry identifier {duplicate}')
-        _validate_registry_identity_urls(registry_path, kind, value['entries'])
+            raise ValueError(f'{shown_registry_path}.entries: duplicate registry identifier {duplicate}')
+        _validate_registry_identity_urls(shown_registry_path, kind, value['entries'])
         result[kind] = value
     baseline_path = directory / 'identity-baseline.json'
     seed_migrations = []
     if validate_seed and result['radar']['id'] == 'ai-engineering':
         if not baseline_path.is_file() or baseline_path.is_symlink():
-            raise ValueError(f'{baseline_path}: required immutable seed manifest is missing')
+            raise ValueError(f'{_display_path(baseline_path)}: required immutable seed manifest is missing')
         seed_migrations = _validate_seed_manifest(baseline_path, result)['migrations']
     channel_path = directory / channels_name
+    shown_channel_path = _display_path(channel_path)
     if not channel_path.is_file() or channel_path.is_symlink():
-        raise ValueError(f'{channel_path}: required preset file is missing')
+        raise ValueError(f'{shown_channel_path}: required preset file is missing')
     try:
         result['channels'] = parse_json(read_file(channel_path))
         from radar.channels import validate_channels
         validate_channels(result['channels'], result)
     except (OSError, ValueError) as exc:
-        raise ValueError(f'{channel_path}: invalid channel configuration: {exc}') from exc
-    report = read_file(directory / report_name).decode('utf-8')
+        raise ValueError(f'{shown_channel_path}: invalid channel configuration: {exc}') from None
+    report_path = directory / report_name
+    shown_report_path = _display_path(report_path)
+    try:
+        report_bytes = read_file(report_path)
+    except FileNotFoundError:
+        raise ValueError(f'{shown_report_path}: report template file is missing') from None
+    except ValueError as exc:
+        message = str(exc)
+        reason = ('symlink report template is forbidden' if message == 'symlink configuration forbidden'
+                  else 'report template file is unsafe or exceeds the file-size limit'
+                  if message in {'unsafe configuration file', 'configuration limit'}
+                  else 'report template file could not be read')
+        raise ValueError(f'{shown_report_path}: {reason}') from None
+    except OSError:
+        raise ValueError(f'{shown_report_path}: report template file could not be read') from None
+    try:
+        report = report_bytes.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(f'{shown_report_path}: report template is not valid UTF-8') from None
     if len(report) > 20000:
-        raise ValueError('report template limit')
+        raise ValueError(f'{shown_report_path}: report template exceeds 20000 characters')
     result['report_template'] = report
     validate_saved_bundle(result, root)
     return (result, seed_migrations) if include_seed_migrations else result
