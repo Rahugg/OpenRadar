@@ -1594,7 +1594,7 @@
         }
       ],
       "missing_evidence": [
-        "Resolve exact advertised feed and access for the intended publication."
+        "Resolve exact advertised feed and access for the intended publication; no feed endpoint or collection policy verified."
       ],
       "status": "pending",
       "enabled": false,
@@ -1605,7 +1605,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "primary_person_and_dated_work",
+      "research_status": "primary_identity_and_dated_personal_site_publication_feed_pending",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
@@ -1625,6 +1625,16 @@
           "evidence_kind": "opened_primary_page",
           "observed_on": "2026-12-01",
           "publication_date": "2026-09-14"
+        },
+        {
+          "url": "https://addyosmani.com/blog/brownfield-agentic-engineering/",
+          "detail": "First-party AddyOsmani.com personal-blog article “Brownfield Agentic Engineering,” dated 14 Sep 2026. Substantive first-person technical discussion of agentic work in older codebases, hidden constraints, and verification. The article page has no separate byline; authorship is supported by its placement on Addy Osmani’s own site and matching “Personal Blog” listing. Does not establish RSS availability or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-07",
+          "publication_date": "2026-09-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Personal blog listing and one linked article page inspected; no feed contents, API terms, or collection terms reviewed."
         }
       ],
       "technical_author_identity_status": "verified",

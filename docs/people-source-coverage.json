@@ -1229,17 +1229,17 @@
       "name": "Addy Osmani",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "primary_person_and_dated_work",
+      "research_status": "primary_identity_and_dated_personal_site_publication_feed_pending",
       "identity_status": "verified",
       "queries_executed": false,
       "evidence_gaps": [
-        "Resolve exact advertised feed and access for the intended publication."
+        "Resolve exact advertised feed and access for the intended publication; no feed endpoint or collection policy verified."
       ],
       "next_research_queries": [
         "Addy Osmani official publishing feed API terms",
         "Addy Osmani original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-07",
       "evidence": [
         {
           "url": "https://addyosmani.com/blog/",
@@ -1268,6 +1268,16 @@
           "observed_on": "2026-12-01",
           "publication_date": "2026-09-14",
           "scope": "Brownfield Agentic Engineering, bringing agents into established codebases."
+        },
+        {
+          "url": "https://addyosmani.com/blog/brownfield-agentic-engineering/",
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-07",
+          "publication_date": "2026-09-14",
+          "scope": "First-party AddyOsmani.com personal-blog article “Brownfield Agentic Engineering,” dated 14 Sep 2026. Substantive first-person technical discussion of agentic work in older codebases, hidden constraints, and verification. The article page has no separate byline; authorship is supported by its placement on Addy Osmani’s own site and matching “Personal Blog” listing. Does not establish RSS availability or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Personal blog listing and one linked article page inspected; no feed contents, API terms, or collection terms reviewed."
         }
       ],
       "channels": [
@@ -1286,7 +1296,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Resolve exact advertised feed and access for the intended publication.",
+      "reason": "Resolve exact advertised feed and access for the intended publication; no feed endpoint or collection policy verified.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
