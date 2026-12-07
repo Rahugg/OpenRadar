@@ -72,6 +72,32 @@ class ActivePresetCollectionTests(unittest.TestCase):
         self.assertNotIn(source, manifest)
         self.assertEqual(next(p for p in snap['plans'] if p['source'] == source)['decision'], 'not_due')
 
+    def test_changed_plan_fingerprint_invalidates_job_without_replacing_frozen_set(self):
+        collection_jobs.create(self.app, 'changed-plan', 'ai-engineering', 'primary', 'en')
+        manifest_before = json.loads(self.app.con.execute(
+            'SELECT manifest FROM collection_jobs WHERE id=?', ('changed-plan',)).fetchone()[0])
+        snapshot_before = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('changed-plan',)).fetchone()[0])
+        self.assertEqual(snapshot_before['created_at'], self.now)
+        self.assertEqual(snapshot_before['expected_sources'], sorted(manifest_before))
+        self.assertEqual(next(p for p in snapshot_before['plans'] if p['source'] == 'simon')['fingerprint'],
+                         manifest_before['simon'])
+
+        self.app.plans['simon']['fingerprint'] = 'changed-configuration-fingerprint'
+        with patch.object(self.app, 'select_channels'), \
+                patch.object(self.app, 'collect_for_digest', side_effect=AssertionError('stale job collected')):
+            result = collection_jobs.advance(self.app, 'changed-plan')
+
+        self.assertIsNone(result)
+        self.assertEqual(self.app.con.execute(
+            'SELECT state FROM collection_jobs WHERE id=?', ('changed-plan',)).fetchone()[0], 'incomplete')
+        manifest_after = json.loads(self.app.con.execute(
+            'SELECT manifest FROM collection_jobs WHERE id=?', ('changed-plan',)).fetchone()[0])
+        snapshot_after = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('changed-plan',)).fetchone()[0])
+        self.assertEqual(manifest_after, manifest_before)
+        self.assertEqual(snapshot_after, snapshot_before)
+
     def test_core_and_secondary_rotation_intervals_are_frozen(self):
         from radar.channels import publication_channel
         core = next(name for name, plan in self.app.plans.items()

@@ -18,5 +18,11 @@ The offline catalog reconciliation in `scripts/validate_runtime.py` and
 match a checked-in manifest entry or have registry-backed record IDs. It
 reports missing manifest plans and unregistered associations deterministically.
 The fixture reconciles 128 manifest plans and 135 resolved catalog plans,
-including seven registry-derived plans. This does not freeze a per-window due
-set, establish external qualification, or verify background scheduling.
+including seven registry-derived plans. Catalog reconciliation alone does not
+establish external qualification or verify background scheduling.
+
+`tests/test_active_preset_collection.py` also covers the existing frozen due
+and not-due decisions and now verifies that a changed plan fingerprint
+invalidates the old job without rewriting its manifest/snapshot or collecting
+against changed configuration. This is offline proof of deterministic plan
+invalidation, not a live source qualification result.
