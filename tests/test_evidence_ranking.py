@@ -67,6 +67,11 @@ class EvidenceRankingContractTests(unittest.TestCase):
         self.assertEqual(independent['evidence_strength'], 3)
         self.assertEqual(copied['evidence_strength'], 1)
 
+    def test_bare_release_word_does_not_inflate_fallback_impact_or_novelty(self):
+        signals = fallback_ranking_signals('A separate project released a storage change.',
+                                           ['other'], 1)
+        self.assertEqual((signals['practical_impact'], signals['novelty']), (1, 1))
+
     def test_score_signals_reject_unknown_keys_ranges_and_booleans(self):
         valid = {'relevance': 1, 'practical_impact': 1,
                  'evidence_strength': 1, 'novelty': 1}

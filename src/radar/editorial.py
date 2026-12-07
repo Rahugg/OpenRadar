@@ -109,8 +109,8 @@ def fallback_ranking_signals(text, source_roles, source_count, *, common_origin=
         r'\b(?:ai|llm|model|agent|inference|training|research|security|ии|модель|агент|исследован\w*)\b',
         text, re.I)
     relevance = min(3, max(1, len(set(term.casefold() for term in relevance_terms))))
-    impact = 1 + int(bool(re.search(r'\b(?:release|launch|deploy|reduce|improve|support|introduc\w*|'
-                                     r'released|модел\w*|запуст\w*|снизил\w*|улучш\w*|поддерж\w*)\b', text, re.I)))
+    impact = 1 + int(bool(re.search(r'\b(?:deploy|reduce|improve|support|introduc\w*|'
+                                     r'модел\w*|запуст\w*|снизил\w*|улучш\w*|поддерж\w*)\b', text, re.I)))
     impact += int(bool(re.search(r'\d+(?:\.\d+)?\s*(?:%|ms|seconds?|x|times?|раз|процент\w*)', text, re.I)))
     impact = min(3, impact)
     authoritative = bool(set(source_roles) & {'original_research', 'government_advisory',
@@ -118,7 +118,7 @@ def fallback_ranking_signals(text, source_roles, source_count, *, common_origin=
     evidence = 2 if authoritative else 1
     if source_count > 1 and not common_origin:
         evidence = 3
-    novelty = 2 if re.search(r'\b(?:new|first|launch|release|introduc\w*|нов\w*|запуск\w*|впервые)\b', text, re.I) else 1
+    novelty = 2 if re.search(r'\b(?:new|first|launch|introduc\w*|нов\w*|запуск\w*|впервые)\b', text, re.I) else 1
     return {'relevance': relevance, 'practical_impact': impact,
             'evidence_strength': evidence, 'novelty': novelty}
 
