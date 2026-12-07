@@ -97,12 +97,13 @@ class EditorialContractTests(unittest.TestCase):
         def provider(mode,model,prompt,**kwargs):
             self.assertIn('output_schema',kwargs)
             data=json.loads(prompt.split('\n')[-1]);ev=data.get('evidence',data);eid=next(iter(ev))
-            self.assertNotIn('claims',kwargs['output_schema']['properties'])
+            self.assertIn('claims',kwargs['output_schema']['required'])
             ids=list(ev)
             if reject_story and data['phase']=='story' and any(v['url'].endswith('/bad') for v in ev.values()):ids=['invented']
             claim={'kind':'sourced_fact','text':'Сеть была отключена.','evidence_ids':ids}
             calls.append(kwargs['output_schema'])
-            return json.dumps({'category':'security','paragraphs':[claim]},ensure_ascii=False)
+            return json.dumps({'category':'security','paragraphs':[claim], 'claims':[claim],
+                               'limitations':[], 'unknowns':[]},ensure_ascii=False)
         with tempfile.TemporaryDirectory() as tmp, Application(Path(tmp)/'data',now=lambda:stamp) as app:
             app.approve('simon');plan=app.plans['simon']
             app.store.save_items([Item(plan['record_ids'][0],'https://example.org/test','AI prompt injection security experiment',

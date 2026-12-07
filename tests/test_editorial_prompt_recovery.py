@@ -13,7 +13,9 @@ OLD_PROFILE='durable-edition-6-source-fragments'
 
 
 def output(text, ids=('E1',)):
-    return json.dumps({'category':'research','paragraphs':[{'text':text,'kind':'claim','evidence_ids':list(ids)}]})
+    paragraph={'text':text,'kind':'claim','evidence_ids':list(ids)}
+    return json.dumps({'category':'research','paragraphs':[paragraph], 'claims':[paragraph],
+                       'limitations':[], 'unknowns':[]})
 
 
 class EditorialPromptRecoveryTests(unittest.TestCase):
