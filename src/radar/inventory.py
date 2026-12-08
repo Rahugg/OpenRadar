@@ -1,12 +1,11 @@
 """Offline reconciliation of the original preset with reviewed channel evidence."""
 
 import json
-from collections import Counter, defaultdict
-from datetime import date
+from collections import defaultdict
 from pathlib import Path
 
 from radar.channels import ACCESS_BLOCKS, matrix_blocks, matrix_record_policies, resolve_channels
-from radar.config import read_file, validate_bundle
+from radar.config import _validate_seed_manifest, read_file, validate_bundle
 from radar.core import canonical_url, parse_json
 
 
@@ -61,24 +60,16 @@ def _original_identity(record):
     }
 
 
-def _load_corrections(matrix, original_ids, current):
-    corrections = matrix.get('identity_corrections', {})
-    if not isinstance(corrections, dict) or corrections.keys() - original_ids:
-        raise ValueError('identity correction references unknown original')
-    for original_id, correction in corrections.items():
-        if not isinstance(correction, dict):
-            raise ValueError('invalid identity correction')
-        canonical_id = correction.get('canonical_id')
+def _load_corrections(migrations, original_ids, current):
+    corrections = {}
+    for migration in migrations:
+        original_id = migration['baseline_id']
+        canonical_id = migration['current_id']
         registry = original_id.split(':', 1)[0]
-        if (not isinstance(canonical_id, str) or not canonical_id.startswith(registry + ':')
-                or not isinstance(correction.get('reason'), str) or not correction['reason'].strip()
-                or not isinstance(correction.get('evidence_urls'), list) or not correction['evidence_urls']
-                or not isinstance(correction.get('checked_on'), str)
-                or not current.get(canonical_id) or correction.get('identity') != _identity(registry, current[canonical_id])):
-            raise ValueError('identity correction needs current identity and reviewed evidence')
-        date.fromisoformat(correction['checked_on'])
-        for url in correction['evidence_urls']:
-            canonical_url(url)
+        if (original_id not in original_ids or canonical_id not in current
+                or migration['identity'] != _identity(registry, current[canonical_id])):
+            raise ValueError('identity migration does not match current registry')
+        corrections[original_id] = {**migration, 'canonical_id': canonical_id}
     return corrections
 
 
@@ -277,19 +268,22 @@ def reconcile(root, channels=None, runtime_states=None):
     runtime snapshot, the public historical smoke record is the only run data.
     """
     root = Path(root)
-    manifest = _read(root, BASELINE)
+    manifest_path = root / BASELINE
+    manifest_raw = read_file(manifest_path)
+    manifest = parse_json(manifest_raw)
     matrix = _read(root, MATRIX)
-    original = manifest['records']
-    original_ids = {record['baseline_id'] for record in original}
-    if (manifest.get('schema_version') != 1 or len(original_ids) != len(original)
-            or Counter(r['registry'] for r in original) != REGISTRY_COUNTS):
-        raise ValueError('invalid original inventory')
     by_id = {record['record_id']: record for record in matrix['records']}
     if matrix.get('schema_version') != 1 or len(by_id) != len(matrix['records']):
         raise ValueError('invalid source access matrix')
-    bundle = validate_bundle(root / 'presets/ai-engineering', root)
+    bundle = validate_bundle(root / 'presets/ai-engineering', root, validate_seed=False)
+    seed_info = _validate_seed_manifest(manifest_path, bundle, check_current=False, raw=manifest_raw)
+    migrations = seed_info['migrations']
+    original = manifest['records']
+    original_ids = {record['baseline_id'] for record in original}
     current = {f'{registry}:{entry["id"]}': entry for registry in REGISTRY_COUNTS for entry in bundle[registry]['entries']}
-    corrections = _load_corrections(matrix, original_ids, current)
+    if matrix.get('identity_corrections'):
+        raise ValueError('identity corrections must be pinned in the seed manifest migrations')
+    corrections = _load_corrections(migrations, original_ids, current)
     smoke = _read(root, SMOKE) if (root / SMOKE).is_file() else {}
     if smoke.get('status') != 'BLOCKED_OR_FAILED' or smoke.get('wire_calls') != 1:
         smoke = {}
