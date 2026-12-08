@@ -30,6 +30,95 @@ def write_private(path, raw):
         stream.write(raw)
 
 
+def _registry_migration_identity(registry, entry):
+    return {
+        'name': entry['name'],
+        'x_handle': entry.get('x_handle'),
+        'url': entry.get('profile_url') if registry == 'people' else entry.get('url'),
+        'category': entry.get('category' if registry == 'people' else 'kind'),
+    }
+
+
+def _apply_seed_migrations(registry, existing_entries, incoming_entries, migrations, *,
+                          add_targets=True, merge_missing=True):
+    existing = {entry['id']: entry for entry in existing_entries}
+    incoming = {entry['id']: entry for entry in incoming_entries}
+    registry_migrations = [row for row in migrations
+                          if row['baseline_id'].startswith(registry + ':')]
+    sources = {row['baseline_id'].split(':', 1)[1] for row in registry_migrations}
+
+    def matches(entry, migration):
+        return _registry_migration_identity(registry, entry) == migration['identity']
+
+    def apply_identity(existing_entry, incoming_entry):
+        merged = {**incoming_entry, **existing_entry}
+        identity_fields = ['name', 'profile_url', 'x_handle', 'category'] if registry == 'people' else ['name', 'url', 'kind']
+        for field in identity_fields:
+            if field in incoming_entry:
+                merged[field] = incoming_entry[field]
+            else:
+                merged.pop(field, None)
+        return merged
+
+    # Correct same-ID identities in place. Preserve enabled state and any local
+    # fields, and leave already-current records untouched on repeat imports.
+    for migration in registry_migrations:
+        source_id = migration['baseline_id'].split(':', 1)[1]
+        target_id = migration['current_id'].split(':', 1)[1]
+        if source_id != target_id:
+            continue
+        current = incoming.get(target_id)
+        if current is None:
+            raise ValueError(f'{registry} migration target is missing: {target_id}')
+        prior = existing.get(source_id)
+        if prior is not None and not matches(prior, migration):
+            from radar.discovery import merge_candidates
+            other_entries = [entry for entry_id, entry in existing.items() if entry_id != source_id]
+            _, conflicts = merge_candidates(other_entries, [{**current, 'enabled': False}])
+            if conflicts:
+                raise ValueError(f'{registry} migration target conflicts with an existing identity: {source_id}')
+            existing[source_id] = apply_identity(prior, current)
+
+    # Remove all obsolete baseline IDs before installing mapped destinations so
+    # one migration can safely take another migration source's former ID.
+    for migration in registry_migrations:
+        source_id = migration['baseline_id'].split(':', 1)[1]
+        target_id = migration['current_id'].split(':', 1)[1]
+        if source_id != target_id:
+            existing.pop(source_id, None)
+
+    for migration in registry_migrations:
+        source_id = migration['baseline_id'].split(':', 1)[1]
+        target_id = migration['current_id'].split(':', 1)[1]
+        if source_id == target_id:
+            if target_id not in existing:
+                current = incoming.get(target_id)
+                if current is None:
+                    raise ValueError(f'{registry} migration target is missing: {target_id}')
+                existing[target_id] = {**current, 'enabled': False}
+            continue
+        current = incoming.get(target_id)
+        if current is None:
+            raise ValueError(f'{registry} migration target is missing: {target_id}')
+        prior = existing.get(target_id)
+        if prior is not None and not matches(prior, migration):
+            raise ValueError(f'{registry} migration target conflicts with existing record {target_id}')
+        if prior is None:
+            if not add_targets:
+                continue
+            from radar.discovery import merge_candidates
+            merged, conflicts = merge_candidates(list(existing.values()), [{**current, 'enabled': False}])
+            if conflicts:
+                raise ValueError(f'{registry} migration target conflicts with an existing identity: {target_id}')
+            existing = {entry['id']: entry for entry in merged}
+
+    if merge_missing:
+        for entry_id, entry in incoming.items():
+            if entry_id not in existing:
+                existing[entry_id] = {**entry, 'enabled': False}
+    return list(existing.values())
+
+
 class Application(Collector):
     def __init__(self, data, root=None, **kwargs):
         self.data = Path(data)
@@ -113,7 +202,7 @@ class Application(Collector):
         return config
 
     def import_preset(self, directory, *, replace=False):
-        bundle = validate_bundle(Path(directory), self.root)
+        bundle, seed_migrations = validate_bundle(Path(directory), self.root, include_seed_migrations=True)
         ident = bundle['radar']['id']
         existing = self.con.execute('SELECT config,bundle FROM radars WHERE id=?', (ident,)).fetchone()
         if existing:
@@ -124,11 +213,9 @@ class Application(Collector):
                 bundle['radar'][field] = previous[field]
             old_bundle = parse_json(existing[1].encode())
             for registry in ('people', 'sources', 'projects', 'discovery'):
-                retained = {entry['id']: entry for entry in old_bundle[registry]['entries']}
-                for entry in bundle[registry]['entries']:
-                    if entry['id'] not in retained:
-                        retained[entry['id']] = {**entry, 'enabled': False}
-                bundle[registry]['entries'] = list(retained.values())
+                bundle[registry]['entries'] = _apply_seed_migrations(
+                    registry, old_bundle[registry]['entries'], bundle[registry]['entries'], seed_migrations
+                )
         validate_saved_bundle(bundle, self.root)
         with self.con:
             self.con.execute('INSERT INTO radars VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET config=excluded.config,bundle=excluded.bundle', (ident, json.dumps(bundle['radar']), json.dumps(bundle)))
@@ -141,17 +228,35 @@ class Application(Collector):
         return ident
 
     def preview_import(self, directory):
-        bundle = validate_bundle(Path(directory), self.root)
+        bundle, seed_migrations = validate_bundle(Path(directory), self.root, include_seed_migrations=True)
         ident = bundle['radar']['id']
         row = self.con.execute('SELECT bundle FROM radars WHERE id=?', (ident,)).fetchone()
         if not row:
             return {'id': ident, 'operation': 'new radar', 'activation': 'none'}
         old = parse_json(row[0].encode())
         changes = []
+        migration_sources = set()
+        migrated_targets = set()
+        for migration in seed_migrations:
+            registry = migration['baseline_id'].split(':', 1)[0]
+            source_id = migration['baseline_id'].split(':', 1)[1]
+            target_id = migration['current_id'].split(':', 1)[1]
+            previous_registry = {entry['id']: entry for entry in old[registry]['entries']}
+            previous_source = previous_registry.get(source_id)
+            if previous_source is not None and (source_id != target_id or
+                                                not _registry_migration_identity(registry, previous_source) == migration['identity']):
+                changes.append({'registry': registry, 'id': source_id,
+                                'action': 'migrate identity to ' + migration['current_id']})
+                if source_id != target_id:
+                    migration_sources.add(registry + ':' + source_id)
+                    migrated_targets.add(registry + ':' + target_id)
         for registry in ('people', 'sources', 'projects', 'discovery'):
-            previous = {e['id']: e for e in old[registry]['entries']}
+            previous = {e['id']: e for e in old[registry]['entries']
+                        if registry + ':' + e['id'] not in migration_sources}
             incoming = {e['id']: e for e in bundle[registry]['entries']}
             for key in sorted(previous.keys() | incoming.keys()):
+                if registry + ':' + key in migrated_targets:
+                    continue
                 if key not in previous:
                     changes.append({'registry': registry, 'id': key, 'action': 'add disabled'})
                 elif key not in incoming:
@@ -173,43 +278,83 @@ class Application(Collector):
         origin = self.con.execute('SELECT mode FROM radar_channel_origin WHERE radar=?', (ident,)).fetchone()
         if ident == 'ai-engineering' and (origin is None or origin[0] == 'bundled') and 'channels' in self.reviewed:
             bundle['channels'] = self.reviewed['channels']
+        files = bundle['radar'].setdefault('files', {})
+        files['channels'] = files.get('channels') or 'channels.json'
+        bundle.setdefault('channels', {'schema_version': 1, 'entries': []})
         validate_saved_bundle(bundle, self.root)
         directory.mkdir(mode=0o700)  # no overwrite or merge with private files
         # Preserve declared custom file names for imported presets.
-        files = bundle['radar'].get('files', {})
         write_private(directory / 'radar.yaml', (json.dumps(bundle['radar'], indent=2) + '\n').encode())
         for kind in ('people', 'sources', 'projects', 'discovery'):
             name = files.get(kind, kind + '.yaml')
             write_private(directory / name, (json.dumps(bundle[kind], indent=2) + '\n').encode())
-        if 'channels' in bundle:
-            channel_name = files.get('channels', 'channels.json')
-            write_private(directory / channel_name, (json.dumps(bundle['channels'], indent=2) + '\n').encode())
+        channel_name = files['channels']
+        write_private(directory / channel_name, (json.dumps(bundle['channels'], indent=2) + '\n').encode())
         report_name = files.get('report', 'report.md')
         write_private(directory / report_name, bundle['report_template'].encode())
+        if ident == 'ai-engineering':
+            baseline = read_file(self.root / PRESET / 'identity-baseline.json')
+            write_private(directory / 'identity-baseline.json', baseline)
 
     def select_channels(self, ident, *, explicit=False):
-        saved = self.con.execute('SELECT bundle FROM radars WHERE id=?', (ident,)).fetchone()
+        saved = self.con.execute('SELECT config, bundle FROM radars WHERE id=?', (ident,)).fetchone()
         if not saved:
             raise ValueError('unknown radar')
-        bundle = parse_json(saved[0].encode())
+        saved_config = parse_json(saved[0].encode())
+        bundle = parse_json(saved[1].encode())
         origin = self.con.execute('SELECT mode FROM radar_channel_origin WHERE radar=?', (ident,)).fetchone()
         bundled = ident == 'ai-engineering' and (origin is None or origin[0] == 'bundled')
         if bundled:
             # Old databases predate channels.json. Always obtain reviewed routing
-            # from the installed bundle while preserving local registry entries.
+            # from the installed bundle and apply only the pinned seed lineage
+            # before preserving other local registry entries.
             from radar.discovery import merge_candidates
             changed=False
             for registry in ('people','sources','projects','discovery'):
-                merged,_=merge_candidates(bundle[registry]['entries'],self.reviewed[registry]['entries'])
+                if self.seed_migrations:
+                    migrated = _apply_seed_migrations(
+                        registry, bundle[registry]['entries'], self.reviewed[registry]['entries'], self.seed_migrations,
+                        add_targets=False, merge_missing=False,
+                    )
+                    if migrated != bundle[registry]['entries']:
+                        bundle[registry]['entries'] = migrated
+                        changed = True
+                candidates = [{**entry, 'enabled': False} for entry in self.reviewed[registry]['entries']]
+                pending_migration_targets = {
+                    migration['current_id'].split(':', 1)[1]
+                    for migration in self.seed_migrations
+                    if migration['current_id'].startswith(registry + ':')
+                    and migration['current_id'].split(':', 1)[1]
+                    not in {entry['id'] for entry in bundle[registry]['entries']}
+                }
+                merged, conflicts = merge_candidates(bundle[registry]['entries'], candidates)
+                migration_conflict = next((row['candidate'] for row in conflicts
+                                           if row.get('candidate') in pending_migration_targets), None)
+                if migration_conflict:
+                    raise ValueError(f'{registry} migration target conflicts with existing identity {migration_conflict}')
                 if merged != bundle[registry]['entries']:
                     bundle[registry]['entries']=merged
                     changed=True
+            current_channels = self.reviewed.get('channels', {'schema_version': 1, 'entries': []})
+            if bundle.get('channels') != current_channels:
+                bundle['channels'] = current_channels
+                changed = True
+            # Older saved databases predate radar.files.channels. Match export's
+            # fallback before validating or persisting their normalized bundle.
+            files = bundle['radar'].setdefault('files', {})
+            if not files.get('channels'):
+                files['channels'] = 'channels.json'
+                changed = True
+            if saved_config.get('files', {}).get('channels') != files['channels']:
+                saved_config.setdefault('files', {})['channels'] = files['channels']
+                changed = True
+            validate_saved_bundle(bundle, self.root)
             if changed:
                 # Only append inert reviewed candidates; never overwrite local
                 # records/configuration or confer channel approval.
                 with self.con:
-                    self.con.execute('UPDATE radars SET bundle=? WHERE id=?',(json.dumps(bundle),ident))
-            bundle['channels'] = self.reviewed.get('channels', {'schema_version': 1, 'entries': []})
+                    self.con.execute('UPDATE radars SET config=?, bundle=? WHERE id=?',
+                                     (json.dumps(saved_config), json.dumps(bundle), ident))
         elif explicit and origin is None and 'channels' not in bundle:
             # Custom radars can explicitly select an installation-approved channel.
             self.bind('ai-engineering', resolve_channels(self.reviewed, self.reviewed, self.matrix_denials,
