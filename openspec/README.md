@@ -24,7 +24,7 @@ the current specs.
 | P2 | [Set editorial acceptance gates](changes/editorial-acceptance-gates/proposal.md) | Define reproducible, evidence-grounded release criteria beyond synthetic happy paths. | Proposed |
 | P1 | [Secure runtime boundaries](changes/privacy-secure-runtime/proposal.md) | Protect local data, credentials and network access from untrusted content. | Proposed; policy-gated |
 | P1 | [Prepare first run and deployments](changes/first-run-and-deployment/proposal.md) | Specify `./run`, private bot pairing, Native, Docker and AI modes. | Proposed |
-| P2 | [Generalize radar presets](changes/reusable-radar-presets/proposal.md) | Make the engine consume complete declarative presets beyond AI-specific assumptions. | Proposed; audit first |
+| P2 | [Generalize radar presets](changes/archive/2026-12-08-reusable-radar-presets/proposal.md) | Make the engine consume complete declarative presets beyond AI-specific assumptions. | Implemented and verified; [PR #33](https://github.com/Rahugg/OpenRadar/pull/33) |
 | P2 | [Improve people and source coverage](changes/people-and-source-coverage/proposal.md) | Preserve seed people and qualify legitimate free author/organization channels. | Proposed; evidence-gated |
 | P2 | [Keep runtime independent of agent tools](changes/runtime-independence-and-skills/proposal.md) | Keep coding agents and Agent Skills in development-time workflows only. | Proposed; audit first |
 
