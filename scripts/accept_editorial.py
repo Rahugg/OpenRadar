@@ -11,6 +11,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "evals/editorial_acceptance.json"
+RUBRIC = ROOT / "evals/editorial_acceptance_rubric.md"
 DIMENSIONS = ("factual_accuracy", "technical_meaning", "detail_retention",
               "russian_naturalness", "source_use", "structure")
 WEIGHTS = {"factual_accuracy": 25, "technical_meaning": 25,
@@ -22,12 +23,47 @@ REQUIRED_SCENARIOS = {
     "technical_mechanism", "numerical_result", "english_to_russian",
     "low_relevance_noise", "empty_period", "analysis_budget_truncation",
 }
+RUBRIC_LABELS = {
+    "factual_accuracy": "factual accuracy",
+    "technical_meaning": "technical meaning",
+    "detail_retention": "important-detail retention",
+    "russian_naturalness": "russian naturalness",
+    "source_use": "source use",
+    "structure": "structure",
+}
 
 
 def digest(value: object) -> str:
     encoded = json.dumps(value, ensure_ascii=False, sort_keys=True,
                          separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+def validate_rubric(rubric: str) -> list[str]:
+    """Keep human guidance aligned with the deterministic scoring policy."""
+    if not isinstance(rubric, str):
+        return ["rubric must be text"]
+    normalized = re.sub(r"\s+", " ", rubric.lower())
+    errors = []
+    for dimension, label in RUBRIC_LABELS.items():
+        expected = f"{label} ({WEIGHTS[dimension]}%)"
+        if expected not in normalized:
+            errors.append(f"rubric must state {expected}")
+    anchors = {int(value) for value in re.findall(r"^\|\s*([0-4])\s*\|", rubric, re.MULTILINE)}
+    if anchors != {0, 1, 2, 3, 4}:
+        errors.append("rubric must define score anchors 0 through 4")
+    for phrase in (
+        "weighted mean at least 3.5/4",
+        "unweighted dimension mean at least 3/4",
+        "no case below 2/4",
+        "at most 4 model calls per pass",
+        "60 charged attempts total",
+        "at most two attempts per unit",
+        "60 minutes",
+    ):
+        if phrase not in normalized:
+            errors.append(f"rubric must state `{phrase}`")
+    return errors
 
 
 def validate_corpus(corpus: dict) -> list[str]:
@@ -62,9 +98,10 @@ def validate_corpus(corpus: dict) -> list[str]:
             errors.append(f"{ident}: evidence needs stable ids and source text")
             evidence = []
         if any(not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"] or
+               not isinstance(item.get("source"), str) or not item["source"].strip() or
                not isinstance(item.get("text"), str) or not item["text"].strip()
                for item in evidence):
-            errors.append(f"{ident}: evidence needs stable ids and source text")
+            errors.append(f"{ident}: evidence needs stable ids, non-empty source names, and source text")
         evidence_ids = [item["id"] for item in evidence if isinstance(item, dict) and
                         isinstance(item.get("id"), str) and item["id"]]
         valid_ids = set(evidence_ids)
@@ -104,7 +141,7 @@ def _review_scores(reviews: dict, cases: dict[str, dict]) -> list[str]:
         if not isinstance(reviewer_id, str) or not reviewer_id.strip():
             errors.append(f"{reviewer}: anonymized reviewer_id is required")
         else:
-            reviewer_ids.append(reviewer_id)
+            reviewer_ids.append(reviewer_id.strip())
     if len(reviewer_ids) == 2 and reviewer_ids[0] == reviewer_ids[1]:
         errors.append("independent reviewers must have distinct anonymized IDs")
     for reviewer, review in reviews.items():
@@ -180,7 +217,8 @@ def _review_scores(reviews: dict, cases: dict[str, dict]) -> list[str]:
     return errors
 
 
-def validate_record(record: dict, corpus: dict, expected_revision: str | None = None) -> dict:
+def validate_record(record: dict, corpus: dict, expected_revision: str | None = None,
+                    rubric: str | None = None) -> dict:
     errors = []
     if not isinstance(record, dict):
         return {"accepted": False, "errors": ["record must be an object"], "weighted_mean": None,
@@ -188,6 +226,15 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
     corpus_errors = validate_corpus(corpus)
     if corpus_errors:
         return {"accepted": False, "errors": corpus_errors, "weighted_mean": None,
+                "dimension_means": None, "adjudication_required": None}
+    if rubric is None:
+        try:
+            rubric = RUBRIC.read_text(encoding="utf-8")
+        except OSError:
+            rubric = ""
+    rubric_errors = validate_rubric(rubric)
+    if rubric_errors:
+        return {"accepted": False, "errors": rubric_errors, "weighted_mean": None,
                 "dimension_means": None, "adjudication_required": None}
     cases = corpus.get("cases", [])
     case_map = {case["id"]: case for case in cases}
@@ -234,18 +281,24 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
         errors.append("passes must list 0..4 calls per pass")
     elif type(calls) is int and sum(passes) != calls:
         errors.append("pass call totals must equal charged_attempts")
+    incomplete = record.get("incomplete_cases")
+    incomplete_valid = (isinstance(incomplete, list)
+                        and all(isinstance(item, str) and item in case_ids for item in incomplete)
+                        and len(incomplete) == len(set(incomplete)))
+    if not incomplete_valid:
+        errors.append("incomplete_cases must be a unique list of corpus case ids")
     unit_attempts = record.get("unit_attempts")
-    if not isinstance(unit_attempts, dict) or set(unit_attempts) - case_ids or any(
+    if not isinstance(unit_attempts, dict) or set(unit_attempts) != case_ids or any(
             type(count) is not int or not 0 <= count <= 2 for count in unit_attempts.values()):
-        errors.append("unit_attempts must record at most two attempts per corpus case")
+        errors.append("unit_attempts must record 0..2 attempts for every corpus case")
+    elif any(count == 0 and (not incomplete_valid or case_id not in incomplete)
+             for case_id, count in unit_attempts.items()):
+        errors.append("a case with zero attempts must be listed as incomplete")
     elif type(calls) is int and sum(unit_attempts.values()) != calls:
         errors.append("per-case attempts must equal charged_attempts")
     elapsed = record.get("elapsed_seconds")
     if type(elapsed) not in (int, float) or not math.isfinite(elapsed) or not 0 <= elapsed <= 3600:
         errors.append("elapsed_seconds must be finite and in 0..3600")
-    incomplete = record.get("incomplete_cases")
-    if not isinstance(incomplete, list) or any(item not in case_ids for item in incomplete):
-        errors.append("incomplete_cases must be a list of corpus case ids")
     if record.get("failures") is None or not isinstance(record.get("failures"), list):
         errors.append("failures must be recorded as a list, including [] for none")
     forbidden = ("credential", "token", "api_key", "private_report", "report_text",
@@ -286,7 +339,14 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
             left, right = a[case_id]["scores"][dim], b[case_id]["scores"][dim]
             if case_id in require:
                 adjudication = adjudications[case_id]
-                if not isinstance(adjudication, dict) or not isinstance(adjudication.get("reviewer_id"), str) or adjudication.get("reviewer_id") in (record["reviews"]["reviewer_a"]["reviewer_id"], record["reviews"]["reviewer_b"]["reviewer_id"]):
+                adjudicator_id = (adjudication.get("reviewer_id", "").strip()
+                                  if isinstance(adjudication, dict)
+                                  and isinstance(adjudication.get("reviewer_id"), str) else "")
+                reviewer_ids = {
+                    record["reviews"]["reviewer_a"]["reviewer_id"].strip(),
+                    record["reviews"]["reviewer_b"]["reviewer_id"].strip(),
+                }
+                if not adjudicator_id or adjudicator_id in reviewer_ids:
                     errors.append(f"{case_id}: independent third reviewer required")
                     continue
                 adjudication_scores = adjudication.get("scores")
@@ -351,6 +411,7 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
             "adjudication_required": require,
             "evaluation_policy": "0-4 human rubric with proposed 25/25/20/15/10/5 weights; not an objective truth measure",
             "deterministic_checks_support": ["fixed synthetic corpus coverage", "review record shape",
+                                             "rubric weights and release thresholds match validator policy",
                                              "budget accounting", "anonymized reviewer ID uniqueness",
                                              "claim-to-evidence and citation IDs belong to the annotated case",
                                              "every annotated input receives an explicit disposition",
@@ -367,7 +428,9 @@ def main() -> int:
     args = parser.parse_args()
     corpus = json.loads(CORPUS.read_text(encoding="utf-8"))
     corpus_errors = validate_corpus(corpus)
-    result = ({"accepted": False, "errors": corpus_errors} if corpus_errors else
+    rubric_errors = validate_rubric(RUBRIC.read_text(encoding="utf-8"))
+    result = ({"accepted": False, "errors": corpus_errors + rubric_errors}
+              if corpus_errors or rubric_errors else
               validate_record(json.loads(args.record.read_text(encoding="utf-8")), corpus, args.revision))
     result.setdefault("deterministic_checks_support", ["fixed synthetic corpus coverage"])
     result.setdefault("not_established", ["semantic truth", "model quality", "real-world news completeness"])

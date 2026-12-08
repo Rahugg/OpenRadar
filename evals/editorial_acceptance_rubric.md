@@ -51,8 +51,11 @@ accuracy or technical meaning. Missing review evidence is a failure to accept.
 Record the exact code revision, profile/schema version, model name, provider,
 and SHA-256 weight digest, corpus digest, reporting language, start time, elapsed seconds,
 actual charged attempts, failures, incomplete case IDs, both independent
-reviews, any required adjudication, and final validator result. Record counts
-and outcomes only; keep generated private reports and credentials outside Git.
+reviews, any required adjudication, and final validator result. `unit_attempts`
+must include every corpus case. A case with no attempt must be listed as
+incomplete, which blocks acceptance. Reviewer and adjudicator IDs must be
+non-empty and distinct after trimming whitespace. Record counts and outcomes
+only; keep generated private reports and credentials outside Git.
 
 ## Bounded local evaluation
 

@@ -18,5 +18,7 @@
 - `evals/editorial_acceptance.json`: 12 synthetic annotated cases covering all required scenarios.
 - `scripts/accept_editorial.py`: offline corpus and reviewer-record gate; no model/network calls.
 - Malformed reviewer and adjudicator score mappings fail closed with validation errors instead of exceptions (`tests.test_editorial_acceptance`).
+- Offline edge cases now require source labels for corpus evidence, account for every case in attempt counts, require zero-attempt cases to be explicitly incomplete, reject duplicate incomplete IDs, and reject blank/reused adjudicator IDs after whitespace trimming (`tests.test_editorial_acceptance`).
+- The offline validator now checks that the checked-in rubric's six dimension weights, 0–4 anchors, release thresholds, and run bounds match the gate it enforces; rubric drift fails closed (`tests.test_editorial_acceptance`).
 - `evals/editorial_acceptance_rubric.md`: anchors, hard gates, reviewer protocol and bounded evaluation procedure.
 - No actual model-quality run or reviewer scoring was supplied; proposal remains active and model quality remains unverified.
