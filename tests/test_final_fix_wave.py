@@ -12,7 +12,9 @@ import test_digest_recovery_review as recovery
 
 
 def output(text, ids, kind='sourced_fact'):
-    return json.dumps({'category':'research','paragraphs':[{'text':text,'kind':kind,'evidence_ids':list(ids)}]})
+    paragraph={'text':text,'kind':kind,'evidence_ids':list(ids)}
+    return json.dumps({'category':'research','paragraphs':[paragraph], 'claims':[paragraph],
+                       'limitations':[], 'unknowns':[]})
 
 
 class PublicationContractTests(unittest.TestCase):
@@ -83,7 +85,7 @@ class PublicationContractTests(unittest.TestCase):
         self.assertTrue(self.validate(source,'AI Studio выполнила поиск; автор проверил корректность данных.'))
 
     def test_current_profile_keeps_old_seven_history_and_refuses_old_migration(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-13-story-centered-editions')
+        self.assertEqual(editions.PROFILE,'durable-edition-14-bounded-local-editorial-pipeline')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-7-source-fragments'):
                 frozen=editions.freeze(con,'acceptance-v2-primary',radar='ai-engineering',period='primary',

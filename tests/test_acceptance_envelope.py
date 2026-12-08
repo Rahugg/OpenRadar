@@ -177,8 +177,10 @@ class EnvelopeTests(unittest.TestCase):
         self.enterContext(patch('radar.inference.verify_local_ollama_model',return_value={'digest':'synthetic'}))
         def generator(provider,model,prompt,**kwargs):
             data=json.loads(prompt.split('\n',1)[1]);calls.append(data)
-            return json.dumps({'category':'research','paragraphs':[
-                {'text':'Исследователи проверили модель на примерах.','kind':'claim','evidence_ids':list(data['evidence'])}]})
+            paragraph={'text':'Исследователи проверили модель на примерах.','kind':'claim',
+                       'evidence_ids':list(data['evidence'])}
+            return json.dumps({'category':'research','paragraphs':[paragraph], 'claims':[paragraph],
+                               'limitations':[], 'unknowns':[]})
         self.enterContext(patch.object(harness,'_call_provider',side_effect=generator))
         self.enterContext(patch('builtins.print'))
         return server,calls
