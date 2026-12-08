@@ -77,6 +77,33 @@ class ConfigurationTests(unittest.TestCase):
             self.assertNotIn('notes', loaded['people']['entries'][0],
                              'optional registry fields have no synthesized default')
 
+    def test_registry_error_paths_cover_all_registry_files(self):
+        import shutil
+
+        for registry in ('people', 'sources', 'projects', 'discovery'):
+            filename = f'{registry}.yaml'
+            for malformed in (True, False):
+                with self.subTest(registry=registry, malformed=malformed), tempfile.TemporaryDirectory() as tmp:
+                    target = Path(tmp) / 'preset'
+                    shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                    path = target / filename
+                    if malformed:
+                        path.write_text('{invalid')
+                        expected = rf'{registry}\.yaml: invalid registry configuration'
+                    else:
+                        document = json.loads(path.read_text())
+                        document['entries'][0].pop('name')
+                        path.write_text(json.dumps(document))
+                        expected = rf'{registry}\.yaml\.entries\[0\]\.name: missing required configuration field'
+
+                    before = {entry.name: entry.read_bytes() for entry in target.iterdir()
+                              if entry.is_file() and not entry.is_symlink()}
+                    with self.assertRaisesRegex(ValueError, expected):
+                        validate_bundle(target, ROOT)
+                    after = {entry.name: entry.read_bytes() for entry in target.iterdir()
+                             if entry.is_file() and not entry.is_symlink()}
+                    self.assertEqual(after, before, 'failed validation must not mutate bundle files')
+
     def test_bundled_startup_normalizes_legacy_saved_database_channel_path(self):
         import shutil
         with tempfile.TemporaryDirectory() as tmp:
