@@ -128,9 +128,27 @@ class RuntimeTests(unittest.TestCase):
         radar_path = custom / 'radar.yaml'
         radar = json.loads(radar_path.read_text())
         radar.update(id='astronomy', name='Astronomy', description='Astronomy research',
-                     topics=['Stellar evolution'], keywords=['spectroscopy'])
+                     topics=['Stellar evolution'], keywords=['spectroscopy'],
+                     exclude=['sponsored'])
         radar_path.write_text(json.dumps(radar))
         (custom / 'identity-baseline.json').unlink()
+        report_guidance = 'Prefer observations about synthetic stellar evolution.'
+        (custom / 'report.md').write_text(report_guidance)
+
+        people_path = custom / 'people.yaml'
+        people = json.loads(people_path.read_text())
+        person = dict(people['entries'][0])
+        person.update(id='observatory-author', name='Observatory Author',
+                      x_handle='observatory_author',
+                      profile_url='https://x.com/observatory_author',
+                      category='stellar-astronomy')
+        person_endpoint = 'https://observatory.example/author.atom'
+        person['channels'] = [{
+            'kind': 'atom', 'url': person_endpoint,
+            'collection_endpoint': person_endpoint,
+        }]
+        people['entries'] = [person]
+        people_path.write_text(json.dumps(people))
 
         projects_path = custom / 'projects.yaml'
         projects = json.loads(projects_path.read_text())
@@ -175,6 +193,8 @@ class RuntimeTests(unittest.TestCase):
         source_plan = plans['s-observatory-news-hn']
 
         self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
+        self.assertEqual(bundle['people']['entries'][0]['id'], 'observatory-author')
+        self.assertEqual(bundle['report_template'], report_guidance)
         item = Item('fixture', 'https://observatory.example/stellar', 'Stellar evolution update')
         self.assertTrue(relevant_publication('astronomy', bundle['radar'], item))
         without_topic = {**bundle['radar'], 'topics': []}
@@ -225,6 +245,19 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(imported_custom_channel['record_ids'], ['sources:observatory-news'])
             self.assertEqual(states[custom_channel['id']]['state'], 'policy_unknown')
             self.assertEqual(states[custom_channel['id']]['approval_state'], 'not_approved')
+            person_channel_id = 'p-observatory-author-0'
+            self.assertIn(person_channel_id, {row['id'] for row in channels})
+            person_channel = next(row for row in channels if row['id'] == person_channel_id)
+            self.assertEqual(person_channel['endpoint'], person_endpoint)
+            self.assertEqual(person_channel['record_ids'], ['people:observatory-author'])
+            self.assertEqual(person_channel['author_record_ids'], ['people:observatory-author'])
+            self.assertEqual(states[person_channel_id]['state'], 'policy_unknown')
+            self.assertEqual(states[person_channel_id]['approval_state'], 'not_approved')
+            people_coverage = app.people_coverage('astronomy')
+            author_coverage = next(row for row in people_coverage['people']
+                                   if row['id'] == 'observatory-author')
+            self.assertIn(person_channel_id,
+                          {row['id'] for row in author_coverage['channels']})
             self.assertFalse(self.calls)
 
             coverage = app.preset_coverage('astronomy')
@@ -246,6 +279,26 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(app.gate(plan_id), 'policy_unknown')
                 self.assertNotIn(plan_id, app.approved())
             self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            item = Item('observatory-news', 'https://observatory.example/stellar',
+                        'Stellar evolution observation',
+                        '2026-12-01T00:00:00+00:00',
+                        description='A synthetic stellar evolution observation.')
+            inference_guidance = []
+
+            def capture(con, ident, eligible, **kwargs):
+                inference_guidance.append(kwargs['report_instructions'])
+                return {'mode': 'none', 'executive_summary': '', 'claims': [],
+                        'fallback_used': False}
+
+            selection = {'truncated': False, 'editorial_noise': 0, 'exclusions': [],
+                         'outside_selection': 0}
+            with (patch('radar.articles._select_inputs',
+                        return_value=([item], [], selection)),
+                  patch('radar.articles.summarize_with_evidence', side_effect=capture)):
+                app.digest('astronomy', language='en')
+            self.assertEqual(inference_guidance, [report_guidance])
             self.assertFalse(self.calls)
 
             # Aggregate preset approval may persist this custom plan's row,
