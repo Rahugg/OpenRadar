@@ -56,11 +56,20 @@ class InventoryTests(unittest.TestCase):
             self.assertLessEqual(set(ids), bundle_ids)
 
         for row in records:
+            registry = row['registry']
+            record_id = row['baseline_id'].split(':', 1)[1]
+            bundle = json.loads((ROOT / f'presets/ai-engineering/{registry}.yaml').read_text())
+            current = next(entry for entry in bundle['entries'] if entry['id'] == record_id)
             url = row['original_url']
+            current_url = current.get('url')
             if row['registry'] == 'people' and row['original_handle']:
                 url = f"https://x.com/{row['original_handle'].removeprefix('@')}"
+            if registry == 'people':
+                current_url = current.get('profile_url')
             if url:
-                self.assertTrue(canonical_url(url).startswith('https://'), row['baseline_id'])
+                canonical = canonical_url(url)
+                self.assertEqual(canonical, canonical_url(canonical), row['baseline_id'])
+                self.assertEqual(canonical, canonical_url(current_url or ''), row['baseline_id'])
 
     def test_unsupported_manifest_schema_migration_fails_without_identity_mutation(self):
         from radar.inventory import reconcile

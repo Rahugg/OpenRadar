@@ -2,13 +2,13 @@
 
 - [x] Inventory each preset file, field, current loader, and runtime consumer; record the exact file-to-runtime mapping.
 - [x] Specify required files/fields, field defaults, unknown-field behavior, schema versions, compatibility, and path-specific validation errors.
-- [ ] Add a versioned immutable manifest for the original 92/73/32/9 seed identities, including stable IDs and canonical identity/URL evidence.
-- [ ] Add validation for missing/changed/duplicate seed identities, duplicate canonical URLs, dangling cross-file references, and explicit lineage-preserving migrations.
+- [x] Add a versioned immutable manifest for the original 92/73/32/9 seed identities, including stable IDs and canonical identity/URL evidence.
+- [x] Add validation for missing/changed/duplicate seed identities, duplicate canonical URLs, dangling cross-file references, and explicit lineage-preserving migrations.
 - [ ] Trace each valid bundle through loader, planner, coverage, selection, and editorial policy; prove every declared file has its specified effect.
 - [ ] Add offline fixtures for malformed/missing fields, schema mismatch, migrations, duplicate/dangling IDs, and each file's runtime behavior.
 - [ ] Add a non-AI fixture proving topic, source, project, discovery, channel, and editorial behavior derives from its bundle.
 - [x] Prove catalog/discovery records never create collection or approval without the shared exact-plan state machine.
-- [ ] Document bundle creation, validation, selection, defaults, and compatibility for users.
+- [x] Document bundle creation, validation, selection, defaults, and compatibility for users.
 
 ## Implemented increment (proposal remains open)
 
@@ -29,6 +29,21 @@
 - `validate_saved_bundle` now applies the same canonical identity URL uniqueness
   rule as directory validation, closing the saved import/export validation gap.
   Evidence: `test_saved_bundle_rejects_duplicate_canonical_registry_urls`.
+- The immutable seed manifest has 206 stable IDs across the 92/73/32/9
+  registries, pinned original identity fields and URL evidence where available.
+  URL fragments may remain as source evidence, but validation and tests compare
+  normalized canonical URLs. Evidence:
+  `test_manifest_covers_all_stable_ids_and_canonical_identity_urls` and
+  `test_manifest_pins_original_appendix_records`.
+- Seed validation rejects missing and changed original identities, including
+  profile URL and category changes, duplicate manifest IDs, duplicate
+  canonical registry URLs, and dangling channel associations. Explicit
+  reviewed migration entries preserve lineage and are exercised on import.
+  Evidence: `test_bundle_rejects_seed_identity_change_or_removal`,
+  `test_duplicate_seed_manifest_identity_is_rejected_after_integrity_check`,
+  `test_bundle_rejects_duplicate_canonical_registry_urls_with_both_ids`,
+  `test_channel_reference_errors_name_the_bundle_file`, and
+  `test_reviewed_seed_migration_validates_without_entering_saved_bundle`.
 - Offline fixture requests unsupported identity manifest schema version 2.
   `reconcile` rejects it as `invalid original inventory`; the fixture confirms
   all original baseline IDs/records and matrix identity evidence remain
