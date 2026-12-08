@@ -196,7 +196,7 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(sqlite3.ProgrammingError):
                 opened[0].execute('SELECT 1')
 
-            with sqlite3.connect(path) as recovered:
+            with closing(sqlite3.connect(path)) as recovered:
                 self.assertEqual(recovered.execute('PRAGMA user_version').fetchone()[0], 2)
                 self.assertEqual(recovered.execute('SELECT title FROM items WHERE identity=?', ('legacy-v2',)).fetchone()[0], 'Legacy item')
                 self.assertEqual(recovered.execute('SELECT markdown FROM reports WHERE id=1').fetchone()[0], 'Saved report')
