@@ -25,8 +25,10 @@ class LaunchPublicationTests(unittest.TestCase):
             self.assertEqual(first['newly_approved'], 28)
             self.assertEqual(first['retained_approvals'], 0)
             self.assertEqual(first['manual_exclusions'], 1)
+            self.assertGreater(first['excluded_plans'], first['manual_exclusions'])
             self.assertEqual(first['unqualified_plans'], 10)
             self.assertEqual(first['unapproved_plans'], 1)
+            self.assertIn('excluded plans', message.getvalue())
             self.assertIn('policy blocks', message.getvalue())
             expected = {p['id'] for p in review['channels']} - {disabled}
             self.assertEqual(set(app.approved()), expected)

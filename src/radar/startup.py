@@ -65,6 +65,10 @@ def approve_launch_sources(app, *, output=print):
         before = set(app.approved())
         manual_exclusions = {row[0] for row in app.con.execute(
             'SELECT source FROM channel_exclusions WHERE radar=?', (RADAR,))}
+        scope_exclusions = {
+            ident for ident, plan in app.plans.items()
+            if not editorial_channel(RADAR, plan) or plan.get('article_paths')
+        }
         # Count only ordinary publication plans. GitHub/release adapters and
         # individually reviewed linked-article scopes stay outside this path.
         publication_plans = {
@@ -107,6 +111,7 @@ def approve_launch_sources(app, *, output=print):
             'newly_approved': newly_approved,
             'retained_approvals': len(retained),
             'manual_exclusions': len(manual_exclusions & set(publication_plans)),
+            'excluded_plans': len(scope_exclusions | (manual_exclusions & set(publication_plans))),
             'policy_blocks': len(policy_blocked),
             'health_blocks': len(health_blocked),
             'unqualified_plans': len(eligible_ids - qualified_ids),
@@ -120,7 +125,8 @@ def approve_launch_sources(app, *, output=print):
         f'{summary["eligible_candidates"]}; qualified exact plans '
         f'{summary["qualified_exact_plans"]}; retained approvals '
         f'{summary["retained_approvals"]}; manual exclusions '
-        f'{summary["manual_exclusions"]}; policy blocks {summary["policy_blocks"]}; '
+        f'{summary["manual_exclusions"]}; excluded plans {summary["excluded_plans"]}; '
+        f'policy blocks {summary["policy_blocks"]}; '
         f'health blocks {summary["health_blocks"]}; unqualified '
         f'{summary["unqualified_plans"]}; unapproved {summary["unapproved_plans"]}. '
         'GitHub, release and linked-article plans excluded; approval is not a reachability claim.'
