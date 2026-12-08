@@ -20,4 +20,24 @@ Source adapters do not scrape X/Reddit, log in, bypass paywalls or use paid sear
 - `channels.json` — reviewed collector plans and endpoint details.
 - `report.md` — editorial guidance for the Russian issue.
 
+## Bundle validation
+
+Preset format is schema version 1. `radar.yaml`, the four registry YAML files,
+the mapped channels file, and the mapped report file are required. Omitted
+optional registry fields stay absent; the loader does not invent values.
+Unknown files and fields fail validation. Errors identify the source file and
+field. See the [preset bundle guide](../../docs/presets.md) for file roles and
+import behavior.
+
+Validate before importing or selecting a preset:
+
+```sh
+uv run --locked radar preset validate presets/ai-engineering
+```
+
+`identity-baseline.json` is the pinned 92/73/32/9 seed identity manifest.
+Runtime validation checks its digest and every seed identity against the
+catalog. Changes require a reviewed migration. Catalog records and discovered
+references do not grant collection approval.
+
 Check the dated access summary in [`docs/source-coverage.md`](../../docs/source-coverage.md). A successful qualification means that bounded public text was received on that date; it does not guarantee current uptime, full article bodies, or exhaustive coverage.

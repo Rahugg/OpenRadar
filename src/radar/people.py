@@ -17,13 +17,15 @@ def review(app, radar, *, authors_only=True):
                       'Reviewed public publication channels without credentials or payment. AI Engineering excludes GitHub activity and releases. Pending/restricted channels excluded. Existing budgets, health and cooldowns remain unchanged.')}
 
 
-def approve(app, radar, fingerprint, *, authors_only=True):
+def approve(app, radar, fingerprint, *, authors_only=True, skip_ids=()):
     current = review(app, radar, authors_only=authors_only)
     if not current['channels'] or fingerprint != current['fingerprint']:
         raise ValueError('author channels changed; reopen review before confirming')
     count = 0
     with app.con:
         for plan in current['channels']:
+            if plan['id'] in skip_ids:
+                continue
             excluded = app.con.execute(
                 'SELECT 1 FROM channel_exclusions WHERE radar=? AND source=?',
                 (radar, plan['id']),

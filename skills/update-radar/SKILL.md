@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: Existing non-secret preset, stable IDs and recorded user overrides; audit result first.
 - Scope: Prepare a reviewable merge proposal; no automatic overwrite, activation or secret import.
+- Permitted tools: Offline config/schema readers, bounded public search/read and local validators.
+- Forbidden inputs/actions: Credential values, private reports, automatic overwrite/activation, or deleting entries from failed access.
 - Output: Before/after diff, conflicts, preserved overrides, evidence dates, matrix changes and validation result; unresolved conflicts stay pending.
+- Known limits: Unavailable evidence or validator support means the affected changes remain pending and disabled.
+- Validation: Compare with the cited update, update-conflict, and malformed-preset cases; label unexecuted scenarios untested.
 - Regression cases: update, update-conflict, malformed-preset in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.

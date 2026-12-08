@@ -51,6 +51,8 @@ uv run --locked radar doctor
 uv run --locked radar preset validate presets/ai-engineering
 ```
 
+For the preset bundle file contract and import behavior, see [presets.md](presets.md).
+
 For operational Telegram details, see [telegram.md](telegram.md). For Docker instructions, see [docker.md](docker.md); its live hosting path is less verified than native launch.
 
 ## Verification limits
