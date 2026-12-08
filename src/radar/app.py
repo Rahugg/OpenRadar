@@ -403,9 +403,9 @@ class Application(Collector):
         from radar.people import review
         return review(self, ident, authors_only=False)
 
-    def approve_free_sources(self, ident, fingerprint):
+    def approve_free_sources(self, ident, fingerprint, *, skip_ids=()):
         from radar.people import approve
-        return approve(self, ident, fingerprint, authors_only=False)
+        return approve(self, ident, fingerprint, authors_only=False, skip_ids=skip_ids)
 
     def digest(self, ident, period='primary', *, language='ru', on_progress=None,
                editorial_overrides=None, **options):
