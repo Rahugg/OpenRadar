@@ -235,8 +235,11 @@ def main(argv=None):
             restored = Application.restore(args.backup_file, args.new_data_dir)
             print(json.dumps({'status': 'restored', 'database': str(restored)}, indent=2)); return 0
         if args.command == 'preset' and args.preset_command == 'validate':
-            bundle = validate_bundle(args.directory, project_root())
-            print(json.dumps({'id': bundle['radar']['id'], 'status': 'valid JSON-compatible preset', 'activation': 'none; importing never approves endpoints', 'counts': {k: len(bundle[k]['entries']) for k in ('people', 'sources', 'projects', 'discovery')}}, indent=2)); return 0
+            bundle, migrations = validate_bundle(args.directory, project_root(), include_seed_migrations=True)
+            print(json.dumps({'id': bundle['radar']['id'], 'status': 'valid JSON-compatible preset',
+                              'activation': 'none; importing never approves endpoints',
+                              'counts': {k: len(bundle[k]['entries']) for k in ('people', 'sources', 'projects', 'discovery')},
+                              'seed_migrations': migrations}, indent=2)); return 0
 
         data = args.data_dir if getattr(args, 'data_dir', None) is not None else default_data_dir()
         if args.command == 'doctor':

@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: The job to be done, platform constraints and evidence time window.
 - Scope: Compare usable approaches; no installations, execution or unsupported benchmark claims.
+- Permitted tools: Bounded public search/read of official project and independent evidence pages.
+- Forbidden inputs/actions: Credentials, private reports, software installation/execution, or inferred benchmark data.
 - Output: Comparison: canonical repo, activity date, license evidence level, released features, migration tradeoffs, unknowns and reversible experiment.
+- Known limits: Search snippets and commercial claims alone cannot verify capability, license or benchmark quality.
+- Validation: Compare with the cited alternatives and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: alternatives, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.
