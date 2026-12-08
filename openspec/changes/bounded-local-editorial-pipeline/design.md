@@ -1,5 +1,26 @@
 # Design: Staged editorial contracts within current production limits
 
+## Production path and compatibility map
+
+| Concern | Authoritative production path | Evidence |
+| --- | --- | --- |
+| Freeze selected materials and provenance | `editions.freeze` in `src/radar/editions.py` | `tests/test_editions.py` |
+| Stable event/story grouping and bounded fragments | `_plan`, `_evidence`, `StoryUnit` in `editions.py` | `test_oversized_story_parts_keep_one_identity_and_render_once`, `test_duplicate_input_does_not_duplicate_evidence_or_story_identity` |
+| Story and overview response validation | `_schema`, `_validate`, `_overview_evidence` in `editions.py`; `validate_story` in `src/radar/newspaper.py` is a validator, not the production orchestrator | `tests/test_editions.py` |
+| Attempts, cache, deadlines, cancellation, finalization | `_reserve`, `_finish`, `_cache_key` in `editions.py`; `BackgroundCollection._finalize_at_deadline` in `src/radar/background.py` | `tests/test_editions.py`, `tests/test_digest_recovery_review.py` |
+| Persisted issue status and delivery outbox | `src/radar/app.py`, `src/radar/background.py`, and `src/radar/articles.py` | `tests/test_explicit_issue_statuses.py`, `tests/test_digest_recovery_review.py` |
+
+`src/radar/newspaper.py` contains legacy helpers that production still calls
+for narrow validation and normalization. It is not a second analysis pipeline.
+The active profile before this change is
+`durable-edition-13-story-centered-editions`; the new structured response uses
+`durable-edition-14-bounded-local-editorial-pipeline`. Profile-bound cache
+entries therefore cannot cross versions. Unfinished v13 analysis jobs fail
+closed on profile mismatch and must be restarted as a new frozen job; their
+attempts are never reused as checked v14 work. Completed saved v13 issues remain
+readable and partial status rendering remains covered by the issue-status
+migration tests. No general in-place profile migration is performed.
+
 Production is `src/radar/editions.py`; `newspaper.py` is legacy compatibility,
 not a second release pipeline. Freeze selected corpus and provenance first.
 Python performs deterministic reference grouping, stable fragment planning,
@@ -50,3 +71,12 @@ IDs remain attached. These paths make zero inference/provider calls after the
 failure and save idempotently; a request requiring an expected model identity
 rejects a model-free saved excerpt issue. No-AI fallback does not apply when
 the frozen corpus has no eligible materials.
+
+## Quality claims remain gated
+
+The proposed editorial score weights are evaluation hypotheses, not validated
+quality measures or runtime ranking signals. Offline schema, grounding-ID and
+accounting tests establish contract behavior only; they do not establish
+semantic accuracy. Any model-quality claim is blocked until the separate
+`editorial-acceptance-gates` process records an actual bounded local-model run,
+independent human reviews and adjudication that meet its release thresholds.
