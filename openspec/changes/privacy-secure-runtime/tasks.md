@@ -5,7 +5,7 @@
 - [ ] Run a synthetic secret canary through setup, provider/Telegram failures, model input, logs, export and backup; assert no value or token-bearing URL/header escapes redaction.
 - [ ] Audit private data directories and permissions; verify no default encryption claim, app-level DB credential storage, or backup of credentials; document uninstall retention and secure deletion limits.
 - [ ] Verify hostile source/preset/model/skill content cannot invoke tools, shell, file access, install, network, credential disclosure or application actions; local inference cannot use cloud routes.
-- [ ] Verify cloud first-use consent names provider/destination, data sent and possible charges; explicit activation and bounded use are required; local failure never selects cloud.
+- [x] Verify cloud first-use consent names provider/destination, data sent and possible charges; explicit activation and bounded use are required; local failure never selects cloud. Mocked tests cover TTY disclosure, non-TTY refusal, local-failure fallback without provider calls, and request/spend bounds across restart.
 - [ ] Verify no hidden telemetry, social account credentials, cookies, paywall/robots bypass, proxy rotation or auth redirect forwarding.
 - [ ] Verify SSRF controls for schemes, userinfo, ports, DNS answers/rebinding, IPv4/IPv6/mapped addresses, redirects, TLS identity and proxies using offline mocked transports.
 - [ ] Verify parser/MIME/size/time/redirect limits; hostile XML, DTD/entities, decompression bombs, cancellation and malformed payload quarantine fail closed.
@@ -97,6 +97,11 @@
   usage remains `(2, 0.04)`. This is sequential single-provider/day coverage;
   simultaneous processes, token accounting, cross-day reset, and provider-side
   billing remain unverified.
+- The complete local consent/bounds gate is verified by
+  `tests.test_startup.StartupTests.test_cloud_activation_displays_exact_destination_data_and_cost_before_consent`,
+  `tests.test_startup.StartupTests.test_cloud_activation_without_tty_or_explicit_consent_stays_inactive`,
+  `tests.test_inference_credentials_delivery.Task3Tests.test_cloud_request_budget_persists_across_restart_and_blocks_before_transport`,
+  and `tests.test_inference_credentials_delivery.Task3Tests.test_local_runtime_failure_redacts_synthetic_credential_in_report_reason` (which also asserts no provider call).
 - Verification on this branch: focused credential/startup suite — 27 passed;
   full `PYTHONPATH=src:tests python3 -W error -m unittest discover -s tests -q`
   — 640 passed, 3 skipped; strict validation of this proposal and
