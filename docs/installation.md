@@ -79,6 +79,15 @@ To update an existing Git checkout, keep it on its intended release branch, chec
 
 Restore validates SQLite integrity and refuses to overwrite an existing database. It restores the SQLite database only; Telegram token/pairing files and credentials in the OS keychain or environment are not part of the backup. Re-pair Telegram if its local pairing files are unavailable. Database schema upgrades run when the application opens the data directory; keep a pre-upgrade backup so recovery can restore into a new directory. OpenRadar does not offer a per-report retention setting or report deletion command. To delete local state, stop OpenRadar and remove the private data directory; separately clear OS-keychain credentials and revoke provider/bot keys at their providers.
 
+## Troubleshooting and recovery
+
+- If startup reports a Python, `uv`, dependency, or Expat prerequisite problem, run `uv --version`, then `uv sync --locked` and `uv run --locked radar doctor`. Fix the reported prerequisite before starting collection.
+- If SQLite will not open after an update, stop every OpenRadar process and keep the pre-update backup unchanged. Restore it into a new private directory, point `RADAR_DATA_DIR` or `--data-dir` at that directory, and check the restored issue history before deleting the old data. Do not copy only the main database while SQLite is running; the backup command uses SQLite's online backup API.
+- If Telegram startup or pairing fails, run `uv run --locked radar bot-setup` interactively. `uv run --locked radar bot-reset` removes only local pairing/token files; revoke or rotate an exposed bot token with BotFather. Pairing files and provider credentials are not included in a database backup.
+- If collection is empty, inspect `uv run --locked radar source list` and `uv run --locked radar doctor`. Empty results can mean no relevant publication in the selected window, an unapproved or blocked source, or an unavailable endpoint; do not treat an empty issue as proof that a publisher has stopped publishing.
+
+Keep both the original backup and old data directory until the restored or upgraded installation opens successfully and its saved issues are readable. Application-managed backups contain the SQLite database only; local model weights, token files, keychain values, environment variables, and external Telegram/provider state require separate recovery or rotation.
+
 To remove only the local Telegram pairing and token, run `uv run --locked radar bot-reset` in a terminal and confirm the prompt. On a non-interactive host, the destructive local reset requires `--yes`. This does not revoke the token; revoke or rotate it separately with BotFather.
 
 Never place real tokens, personal reports, SQLite files, local model weights or `.env` files in a public checkout. The runtime does not auto-load repository `.env` files. Advanced users can explicitly provide a private owner-only token file with `./run --env-file PATH`; only its `TELEGRAM_BOT_TOKEN` assignment is parsed, without shell execution.

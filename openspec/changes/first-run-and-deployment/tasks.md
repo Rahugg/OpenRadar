@@ -6,7 +6,7 @@
 - [x] Verify token hidden entry, one-time private-chat pairing, user/chat allowlist, reset and provider-side rotation/revocation instructions.
 - [ ] Verify clean Git and release-archive install on each claimed native platform without IDE or agent tools; record exact host/architecture evidence.
 - [x] Document and verify no-AI/extractive output limitations, local model identity and storage, optional cloud destination/data/cost consent, request bounds and no automatic fallback.
-- [ ] Document and verify native update, schema migration recovery, backup/restore, data retention/deletion limitations and troubleshooting.
+- [x] Document and verify native update, schema migration recovery, backup/restore, data retention/deletion limitations and troubleshooting. Installation docs describe fast-forward update, pre-migration backup, restore-to-new-directory recovery, SQLite-only backup scope, explicit data deletion, credential rotation, and diagnostics; offline restore and migration rollback regressions cover failure recovery.
 - [ ] Do not claim Docker parity from native evidence. Research current official Docker/Compose/uv/Ollama docs before container changes and record dated evidence.
 - [ ] Build Docker with shared application source/schema/lock; inspect all stages/context/layers for synthetic secret, `.env`, database, report, private config and model-weight canaries.
 - [ ] Verify non-root/read-only/limits/capability/network settings, runtime secret mounts and documented admin exposure, persistent volume ownership, SQLite lock/migration/backup and budgets across restart/recreation/upgrade/overlap.
