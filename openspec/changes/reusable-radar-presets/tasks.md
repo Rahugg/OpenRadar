@@ -7,7 +7,7 @@
 - [ ] Trace each valid bundle through loader, planner, coverage, selection, and editorial policy; prove every declared file has its specified effect.
 - [ ] Add offline fixtures for malformed/missing fields, schema mismatch, migrations, duplicate/dangling IDs, and each file's runtime behavior.
 - [ ] Add a non-AI fixture proving topic, source, project, discovery, channel, and editorial behavior derives from its bundle.
-- [ ] Prove catalog/discovery records never create collection or approval without the shared exact-plan state machine.
+- [x] Prove catalog/discovery records never create collection or approval without the shared exact-plan state machine.
 - [ ] Document bundle creation, validation, selection, defaults, and compatibility for users.
 
 ## Implemented increment (proposal remains open)
@@ -174,3 +174,9 @@
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
+- [x] Prove catalog/discovery additions do not initiate requests or establish
+  approval by themselves. After a discovery change invalidates a preset review,
+  the stale fingerprint is rejected; a fresh review and explicit approval
+  admit the exact selected eligible plan. Added project candidate remains
+  policy-blocked. Evidence:
+  `test_catalog_and_discovery_additions_require_fresh_exact_preset_review`.

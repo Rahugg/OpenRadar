@@ -79,7 +79,6 @@ class RuntimeTests(unittest.TestCase):
         radar.update(id='author-fixture', name='Author fixture',
                      topics=['Stellar evolution'], keywords=['spectroscopy'])
         radar_path.write_text(json.dumps(radar))
-        (custom / 'identity-baseline.json').unlink()
         people_path = custom / 'people.yaml'
         people = json.loads(people_path.read_text())
         person = next(row for row in people['entries'] if row['id'] == person_id)
@@ -439,6 +438,96 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(non_robots, [endpoint])
         self.assertGreater(after_approval['attempts'], 0)
         self.assertEqual(after_approval['coverage'][0]['state'], 'fetched')
+
+    def test_catalog_and_discovery_additions_require_fresh_exact_preset_review(self):
+        custom = self.root / 'presets/preset-state-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='preset-state-fixture', name='Preset state fixture')
+        radar_path.write_text(json.dumps(radar))
+
+        discovery_path = custom / 'discovery.yaml'
+        discovery = json.loads(discovery_path.read_text())
+        discovery['entries'].append({
+            'id': 'new-observatory-directory', 'name': 'New observatory directory',
+            'kind': 'directory', 'url': 'https://directory.example/new',
+            'collection_endpoint': 'https://directory.example/new/feed.xml',
+            'verification': 'verified', 'enabled': True,
+        })
+        discovery_path.write_text(json.dumps(discovery))
+
+        projects_path = custom / 'projects.yaml'
+        projects = json.loads(projects_path.read_text())
+        project = dict(next(row for row in projects['entries'] if row['id'] == 'openai-codex'))
+        project.update(id='observatory-tool', name='fixture/observatory',
+                       url='https://github.com/fixture/observatory',
+                       repository='fixture/observatory', verification='verified', enabled=True)
+        projects['entries'].append(project)
+        projects_path.write_text(json.dumps(projects))
+
+        with self.app() as app:
+            app.import_preset(custom)
+            discovery_id = 'discovery:new-observatory-directory'
+            self.assertNotIn(discovery_id, {
+                record for plan in app.plans.values() for record in plan['record_ids']
+            })
+            catalog_plan = app.plans['pr-observatory-tool-releases']
+            self.assertEqual(catalog_plan['record_ids'], ['projects:observatory-tool'])
+            self.assertEqual(catalog_plan['access'], 'policy_unknown')
+            self.assertEqual(app.gate(catalog_plan['id']), 'policy_unknown')
+            self.assertFalse(app.approved())
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            stale_review = app.preset_review('preset-state-fixture')
+            selected = next(plan for plan in stale_review['eligible_channels']
+                            if plan['id'] == 'github-codex')
+            before_approval = app.run('preset-state-fixture', sources=[selected['id']])
+            self.assertEqual(before_approval['attempts'], 0)
+            self.assertEqual(before_approval['coverage'][0]['state'], 'disabled')
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            # Change catalog state after review. The previous review must no
+            # longer authorize this exact plan.
+            discovery['entries'].append({
+                'id': 'second-observatory-directory', 'name': 'Second observatory directory',
+                'kind': 'directory', 'url': 'https://directory.example/second',
+                'collection_endpoint': 'https://directory.example/second/feed.xml',
+                'verification': 'verified', 'enabled': True,
+            })
+            discovery_path.write_text(json.dumps(discovery))
+            app.import_preset(custom, replace=True)
+            self.assertFalse(app.approved())
+            with self.assertRaisesRegex(ValueError, 'preset sources changed'):
+                app.approve_preset('preset-state-fixture', stale_review['fingerprint'])
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            current_review = app.preset_review('preset-state-fixture')
+            current_selected = next(plan for plan in current_review['eligible_channels']
+                                    if plan['id'] == selected['id'])
+            self.assertEqual(current_selected['fingerprint'], selected['fingerprint'])
+            app.approve_preset('preset-state-fixture', current_review['fingerprint'])
+            self.assertIn(selected['id'], app.approved())
+            self.assertNotIn(discovery_id, app.approved())
+            self.assertEqual(app.gate(catalog_plan['id']), 'policy_unknown')
+
+            def reviewed_transport(url, headers):
+                self.calls.append((url, self.now))
+                if url.endswith('/robots.txt'):
+                    return Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /\n')
+                self.assertEqual(url, selected['endpoint'])
+                return Response(200, {'content-type': 'application/json'}, b'[]')
+
+            app.transport = reviewed_transport
+            after_approval = app.run('preset-state-fixture', sources=[selected['id']])
+
+            self.assertGreater(after_approval['attempts'], 0)
+            self.assertEqual(after_approval['coverage'][0]['state'], 'fetched')
+            requested = [url for url, _ in self.calls if not url.endswith('/robots.txt')]
+            self.assertEqual(requested, [selected['endpoint']])
 
     def test_project_candidates_need_exact_access_matrix_approval(self):
         bundle = validate_bundle(self.preset, self.root)
