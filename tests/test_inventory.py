@@ -36,6 +36,32 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(canonical.encode()).hexdigest(),
                          '493b366a3c5b5f181e7123182c9fce2e986d86ae6988761c484afb58f56b900d')
 
+    def test_manifest_covers_all_stable_ids_and_canonical_identity_urls(self):
+        from radar.core import canonical_url
+
+        manifest = json.loads((ROOT / MANIFEST).read_text())
+        expected_counts = {'people': 92, 'sources': 73, 'projects': 32, 'discovery': 9}
+        records = manifest['records']
+        self.assertEqual(len(records), sum(expected_counts.values()))
+        for registry, expected_count in expected_counts.items():
+            rows = [row for row in records if row['registry'] == registry]
+            self.assertEqual(len(rows), expected_count)
+            ids = [row['baseline_id'] for row in rows]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertTrue(all(value.startswith(f'{registry}:') for value in ids))
+            bundle = json.loads((ROOT / f'presets/ai-engineering/{registry}.yaml').read_text())
+            bundle_ids = {f'{registry}:{entry["id"]}' for entry in bundle['entries']}
+            # Registries may add new reviewed candidates; the immutable IDs
+            # remain a subset that cannot disappear or be silently replaced.
+            self.assertLessEqual(set(ids), bundle_ids)
+
+        for row in records:
+            url = row['original_url']
+            if row['registry'] == 'people' and row['original_handle']:
+                url = f"https://x.com/{row['original_handle'].removeprefix('@')}"
+            if url:
+                self.assertTrue(canonical_url(url).startswith('https://'), row['baseline_id'])
+
     def test_unsupported_manifest_schema_migration_fails_without_identity_mutation(self):
         from radar.inventory import reconcile
 

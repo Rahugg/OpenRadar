@@ -347,7 +347,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_bundle_rejects_seed_identity_change_or_removal(self):
         import shutil
-        for change in ('name', 'handle', 'remove'):
+        for change in ('name', 'handle', 'identity_url', 'category', 'remove'):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
                 target = Path(tmp) / 'preset'; shutil.copytree(ROOT / 'presets/ai-engineering', target)
                 p = target / 'people.yaml'; value = json.loads(p.read_text())
@@ -355,6 +355,10 @@ class ConfigurationTests(unittest.TestCase):
                     value['entries'][0]['name'] = 'Changed identity'
                 elif change == 'handle':
                     value['entries'][0]['x_handle'] = 'changed_handle'
+                elif change == 'identity_url':
+                    value['entries'][0]['profile_url'] = 'https://example.org/changed-person'
+                elif change == 'category':
+                    value['entries'][0]['category'] = 'changed-category'
                 else:
                     value['entries'] = value['entries'][1:]
                 p.write_text(json.dumps(value))
@@ -362,8 +366,30 @@ class ConfigurationTests(unittest.TestCase):
                             if change == 'name' else
                             r'identity-baseline\.json\.records: changed baseline identity people:poteto\.x_handle'
                             if change == 'handle' else
+                            r'identity-baseline\.json\.records: changed baseline identity people:poteto\.profile_url'
+                            if change == 'identity_url' else
+                            r'identity-baseline\.json\.records: changed baseline identity people:poteto\.category'
+                            if change == 'category' else
                             r'identity-baseline\.json\.records: missing baseline identity people:poteto')
                 with self.assertRaisesRegex(ValueError, expected): validate_bundle(target, ROOT)
+
+    def test_duplicate_seed_manifest_identity_is_rejected_after_integrity_check(self):
+        import shutil
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'preset'
+            shutil.copytree(ROOT / 'presets/ai-engineering', target)
+            path = target / 'identity-baseline.json'
+            manifest = json.loads(path.read_text())
+            manifest['records'][1]['baseline_id'] = manifest['records'][0]['baseline_id']
+            path.write_text(json.dumps(manifest))
+            records_digest = hashlib.sha256(json.dumps(
+                manifest['records'], ensure_ascii=False, sort_keys=True, separators=(',', ':')
+            ).encode()).hexdigest()
+            with patch('radar.config.SEED_RECORDS_SHA256', records_digest):
+                with self.assertRaisesRegex(ValueError, r'identity-baseline\.json\.records\[1\]\.baseline_id: duplicate seed identity'):
+                    validate_bundle(target, ROOT)
 
     def test_seed_manifest_schema_version_requires_exact_integer(self):
         import shutil
