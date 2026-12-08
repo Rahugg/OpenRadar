@@ -85,3 +85,20 @@
 - A local Ollama verification failure has a regression assertion that the
   cloud provider call boundary is never reached; the user-visible result stays
   on the extractive fallback path.
+- The synthetic OpenAI canary regression verifies the credential is absent from
+  the captured request payload/prompt, returned and saved report, SQLite dump,
+  stdout/stderr, backup bytes, and every exported preset file. The Telegram
+  failure regression separately checks the returned delivery result, ledger,
+  and backup. These cover the exercised mock paths; they do not cover OS
+  Keychain behavior, every diagnostic command, or real provider responses.
+- The cloud budget restart regression reserves exactly two mocked OpenAI
+  requests at $0.02 each, closes/reopens the application database, and confirms
+  a third request uses extractive fallback before transport while persisted
+  usage remains `(2, 0.04)`. This is sequential single-provider/day coverage;
+  simultaneous processes, token accounting, cross-day reset, and provider-side
+  billing remain unverified.
+- Verification on this branch: focused credential/startup suite — 27 passed;
+  full `PYTHONPATH=src:tests python3 -W error -m unittest discover -s tests -q`
+  — 640 passed, 3 skipped; strict validation of this proposal and
+  `git diff --check` passed. The full run printed ignored SQLite `ResourceWarning`
+  messages for unrelated unclosed database connections; the suite exited 0.

@@ -162,6 +162,52 @@ class Task3Tests(unittest.TestCase):
             usage = app.con.execute('SELECT requests FROM provider_usage WHERE provider="openai"').fetchone()[0]
             self.assertEqual(usage, 2)
 
+    def test_cloud_request_budget_persists_across_restart_and_blocks_before_transport(self):
+        data = self.sandbox()
+        day = '2026-12-08'
+        item = Item('budget-fixture', 'https://example.org/budget', 'Budget fixture',
+                    published_at='2026-12-08T10:00:00+00:00',
+                    description='Synthetic evidence for budget accounting.')
+        calls = []
+
+        def provider(url, method, payload, headers):
+            calls.append((url, payload, headers))
+            quote = next(line for line in payload['input'].splitlines() if line.startswith('[E1]')).split('): ', 1)[1]
+            return 200, {'output_text': json.dumps({
+                'executive_summary': 'A synthetic budget fixture.',
+                'claims': [{'text': 'A synthetic budget fixture.', 'kind': 'claim',
+                            'evidence': [{'evidence_id': 'E1', 'quote': quote}]}],
+                'implications': [], 'limitations': [], 'experiments': [], 'content_ideas': [],
+            })}
+
+        with Application(data) as first:
+            first.configure_ai('ai-engineering', mode='openai', model='gpt-5-mini', activate=True,
+                               privacy_notice_accepted=True, max_requests_per_day=2,
+                               max_estimated_usd_per_day=0.04, estimated_usd_per_request=0.02)
+            one = summarize_with_evidence(first.con, 'ai-engineering', [item], day_utc=day,
+                                          api_key='sk-synthetic-budget-canary-8421',
+                                          transport=provider, max_attempts=1)
+            two = summarize_with_evidence(first.con, 'ai-engineering', [item], day_utc=day,
+                                          api_key='sk-synthetic-budget-canary-8421',
+                                          transport=provider, max_attempts=1)
+            self.assertFalse(one['fallback_used'])
+            self.assertFalse(two['fallback_used'])
+            self.assertEqual(first.con.execute(
+                'SELECT requests,estimated_usd FROM provider_usage WHERE provider=? AND day=?',
+                ('openai', day)).fetchone(), (2, 0.04))
+
+        with Application(data) as reopened:
+            blocked = summarize_with_evidence(reopened.con, 'ai-engineering', [item], day_utc=day,
+                                              api_key='sk-synthetic-budget-canary-8421',
+                                              transport=provider, max_attempts=1)
+            self.assertTrue(blocked['fallback_used'])
+            self.assertEqual(blocked['fallback_reason'], 'provider daily request limit reached')
+            self.assertEqual(reopened.con.execute(
+                'SELECT requests,estimated_usd FROM provider_usage WHERE provider=? AND day=?',
+                ('openai', day)).fetchone(), (2, 0.04))
+
+        self.assertEqual(len(calls), 2)
+
     def test_grounded_claim_can_cite_multiple_independently_quoted_sources(self):
         evidence = {
             'E1': {'text':'The test measured a 12 percent reduction in failures.', 'url':'https://example.org/a',
