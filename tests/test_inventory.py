@@ -207,6 +207,45 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(codex['latest_collection_state'], 'failed')
         self.assertEqual(codex['approval_state'], 'not_approved')
 
+    def test_inventory_reports_stable_plan_identity_and_separate_admission_and_run_states(self):
+        from radar.inventory import reconcile
+
+        result = reconcile(ROOT, channels=[{
+            'id': 'reviewed-feed', 'fingerprint': 'plan-fingerprint-1',
+            'endpoint': 'https://example.org/feed.xml', 'adapter_id': 'atom',
+            'record_ids': ['sources:src-031'], 'access': 'public_allowed',
+            'auth_required': False, 'wired': True, 'publication_qualified': True,
+        }], runtime_states={'reviewed-feed': {
+            'state': 'cached', 'approval_state': 'approved',
+        }})
+
+        channel = next(row for row in result['channels'] if row['id'] == 'reviewed-feed')
+        record = next(row for row in result['records'] if row['baseline_id'] == 'sources:src-031')
+        self.assertEqual(channel['plan_identity'], {
+            'id': 'reviewed-feed', 'fingerprint': 'plan-fingerprint-1',
+        })
+        self.assertEqual(channel['admission_state'], 'approved')
+        self.assertEqual(channel['run_outcome'], 'cache_satisfied')
+        self.assertEqual(record['record_identity'], 'sources:src-031')
+        self.assertEqual(record['catalog_state'], 'catalog_record')
+        self.assertEqual(record['admission_states'], [{
+            'plan_id': 'reviewed-feed', 'plan_fingerprint': 'plan-fingerprint-1',
+            'state': 'approved', 'run_outcome': 'cache_satisfied',
+        }])
+
+    def test_plan_admission_states_require_explicit_evidence(self):
+        from radar.inventory import _plan_admission_state
+
+        base = {'wired': True, 'auth_required': False, 'access': 'public_allowed'}
+        self.assertEqual(_plan_admission_state(
+            {**base, 'wired': False}, 'not_approved', 'public_allowed'), 'candidate')
+        self.assertEqual(_plan_admission_state(
+            {**base, 'publication_qualified': False}, 'not_approved', 'public_allowed'), 'eligible')
+        self.assertEqual(_plan_admission_state(
+            {**base, 'publication_qualified': True}, 'not_approved', 'public_allowed'), 'qualified')
+        self.assertEqual(_plan_admission_state(
+            {**base, 'publication_qualified': True}, 'approved', 'public_allowed'), 'approved')
+
     def test_explicit_matrix_blocks_override_legacy_public_catalog(self):
         from radar.inventory import reconcile
 

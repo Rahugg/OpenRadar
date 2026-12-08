@@ -1,9 +1,9 @@
 # Tasks
 
 ## 1. Define and reconcile source states
-- [ ] Define stable record/plan identities and implement/report catalog, candidate, eligible, qualified, approved, and per-run states without conflation.
+- [x] Define stable record/plan identities and implement/report catalog, candidate, eligible, qualified, approved, and per-run states without conflation.
 - [x] Document legal state transitions, exact fingerprint fields, receipt expiry/review behavior, and fail-closed behavior on changed plans.
-- [ ] Reconcile existing preset records, candidate references, eligible plans, qualification receipts, local approvals, and run outcomes without dropping seed records.
+- [x] Reconcile existing preset records, candidate references, eligible plans, qualification receipts, local approvals, and run outcomes without dropping seed records.
 - [x] Record exact endpoint, adapter, scope, policy/access basis, sample date/content, and review evidence for each qualified plan.
 
 ## 2. Apply approval paths
@@ -17,7 +17,7 @@
 - [x] Keep failed, restricted, undated, content-free, or mismatched candidates inactive; verify transient failures do not erase qualification or bypass cooldowns.
 - [x] Test state transitions and fingerprint invalidation with fixtures, including no credential/paid fallback and no discovery auto-activation.
 - [ ] Reconcile dated qualification results and report exact denominators, IDs, timestamps, outcomes, and limits without claiming future availability or complete history.
-- [ ] Coordinate per-window channel outcome accounting with `full-active-preset-collection`; do not duplicate its expected-set algorithm.
+- [x] Coordinate per-window channel outcome accounting with `full-active-preset-collection`; do not duplicate its expected-set algorithm.
 
 ## Verified in this increment
 
@@ -50,3 +50,20 @@
 - Verification in this increment: focused qualification and launch tests passed
   (15); runtime validation passed; strict OpenSpec validation and `git diff
   --check` passed. No live requests were made.
+- Per-window accounting is owned by archived change
+  `2026-12-06-full-active-preset-collection`: it freezes expected IDs and exact
+  fingerprints, records primary outcomes and append-only attempts, and reports
+  the stable window denominator. This change consumes that ledger; it does not
+  add a second expected-set algorithm. Existing collection tests cover restart,
+  retries, missing outcomes, and ledger identity.
+- Inventory now reports immutable baseline record IDs, plan IDs with exact
+  fingerprints, catalog/admission states, and supplied per-run outcomes as
+  separate fields. Admission only reaches `qualified` or `approved` when the
+  exact plan explicitly carries qualification evidence. Verification:
+  `tests.test_inventory` (14 passed), strict OpenSpec validation, and
+  `git diff --check` passed.
+- Offline inventory reconciliation now joins every eligible plan to its exact
+  receipt, supplied fingerprint-bound approval/run snapshot, and seed IDs. It
+  preserves all 206 baseline records and flags unbound evidence. Focused
+  reconciliation and inventory tests: 16 passed. No manifests changed; no
+  network requests made.
