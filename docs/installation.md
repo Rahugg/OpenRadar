@@ -52,4 +52,6 @@ Default data directory:
 
 Use `--data-dir PATH` for explicit CLI commands. Keep this directory private and outside the repository. It contains the SQLite database, source approvals, cache, local history, bot pairing and reports. SQLite data is not encrypted by the application. Back up with `radar backup`; restore into a new directory with `radar restore`.
 
+Uninstalling OpenRadar leaves this directory in place. To remove local history, stop OpenRadar, revoke any Telegram token with BotFather and provider keys with their providers, then remove the data directory and any backups you made. Removing files does not guarantee secure erasure from SSD wear-leveling, filesystem snapshots, cloud backups, or other copies. The app does not securely wipe them.
+
 Never place real tokens, personal reports, SQLite files, local model weights or `.env` files in a public checkout. The runtime does not auto-load repository `.env` files. Advanced users can explicitly provide a private owner-only token file with `./run --env-file PATH`; only its `TELEGRAM_BOT_TOKEN` assignment is parsed, without shell execution.

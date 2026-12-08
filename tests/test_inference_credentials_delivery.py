@@ -111,11 +111,13 @@ class Task3Tests(unittest.TestCase):
         items = [Item('fixture', 'https://example.com/item', 'Fixture item', description='Synthetic evidence.')]
         with Application(data) as app:
             app.configure_ai('ai-engineering', mode='local', model='qwen3:4b', activate=True)
-            with patch('radar.inference.verify_local_ollama_model', side_effect=RuntimeError(f'failed {canary}')):
+            with patch('radar.inference.verify_local_ollama_model', side_effect=RuntimeError(f'failed {canary}')), \
+                    patch('radar.inference._call_provider') as provider_call:
                 result = summarize_with_evidence(
                     app.con, 'ai-engineering', items, api_key=canary,
                     owned_no_cloud=True,
                 )
+            provider_call.assert_not_called()
         self.assertTrue(result['fallback_used'])
         self.assertNotIn(canary, result['fallback_reason'])
 

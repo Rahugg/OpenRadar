@@ -77,3 +77,11 @@
   synthetic token and verifies neither token form remains in sanitized text.
   This complements explicit-token redaction at the known Telegram delivery and
   provider-error paths; it is not a scan of every possible secret format.
+- Local data documentation states uninstall leaves the data directory, lists
+  the need to revoke upstream credentials, and explains that deleting files
+  does not guarantee secure erasure from SSDs, snapshots, backups, or copies.
+  Runtime permission enforcement is covered by `Store`; a full platform and
+  filesystem retention matrix is still open.
+- A local Ollama verification failure has a regression assertion that the
+  cloud provider call boundary is never reached; the user-visible result stays
+  on the extractive fallback path.
