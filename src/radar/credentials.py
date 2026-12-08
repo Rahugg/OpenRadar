@@ -17,7 +17,7 @@ ENV_VARS = {
     'telegram': 'TELEGRAM_BOT_TOKEN',
 }
 _SECRET_RE = re.compile(
-    r'(?:sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{16,}|bot[0-9]{5,}:[A-Za-z0-9_-]{10,}|Bearer\s+[A-Za-z0-9._-]{8,})'
+    r'(?:sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{16,}|(?:bot)?[0-9]{5,}:[A-Za-z0-9_-]{10,}|Bearer\s+[A-Za-z0-9._-]{8,})'
 )
 
 

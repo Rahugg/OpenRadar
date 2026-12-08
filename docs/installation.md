@@ -18,7 +18,7 @@ The launcher synchronizes the checked-in lockfile, then starts the application f
 
 In a terminal, choose local Ollama or no AI. Create a Telegram bot through [@BotFather](https://t.me/BotFather), enter the token at the hidden prompt, send the one-time pairing command to that bot in a private chat, and confirm the chat in the terminal. Pairing and token files are written with owner-only permissions outside the checkout. They are plain local files, not an encrypted vault.
 
-`./run --no-ai` skips model setup. Collection and excerpt-based issues remain available. To use Russian AI summaries, select local Ollama. If the default model is missing, OpenRadar asks before downloading it. Cloud providers are optional, require separate setup and explicit consent, and are never an automatic fallback.
+`./run --no-ai` skips model setup. Collection and excerpt-based issues remain available. To use Russian AI summaries, select local Ollama. If the default model is missing, OpenRadar asks before downloading it. Cloud providers are optional and separately activated. Before activation, OpenRadar names the exact HTTPS endpoint and shows that selected source titles, excerpts, URLs, publication/author metadata, and configured report instructions will be sent. Requests may incur provider charges; local request and estimated-spend limits do not cap the provider's bill. Local inference failure never selects a cloud provider automatically.
 
 Keep the process and computer running for scheduled collection and Telegram polling. `Ctrl+C` stops OpenRadar and its own Ollama process. It does not stop unrelated Ollama instances. After downtime, the next start performs one governed collection pass; missed days are not replayed as separate jobs.
 

@@ -36,10 +36,11 @@ class Task3Tests(unittest.TestCase):
 
     def test_canary_redaction_and_secret_file_permissions(self):
         canary = 'sk-canary-1234567890abcdef'
-        bot_canary = 'bot123456:ABCDEF_canary_token'
-        msg = sanitize_text(f'Failed with {canary} and https://api.telegram.org/{bot_canary}/sendMessage', (canary,))
+        bot_canary = '123456:ABCDEF_canary_token'
+        msg = sanitize_text(f'Failed with {canary} and raw Telegram token {bot_canary} at https://api.telegram.org/bot{bot_canary}/sendMessage', (canary,))
         self.assertNotIn(canary, msg)
         self.assertNotIn(bot_canary, msg)
+        self.assertNotIn('bot' + bot_canary, msg)
 
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

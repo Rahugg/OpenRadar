@@ -65,3 +65,15 @@
   nor its Bot API URL. This covers one failure-to-backup path; the complete
   setup/model/diagnostic/export canary flow and backend/encryption matrix remain
   open.
+- Cloud activation notice: TTY test confirms provider `openai`, exact HTTPS
+  endpoint, source title/excerpt/URL/publication-author metadata, configured
+  report instructions, and possible provider charges are shown before the
+  consent prompt. A non-TTY activation without the explicit consent flag stays
+  inactive. Documentation states local estimated-spend limits are not a
+  provider billing cap. This verifies notice and activation gating only; it
+  does not verify provider-side retention, billing, or account configuration.
+- Generic redaction now recognizes Telegram's actual `{bot_id}:{secret}` token
+  shape, both alone and in a `/bot{token}/...` URL. A regression uses only a
+  synthetic token and verifies neither token form remains in sanitized text.
+  This complements explicit-token redaction at the known Telegram delivery and
+  provider-error paths; it is not a scan of every possible secret format.

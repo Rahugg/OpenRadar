@@ -76,6 +76,39 @@ class StartupTests(unittest.TestCase):
             with self.assertRaises(StartupError), prepare_startup(app,self.args,interactive=False,output=lambda _:None): pass
             ollama.assert_not_called()
 
+    def test_cloud_activation_displays_exact_destination_data_and_cost_before_consent(self):
+        class TTYInput(io.StringIO):
+            def isatty(self): return True
+
+        notice, output = io.StringIO(), io.StringIO()
+        with patch('sys.stdin', TTYInput('y\n')), patch('sys.stderr', notice), patch('sys.stdout', output):
+            result = main(['provider', 'activate', 'openai', '--model', 'gpt-5-mini',
+                           '--data-dir', str(self.data)])
+
+        self.assertEqual(result, 0)
+        text = notice.getvalue()
+        self.assertIn('https://api.openai.com/v1/responses', text)
+        self.assertIn('source titles, excerpts, URLs, publication/author metadata', text)
+        self.assertIn('configured report instructions', text)
+        self.assertIn('provider API charges', text)
+        with Application(self.data) as app:
+            settings = app.ai_settings('ai-engineering')
+        self.assertTrue(settings['activated'])
+        self.assertTrue(settings['privacy_notice_accepted'])
+
+    def test_cloud_activation_without_tty_or_explicit_consent_stays_inactive(self):
+        notice, output = io.StringIO(), io.StringIO()
+        with patch('sys.stdin', io.StringIO('')), patch('sys.stderr', notice), patch('sys.stdout', output):
+            result = main(['provider', 'activate', 'anthropic', '--model', 'claude-test',
+                           '--data-dir', str(self.data)])
+
+        self.assertEqual(result, 2)
+        self.assertIn('https://api.anthropic.com/v1/messages', notice.getvalue())
+        with Application(self.data) as app:
+            settings = app.ai_settings('ai-engineering')
+        self.assertFalse(settings['activated'])
+        self.assertFalse(settings['privacy_notice_accepted'])
+
     def test_explicit_9b_download_requires_consent_and_saves_selected_model(self):
         self.args.model = 'qwen3.5:9b'
         self.args.ollama_models_dir.mkdir()
