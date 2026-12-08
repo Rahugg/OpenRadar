@@ -7,8 +7,8 @@
     "additional_people": 9
   },
   "status_counts": {
-    "inconclusive": 58,
-    "no_verified_free_channel": 10,
+    "inconclusive": 68,
+    "no_verified_free_channel": 0,
     "not_researched": 5,
     "verified_publication_channels": 19
   },
@@ -3475,7 +3475,7 @@
       "person_id": "people:emollick",
       "name": "Ethan Mollick",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -3514,7 +3514,7 @@
       ],
       "channels": [],
       "reason": "Primary handle/name/channel binding where not explicit; Recent dated original contribution; Source-specific retrieval policy and actual parsed endpoint",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:jeremyphoward",
@@ -3891,7 +3891,7 @@
       "person_id": "people:fireship_dev",
       "name": "Fireship",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -3949,7 +3949,7 @@
       ],
       "channels": [],
       "reason": "Open first-party identity links and validate dated original item. YouTube feed/API access is unreviewed.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:wesbos",
@@ -4695,7 +4695,7 @@
       "person_id": "people:davefarley77",
       "name": "Dave Farley",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -4732,7 +4732,7 @@
       ],
       "channels": [],
       "reason": "Confirm exact seed alias and recent work through an opened source.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:hnasr",
@@ -4803,7 +4803,7 @@
       "person_id": "people:mipsytipsy",
       "name": "Charity Majors",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -4861,7 +4861,7 @@
       ],
       "channels": [],
       "reason": "Verify seed handle, dated byline and intended feed. Distinguish Majors’ writing from introductions to colleagues’ posts.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:kelseyhightower",
@@ -5052,7 +5052,7 @@
       "person_id": "people:alexxubyte",
       "name": "Alex Xu",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -5089,7 +5089,7 @@
       ],
       "channels": [],
       "reason": "Verify seed handle, technical item byline, and public archive/feed policy.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:dhh",
@@ -5391,7 +5391,7 @@
       "person_id": "people:candidate-paul-gauthier",
       "name": "Paul Gauthier",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -5435,7 +5435,7 @@
       ],
       "channels": [],
       "reason": "Establish that the GitHub account belongs to the named candidate; the pinned project alone is insufficient. Verify an attributable dated release and source policy.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:candidate-xingyao-wang",
@@ -5613,7 +5613,7 @@
       "person_id": "people:candidate-gerred-dillon",
       "name": "Gerred Dillon",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
       "queries_executed": false,
@@ -5678,13 +5678,13 @@
       ],
       "channels": [],
       "reason": "Establish dated public work and an authorized public publishing channel. GitHub activity is private; the profile-linked gerred.org and robots.txt both returned reader error 525, which is not evidence of an upstream access denial. Content license and collection authorization are separate.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:candidate-nathan-wilbanks",
       "name": "Nathan Wilbanks",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "directory_lead",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -5714,13 +5714,13 @@
       ],
       "channels": [],
       "reason": "No independent primary result in paired search. Trace actual project ownership and dated work.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:candidate-sandeep-pani",
       "name": "Sandeep Pani",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
@@ -5771,13 +5771,13 @@
       ],
       "channels": [],
       "reason": "Confirm author-controlled profile, current work and a present publishing channel.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:candidate-zach-lloyd",
       "name": "Zach Lloyd",
       "baseline_member": true,
-      "terminal_research_status": "no_verified_free_channel",
+      "terminal_research_status": "inconclusive",
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
       "queries_executed": false,
@@ -5814,7 +5814,7 @@
       ],
       "channels": [],
       "reason": "Treat claims as the vendor’s engineering perspective. Confirm individual bylines and recurring publication access.",
-      "next_review_state": "new_public_evidence_required"
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:candidate-dominik-kundel",

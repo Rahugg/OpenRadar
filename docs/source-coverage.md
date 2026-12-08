@@ -34,11 +34,12 @@ label alone cannot be treated as observed evidence and that a verified channel
 has an exact-plan qualification receipt.
 
 The snapshot checked on December 5, 2026 records 19 people with 22 qualified
-author channels, 58 inconclusive people, 10 with no verified free channel in
-the reviewed evidence, and 5 not researched. The 81 unqualified author-channel
-records are leads, not active sources. These counts describe the retained audit
-evidence; they do not prove that no other free channel exists. Qualification
-does not approve a source for collection.
+author channels, 68 inconclusive people, no completed `no_verified_free_channel`
+findings, and 5 not researched. The 81 unqualified author-channel records are
+leads, not active sources. A profile or other opened page without a completed
+negative channel search remains inconclusive. These counts describe retained
+audit evidence; they do not prove that no other free channel exists.
+Qualification does not approve a source for collection.
 
 Each reported author channel includes its exact person ID and associated preset
 record IDs. Those associations establish configured attribution only. The
