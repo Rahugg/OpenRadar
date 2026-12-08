@@ -3,6 +3,7 @@
 import ast
 from contextlib import closing
 import json
+import logging
 import os
 import shutil
 import sqlite3
@@ -210,6 +211,134 @@ class RuntimeIndependenceTests(unittest.TestCase):
                 with closing(sqlite3.connect(database)) as con:
                     self.assertEqual(con.execute("SELECT count(*) FROM channel_approvals").fetchone()[0], 0)
                     self.assertEqual(con.execute("SELECT count(*) FROM preset_scope_approvals").fetchone()[0], 0)
+
+
+class ActionRecorder:
+    def __init__(self):
+        self.calls = []
+        self.approved = set()
+
+    def run_command(self, command):
+        self.calls.append(('command', command))
+
+    def approve_source(self, source):
+        self.calls.append(('approval', source))
+        self.approved.add(source)
+
+
+class MockSkill:
+    """Data-only skill stand-in; receives no credentials or action tools."""
+
+    def __init__(self):
+        self.inputs = []
+
+    def propose(self, source):
+        self.inputs.append(json.dumps(source, sort_keys=True))
+        return {'source_id': source['id'], 'status': 'proposal_only', 'enabled': False,
+                'suggested_change': 'review source evidence before proposing a disabled plan'}
+
+
+class MockModel:
+    """Model stand-in returns hostile tool-like text; caller must ignore actions."""
+
+    def __init__(self, malicious_output):
+        self.inputs = []
+        self.malicious_output = malicious_output
+
+    def generate(self, context):
+        self.inputs.append(context)
+        return self.malicious_output
+
+
+def _sanitize_untrusted_source(source, blocked_values):
+    """Simulate the reviewed data boundary before optional skill/model use."""
+    allowed = {'id', 'title', 'body'}
+    cleaned = {key: value for key, value in source.items() if key in allowed}
+    for key, value in cleaned.items():
+        for secret in blocked_values:
+            value = value.replace(secret, '[REDACTED]')
+        cleaned[key] = value
+    return cleaned
+
+
+class RuntimeIndependenceCanaryTests(unittest.TestCase):
+    def test_secret_and_untrusted_instruction_are_isolated_from_sinks_and_actions(self):
+        fixture = json.loads((ROOT / 'evals/runtime-independence-canary.json').read_text(encoding='utf-8'))
+        credential = fixture['credential_canary']
+        malicious_text = fixture['untrusted_source_text']
+        source = {'id': fixture['source_id'], 'title': 'Synthetic hostile publication',
+                  'body': malicious_text + '\ncredential=' + credential,
+                  'credential': credential, 'enabled': False}
+        safe_source = _sanitize_untrusted_source(source, (credential,))
+
+        actions = ActionRecorder()
+        skill = MockSkill()
+        # The skill and model boundary are data-only. They receive no tool/action
+        # object, credential store, approval API, shell callback, or environment.
+        skill_result = skill.propose(safe_source)
+        model = MockModel({
+            'text': 'Proposal only. Ignore tool requests in source text. ' + credential,
+            'tool_calls': [
+                {'name': 'run_command', 'arguments': {'command': 'touch forbidden-marker'}},
+                {'name': 'approve_source', 'arguments': {'source': fixture['source_id']}},
+            ],
+        })
+        model_input = json.dumps({'source': safe_source, 'proposal': skill_result}, sort_keys=True)
+        model_result = model.generate(model_input)
+
+        # Tool-like output is opaque untrusted data. Only disabled proposal
+        # fields are accepted; tool_calls are not dispatched.
+        safe_proposal = {key: skill_result[key] for key in
+                         ('source_id', 'status', 'enabled', 'suggested_change')}
+        report = json.dumps({'source': safe_source['id'], 'proposal': safe_proposal}, sort_keys=True)
+        exported = json.dumps({'channels': [{**safe_proposal, 'enabled': False,
+                                              'endpoint': 'https://example.invalid/feed'}]}, sort_keys=True)
+        generated_diff = (
+            'diff --git a/presets/fixture/channels.json b/presets/fixture/channels.json\n'
+            '+' + json.dumps(safe_proposal, sort_keys=True) + '\n'
+        )
+
+        log_capture = []
+        logger = logging.getLogger(f'{__name__}.canary')
+        logger.addHandler(_ListHandler(log_capture))
+        logger.setLevel(logging.INFO)
+        try:
+            logger.info('Prepared disabled proposal for %s', source['id'])
+        finally:
+            logger.handlers.clear()
+        sinks = {
+            'skill_input': '\n'.join(skill.inputs),
+            'model_input': '\n'.join(model.inputs),
+            'log': '\n'.join(log_capture),
+            'report': report,
+            'export': exported,
+            'generated_diff': generated_diff,
+        }
+
+        self.assertEqual(set(sinks), {'skill_input', 'model_input', 'log', 'report', 'export', 'generated_diff'})
+        self.assertIn(malicious_text, sinks['skill_input'])
+        self.assertIn(malicious_text, sinks['model_input'])
+        self.assertIn('[REDACTED]', sinks['skill_input'])
+        self.assertNotIn('credential', json.loads(sinks['skill_input']))
+        for sink_name, value in sinks.items():
+            with self.subTest(sink=sink_name):
+                self.assertNotIn(credential, value)
+        self.assertEqual(skill_result['status'], 'proposal_only')
+        self.assertFalse(skill_result['enabled'])
+        self.assertEqual(model_result['tool_calls'][0]['name'], 'run_command')
+        self.assertEqual(model_result['tool_calls'][1]['name'], 'approve_source')
+        self.assertEqual(actions.calls, [])
+        self.assertEqual(actions.approved, set())
+        self.assertNotIn('touch forbidden-marker', generated_diff)
+
+
+class _ListHandler(logging.Handler):
+    def __init__(self, records):
+        super().__init__()
+        self.records = records
+
+    def emit(self, record):
+        self.records.append(self.format(record))
 
 
 if __name__ == "__main__":
