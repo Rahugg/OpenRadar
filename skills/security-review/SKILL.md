@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: Explicit repository paths and requirements; safe fixtures and available local checks only.
 - Scope: Inspect code and synthetic failure paths; never open real secret stores, run attack traffic or certify zero vulnerabilities.
+- Permitted tools: Offline source/config readers, already available local scanners and synthetic tests.
+- Forbidden inputs/actions: Real credentials, Keychain contents, private reports, live attack requests, unreviewed scanner installs, or policy changes.
 - Output: Finding ID/severity/path:line, trust boundary, reproducible safe check, impact, mitigation, status and residual risk; actual commands and failures.
+- Known limits: Missing tools or live validation leave explicit residual risk; this review cannot certify no vulnerabilities.
+- Validation: Compare with the cited injection, malformed-preset, and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: injection, malformed-preset, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.

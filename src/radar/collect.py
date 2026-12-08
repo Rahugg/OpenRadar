@@ -26,7 +26,8 @@ class FetchResult:
 
 class Collector(Governor):
     def __init__(self, path, *, transport=fetch_https, now=time.time, sleep=time.sleep, jitter=None, run_limit=100, day_limit=500, service_limit=None, root=None, bind_default=True):
-        self.reviewed, self.matrix_denials, self.matrix_record_policies = bundled_registry(root)
+        (self.reviewed, self.matrix_denials, self.matrix_record_policies,
+         self.seed_migrations) = bundled_registry(root, with_seed_migrations=True)
         self.plans = resolve_channels(self.reviewed, self.reviewed, self.matrix_denials,
                                       record_policies=self.matrix_record_policies)
         self.scope = 'ai-engineering'
