@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: Explicit non-secret preset paths, access matrix and override rules.
 - Scope: Audit and propose a patch; preserve seeds and overrides, never infer inactivity from failed access.
+- Permitted tools: Offline preset/evidence readers and bounded, authorized public-page search/read.
+- Forbidden inputs/actions: Secrets, private reports, bulk probing, automatic activation, or deleting inaccessible seeds.
 - Output: Finding IDs, evidence, severity, checked/unchecked counts, keep/defer recommendations, patch and regression checks.
+- Known limits: A failed page check cannot establish inactivity; unobserved entries remain unchecked.
+- Validation: Compare with the cited stale, malformed-preset, and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: stale, malformed-preset, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.
