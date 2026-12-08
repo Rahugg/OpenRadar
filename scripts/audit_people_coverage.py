@@ -28,14 +28,17 @@ STATUSES = {
 }
 
 
-def classify_person(*, qualified, candidate_channels, research_evidence):
+def classify_person(*, qualified, candidate_channels, research_evidence,
+                    explicit_no_free_channel_evidence=False):
     """Classify publication coverage without treating a query label as evidence."""
     if qualified:
         return 'verified_publication_channels'
     if candidate_channels and research_evidence:
         return 'inconclusive'
-    if research_evidence:
+    if explicit_no_free_channel_evidence and research_evidence:
         return 'no_verified_free_channel'
+    if research_evidence:
+        return 'inconclusive'
     return 'not_researched'
 
 
@@ -106,8 +109,20 @@ def audit(root=ROOT):
         # A recorded search status alone does not show that a source was opened.
         evidence_rows = [(kind, item) for kind, item in evidence_rows
                          if item.get('url') and (item.get('checked_on') or item.get('observed_on'))]
-        status = classify_person(qualified=exact, candidate_channels=candidate,
-                                 research_evidence=bool(evidence_rows))
+        negative_finding = research.get('no_verified_free_channel_evidence')
+        if (research.get('research_complete') is True
+                and isinstance(negative_finding, dict)
+                and negative_finding.get('url') and negative_finding.get('checked_on')
+                and negative_finding.get('scope')):
+            evidence_rows.append(('negative_coverage_finding', {
+                **negative_finding,
+                'evidence_kind': negative_finding.get('evidence_kind', 'completed_public_channel_search'),
+            }))
+        status = classify_person(
+            qualified=exact, candidate_channels=candidate,
+            research_evidence=bool(evidence_rows),
+            explicit_no_free_channel_evidence=bool(negative_finding and evidence_rows[-1][0] == 'negative_coverage_finding'),
+        )
 
         evidence = []
         for kind, item in evidence_rows:

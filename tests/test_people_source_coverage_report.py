@@ -27,13 +27,17 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         ), 'not_researched')
         self.assertEqual(classify_person(
             qualified=False, candidate_channels=False, research_evidence=True,
-        ), 'no_verified_free_channel')
+        ), 'inconclusive')
         self.assertEqual(classify_person(
             qualified=False, candidate_channels=True, research_evidence=True,
         ), 'inconclusive')
         self.assertEqual(classify_person(
             qualified=True, candidate_channels=True, research_evidence=False,
         ), 'verified_publication_channels')
+        self.assertEqual(classify_person(
+            qualified=False, candidate_channels=False, research_evidence=True,
+            explicit_no_free_channel_evidence=True,
+        ), 'no_verified_free_channel')
 
     def test_seed_reconciliation_rejects_missing_or_duplicate_research_rows(self):
         rows = [
@@ -56,6 +60,12 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(report['latest_row_evidence_observed_on'], '2026-12-07')
         self.assertEqual(report['denominator'], {
             'original_seed_people': 92, 'additional_people': 9,
+        })
+        self.assertEqual(report['status_counts'], {
+            'verified_publication_channels': 19,
+            'no_verified_free_channel': 0,
+            'inconclusive': 68,
+            'not_researched': 5,
         })
         self.assertEqual(sum(report['status_counts'].values()), 92)
         self.assertEqual(len(report['people']), 92)
