@@ -19,6 +19,64 @@ def migration_digest(migrations):
 
 
 class ConfigurationTests(unittest.TestCase):
+    def test_bundle_loader_error_and_optional_default_matrix(self):
+        import shutil
+
+        cases = ('malformed_registry', 'malformed_channels', 'missing_registry_field',
+                 'missing_channel_field', 'missing_registry_file', 'unsafe_registry_file',
+                 'missing_report_file')
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / 'preset'
+                shutil.copytree(ROOT / 'presets/ai-engineering', target)
+                if case == 'malformed_registry':
+                    (target / 'people.yaml').write_text('{invalid')
+                    expected = r'people\.yaml: invalid registry configuration'
+                elif case == 'malformed_channels':
+                    (target / 'channels.json').write_text('{invalid')
+                    expected = r'channels\.json: invalid channel configuration: invalid JSON'
+                elif case == 'missing_registry_field':
+                    path = target / 'people.yaml'
+                    document = json.loads(path.read_text())
+                    document['entries'][0].pop('name')
+                    path.write_text(json.dumps(document))
+                    expected = r'people\.yaml\.entries\[0\]\.name: missing required configuration field'
+                elif case == 'missing_channel_field':
+                    path = target / 'channels.json'
+                    document = json.loads(path.read_text())
+                    document['entries'][0].pop('access')
+                    path.write_text(json.dumps(document))
+                    expected = r'channels\.json: invalid channel configuration: entries\[0\].*\.access: missing required field'
+                elif case == 'missing_registry_file':
+                    (target / 'people.yaml').unlink()
+                    expected = r'people\.yaml: invalid registry configuration'
+                elif case == 'unsafe_registry_file':
+                    (target / 'people.yaml').unlink()
+                    (target / 'people.yaml').symlink_to(ROOT / 'presets/ai-engineering/people.yaml')
+                    expected = r'people\.yaml: invalid registry configuration'
+                else:
+                    (target / 'report.md').unlink()
+                    expected = r'report\.md: report template file is missing'
+
+                before = {entry.name: entry.read_bytes() for entry in target.iterdir()
+                          if entry.is_file() and not entry.is_symlink()}
+                with self.assertRaisesRegex(ValueError, expected):
+                    validate_bundle(target, ROOT)
+                after = {entry.name: entry.read_bytes() for entry in target.iterdir()
+                         if entry.is_file() and not entry.is_symlink()}
+                self.assertEqual(after, before, 'failed validation must not mutate bundle files')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'preset'
+            shutil.copytree(ROOT / 'presets/ai-engineering', target)
+            path = target / 'people.yaml'
+            document = json.loads(path.read_text())
+            document['entries'][0].pop('notes', None)
+            path.write_text(json.dumps(document))
+            loaded = validate_bundle(target, ROOT)
+            self.assertNotIn('notes', loaded['people']['entries'][0],
+                             'optional registry fields have no synthesized default')
+
     def test_bundled_startup_normalizes_legacy_saved_database_channel_path(self):
         import shutil
         with tempfile.TemporaryDirectory() as tmp:

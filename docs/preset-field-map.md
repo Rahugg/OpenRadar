@@ -183,7 +183,10 @@ declared `files.report` basename selects another `.md` file.
   row, ID, and field; `test_channel_reference_errors_name_the_bundle_file`
   asserts the wrapped association path. `test_channel_diagnostics_do_not_echo_untrusted_values`
   verifies invalid IDs, unknown keys, URLs, and references do not get copied
-  into error text. Unexpected bundle files and report-template read, decode,
+  into error text. `test_bundle_loader_error_and_optional_default_matrix` covers
+  malformed registry/channel documents, missing required fields,
+  missing/symlinked registry files, a missing report file, unchanged bundle
+  bytes after failure, and absent optional-field behavior. Unexpected bundle files and report-template read, decode,
   and size errors identify the selected path; seed-record and migration digest
   errors identify their manifest component.
   `read_file` rejects symlinks, non-regular files, and files over 2 MiB; preset

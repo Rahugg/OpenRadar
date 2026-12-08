@@ -1,7 +1,7 @@
 # Tasks
 
 - [x] Inventory each preset file, field, current loader, and runtime consumer; record the exact file-to-runtime mapping.
-- [ ] Specify required files/fields, field defaults, unknown-field behavior, schema versions, compatibility, and path-specific validation errors.
+- [x] Specify required files/fields, field defaults, unknown-field behavior, schema versions, compatibility, and path-specific validation errors.
 - [ ] Add a versioned immutable manifest for the original 92/73/32/9 seed identities, including stable IDs and canonical identity/URL evidence.
 - [ ] Add validation for missing/changed/duplicate seed identities, duplicate canonical URLs, dangling cross-file references, and explicit lineage-preserving migrations.
 - [ ] Trace each valid bundle through loader, planner, coverage, selection, and editorial policy; prove every declared file has its specified effect.
@@ -160,13 +160,17 @@
   missing required field, endpoint, poll-policy range, and dangling association;
   `test_channel_diagnostics_do_not_echo_untrusted_values` checks rejected
   multiline/token-like IDs, unknown keys, URLs, and association values are not
-  copied into diagnostics or rendered exception chains. File-level
-  malformed input remains outside this matrix. This increment adds path errors
+  copied into diagnostics or rendered exception chains. This increment adds
+  path errors
   for unexpected files, missing/unsafe/oversized report files, invalid UTF-8,
   and report-length overflow; identity record/migration digest errors name
-  their manifest component. Task 2 remains unchecked because malformed input
-  and some non-report filesystem errors remain file-level and required/default
-  behavior still needs comprehensive coverage.
+  their manifest component. `test_bundle_loader_error_and_optional_default_matrix`
+  covers malformed registry/channel documents, missing required registry and
+  channel fields, missing and symlinked registry files, a missing report file,
+  unchanged bundle bytes after validation failures, and an omitted optional
+  field remaining omitted. Together with the documented v1 contract, required
+  field/default behavior and file/field diagnostics are covered; Task 2 is
+  complete. Broader all-file runtime behavior remains open.
 - [x] Add an offline non-AI bundle fixture for topic configuration, project
   release planning, editorial eligibility and inert discovery inputs.
   Evidence: `test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery`.
