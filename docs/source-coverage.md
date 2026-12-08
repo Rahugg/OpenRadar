@@ -17,11 +17,11 @@ The Python collector honors endpoint fingerprints, cache, TTL, provider spacing,
 
 ## Qualification evidence
 
-On December 5, 2026, the owner-authorized bounded qualification checked the exact 39-channel eligible manifest using 64 requests (maximum authorized: 100). Twenty-nine channels returned substantive dated publication text. The exact endpoint, adapter and plan fingerprints are recorded in [`publication-qualifications.json`](publication-qualifications.json).
+On December 5, 2026, the owner-authorized bounded qualification checked the exact 39-channel eligible manifest using 64 requests (maximum authorized: 100). Twenty-nine channels have retained substantive, dated receipts. The manifest now also lists the other ten exact plan IDs, endpoints, adapters and fingerprints as `not_recorded`; their per-plan request outcomes and timestamps were not retained. Those entries do not claim that the requests failed or that each plan was attempted. See the reconciliation in [`publication-qualifications.json`](publication-qualifications.json).
 
 Five requested engineering publications had no verified free working path in that review: AWS Builders' Library, Netflix TechBlog, Discord Engineering, Uber Engineering and Swiggy Bytes. They remain research gaps, not active channels. A separate source may replace one only after its exact public endpoint passes the same evidence and policy checks. One temporary outage must not remove a source automatically.
 
-These records are a dated qualification, not a current uptime monitor. An issue lists channels that failed its own collection pass and distinguishes failures from channels checked without a relevant publication. A healthy channel can be quiet for a day; a failed channel does not prove that its publisher had no news. The system does not claim exhaustive coverage.
+These records are a dated qualification, not a current uptime monitor. An issue lists channels that failed its own collection pass and distinguishes failures from channels checked without a relevant publication. A healthy channel can be quiet for a day; a failed channel does not prove that its publisher had no news. The system does not claim exhaustive coverage. The ten historical plan outcomes remain unknown because their retained per-plan results and timestamps are missing; do not convert them into failure claims.
 
 ## People coverage audit
 
