@@ -1,6 +1,6 @@
 # Installation and operation
 
-OpenRadar runs locally and exposes its main workflow through a private Telegram bot. Clean Git checkout and versioned source archive launcher smokes pass on macOS arm64 and Ubuntu x86_64; other OS/architecture combinations and full native release certification remain unverified. The application requires Python 3.12 or newer and `uv`; RSS/Atom collection also requires a patched Expat version accepted by `radar doctor`.
+OpenRadar runs locally and exposes its main workflow through a private Telegram bot. Clean Git checkout and versioned source archive launcher smokes pass on macOS arm64 and Ubuntu x86_64; other OS/architecture combinations and full native release certification remain unverified. CI's source-archive privacy scan checks private member names, symbolic and hard-link targets, and caller-supplied canaries. The application requires Python 3.12 or newer and `uv`; RSS/Atom collection also requires a patched Expat version accepted by `radar doctor`.
 
 ## Install
 

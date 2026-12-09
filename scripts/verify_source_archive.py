@@ -2,6 +2,7 @@
 
 import sys
 import tarfile
+import posixpath
 from pathlib import PurePosixPath
 
 
@@ -20,6 +21,17 @@ def _is_private_path(name):
     )
 
 
+def _private_link_target(member):
+    """Check archive links too, so a public-looking name cannot alias private data."""
+    if member.issym():
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(member.name), member.linkname))
+    elif member.islnk():
+        target = posixpath.normpath(member.linkname)
+    else:
+        return False
+    return _is_private_path(target)
+
+
 def scan_archive(archive_path, canaries=()):
     """Return private member names and canary labels found in regular files."""
     markers = {label: marker.encode('utf-8') for label, marker in canaries}
@@ -29,7 +41,7 @@ def scan_archive(archive_path, canaries=()):
     found_canaries = set()
     with tarfile.open(archive_path, 'r:*') as archive:
         for member in archive:
-            if _is_private_path(member.name):
+            if _is_private_path(member.name) or _private_link_target(member):
                 private_members.append(member.name)
             if not member.isfile() or not markers:
                 continue

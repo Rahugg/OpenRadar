@@ -45,6 +45,23 @@ class SourceArchivePrivacyTests(unittest.TestCase):
             _archive(archive, {'OpenRadar/src/radar.py': 'public source'})
             self.assertEqual(scan_archive(archive), ([], set()))
 
+    def test_rejects_public_named_links_to_private_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / 'release.tar.gz'
+            with tarfile.open(archive, 'w:gz') as output:
+                secret_alias = tarfile.TarInfo('OpenRadar/docs/config-link')
+                secret_alias.type = tarfile.SYMTYPE
+                secret_alias.linkname = '../../.env'
+                output.addfile(secret_alias)
+                key_alias = tarfile.TarInfo('OpenRadar/docs/key-link')
+                key_alias.type = tarfile.LNKTYPE
+                key_alias.linkname = 'OpenRadar/private/signing.key'
+                output.addfile(key_alias)
+
+            private, found = scan_archive(archive)
+            self.assertEqual(private, ['OpenRadar/docs/config-link', 'OpenRadar/docs/key-link'])
+            self.assertEqual(found, set())
+
 
 if __name__ == '__main__':
     unittest.main()
