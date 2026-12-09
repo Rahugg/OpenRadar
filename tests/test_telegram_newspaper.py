@@ -233,10 +233,12 @@ class TelegramNewspaperTests(unittest.TestCase):
                 ordered = sorted(evidence.values(), key=lambda item: item['published_at'])
                 text = re.sub(r'https?://\S+', '', ' '.join(
                     item['text'] for item in ordered)).strip()
-                return json.dumps({'category': 'research', 'paragraphs': [{
+                paragraph = {
                     'text': text, 'kind': 'claim',
                     'evidence_ids': list(evidence),
-                }]})
+                }
+                return json.dumps({'category': 'research', 'paragraphs': [paragraph], 'claims': [paragraph],
+                                   'limitations': [], 'unknowns': []})
 
             report = editions.analyze(
                 con, 'weekly', model='fixture@digest', period='weekly', language='en',

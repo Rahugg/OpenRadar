@@ -115,6 +115,7 @@ class DigestTests(unittest.TestCase):
             self.assertIn('Оригинал',article['markdown'])
             self.assertIn('AI-анализ недоступен',article['markdown'])
             self.assertNotIn('Coverage (',article['markdown'])
+            self.assertEqual(app.attempts, 0)
 
     def test_preset_report_instructions_reach_saved_material_analysis(self):
         with self.app() as app:
@@ -162,6 +163,9 @@ class DigestTests(unittest.TestCase):
                 'text': 'Команда проверила 12 примеров в бенчмарке.',
                 'kind': 'claim', 'evidence_ids': evidence_ids,
             }]}
+            answer['claims'] = list(answer['paragraphs'])
+            answer['limitations'] = []
+            answer['unknowns'] = []
             if request['phase'] == 'story' and 'The previous attempt did not pass' not in prompt:
                 answer['editorial_override'] = {
                     'reason': 'urgency', 'explanation': 'Модель назначила себе приоритет.'

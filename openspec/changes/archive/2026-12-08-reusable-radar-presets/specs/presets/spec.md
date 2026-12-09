@@ -46,7 +46,9 @@ defaults, documented and applied identically by validation and runtime.
 The bundled AI Engineering preset MUST retain the exact original seed set of
 92 people, 73 source records, 32 projects, and 9 discovery records. The change
 MUST provide a versioned, reviewable seed manifest with stable per-record
-identity keys and the original canonical identity/URL where applicable.
+identity keys and original URL evidence where applicable. URL comparisons MUST
+use canonical URL normalization; a source fragment may remain in the evidence
+URL, while people identity URLs derive from the pinned handle when present.
 Validation MUST compare the current bundle to this manifest, reporting missing,
 changed, or duplicate identities. A seed removal, identity reassignment, or
 canonical URL replacement MUST fail validation unless a separately reviewed

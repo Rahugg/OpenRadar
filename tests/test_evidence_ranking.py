@@ -163,13 +163,16 @@ class EvidenceRankingContractTests(unittest.TestCase):
                            'kind': 'original_research'}}
         raw = json.dumps({'category': 'research', 'paragraphs': [
             {'text': 'Команда проверила 12 примеров.', 'kind': 'claim', 'evidence_ids': ['E1']}
-        ], 'editorial_override': {'reason': 'urgency', 'explanation': 'Model says urgent.'}})
+        ], 'claims': [{'text': 'Команда проверила 12 примеров.', 'kind': 'claim', 'evidence_ids': ['E1']}],
+            'limitations': [], 'unknowns': [],
+            'editorial_override': {'reason': 'urgency', 'explanation': 'Model says urgent.'}})
         with self.assertRaises(ValueError):
             editions._validate(raw, evidence, 'ru', 'story')
 
         without_model_override = json.dumps({'category': 'research', 'paragraphs': [
             {'text': 'Команда проверила 12 примеров.', 'kind': 'claim', 'evidence_ids': ['E1']}
-        ]})
+        ], 'claims': [{'text': 'Команда проверила 12 примеров.', 'kind': 'claim', 'evidence_ids': ['E1']}],
+            'limitations': [], 'unknowns': []})
         checked = editions._validate(
             without_model_override, evidence, 'ru', 'story',
             trusted_editorial_override={'reason': 'urgency', 'explanation': 'Проверенный срок.'},
