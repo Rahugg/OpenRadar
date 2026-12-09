@@ -64,16 +64,30 @@ class PublicationSourceTests(unittest.TestCase):
             self.assertEqual(reader.attempts,1)
 
     def test_malformed_feed_is_not_reparsed_or_retried_until_review(self):
+        body=b'<!DOCTYPE rss [<!ENTITY canary "SYNTHETIC_MALFORMED_FEED_CANARY">]><rss>&canary;'
         def wire(url,headers):
             self.calls.append(url)
-            return Response(404,{},b'') if url.endswith('/robots.txt') else Response(200,{'content-type':'application/rss+xml'},b'<broken')
+            return Response(404,{},b'') if url.endswith('/robots.txt') else Response(200,{
+                'content-type':'application/rss+xml','etag':'"malformed-v1"',
+                'last-modified':'Tue, 09 Dec 2026 00:00:00 GMT'},body)
         with Collector(self.path/'radar.sqlite3',now=lambda:self.now[0],jitter=lambda:0,
                 sleep=lambda s:self.now.__setitem__(0,self.now[0]+s),transport=wire) as reader:
             reader.approve('simon')
             self.assertEqual(reader.collect('simon')[1]['state'],'failed_parse')
+            endpoint=reader.plans['simon']['endpoint']
+            cache=reader.con.execute(
+                'SELECT body,etag,modified FROM fetch_cache WHERE url=?',(endpoint,)
+            ).fetchone()
+            self.assertEqual(cache,(None,None,None))
+            health=reader.con.execute(
+                'SELECT state,error_code FROM source_health WHERE url=?',(endpoint,)
+            ).fetchone()
+            self.assertEqual(health,('stale','invalid_source_payload'))
+            self.assertNotIn('SYNTHETIC_MALFORMED_FEED_CANARY','\n'.join(reader.con.iterdump()))
             attempts=reader.attempts
             self.assertEqual(reader.collect('simon')[1]['state'],'stale')
             self.assertEqual(reader.attempts,attempts)
+            self.assertEqual(len(self.calls),2)  # only robots and one feed request
 
     def test_research_batches_and_original_people_are_preserved(self):
         import json
