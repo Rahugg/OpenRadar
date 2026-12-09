@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import socket
 import subprocess
 import sys
@@ -157,6 +158,28 @@ with Governor(Path(sys.argv[2]), now=lambda: 100000, jitter=lambda: 0, day_limit
             with self.assertRaises(OSError), RunLock(link):
                 pass
             self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
+    def test_lock_rejects_fifo_without_blocking(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'pipe.lock'
+            os.mkfifo(path, 0o600)
+            script = '''
+import sys
+sys.path.insert(0, sys.argv[1])
+from pathlib import Path
+from radar.governor import RunLock
+try:
+    with RunLock(Path(sys.argv[2])):
+        raise SystemExit(2)
+except ValueError as exc:
+    print(str(exc))
+'''
+            result = subprocess.run(
+                [sys.executable, '-c', script, str(Path(__file__).resolve().parents[1] / 'src'), str(path)],
+                capture_output=True, text=True, timeout=3, env={},
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), 'unsafe lock file')
 
     def test_lock_blocks_an_independent_process(self):
         script = '''
