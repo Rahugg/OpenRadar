@@ -7,7 +7,7 @@
 - [ ] Ensure due plans deferred by budget remain in the denominator; honor all persistent request/byte/time/service limits and cooldowns.
 - [ ] Define complete-for-expected-set and partial edition criteria; persist denominator and exact per-plan statuses in the edition snapshot.
 - [ ] Ensure bounded partial editions can proceed per current architecture while visibly identifying unresolved sources; keep editorial-analysis omissions separate from source coverage.
-- [ ] Verify fresh cache satisfaction, quiet response, unavailable, pending, cooldown, budget deferral, rotation, manual exclusion, and stale/unqualified plan fixtures.
+- [x] Verify fresh cache satisfaction, quiet response, unavailable, pending, cooldown, budget deferral, rotation, manual exclusion, and stale/unqualified plan fixtures.
 - [x] Verify restart/resume retains the frozen expected set, job identity, cooldowns, reservations, and next-due schedule.
 - [ ] Specify and verify bounded background advancement using the same governor and outcome ledger.
 
@@ -79,3 +79,14 @@ collection and edition verification passed: 74 tests across
 `test_linked_publications`, and `test_editions`. Strict validation of this
 change passed; `git diff --check` passed. These checks do not close the
 remaining budget dimensions or full edition integration work.
+
+The fixture matrix for cache satisfaction, quiet, unavailable, pending,
+cooldown, and budget outcomes is verified by
+`test_due_outcomes_have_stable_primary_states`. Rotation is covered by
+`test_not_due_plan_is_reported_outside_denominator` and
+`test_core_and_secondary_rotation_intervals_are_frozen`. Manual exclusion,
+stale/unqualified plans, and no-free-channel are covered by
+`test_fresh_cache_evidence_manual_exclusion_and_unqualified_plan`. The focused
+11-test `test_active_preset_collection` suite passed with strict OpenSpec
+validation and `git diff --check`. These are deterministic offline fixtures;
+they do not qualify live sources.
