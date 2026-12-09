@@ -103,6 +103,8 @@ jobs:
           docker compose --env-file /dev/null create radar
           runtime_image=$(docker compose --env-file /dev/null images -q radar)
           test -n "$runtime_image"
+          docker tag "$runtime_image" openradar/radar:ci
+          docker image inspect --format='Runtime image ID: {{.Id}}' openradar/radar:ci | tee -a "$GITHUB_STEP_SUMMARY"
           docker image save "$runtime_image" --output "$RUNNER_TEMP/openradar-runtime.tar"
           python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-runtime.tar" "${canaries[@]}"
           container_id=$(docker compose --env-file /dev/null ps --all --quiet radar)
@@ -111,6 +113,18 @@ jobs:
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
           printf '%s\n' "$saved_history" | python3 -c 'import json, sys; reports = json.load(sys.stdin); assert reports, "fixture report was not persisted in the Compose volume"'
+
+      - name: Scan runtime image for HIGH and CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: openradar/radar:ci
+          scan-type: image
+          version: v0.77.0
+          scanners: vuln
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '1'
 
       - name: Validate runtime
         run: PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/validate_runtime.py
