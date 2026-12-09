@@ -10,14 +10,16 @@ class InstallationSupportClaimsTests(unittest.TestCase):
         docs = (ROOT / 'docs' / 'installation.md').read_text()
 
         self.assertIn('macOS 26.6.2 arm64 (Darwin 25.6.0, Python 3.14.7, uv 0.12.7)', docs)
-        self.assertIn('Clean Git checkout and generated `git archive`', docs)
-        self.assertIn('Launcher smoke check only. No full native release certification.', docs)
+        self.assertIn('Clean Git checkout and versioned source release archive `OpenRadar-0.1.0.tar.gz`', docs)
+        self.assertIn('Launcher smoke check only.', docs)
+        self.assertIn('No full native release certification.', docs)
         self.assertIn('Ubuntu 24.04.5 x86_64', docs)
         self.assertIn('CI launcher smoke only. No full native release certification.', docs)
+        self.assertIn('The versioned `OpenRadar-0.1.0.tar.gz` CI smoke is pending.', docs)
         self.assertIn('| Other Linux and macOS/architecture combinations |', docs)
         self.assertIn('| Unverified. |', docs)
         self.assertIn('| Published release archive |', docs)
-        self.assertIn('the generated Git archive check does not establish release packaging', docs)
+        self.assertIn('no archive is published as a GitHub release', docs)
 
 
 if __name__ == '__main__':

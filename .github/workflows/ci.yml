@@ -40,7 +40,7 @@ jobs:
           export RADAR_DATA_DIR
           PYTHONPATH=src uv run --locked --no-sync --no-dev python -m radar run ai-engineering --fixtures
 
-      - name: Smoke test clean native checkout and source archive
+      - name: Smoke test clean native checkout and versioned release archive
         run: |
           set -euo pipefail
           test "$(uname -m)" = x86_64
@@ -52,11 +52,14 @@ jobs:
             cd "$RUNNER_TEMP/radar-native-checkout"
             ./run start --help >/dev/null
           )
-          mkdir "$RUNNER_TEMP/radar-native-archive"
-          git archive HEAD | tar -x -C "$RUNNER_TEMP/radar-native-archive"
-          test ! -e "$RUNNER_TEMP/radar-native-archive/.git"
+          release_version=$(python3 -c 'import pathlib,tomllib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')
+          release_prefix="OpenRadar-${release_version}/"
+          mkdir "$RUNNER_TEMP/radar-versioned-release-archive"
+          git archive --format=tar.gz --prefix="$release_prefix" HEAD > "$RUNNER_TEMP/OpenRadar-${release_version}.tar.gz"
+          tar -xzf "$RUNNER_TEMP/OpenRadar-${release_version}.tar.gz" -C "$RUNNER_TEMP/radar-versioned-release-archive"
+          test ! -e "$RUNNER_TEMP/radar-versioned-release-archive/$release_prefix/.git"
           (
-            cd "$RUNNER_TEMP/radar-native-archive"
+            cd "$RUNNER_TEMP/radar-versioned-release-archive/$release_prefix"
             ./run start --help >/dev/null
           )
 
