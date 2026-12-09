@@ -1,11 +1,13 @@
 import json
 import os
+import sqlite3
 import stat
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from radar.app import Application
 from radar.cli import main
@@ -14,6 +16,7 @@ from radar.credentials import CredentialStore, read_secret_file, sanitize_text
 from radar.delivery import chunk_message, deliver_telegram
 from radar.inference import (
     evaluate_benchmark_corpus,
+    reserve_provider_budget,
     summarize_with_evidence,
     validate_loopback_ollama_url,
     validate_grounded_output,
@@ -76,6 +79,28 @@ class Task3Tests(unittest.TestCase):
             verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:cloud', owned_no_cloud=True, transport=mock_ollama)
         verified = verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:4b', owned_no_cloud=True, transport=mock_ollama)
         self.assertEqual(verified['model'], 'qwen3.5:4b')
+
+    def test_cloud_request_and_estimated_spend_budgets_stop_before_extra_requests(self):
+        with Application(self.sandbox()) as app:
+            reserve_provider_budget(app.con, 'openai', '2026-12-07',
+                                    max_requests_per_day=1,
+                                    max_estimated_usd_per_day=0.50,
+                                    estimated_usd_per_request=0.02)
+            with self.assertRaisesRegex(ValueError, 'daily request limit'):
+                reserve_provider_budget(app.con, 'openai', '2026-12-07',
+                                        max_requests_per_day=1,
+                                        max_estimated_usd_per_day=0.50,
+                                        estimated_usd_per_request=0.02)
+
+            reserve_provider_budget(app.con, 'anthropic', '2026-12-07',
+                                    max_requests_per_day=10,
+                                    max_estimated_usd_per_day=0.02,
+                                    estimated_usd_per_request=0.02)
+            with self.assertRaisesRegex(ValueError, 'estimated spend limit'):
+                reserve_provider_budget(app.con, 'anthropic', '2026-12-07',
+                                        max_requests_per_day=10,
+                                        max_estimated_usd_per_day=0.02,
+                                        estimated_usd_per_request=0.02)
 
     def test_grounding_retry_and_extractive_fallback(self):
         data = self.sandbox()
@@ -219,3 +244,58 @@ class Task3Tests(unittest.TestCase):
             ids = {r['id'] for r in app.list_radars()}
             self.assertTrue({'ai-engineering', 'my-radar', 'my-radar-copy'} <= ids)
             app.prune_retention(max_items=100, max_reports=50)
+
+    def test_failed_restore_removes_partial_database_for_safe_retry(self):
+        data = self.sandbox()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        backup_file = Path(temp.name) / 'backup.sqlite3'
+        restored_dir = Path(temp.name) / 'restored'
+        with Application(data) as app:
+            app.backup(backup_file)
+
+        real_connect = sqlite3.connect
+
+        def fail_target_copy(path, *args, **kwargs):
+            if kwargs.get('uri'):
+                return real_connect(path, *args, **kwargs)
+            raise sqlite3.OperationalError('synthetic target-open failure')
+
+        with patch('radar.app.sqlite3.connect', side_effect=fail_target_copy):
+            with self.assertRaisesRegex(sqlite3.OperationalError, 'synthetic target-open failure'):
+                Application.restore(backup_file, restored_dir)
+
+        self.assertFalse((restored_dir / 'radar.sqlite3').exists())
+
+    def test_restore_refuses_symlink_destination_without_writing_outside_target(self):
+        data = self.sandbox()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        backup_file = root / 'backup.sqlite3'
+        outside = root / 'outside'
+        outside.mkdir(mode=0o700)
+        linked = root / 'restored'
+        linked.symlink_to(outside, target_is_directory=True)
+        with Application(data) as app:
+            app.backup(backup_file)
+
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            Application.restore(backup_file, linked)
+        self.assertFalse((outside / 'radar.sqlite3').exists())
+
+    def test_restore_refuses_existing_destination_with_insecure_permissions(self):
+        data = self.sandbox()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        backup_file = root / 'backup.sqlite3'
+        restored_dir = root / 'restored'
+        restored_dir.mkdir(mode=0o700)
+        os.chmod(restored_dir, 0o755)
+        with Application(data) as app:
+            app.backup(backup_file)
+
+        with self.assertRaisesRegex(ValueError, 'private'):
+            Application.restore(backup_file, restored_dir)
+        self.assertFalse((restored_dir / 'radar.sqlite3').exists())

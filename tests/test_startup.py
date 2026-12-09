@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import stat
 import tempfile
 import unittest
 from argparse import Namespace
@@ -76,6 +77,98 @@ class StartupTests(unittest.TestCase):
             with self.assertRaises(StartupError), prepare_startup(app,self.args,interactive=False,output=lambda _:None): pass
             ollama.assert_not_called()
 
+    def test_cloud_activation_notice_names_destination_data_and_cost_and_requires_consent(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()), \
+             patch('sys.stdin.isatty', return_value=True), patch('builtins.input', return_value='n'):
+            status = main(['provider', 'activate', 'openai', '--model', 'gpt-5-mini',
+                           '--data-dir', str(self.data)])
+
+        self.assertEqual(status, 2)
+        notice = output.getvalue()
+        self.assertIn('https://api.openai.com/v1/responses', notice)
+        self.assertIn('bounded selected source excerpts', notice)
+        self.assertIn('provider API costs may apply', notice)
+        with Application(self.data) as app:
+            self.assertFalse(app.ai_settings()['activated'])
+
+        with contextlib.redirect_stdout(io.StringIO()), patch('sys.stdin.isatty', return_value=False):
+            status = main(['provider', 'activate', 'openai', '--model', 'gpt-5-mini',
+                           '--accept-privacy-cost', '--data-dir', str(self.data)])
+        self.assertEqual(status, 0)
+        with Application(self.data) as app:
+            settings = app.ai_settings()
+            self.assertTrue(settings['activated'])
+            self.assertTrue(settings['privacy_notice_accepted'])
+            self.assertEqual(settings['max_requests_per_run'], 3)
+            self.assertEqual(settings['max_requests_per_day'], 20)
+            self.assertEqual(settings['max_estimated_usd_per_day'], 0.50)
+
+    def test_local_model_verification_failure_does_not_save_activation(self):
+        self.args.model = 'qwen3.5:4b'
+        self.args.ollama_models_dir.mkdir()
+        manager, server = self.fake_server(installed={'qwen3.5:4b'})
+        with Application(self.data) as app, \
+             patch('radar.startup.OwnedOllamaServer', return_value=manager), \
+             patch('radar.startup.verify_local_ollama_model', side_effect=ValueError('synthetic verification failure')):
+            with self.assertRaises(StartupError), prepare_startup(app, self.args, interactive=False,
+                                                                  output=lambda _: None):
+                self.fail('unverified model must not be activated')
+            self.assertEqual(app.ai_settings()['mode'], 'none')
+            self.assertFalse(app.ai_settings()['activated'])
+            server.pull_model.assert_not_called()
+
+    def test_missing_ollama_keeps_selected_local_model_inactive(self):
+        self.args.model = 'qwen3.5:4b'
+        messages = []
+        with Application(self.data) as app, \
+             patch('radar.startup.OwnedOllamaServer.executable', return_value=None):
+            with self.assertRaisesRegex(StartupError, 'Ollama not found'):
+                with prepare_startup(app, self.args, interactive=False, output=messages.append):
+                    self.fail('startup must stop when Ollama is missing')
+            self.assertEqual(app.ai_settings()['mode'], 'none')
+            self.assertFalse(app.ai_settings()['activated'])
+        self.assertTrue(any('Install the official app' in message for message in messages))
+
+    def test_model_download_network_failure_keeps_ai_inactive(self):
+        self.args.model = 'qwen3.5:4b'
+        self.args.download_model = True
+        self.args.ollama_models_dir.mkdir()
+        manager, server = self.fake_server()
+        server.pull_model.side_effect = OSError('synthetic network failure')
+        with Application(self.data) as app, \
+             patch('radar.startup.OwnedOllamaServer', return_value=manager), \
+             patch('radar.startup.verify_local_ollama_model') as verify, \
+             patch('radar.startup.shutil.disk_usage', return_value=Namespace(free=20 * 1024**3)):
+            with self.assertRaisesRegex(StartupError, 'No cloud fallback'):
+                with prepare_startup(app, self.args, interactive=False, output=lambda _: None):
+                    self.fail('failed model download must stop startup')
+            self.assertEqual(app.ai_settings()['mode'], 'none')
+            self.assertFalse(app.ai_settings()['activated'])
+            verify.assert_not_called()
+
+
+    def test_start_does_not_approve_sources_before_model_verification(self):
+        self.pair_files()
+        self.args.model = 'qwen3.5:4b'
+        self.args.ollama_models_dir.mkdir()
+        manager, _server = self.fake_server(installed={'qwen3.5:4b'})
+        stderr = io.StringIO()
+        with patch('radar.startup.OwnedOllamaServer', return_value=manager), \
+             patch('radar.startup.verify_local_ollama_model', side_effect=ValueError('synthetic verification failure')), \
+             patch('radar.cli.approve_launch_sources') as approve, \
+             patch('radar.cli.run_telegram_bot') as bot, \
+             contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+            status = main(['start', '--data-dir', str(self.data), '--model', self.args.model,
+                           '--ollama-models-dir', str(self.args.ollama_models_dir), '--max-polls', '1'])
+
+        self.assertEqual(status, 2)
+        approve.assert_not_called()
+        bot.assert_not_called()
+        self.assertNotIn('synthetic verification failure', stderr.getvalue())
+        with Application(self.data) as app:
+            self.assertFalse(app.approved())
+
     def test_explicit_9b_download_requires_consent_and_saves_selected_model(self):
         self.args.model = 'qwen3.5:9b'
         self.args.ollama_models_dir.mkdir()
@@ -129,6 +222,80 @@ class StartupTests(unittest.TestCase):
             self.assertEqual(bot.call_args.kwargs['allowed_chat_id'],'42')
             self.assertNotIn(TOKEN, output.getvalue())
             pair.assert_not_called()
+
+    def test_non_tty_start_without_pairing_fails_actionably_before_polling(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with patch('sys.stdin.isatty', return_value=False), \
+             patch('radar.cli.interactive_pair', side_effect=AssertionError('must not prompt')), \
+             patch('radar.cli.run_telegram_bot') as bot, \
+             contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            status = main(['start', '--data-dir', str(self.data), '--no-ai'])
+
+        self.assertEqual(status, 2)
+        self.assertIn('Run radar bot-setup in an interactive terminal', stderr.getvalue())
+        bot.assert_not_called()
+        self.assertFalse((self.data / 'telegram.token').exists())
+        self.assertFalse((self.data / 'telegram-pairing.json').exists())
+
+    def test_guided_setup_uses_private_data_directory_outside_checkout(self):
+        data = self.data / 'app-data'
+        output = io.StringIO()
+        with patch.dict(os.environ, {'RADAR_DATA_DIR': str(data)}), \
+             contextlib.redirect_stdout(output):
+            status = main(['setup', '--non-interactive'])
+
+        self.assertEqual(status, 0)
+        self.assertEqual(stat.S_IMODE(data.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE((data / 'radar.sqlite3').stat().st_mode), 0o600)
+        self.assertNotIn(str(Path(__file__).resolve().parents[1]), str(data))
+        result = json.loads(output.getvalue())
+        self.assertEqual(result['mode'], 'none')
+        self.assertFalse(result['activated'])
+
+    def test_guided_setup_refuses_insecure_existing_data_directory_without_chmod(self):
+        data = self.data / 'insecure-app-data'
+        data.mkdir(mode=0o700)
+        data.chmod(0o755)
+        with patch.dict(os.environ, {'RADAR_DATA_DIR': str(data)}), \
+             contextlib.redirect_stderr(io.StringIO()):
+            status = main(['setup', '--non-interactive'])
+
+        self.assertEqual(status, 2)
+        self.assertEqual(stat.S_IMODE(data.stat().st_mode), 0o755)
+        self.assertFalse((data / 'radar.sqlite3').exists())
+
+    def test_non_tty_reset_requires_explicit_yes_and_only_removes_local_pairing(self):
+        self.pair_files()
+        with patch('sys.stdin.isatty', return_value=False), contextlib.redirect_stdout(io.StringIO()):
+            status = main(['bot-reset', '--data-dir', str(self.data)])
+        self.assertEqual(status, 2)
+        self.assertTrue((self.data / 'telegram.token').exists())
+        self.assertTrue((self.data / 'telegram-pairing.json').exists())
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            status = main(['bot-reset', '--data-dir', str(self.data), '--yes'])
+        self.assertEqual(status, 0)
+        self.assertFalse((self.data / 'telegram.token').exists())
+        self.assertFalse((self.data / 'telegram-pairing.json').exists())
+        self.assertFalse((self.data / 'bot.db').exists())
+
+    def test_non_tty_start_accepts_explicit_private_ids_and_secret_file(self):
+        secret = self.data / 'telegram-token'
+        _private_write(secret, TOKEN + '\n')
+        output = io.StringIO()
+        with patch('sys.stdin.isatty', return_value=False), \
+             patch('radar.cli.interactive_pair', side_effect=AssertionError('must not prompt')), \
+             patch('radar.cli.run_telegram_bot', return_value={'processed': 0}) as bot, \
+             contextlib.redirect_stdout(output):
+            status = main(['start', '--data-dir', str(self.data), '--no-ai',
+                           '--chat-id', '42', '--user-id', '42',
+                           '--secret-file', str(secret), '--max-polls', '1'])
+
+        self.assertEqual(status, 0)
+        bot.assert_called_once()
+        self.assertEqual(bot.call_args.kwargs['token'], TOKEN)
+        self.assertEqual(bot.call_args.kwargs['allowed_chat_id'], '42')
+        self.assertNotIn(TOKEN, output.getvalue())
 
     def test_native_start_wires_background_collection_and_completion_notification(self):
         from radar.delivery import run_telegram_bot

@@ -509,6 +509,36 @@ class DigestTests(unittest.TestCase):
             self.assertEqual(len(article['sections'][0]['sources']),2)
             self.assertEqual(article['material_count'],2)
 
+    def test_daily_and_weekly_fixture_issues_are_both_deliverable(self):
+        from radar.article_delivery import send_article
+        calls=[]
+        def telegram(url,payload,timeout=25):
+            method=url.rsplit('/',1)[-1]
+            calls.append((method,payload))
+            return 200,json.dumps({'ok':True,'result':{'message_id':len(calls)}}).encode()
+
+        with self.app() as app:
+            app.approve(self.author_source(app))
+            self.seed(app,days=0,title='Agent skills evaluator')
+            self.seed(app,days=4,title='Agent skills evaluator weekly follow-up',url='https://example.org/weekly')
+            daily=app.digest('ai-engineering','primary',language='en')
+            weekly=app.digest('ai-engineering','weekly',language='en')
+            self.assertEqual(daily['article']['period'],'primary')
+            self.assertEqual(daily['article']['material_count'],1)
+            self.assertEqual(weekly['article']['period'],'weekly')
+            self.assertEqual(weekly['article']['material_count'],2)
+
+            send_article(app,daily['report_id'],TOKEN,'42',transport=telegram)
+            send_article(app,weekly['report_id'],TOKEN,'42',transport=telegram)
+
+        sent=[payload['rich_message']['html'] for method,payload in calls
+              if method=='sendRichMessage']
+        self.assertEqual(len(sent),2)
+        self.assertIn('Agent skills evaluator',sent[0])
+        self.assertIn('https://example.org/agent',sent[0])
+        self.assertIn('https://example.org/agent',sent[1])
+        self.assertIn('https://example.org/weekly',sent[1])
+
     def test_empty_or_demo_data_never_claims_no_real_news_or_full_coverage(self):
         from radar.digest_demo import save
         with self.app() as app:

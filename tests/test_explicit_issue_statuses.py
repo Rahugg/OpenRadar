@@ -51,6 +51,7 @@ class ExplicitIssueStatusTests(unittest.TestCase):
 
     def test_ambiguous_outbox_settlement_persists_without_reclassifying_issue(self):
         con = sqlite3.connect(':memory:')
+        self.addCleanup(con.close)
         con.execute('CREATE TABLE reports (id INTEGER PRIMARY KEY, created_at TEXT, markdown TEXT)')
         con.execute('CREATE TABLE report_runs (report INTEGER, radar TEXT, coverage TEXT)')
         articles.initialize(con)
@@ -75,6 +76,7 @@ class ExplicitIssueStatusTests(unittest.TestCase):
 
     def test_legacy_migration_preserves_complete_corpus_and_marks_ambiguous_delivery(self):
         con = sqlite3.connect(':memory:')
+        self.addCleanup(con.close)
         con.execute('CREATE TABLE reports (id INTEGER PRIMARY KEY, created_at TEXT, markdown TEXT)')
         con.execute('CREATE TABLE digest_articles (report INTEGER PRIMARY KEY, radar TEXT, period TEXT, language TEXT, cache_key TEXT, article TEXT)')
         con.execute('CREATE TABLE digest_delivery_outbox (job TEXT PRIMARY KEY, report INTEGER, chat TEXT, status TEXT)')
@@ -132,6 +134,7 @@ class ExplicitIssueStatusTests(unittest.TestCase):
 
     def test_legacy_preliminary_from_editorial_gap_does_not_corrupt_collection_status(self):
         con = sqlite3.connect(':memory:')
+        self.addCleanup(con.close)
         con.execute('CREATE TABLE reports (id INTEGER PRIMARY KEY, created_at TEXT, markdown TEXT)')
         con.execute('CREATE TABLE digest_articles (report INTEGER PRIMARY KEY, radar TEXT, period TEXT, language TEXT, cache_key TEXT, article TEXT)')
         con.execute('CREATE TABLE digest_delivery_outbox (job TEXT PRIMARY KEY, report INTEGER, chat TEXT, status TEXT)')
@@ -151,6 +154,7 @@ class ExplicitIssueStatusTests(unittest.TestCase):
 
     def test_legacy_complete_flag_without_collection_evidence_stays_conservative(self):
         con = sqlite3.connect(':memory:')
+        self.addCleanup(con.close)
         con.execute('CREATE TABLE reports (id INTEGER PRIMARY KEY, created_at TEXT, markdown TEXT)')
         con.execute('CREATE TABLE digest_articles (report INTEGER PRIMARY KEY, radar TEXT, period TEXT, language TEXT, cache_key TEXT, article TEXT)')
         con.execute('CREATE TABLE digest_delivery_outbox (job TEXT PRIMARY KEY, report INTEGER, chat TEXT, status TEXT)')

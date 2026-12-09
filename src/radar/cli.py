@@ -15,7 +15,7 @@ from radar.bot_setup import interactive_pair, load_pairing
 from radar.inference import OwnedOllamaServer
 from contextlib import contextmanager, ExitStack
 from radar.governor import Deferred, RunLock
-from radar.inference import AI_MODES, CLOUD_PROVIDERS
+from radar.inference import AI_MODES, CLOUD_ENDPOINTS, CLOUD_PROVIDERS
 from radar.startup import approve_launch_sources, prepare_startup, read_telegram_env, StartupError, TOKEN_PATTERN
 
 
@@ -380,7 +380,7 @@ def main(argv=None):
                     accept = args.accept_privacy_cost
                     if args.mode in CLOUD_PROVIDERS and not accept:
                         if sys.stdin.isatty():
-                            print(f'Notice: activating {args.mode} transmits bounded selected source excerpts to {args.mode} and incurs provider API costs.')
+                            print(f'Notice: activating {args.mode} sends bounded selected source excerpts to {CLOUD_ENDPOINTS[args.mode]}; provider API costs may apply.')
                             accept = input('Accept privacy and cost notice? [y/N] ').strip().lower() == 'y'
                     res = app.configure_ai(args.radar, mode=args.mode, model=args.model, activate=(args.mode != 'none'), privacy_notice_accepted=accept)
                     print(json.dumps(res, indent=2))

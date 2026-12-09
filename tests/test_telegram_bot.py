@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -5,9 +7,9 @@ from pathlib import Path
 
 from radar.app import Application
 from radar.delivery import run_telegram_bot, _source_ref, _handle_bot_action, TelegramError
-from radar.bot_setup import pair, load_pairing
+from radar.bot_setup import pair, load_pairing, interactive_pair
 from radar.governor import RunLock
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 import os
 
 
@@ -125,6 +127,122 @@ class TelegramBotTests(unittest.TestCase):
         self.assertEqual((data/'telegram.token').stat().st_mode & 0o777,0o600)
         self.assertEqual(calls,['getMe','getUpdates','sendMessage'])
 
+    def test_pairing_cancel_does_not_save_token_and_can_be_retried(self):
+        data = self.sandbox(); token = '123456:SYNTHETIC_cancelled_pairing'
+        updates = [{'update_id': 1, 'message': {
+            'text': '/start known', 'from': {'id': 42},
+            'chat': {'id': 42, 'type': 'private'},
+        }}]
+
+        def transport(url, payload, timeout=25):
+            method = url.rsplit('/', 1)[-1]
+            if method == 'getMe':
+                result = {'id': 123456, 'is_bot': True, 'username': 'example_test_bot'}
+            elif method == 'getUpdates':
+                result = updates
+            else:
+                result = {'message_id': 1}
+            return 200, json.dumps({'ok': True, 'result': result}).encode()
+
+        with self.assertRaisesRegex(ValueError, 'pairing cancelled'):
+            pair(data, token, transport=transport, output=lambda _: None,
+                 confirm=lambda _: False, code='known')
+        self.assertFalse((data / 'telegram.token').exists())
+        self.assertFalse((data / 'telegram-pairing.json').exists())
+
+        paired = pair(data, token, transport=transport, output=lambda _: None,
+                      confirm=lambda _: True, code='known')
+        self.assertEqual(load_pairing(data), paired)
+        self.assertEqual((data / 'telegram.token').stat().st_mode & 0o777, 0o600)
+
+    def test_pairing_write_failure_removes_partial_token(self):
+        data = self.sandbox(); token = '123456:SYNTHETIC_pairing_write_failure'
+        updates = [{'update_id': 1, 'message': {
+            'text': '/start known', 'from': {'id': 42},
+            'chat': {'id': 42, 'type': 'private'},
+        }}]
+
+        def transport(url, payload, timeout=25):
+            method = url.rsplit('/', 1)[-1]
+            if method == 'getMe':
+                result = {'id': 123456, 'is_bot': True, 'username': 'example_test_bot'}
+            elif method == 'getUpdates':
+                result = updates
+            else:
+                result = {'message_id': 1}
+            return 200, json.dumps({'ok': True, 'result': result}).encode()
+
+        from radar import bot_setup
+        original_write = bot_setup._private_write
+
+        def fail_pairing_write(path, value):
+            if Path(path).name == 'telegram-pairing.json':
+                raise OSError('synthetic filesystem failure')
+            original_write(path, value)
+
+        with patch('radar.bot_setup._private_write', side_effect=fail_pairing_write):
+            with self.assertRaisesRegex(OSError, 'synthetic filesystem failure'):
+                pair(data, token, transport=transport, output=lambda _: None,
+                     confirm=lambda _: True, code='known')
+        self.assertFalse((data / 'telegram.token').exists())
+        self.assertFalse((data / 'telegram-pairing.json').exists())
+
+    def test_pairing_network_failure_saves_nothing_and_can_be_retried(self):
+        data = self.sandbox(); token = '123456:SYNTHETIC_pairing_network_failure'
+        fail_identity = [True]
+
+        def transport(url, payload, timeout=25):
+            method = url.rsplit('/', 1)[-1]
+            if method == 'getMe' and fail_identity[0]:
+                return 503, b'{"ok":false,"error_code":503}'
+            if method == 'getMe':
+                result = {'id': 123456, 'is_bot': True, 'username': 'example_test_bot'}
+            elif method == 'getUpdates':
+                result = [{'update_id': 1, 'message': {
+                    'text': '/start known', 'from': {'id': 42},
+                    'chat': {'id': 42, 'type': 'private'},
+                }}]
+            else:
+                result = {'message_id': 1}
+            return 200, json.dumps({'ok': True, 'result': result}).encode()
+
+        with self.assertRaises(TelegramError):
+            pair(data, token, transport=transport, output=lambda _: None, code='known')
+        self.assertFalse((data / 'telegram.token').exists())
+        self.assertFalse((data / 'telegram-pairing.json').exists())
+
+        fail_identity[0] = False
+        paired = pair(data, token, transport=transport, output=lambda _: None,
+                      confirm=lambda _: True, code='known')
+        self.assertEqual(load_pairing(data), paired)
+
+    def test_interactive_pairing_uses_hidden_token_prompt(self):
+        data = self.sandbox(); token = '123456:SYNTHETIC_hidden_prompt_token'
+        paired = {'chat_id': '42', 'user_id': '42', 'bot_id': '123456'}
+        output = io.StringIO()
+        with patch('sys.stdin.isatty', return_value=True), \
+             patch('builtins.input', return_value='y'), \
+             patch('radar.bot_setup.getpass.getpass', return_value=token) as hidden_input, \
+             patch('radar.bot_setup.pair', return_value=paired) as pairing, \
+             contextlib.redirect_stdout(output):
+            self.assertEqual(interactive_pair(data), paired)
+        hidden_input.assert_called_once()
+        pairing.assert_called_once_with(data, token, confirm=ANY)
+        self.assertNotIn(token, output.getvalue())
+
+    def test_interactive_pairing_decline_never_prompts_for_or_saves_token(self):
+        data = self.sandbox()
+        with patch('sys.stdin.isatty', return_value=True), \
+             patch('builtins.input', return_value='n'), \
+             patch('radar.bot_setup.getpass.getpass') as hidden_input, \
+             patch('radar.bot_setup.pair') as pairing:
+            with self.assertRaisesRegex(ValueError, 'pairing cancelled'):
+                interactive_pair(data)
+        hidden_input.assert_not_called()
+        pairing.assert_not_called()
+        self.assertFalse((data / 'telegram.token').exists())
+        self.assertFalse((data / 'telegram-pairing.json').exists())
+
     def test_approval_requires_current_fingerprint_confirmation(self):
         with Application(self.sandbox()) as app:
             text, keyboard = _handle_bot_action(app,'approve:simon',chat_id='1')
@@ -198,6 +316,25 @@ class TelegramBotTests(unittest.TestCase):
             self.assertEqual(run_telegram_bot(app,token=token,allowed_chat_id='1',allowed_user_id='1',transport=transport,max_polls=1)['processed'],0)
         self.assertEqual(seen_offsets,[0,28])
         self.assertEqual(len(sent),1)
+
+    def test_conflict_from_another_poller_stops_without_retry(self):
+        data = self.sandbox()
+        token = '123456:SYNTHETIC_bot_token'
+        methods = []
+
+        def transport(url, payload, timeout=25):
+            methods.append(url.rsplit('/', 1)[-1])
+            return 409, b'{"ok":false,"error_code":409,"description":"Conflict: another getUpdates request is active"}'
+
+        with Application(data) as app:
+            with self.assertRaises(TelegramError) as raised:
+                run_telegram_bot(
+                    app, token=token, allowed_chat_id='1', allowed_user_id='1',
+                    transport=transport, sleep=lambda _: self.fail('poll conflict must not retry'),
+                )
+
+        self.assertEqual(raised.exception.status, 409)
+        self.assertEqual(methods, ['getUpdates'])
 
     def test_pending_update_is_resumed_after_poll_cursor_commit(self):
         data=self.sandbox();token='123456:SYNTHETIC_resume_bot';sent=[];polls=[0]
