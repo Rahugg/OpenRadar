@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 
 from radar.core import MAX_BYTES, canonical_url
 
+_NAT64_WELL_KNOWN = ipaddress.ip_network('64:ff9b::/96')
+
 
 @dataclass(frozen=True)
 class Response:
@@ -39,7 +41,7 @@ def public_addresses(addresses):
         raise ValueError('invalid DNS answer set')
     for value in addresses:
         ip = ipaddress.ip_address(value)
-        if not ip.is_global or ip.is_multicast or (isinstance(ip, ipaddress.IPv6Address) and (ip.scope_id is not None or ip.ipv4_mapped or ip.sixtofour or ip.teredo)):
+        if not ip.is_global or ip.is_multicast or (isinstance(ip, ipaddress.IPv6Address) and (ip.scope_id is not None or ip.ipv4_mapped or ip.sixtofour or ip.teredo or ip in _NAT64_WELL_KNOWN)):
             raise ValueError('nonpublic DNS answer')
     return addresses
 

@@ -10,6 +10,7 @@
 - [x] Verify cloud first-use consent names provider/destination, data sent and possible charges; explicit activation and bounded use are required; local failure never selects cloud. Mocked tests cover TTY disclosure, non-TTY refusal, local-failure fallback without provider calls, and request/spend bounds across restart.
 - [ ] Verify no hidden telemetry, social account credentials, cookies, paywall/robots bypass, proxy rotation or auth redirect forwarding.
 - [ ] Verify SSRF controls for schemes, userinfo, ports, DNS answers/rebinding, IPv4/IPv6/mapped addresses, redirects, TLS identity and proxies using offline mocked transports.
+  - [x] Reject DNS answers in the RFC 6052 well-known NAT64 prefix `64:ff9b::/96`; fixtures cover private and public embedded IPv4 values (`tests.test_transport.TransportTests.test_private_and_transition_ipv6_answers_are_rejected`).
 - [ ] Verify parser/MIME/size/time/redirect limits; hostile XML, DTD/entities, decompression bombs, cancellation and malformed payload quarantine fail closed.
 - [ ] Verify atomic persisted global/service budgets, redirect/retry/robots accounting, locks, spacing, cache, 304, Retry-After, quota reset and cooldown across restart/resume; tests must not use live networking.
 - [ ] Verify source admission uses exact approved endpoints and qualification receipts; unknown, changed, untested, restricted or failed plans stay inactive, transient errors do not delete qualified sources, and coverage distinguishes incomplete from no-news.
@@ -29,6 +30,10 @@
   platform, and end-to-end canary tasks remain open.
 - A subsequent offline edge-case check rejects scope-qualified IPv6 literals
   returned as DNS answers; DNS must provide an address, not an interface zone.
+- DNS address validation also rejects the well-known IPv4/IPv6 translation
+  prefix `64:ff9b::/96`, including both private and public embedded IPv4
+  fixtures, so a reviewed hostname cannot route through an IPv4 translator.
+  Regression: `tests.test_transport.TransportTests.test_private_and_transition_ipv6_answers_are_rejected`.
 - Credential resolution regression: a repository-style `.env` file and ambient
   provider variable are ignored by default; the variable is read only when
   `allow_env=True` is explicitly selected. Uses synthetic values only.
