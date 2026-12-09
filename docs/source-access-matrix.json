@@ -4782,6 +4782,18 @@
           "checked_on": "2026-12-02",
           "scope": "Substack terms prohibit crawling, scraping, or spidering pages/data; no feed-specific permission was established.",
           "evidence_kind": "opened_terms"
+        },
+        {
+          "url": "https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881",
+          "checked_on": "2026-12-09",
+          "scope": "Opened first-party publication names Charity Majors, is dated 14 Sep 2026, and contains substantive discussion of AI use in engineering communication. Establishes an authored publication lead only; does not bind the seeded X handle, verify feed membership, or grant collection permission.",
+          "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://charity.wtf/archive",
+          "checked_on": "2026-12-09",
+          "scope": "First-party archive lists the same publication under Charity Majors with the 14 Sep 2026 date; supports author attribution and publication date, not channel access or seed-handle identity.",
+          "evidence_kind": "opened_primary_page"
         }
       ],
       "alternative_channels": [
@@ -6696,7 +6708,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "primary_author_publication_observed_seed_identity_unverified",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -6710,10 +6722,23 @@
       "activity_evidence": [
         {
           "url": "https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881",
-          "detail": "Personal essay frames where AI adds value in engineering communication. Relative indexing age only.",
-          "evidence_kind": "snippet_only",
-          "observed_on": "2026-12-01",
-          "publication_date": null
+          "detail": "First-party publication by Charity Majors, dated 14 Sep 2026. Substantive discussion distinguishes functional from relational uses of AI in engineering communication. This supports an author-publication lead, not identity linkage to the seeded X handle, feed membership, or permission to collect.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single publication page and first-party archive listing inspected. No feed contents or access-policy authorization reviewed."
+        },
+        {
+          "url": "https://charity.wtf/archive",
+          "detail": "First-party archive lists the article under Charity Majors with the 14 Sep 2026 publication date; corroborates byline and date, not seed-handle identity or collection access.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Archive listing inspected; no feed contents or access-policy authorization reviewed."
         }
       ],
       "identity_status": "unverified",

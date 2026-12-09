@@ -25,7 +25,7 @@ These records are a dated qualification, not a current uptime monitor. An issue 
 
 ## People coverage audit
 
-The people coverage report's `checked_on` date (2026-12-05) is the channel-qualification and source-matrix snapshot date. Individual evidence rows can be newer; `latest_row_evidence_observed_on` records their latest observation date (2026-12-07 in this report).
+The people coverage report's `checked_on` date (2026-12-05) is the channel-qualification and source-matrix snapshot date. Individual evidence rows can be newer; `latest_row_evidence_observed_on` records their latest observation date (2026-12-09 in this report).
 
 The [generated per-person audit](people-source-coverage.json) reconciles the
 fixed 92-person seed and reports additions separately. It is built offline by
@@ -44,4 +44,8 @@ Qualification does not approve a source for collection.
 Each reported author channel includes its exact person ID and associated preset
 record IDs. Those associations establish configured attribution only. The
 preset does not currently record syndicated-copy or common-origin lineage, so
-the report does not infer that separate publications are independent.
+the report does not infer that separate publications are independent. On
+December 9, a first-party Charity Majors publication and archive entry were
+opened and dated. They establish an authored-publication lead, but not identity
+linkage to the seeded X handle, feed membership, or collection permission. Her
+row remains inconclusive and no channel is qualified.

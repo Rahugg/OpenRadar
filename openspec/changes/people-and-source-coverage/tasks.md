@@ -50,3 +50,9 @@
   the report records this attribution limit and the substantive first-person
   technical scope. Feed endpoint and collection policy remain unverified; the
   person remains `inconclusive` and unqualified.
+- Opened Charity Majors's first-party publication and archive listing on
+  2026-12-09. Both identify her publication dated 2026-09-14 and support a
+  substantive author-publication lead. The seeded X handle remains unverified;
+  feed membership and collection permission remain unresolved. Her terminal
+  status stays `inconclusive`, with no channel qualification. The broader
+  author-channel research task remains open.

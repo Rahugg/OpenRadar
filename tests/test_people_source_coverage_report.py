@@ -57,7 +57,7 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
         source_rows = {row['record_id']: row for row in matrix['records']}
         self.assertEqual(report['checked_on'], '2026-12-05')
-        self.assertEqual(report['latest_row_evidence_observed_on'], '2026-12-07')
+        self.assertEqual(report['latest_row_evidence_observed_on'], '2026-12-09')
         self.assertEqual(report['denominator'], {
             'original_seed_people': 92, 'additional_people': 9,
         })
@@ -169,6 +169,24 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('API terms, or collection terms reviewed', article['retrieval_scope'])
         self.assertIn('no feed endpoint or collection policy verified', addy['reason'])
         self.assertFalse(any(channel.get('qualification') for channel in addy['channels']))
+
+        charity = next(person for person in report['people']
+                       if person['person_id'] == 'people:mipsytipsy')
+        self.assertEqual(charity['terminal_research_status'], 'inconclusive')
+        self.assertEqual(charity['research_status'],
+                         'primary_author_publication_observed_seed_identity_unverified')
+        self.assertEqual(charity['identity_status'], 'unverified')
+        article = next(item for item in charity['evidence']
+                       if item['url'] == 'https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881')
+        self.assertEqual(article['evidence_type'], 'opened_primary_page')
+        self.assertEqual(article['observed_on'], '2026-12-09')
+        self.assertEqual(article['publication_date'], '2026-09-14')
+        self.assertEqual(article['access_class'], 'public_page_opened')
+        self.assertEqual(article['retrieval_method'], 'browser_open')
+        self.assertIn('not identity linkage to the seeded X handle', article['scope'])
+        self.assertIn('No feed contents or access-policy authorization reviewed',
+                      article['retrieval_scope'])
+        self.assertFalse(any(channel.get('qualification') for channel in charity['channels']))
 
         declared_channels = {
             row['id']: row for row in json.loads(

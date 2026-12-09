@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "checked_on": "2026-12-05",
-  "latest_row_evidence_observed_on": "2026-12-07",
+  "latest_row_evidence_observed_on": "2026-12-09",
   "denominator": {
     "original_seed_people": 92,
     "additional_people": 9
@@ -3488,7 +3488,7 @@
         "Ethan Mollick official publishing feed API terms",
         "Ethan Mollick original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://www.oneusefulthing.org/",
@@ -3510,6 +3510,20 @@
           "observed_on": "2026-12-02",
           "publication_date": null,
           "scope": "Substack terms prohibit crawling, scraping, or spidering pages/data; no feed-specific permission was established."
+        },
+        {
+          "url": "https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881",
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Opened first-party publication names Charity Majors, is dated 14 Sep 2026, and contains substantive discussion of AI use in engineering communication. Establishes an authored publication lead only; does not bind the seeded X handle, verify feed membership, or grant collection permission."
+        },
+        {
+          "url": "https://charity.wtf/archive",
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "First-party archive lists the same publication under Charity Majors with the 14 Sep 2026 date; supports author attribution and publication date, not channel access or seed-handle identity."
         }
       ],
       "channels": [],
@@ -4804,7 +4818,7 @@
       "name": "Charity Majors",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "snippet_lead",
+      "research_status": "primary_author_publication_observed_seed_identity_unverified",
       "identity_status": "unverified",
       "queries_executed": false,
       "evidence_gaps": [
@@ -4814,7 +4828,7 @@
         "Charity Majors official publishing feed API terms",
         "Charity Majors original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://www.honeycomb.io/author/charity",
@@ -4853,10 +4867,23 @@
         },
         {
           "url": "https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881",
-          "evidence_type": "snippet_only",
-          "observed_on": "2026-12-01",
-          "publication_date": null,
-          "scope": "Personal essay frames where AI adds value in engineering communication. Relative indexing age only."
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-14",
+          "scope": "First-party publication by Charity Majors, dated 14 Sep 2026. Substantive discussion distinguishes functional from relational uses of AI in engineering communication. This supports an author-publication lead, not identity linkage to the seeded X handle, feed membership, or permission to collect.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single publication page and first-party archive listing inspected. No feed contents or access-policy authorization reviewed."
+        },
+        {
+          "url": "https://charity.wtf/archive",
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-14",
+          "scope": "First-party archive lists the article under Charity Majors with the 14 Sep 2026 publication date; corroborates byline and date, not seed-handle identity or collection access.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Archive listing inspected; no feed contents or access-policy authorization reviewed."
         }
       ],
       "channels": [],
