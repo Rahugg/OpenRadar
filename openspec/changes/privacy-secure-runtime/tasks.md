@@ -28,6 +28,14 @@
 
 ## Verified in this increment
 
+- The real inference path receives hostile source text under an explicit
+  untrusted-data instruction; a mocked model response containing synthetic
+  `tool_calls` and `actions` is reduced to the validated report schema. A
+  regression patches shell process entry points to fail if invoked. This
+  verifies the summarization path does not dispatch model tool/action fields;
+  other runtime, skill, preset, local-model, file, network, and credential
+  boundaries remain open under the broad hostile-content task.
+
 - `fetch_https` rejects disallowed and credential-bearing request headers before
   DNS resolution or socket creation. Offline tests assert neither callback runs.
 - Public-address validation rejects IPv6 multicast, private, local, mapped,
