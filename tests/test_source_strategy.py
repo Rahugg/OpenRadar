@@ -1,4 +1,5 @@
 """Source strategy and persistent budgets; synthetic transports only."""
+import multiprocessing
 import socket
 import tempfile
 import unittest
@@ -9,6 +10,19 @@ from radar.app import Application
 from radar.collect import Collector
 from radar.governor import Governor, Deferred
 from radar.net import Response
+
+
+def reserve_against_shared_daily_limit(path, barrier, results, index):
+    try:
+        with Governor(path, now=lambda:100000, jitter=lambda:0, day_limit=1) as governor:
+            barrier.wait(timeout=10)
+            try:
+                governor.reserve(f'process-{index}', f'isolated-service-{index}')
+                results.put('reserved')
+            except Deferred as exc:
+                results.put(exc.reason)
+    except Exception as exc:
+        results.put(f'error:{type(exc).__name__}:{exc}')
 
 
 class StrategyTests(unittest.TestCase):
@@ -42,6 +56,31 @@ class StrategyTests(unittest.TestCase):
                 self.assertEqual(caught.exception.reason,'service_day_budget')
                 self.assertEqual(caught.exception.next_at,184400)
                 self.assertEqual(g.day_limit,500)
+
+    def test_global_daily_budget_reservations_are_atomic_across_processes(self):
+        db = self.path/'concurrent-budget.sqlite3'
+        # Initialize tables before the workers contend for the same global cap.
+        with Governor(db, now=lambda:100000, jitter=lambda:0, day_limit=1):
+            pass
+        context = multiprocessing.get_context('spawn')
+        workers = 8
+        barrier = context.Barrier(workers)
+        results = context.Queue()
+        processes = [context.Process(target=reserve_against_shared_daily_limit,
+                                     args=(str(db), barrier, results, index))
+                     for index in range(workers)]
+        for process in processes:
+            process.start()
+        observed = [results.get(timeout=20) for _ in processes]
+        for process in processes:
+            process.join(timeout=5)
+            self.assertFalse(process.is_alive())
+            self.assertEqual(process.exitcode, 0)
+        self.assertEqual(observed.count('reserved'), 1)
+        self.assertEqual(observed.count('installation_day_budget'), workers - 1)
+        self.assertFalse(any(result.startswith('error:') for result in observed), observed)
+        with Governor(db, now=lambda:100000, jitter=lambda:0, day_limit=1) as governor:
+            self.assertEqual(governor.con.execute('SELECT count(*) FROM attempts').fetchone()[0], 1)
 
     def test_activity_and_releases_never_consume_newspaper_requests(self):
         with Application(self.path/'data',transport=lambda *a:self.fail('excluded endpoint fetched')) as app:

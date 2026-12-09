@@ -17,6 +17,7 @@
 - [ ] Verify parser/MIME/size/time/redirect limits; hostile XML, DTD/entities, decompression bombs, cancellation and malformed payload quarantine fail closed.
   - [x] RSS parser rejects XML deeper than 32 elements and above the 5,000-node limit before accepting a tree; offline fixtures cover both boundaries in `tests.test_core.CoreTests.test_feed_xml_depth_and_node_limits_fail_closed`.
 - [ ] Verify atomic persisted global/service budgets, redirect/retry/robots accounting, locks, spacing, cache, 304, Retry-After, quota reset and cooldown across restart/resume; tests must not use live networking.
+  - [x] Eight independent processes contend for a persisted installation-day limit of one across distinct services; exactly one reserves and seven receive `installation_day_budget` (`tests.test_source_strategy.StrategyTests.test_global_daily_budget_reservations_are_atomic_across_processes`). This verifies atomic global reservation under this local SQLite fixture only; it does not cover other budget windows, filesystems or hosts.
 - [ ] Verify source admission uses exact approved endpoints and qualification receipts; unknown, changed, untested, restricted or failed plans stay inactive, transient errors do not delete qualified sources, and coverage distinguishes incomplete from no-news.
 - [ ] Record actual checks, residual risks and limitations; no claim of zero vulnerabilities or bounded aggregate traffic across independent installations.
 
@@ -75,6 +76,11 @@
   `feed complexity limit` error. Both fixtures are below the 2 MiB raw limit;
   no network is used. MIME semantics, time limits, cancellation, decompression,
   alternate parsers, and malformed-payload quarantine remain open.
+- Offline concurrent-reservation regression starts eight independent
+  processes against one SQLite database and a one-request installation-day
+  limit. Exactly one request is reserved; seven are deferred before transport.
+  This verifies the tested SQLite transaction path only, not network filesystems
+  or multi-host coordination.
 - Offline Telegram delivery canary: a synthetic token is embedded in a failed
   transport exception; the full returned result and persisted delivery ledger
   expose only a generic error, and a SQLite backup contains neither the token
