@@ -159,7 +159,8 @@ jobs:
       - name: Locate fixable runtime library findings
         run: |
           trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/runtime-vulnerabilities.json" openradar/radar:ci
-          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"package":vulnerability.get("PkgName"),"version":vulnerability.get("InstalledVersion"),"fixed":vulnerability.get("FixedVersion"),"id":vulnerability.get("VulnerabilityID")} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); print("No setuptools finding" if not matches else "Setuptools finding paths reported above")' "$RUNNER_TEMP/runtime-vulnerabilities.json"
+          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"class":result.get("Class"),"type":result.get("Type"),"vulnerability":vulnerability} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); print("No setuptools finding" if not matches else "Setuptools finding details reported above")' "$RUNNER_TEMP/runtime-vulnerabilities.json"
+          docker run --rm --entrypoint /bin/sh openradar/radar:ci -ec 'find /usr/local /app/.venv \( -iname "*setuptools*" -o -iname "pkg_resources" \) -print'
 
       - name: Fail on fixable HIGH and CRITICAL vulnerabilities
         run: trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 openradar/radar:ci
@@ -283,7 +284,8 @@ jobs:
       - name: Locate fixable ARM64 runtime library findings
         run: |
           trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/runtime-vulnerabilities.json" openradar/radar:ci
-          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"package":vulnerability.get("PkgName"),"version":vulnerability.get("InstalledVersion"),"fixed":vulnerability.get("FixedVersion"),"id":vulnerability.get("VulnerabilityID")} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); print("No setuptools finding" if not matches else "Setuptools finding paths reported above")' "$RUNNER_TEMP/runtime-vulnerabilities.json"
+          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"class":result.get("Class"),"type":result.get("Type"),"vulnerability":vulnerability} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); print("No setuptools finding" if not matches else "Setuptools finding details reported above")' "$RUNNER_TEMP/runtime-vulnerabilities.json"
+          docker run --rm --entrypoint /bin/sh openradar/radar:ci -ec 'find /usr/local /app/.venv \( -iname "*setuptools*" -o -iname "pkg_resources" \) -print'
 
       - name: Fail on fixable ARM64 HIGH and CRITICAL vulnerabilities
         run: trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 openradar/radar:ci
