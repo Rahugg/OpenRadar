@@ -674,6 +674,29 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('not access to underlying classified evidence', assessment['scope'])
         self.assertIn('collection permission', assessment['scope'])
 
+    def test_kent_dodds_dated_agent_engineering_article_keeps_feed_unqualified(self):
+        report = audit(ROOT)
+        person = next(row for row in report['people']
+                      if row['person_id'] == 'people:kentcdodds')
+        article = next(item for item in person['evidence']
+                       if item['evidence_type'] ==
+                       'opened_first_party_dated_substantive_publication')
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records']
+                      if row['record_id'] == 'people:kentcdodds')
+
+        self.assertEqual(person['terminal_research_status'], 'inconclusive')
+        self.assertEqual(person['research_status'], 'opened_primary_dated_substantive_work')
+        self.assertEqual(article['publication_date'], '2026-09-24')
+        self.assertEqual(article['source_matrix_record_id'], 'people:kentcdodds')
+        self.assertIn('Written by Kent C. Dodds', article['scope'])
+        self.assertIn('no recurring feed coverage', article['scope'])
+        self.assertIsNone(source['canonical_endpoint'])
+        self.assertIsNone(source['authorized_retrieval_method'])
+        self.assertFalse(source['enabled'])
+        self.assertTrue(all(not channel['publication_qualified']
+                            for channel in person['channels']))
+
     def test_clement_delangue_first_party_testimony_keeps_channel_gaps_open(self):
         report = audit(ROOT)
         clement = next(row for row in report['people']

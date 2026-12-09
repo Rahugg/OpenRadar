@@ -6117,6 +6117,12 @@
           "evidence_kind": "snippet_only"
         },
         {
+          "url": "https://kentcdodds.com/blog",
+          "checked_on": "2026-12-09",
+          "scope": "Opened first-party author archive; it lists Kent C. Dodds's September 24, 2026 article 'You Own the Outcome: Product Engineering in the Age of AI'.",
+          "evidence_kind": "opened_primary_publication_archive"
+        },
+        {
           "url": "https://github.com/kentcdodds",
           "checked_on": "2026-12-02",
           "scope": "Kent C. Dodds; kentcdodds.com and X kentcdodds linked; Kody agent tooling and personal-site repository.",
@@ -6145,7 +6151,7 @@
         }
       ],
       "missing_evidence": [
-        "Open a readable primary source and confirm author-linked channel. Cache miss is a reader result."
+        "Review exact feed/API endpoint, retrieval policy, and full publication coverage."
       ],
       "status": "pending",
       "enabled": false,
@@ -6156,7 +6162,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "opened_primary_dated_substantive_work",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -6164,6 +6170,13 @@
           "detail": "First-party blog result under Kent C. Dodds.",
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
+          "publication_date": null
+        },
+        {
+          "url": "https://kentcdodds.com/blog",
+          "detail": "First-party author archive labels the site as Kent's writing and lists the dated article.",
+          "evidence_kind": "opened_primary_publication_archive",
+          "observed_on": "2026-12-09",
           "publication_date": null
         }
       ],
@@ -6174,6 +6187,16 @@
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-16"
+        },
+        {
+          "url": "https://kentcdodds.com/blog/you-own-the-outcome",
+          "detail": "First-party article with an explicit 'Written by Kent C. Dodds' byline, dated 2026-09-24. It discusses agent-assisted product engineering, synthetic webhook dispatch, acceptance decisions, testing/automated gates, and side-effect trade-offs. It is one substantive authored publication; no recurring feed coverage or endpoint policy was reviewed.",
+          "evidence_kind": "opened_first_party_dated_substantive_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-24",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request."
         }
       ],
       "identity_status": "verified",

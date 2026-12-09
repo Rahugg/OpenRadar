@@ -10574,7 +10574,7 @@
       "name": "Kent C. Dodds",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "snippet_lead",
+      "research_status": "opened_primary_dated_substantive_work",
       "identity_status": "verified",
       "queries_executed": false,
       "research_complete": null,
@@ -10601,13 +10601,13 @@
         }
       ],
       "evidence_gaps": [
-        "Open a readable primary source and confirm author-linked channel. Cache miss is a reader result."
+        "Review exact feed/API endpoint, retrieval policy, and full publication coverage."
       ],
       "next_research_queries": [
         "Kent C. Dodds official publishing feed API terms",
         "Kent C. Dodds original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://kentcdodds.com/blog",
@@ -10615,6 +10615,14 @@
           "observed_on": "2026-12-01",
           "publication_date": null,
           "scope": "First-party blog result under Kent C. Dodds.",
+          "source_matrix_record_id": "people:kentcdodds"
+        },
+        {
+          "url": "https://kentcdodds.com/blog",
+          "evidence_type": "opened_primary_publication_archive",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Opened first-party author archive; it lists Kent C. Dodds's September 24, 2026 article 'You Own the Outcome: Product Engineering in the Age of AI'.",
           "source_matrix_record_id": "people:kentcdodds"
         },
         {
@@ -10634,12 +10642,31 @@
           "source_matrix_record_id": "people:kentcdodds"
         },
         {
+          "url": "https://kentcdodds.com/blog",
+          "evidence_type": "opened_primary_publication_archive",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "First-party author archive labels the site as Kent's writing and lists the dated article.",
+          "source_matrix_record_id": "people:kentcdodds"
+        },
+        {
           "url": "https://kentcdodds.com/talks/invisible-software",
           "evidence_type": "snippet_only",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-16",
           "scope": "Author lists a talk about agent-generated applications at AI Coding Summit NYC. Reader attempt returned a cache miss.",
           "source_matrix_record_id": "people:kentcdodds"
+        },
+        {
+          "url": "https://kentcdodds.com/blog/you-own-the-outcome",
+          "evidence_type": "opened_first_party_dated_substantive_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-24",
+          "scope": "First-party article with an explicit 'Written by Kent C. Dodds' byline, dated 2026-09-24. It discusses agent-assisted product engineering, synthetic webhook dispatch, acceptance decisions, testing/automated gates, and side-effect trade-offs. It is one substantive authored publication; no recurring feed coverage or endpoint policy was reviewed.",
+          "source_matrix_record_id": "people:kentcdodds",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request."
         }
       ],
       "channels": [
@@ -10663,7 +10690,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Open a readable primary source and confirm author-linked channel. Cache miss is a reader result.",
+      "reason": "Review exact feed/API endpoint, retrieval policy, and full publication coverage.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
