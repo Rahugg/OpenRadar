@@ -890,6 +890,20 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('not access to underlying classified evidence', assessment['scope'])
         self.assertIn('collection permission', assessment['scope'])
 
+        joint = next(item for item in source['validation_evidence']
+                     if item['evidence_kind'] ==
+                     'opened_official_joint_evaluation_assessment')
+        self.assertEqual(joint['checked_on'], '2026-12-09')
+        self.assertEqual(joint['publication_date'], '2026-12-01')
+        self.assertIn('conducted by the AI Security Institute working with NCSC',
+                      joint['scope'])
+        self.assertIn('not a perfect live-enterprise simulation', joint['scope'])
+        self.assertIn('not independent replication', joint['scope'])
+        self.assertEqual(source['status'], 'pending')
+        self.assertFalse(source['enabled'])
+        self.assertIsNone(source['authorized_retrieval_method'])
+        self.assertIn('collection permission', joint['scope'])
+
     def test_kent_dodds_dated_agent_engineering_article_keeps_feed_unqualified(self):
         report = audit(ROOT)
         person = next(row for row in report['people']

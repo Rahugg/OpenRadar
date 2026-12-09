@@ -15089,6 +15089,16 @@
           "access_class": "public_page_opened",
           "retrieval_method": "single human-viewed first-party assessment page",
           "retrieval_scope": "One NCSC report page; no feed/API, robots/terms, or collector request reviewed."
+        },
+        {
+          "url": "https://www.ncsc.gov.uk/sites/default/files/2026-12/A-major-step-change-in-AIs-offensive-cyber-capability-demands-a-response_0.pdf",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-12-01",
+          "evidence_kind": "opened_official_joint_evaluation_assessment",
+          "scope": "First-party NCSC publication says the GPT Astra model challenge was conducted by the AI Security Institute working with NCSC in a simulated hardened company network without a planted vulnerable route. NCSC explicitly says the challenge is not a perfect live-enterprise simulation and does not prove reliable compromise of any hardened organisation or evasion of a capable security operations team. This records one joint evaluation and its stated limitations; it is not independent replication, a recurring source endpoint, current reachability, or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party NCSC PDF",
+          "retrieval_scope": "One official NCSC assessment only; no feed/API, robots/terms, or collector request reviewed."
         }
       ],
       "alternative_channels": [],
