@@ -122,6 +122,19 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Store(path / 'link')
 
+    def test_new_storage_directory_and_database_are_private(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp) / 'private-data'
+            database = data_dir / 'radar.sqlite3'
+            previous_umask = os.umask(0)
+            try:
+                with Store(database) as store:
+                    self.assertEqual(store.con.execute('PRAGMA user_version').fetchone()[0], 3)
+                    self.assertEqual(data_dir.stat().st_mode & 0o777, 0o700)
+                    self.assertEqual(database.stat().st_mode & 0o777, 0o600)
+            finally:
+                os.umask(previous_umask)
+
     def test_sqlite_dedup_survives_restart_and_report_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'radar.sqlite3'
