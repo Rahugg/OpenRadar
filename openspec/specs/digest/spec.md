@@ -1,5 +1,9 @@
 # Digest requirements
 
+## Purpose
+
+Define durable collection, editorial, and delivery status for saved issues.
+
 ## Requirements
 
 ### Requirement: Prepare a source-linked period digest

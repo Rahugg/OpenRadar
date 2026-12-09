@@ -9,9 +9,11 @@ from unittest.mock import patch
 import socket
 
 from radar.app import Application
-from radar.channels import matrix_record_policies, resolve_channels
+from radar.channels import editorial_channel, matrix_record_policies, publication_channel, resolve_channels
 from radar.collect import Response
 from radar.config import validate_bundle
+from radar.core import Item
+from radar.editorial import relevant_publication
 
 ROOT = Path(__file__).resolve().parents[1]
 FEED = json.dumps({'version': 'https://jsonfeed.org/version/1.1', 'title': 'Fixture',
@@ -58,22 +60,527 @@ class RuntimeTests(unittest.TestCase):
         return Application(self.root / 'data', self.root, now=lambda: self.now, sleep=self.sleep,
                            jitter=lambda: 0, transport=self.wire, **limits)
 
-    def test_registry_resolves_additional_person_channel_alongside_predefined_channel(self):
-        bundle = validate_bundle(self.preset, self.root)
+    def test_imported_custom_person_feed_stays_unqualified_and_unapproved(self):
+        reviewed_bundle = validate_bundle(self.preset, self.root)
         person_id = next(
             record[7:]
-            for row in bundle['channels']['entries']
+            for row in reviewed_bundle['channels']['entries']
             for record in row['record_ids']
             if record.startswith('people:')
         )
-        person = next(row for row in bundle['people']['entries'] if row['id'] == person_id)
+        reviewed_channel_id = next(
+            row['id'] for row in reviewed_bundle['channels']['entries']
+            if f'people:{person_id}' in row['record_ids']
+        )
+        custom = self.root / 'presets/author-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='author-fixture', name='Author fixture',
+                     topics=['Stellar evolution'], keywords=['spectroscopy'])
+        radar_path.write_text(json.dumps(radar))
+        people_path = custom / 'people.yaml'
+        people = json.loads(people_path.read_text())
+        person = next(row for row in people['entries'] if row['id'] == person_id)
         endpoint = 'https://author.example/publications.atom'
         person['channels'] = [{'kind': 'atom', 'url': endpoint, 'collection_endpoint': endpoint}]
+        people_path.write_text(json.dumps(people))
+
+        bundle = validate_bundle(custom, self.root)
         plans = resolve_channels(bundle, bundle, {})
         generated = plans[f'p-{person_id}-0']
+        reviewed = plans[reviewed_channel_id]
+        self.assertIn(f'people:{person_id}', reviewed['record_ids'])
         self.assertEqual(generated['endpoint'], endpoint)
+        self.assertEqual(generated['adapter_id'], 'atom')
         self.assertEqual(generated['record_ids'], ['people:' + person_id])
+        self.assertEqual(generated['author_record_ids'], ['people:' + person_id])
         self.assertEqual(generated['access'], 'policy_unknown')
+
+        with self.app() as app:
+            app.import_preset(custom)
+            channels, states = app.channel_snapshot('author-fixture')
+            imported_ids = {row['id'] for row in channels}
+            self.assertIn(reviewed_channel_id, imported_ids)
+            self.assertIn(f'p-{person_id}-0', imported_ids)
+            imported = next(row for row in channels if row['id'] == f'p-{person_id}-0')
+            self.assertEqual(imported['endpoint'], endpoint)
+            self.assertEqual(imported['adapter_id'], 'atom')
+            self.assertEqual(imported['record_ids'], ['people:' + person_id])
+            self.assertEqual(imported['author_record_ids'], ['people:' + person_id])
+            self.assertEqual(states[imported['id']]['state'], 'policy_unknown')
+            self.assertEqual(states[imported['id']]['approval_state'], 'not_approved')
+            coverage = app.people_coverage('author-fixture')
+            person_coverage = next(row for row in coverage['people'] if row['id'] == person_id)
+            coverage_channel = next(row for row in person_coverage['channels']
+                                    if row['id'] == f'p-{person_id}-0')
+            self.assertEqual(coverage_channel['endpoint'], endpoint)
+            self.assertEqual(coverage_channel['state'], 'policy_unknown')
+            self.assertEqual(coverage_channel['approval_state'], 'not_approved')
+            self.assertNotIn(coverage_channel['id'], person_coverage['eligible_channels'])
+            self.assertNotIn(coverage_channel['id'], person_coverage['approved_channels'])
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+    def test_non_ai_bundle_plans_project_and_source_channels_with_inert_discovery(self):
+        custom = self.root / 'presets/astronomy'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='astronomy', name='Astronomy', description='Astronomy research',
+                     topics=['Stellar evolution'], keywords=['spectroscopy'],
+                     exclude=['sponsored'])
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        report_guidance = 'Prefer observations about synthetic stellar evolution.'
+        (custom / 'report.md').write_text(report_guidance)
+
+        people_path = custom / 'people.yaml'
+        people = json.loads(people_path.read_text())
+        person = dict(people['entries'][0])
+        person.update(id='observatory-author', name='Observatory Author',
+                      x_handle='observatory_author',
+                      profile_url='https://x.com/observatory_author',
+                      category='stellar-astronomy')
+        person_endpoint = 'https://observatory.example/author.atom'
+        person['channels'] = [{
+            'kind': 'atom', 'url': person_endpoint,
+            'collection_endpoint': person_endpoint,
+        }]
+        people['entries'] = [person]
+        people_path.write_text(json.dumps(people))
+
+        projects_path = custom / 'projects.yaml'
+        projects = json.loads(projects_path.read_text())
+        project = next(row for row in projects['entries'] if row['id'] == 'openai-codex')
+        project.update(name='Observatory Research', kind='github_repository',
+                       repository='fixture/observatory', url='https://github.com/fixture/observatory')
+        projects['entries'] = [project]
+        projects_path.write_text(json.dumps(projects))
+
+        sources_path = custom / 'sources.yaml'
+        sources = json.loads(sources_path.read_text())
+        source = next(row for row in sources['entries'] if row['id'] == 'src-059')
+        source.update(id='observatory-news', name='Observatory News', verification='verified',
+                      enabled=False, collection_endpoint=None)
+        sources['entries'] = [source]
+        sources_path.write_text(json.dumps(sources))
+        discovery_path = custom / 'discovery.yaml'
+        discovery = json.loads(discovery_path.read_text())
+        discovery['entries'] = [{'id': 'observatory-directory', 'name': 'Observatory directory',
+                                 'kind': 'directory', 'url': 'https://directory.example/observatories',
+                                 'collection_endpoint': 'https://directory.example/feed.xml',
+                                 'verification': 'verified', 'enabled': True}]
+        discovery_path.write_text(json.dumps(discovery))
+        (custom / 'channels.json').write_text(json.dumps({'schema_version': 1, 'entries': []}))
+        no_endpoint_bundle = validate_bundle(custom, self.root)
+        no_endpoint_plans = resolve_channels(no_endpoint_bundle, no_endpoint_bundle, {})
+        self.assertFalse(any(
+            'sources:observatory-news' in row['record_ids']
+            for row in no_endpoint_plans.values()
+        ))
+        source['collection_endpoint'] = 'https://hacker-news.firebaseio.com/v0/newstories.json'
+        sources_path.write_text(json.dumps(sources))
+        custom_channel_endpoint = 'https://observatory.example/news.json'
+        custom_channel = channel(
+            'observatory-news-json', custom_channel_endpoint,
+            ['sources:observatory-news'],
+        )
+
+        bundle = validate_bundle(custom, self.root)
+        plans = resolve_channels(bundle, bundle, {})
+        plan = plans['pr-openai-codex-releases']
+        source_plan = plans['s-observatory-news-hn']
+
+        self.assertEqual(bundle['radar']['topics'], ['Stellar evolution'])
+        self.assertEqual(bundle['people']['entries'][0]['id'], 'observatory-author')
+        self.assertEqual(bundle['report_template'], report_guidance)
+        item = Item('fixture', 'https://observatory.example/stellar', 'Stellar evolution update')
+        self.assertTrue(relevant_publication('astronomy', bundle['radar'], item))
+        without_topic = {**bundle['radar'], 'topics': []}
+        self.assertFalse(relevant_publication('astronomy', without_topic, item))
+        self.assertEqual(bundle['projects']['entries'][0]['repository'], 'fixture/observatory')
+        discovery_entry = bundle['discovery']['entries'][0]
+        self.assertEqual(discovery_entry['id'], 'observatory-directory')
+        self.assertEqual(discovery_entry['collection_endpoint'], 'https://directory.example/feed.xml')
+        self.assertTrue(discovery_entry['enabled'])
+        self.assertEqual(plan['record_ids'], ['projects:openai-codex'])
+        self.assertTrue(editorial_channel('astronomy', plan))
+        self.assertTrue(publication_channel('astronomy', plan))
+        discovery_record = 'discovery:observatory-directory'
+        self.assertFalse(any(
+            discovery_record in row['record_ids']
+            or row['endpoint'] == discovery_entry['collection_endpoint']
+            for row in plans.values()
+        ))
+        self.assertEqual(plan['endpoint'], 'https://api.github.com/repos/fixture/observatory/releases?per_page=5')
+        self.assertEqual(source_plan['endpoint'], 'https://hacker-news.firebaseio.com/v0/newstories.json')
+        self.assertEqual(source_plan['adapter_id'], 'hn')
+        self.assertEqual(source_plan['record_ids'], ['sources:observatory-news'])
+        self.assertEqual(source_plan['access'], 'policy_unknown')
+        self.assertTrue(source_plan['wired'])
+
+        # Exercise the imported runtime path. Registry data may define a candidate
+        # plan, but it cannot inherit approval or start collection by itself.
+        self.write([custom_channel], custom)
+        with self.app() as app:
+            app.import_preset(custom)
+            channels, states = app.channel_snapshot('astronomy')
+            self.assertIn('pr-openai-codex-releases', {row['id'] for row in channels})
+            self.assertIn('s-observatory-news-hn', {row['id'] for row in channels})
+            imported_source = next(row for row in channels if row['id'] == 's-observatory-news-hn')
+            self.assertEqual(imported_source['endpoint'], 'https://hacker-news.firebaseio.com/v0/newstories.json')
+            self.assertEqual(imported_source['record_ids'], ['sources:observatory-news'])
+            self.assertFalse(any(
+                discovery_record in row['record_ids']
+                or row['endpoint'] == discovery_entry['collection_endpoint']
+                for row in channels
+            ))
+            self.assertEqual(states['pr-openai-codex-releases']['state'], 'policy_unknown')
+            self.assertEqual(states['pr-openai-codex-releases']['approval_state'], 'not_approved')
+            self.assertEqual(states['s-observatory-news-hn']['state'], 'policy_unknown')
+            self.assertEqual(states['s-observatory-news-hn']['approval_state'], 'not_approved')
+            imported_custom_channel = next(row for row in channels if row['id'] == custom_channel['id'])
+            self.assertEqual(imported_custom_channel['endpoint'], custom_channel_endpoint)
+            self.assertEqual(imported_custom_channel['record_ids'], ['sources:observatory-news'])
+            self.assertEqual(states[custom_channel['id']]['state'], 'policy_unknown')
+            self.assertEqual(states[custom_channel['id']]['approval_state'], 'not_approved')
+            person_channel_id = 'p-observatory-author-0'
+            self.assertIn(person_channel_id, {row['id'] for row in channels})
+            person_channel = next(row for row in channels if row['id'] == person_channel_id)
+            self.assertEqual(person_channel['endpoint'], person_endpoint)
+            self.assertEqual(person_channel['record_ids'], ['people:observatory-author'])
+            self.assertEqual(person_channel['author_record_ids'], ['people:observatory-author'])
+            self.assertEqual(states[person_channel_id]['state'], 'policy_unknown')
+            self.assertEqual(states[person_channel_id]['approval_state'], 'not_approved')
+            people_coverage = app.people_coverage('astronomy')
+            author_coverage = next(row for row in people_coverage['people']
+                                   if row['id'] == 'observatory-author')
+            self.assertIn(person_channel_id,
+                          {row['id'] for row in author_coverage['channels']})
+            self.assertFalse(self.calls)
+
+            coverage = app.preset_coverage('astronomy')
+            self.assertEqual(coverage['registries']['sources'], {
+                'total': 1, 'resolved': 1, 'discovery_only': 0, 'invalid_or_unresolved': 0,
+            })
+            self.assertEqual(coverage['registries']['projects'], {
+                'total': 1, 'resolved': 1, 'discovery_only': 0, 'invalid_or_unresolved': 0,
+            })
+            self.assertEqual(coverage['registries']['discovery'], {
+                'total': 1, 'resolved': 1, 'discovery_only': 1, 'invalid_or_unresolved': 0,
+            })
+            custom_plan_ids = {
+                'pr-openai-codex-releases', 's-observatory-news-hn', custom_channel['id'],
+            }
+            for plan_id in custom_plan_ids:
+                self.assertEqual(states[plan_id]['state'], 'policy_unknown')
+                self.assertEqual(states[plan_id]['approval_state'], 'not_approved')
+                self.assertEqual(app.gate(plan_id), 'policy_unknown')
+                self.assertNotIn(plan_id, app.approved())
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            item = Item('observatory-news', 'https://observatory.example/stellar',
+                        'Stellar evolution observation',
+                        '2026-12-01T00:00:00+00:00',
+                        description='A synthetic stellar evolution observation.')
+            inference_guidance = []
+
+            def capture(con, ident, eligible, **kwargs):
+                inference_guidance.append(kwargs['report_instructions'])
+                return {'mode': 'none', 'executive_summary': '', 'claims': [],
+                        'fallback_used': False}
+
+            selection = {'truncated': False, 'editorial_noise': 0, 'exclusions': [],
+                         'outside_selection': 0}
+            with (patch('radar.articles._select_inputs',
+                        return_value=([item], [], selection)),
+                  patch('radar.articles.summarize_with_evidence', side_effect=capture)):
+                app.digest('astronomy', language='en')
+            self.assertEqual(inference_guidance, [report_guidance])
+            self.assertFalse(self.calls)
+
+            # Aggregate preset approval may persist this custom plan's row,
+            # but the collection gate must still deny its policy-unknown URL.
+            review = app.preset_review('astronomy')
+            self.assertIn(custom_channel['id'], {row['id'] for row in review['eligible_channels']})
+            app.approve_preset('astronomy', review['fingerprint'])
+            self.assertIn(custom_channel['id'], app.approved())
+            self.assertEqual(app.gate(custom_channel['id']), 'policy_unknown')
+            result = app.run('astronomy', sources=[custom_channel['id']])
+            outcome = next(row for row in result['coverage'] if row['source'] == custom_channel['id'])
+            self.assertEqual(outcome['state'], 'policy_unknown')
+            self.assertEqual(outcome['attempts'], 0)
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+    def test_custom_file_mapping_survives_import_export_and_reloads(self):
+        """Declared component names must drive both the loader and exporter."""
+        with self.app() as app:
+            files = {
+                'people': 'authors.yml', 'sources': 'publishers.yaml',
+                'projects': 'repositories.yml', 'discovery': 'leads.yaml',
+                'channels': 'routes.json', 'report': 'briefing.md',
+            }
+            radar_path = self.preset / 'radar.yaml'
+            radar = json.loads(radar_path.read_text())
+            radar.update(id='mapping-fixture', name='Mapping fixture', files=files)
+            radar_path.write_text(json.dumps(radar))
+            for kind, name in files.items():
+                if kind == 'report':
+                    (self.preset / 'report.md').rename(self.preset / name)
+                elif kind == 'channels':
+                    (self.preset / 'channels.json').rename(self.preset / name)
+                else:
+                    (self.preset / f'{kind}.yaml').rename(self.preset / name)
+            (self.preset / 'identity-baseline.json').unlink()
+            bundle = validate_bundle(self.preset, self.root)
+            self.assertEqual(bundle['radar']['files'], files)
+            app.import_preset(self.preset)
+            exported = self.root / 'mapping-export'
+            app.export('mapping-fixture', exported)
+            reloaded = validate_bundle(exported, self.root)
+
+        self.assertEqual(reloaded['radar']['files'], files)
+        self.assertEqual(reloaded['people'], bundle['people'])
+        self.assertEqual(reloaded['channels'], bundle['channels'])
+        self.assertEqual(reloaded['report_template'], bundle['report_template'])
+
+    def test_custom_report_component_reaches_digest_inference(self):
+        """The imported report file must affect the custom radar's runtime prompt."""
+        custom = self.root / 'presets/briefing-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='briefing-fixture', name='Briefing fixture',
+                     topics=['Stellar evolution'], keywords=['stellar evolution'])
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        instruction = 'Prefer observations about synthetic stellar evolution.'
+        (custom / 'report.md').write_text(instruction)
+
+        with self.app() as app:
+            app.import_preset(custom)
+            item = Item('fixture-source', 'https://publication.example/stellar-evolution',
+                        'Stellar evolution observation', '2026-12-01T00:00:00+00:00',
+                        description='A synthetic stellar evolution observation fixture.')
+            received = []
+
+            def capture(con, ident, eligible, **kwargs):
+                received.append(kwargs['report_instructions'])
+                return {'mode': 'none', 'executive_summary': '', 'claims': [],
+                        'fallback_used': False}
+
+            selection = {'truncated': False, 'editorial_noise': 0, 'exclusions': [],
+                         'outside_selection': 0}
+            with (patch('radar.articles._select_inputs', return_value=([item], [], selection)),
+                  patch('radar.articles.summarize_with_evidence', side_effect=capture)):
+                app.digest('briefing-fixture', language='en')
+
+        self.assertEqual(received, [instruction])
+
+    def test_custom_preset_run_filters_before_inference_and_uses_report_guidance(self):
+        custom = self.root / 'presets/runtime-selection-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='runtime-selection-fixture', name='Runtime selection fixture',
+                     topics=['stellar evolution'], keywords=['stellar evolution'],
+                     exclude=['sponsored'])
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        guidance = 'Use only the source excerpt and call out uncertainty.'
+        (custom / 'report.md').write_text(guidance)
+
+        match = Item('simon', 'https://fixture.example/matching',
+                     'Stellar evolution observation',
+                     published_at='2026-12-01T00:00:00+00:00',
+                     description='A new stellar evolution observation from the source.')
+        unrelated = Item('simon', 'https://fixture.example/unrelated',
+                         'Quantum sensor calibration',
+                         published_at='2026-12-01T00:00:00+00:00',
+                         description='A report about sensor calibration.')
+        excluded = Item('simon', 'https://fixture.example/excluded',
+                        'Sponsored stellar evolution update',
+                        published_at='2026-12-01T00:00:00+00:00',
+                        description='A sponsored stellar evolution observation.')
+        inference_inputs = []
+
+        def collect_fixture(reader, sources, **kwargs):
+            self.assertEqual(list(sources), ['simon'])
+            self.assertEqual(reader.plans['simon']['endpoint'],
+                             'https://simonwillison.net/atom/everything/')
+            self.assertIsNone(reader.gate('simon'))
+            self.assertIn('simon', reader.approved())
+            return [match, unrelated, excluded], [{
+                'source': 'simon', 'state': 'fetched', 'endpoint': reader.plans['simon']['endpoint'],
+                'channels': ['simon'], 'record_ids': reader.plans['simon']['record_ids'],
+                'author_record_ids': reader.plans['simon']['author_record_ids'],
+                'attempts': 0, 'scheduled': True, 'parsed': True,
+            }]
+
+        def capture_summary(con, ident, items, **kwargs):
+            inference_inputs.append((ident, [item.title for item in items], kwargs['report_instructions']))
+            return {'mode': 'none', 'executive_summary': '', 'claims': [], 'fallback_used': False}
+
+        with self.app() as app:
+            app.import_preset(custom)
+            app.approve('simon')
+            with (patch('radar.app.collect_selected', side_effect=collect_fixture) as collected,
+                  patch('radar.app.summarize_with_evidence', side_effect=capture_summary) as summarize):
+                result = app.run('runtime-selection-fixture', sources=['simon'])
+
+            collected.assert_called_once()
+            summarize.assert_called_once()
+            self.assertEqual(app.attempts, 0)
+            self.assertEqual(self.calls, [])
+
+        self.assertEqual(inference_inputs, [(
+            'runtime-selection-fixture', [match.title], guidance,
+        )])
+        self.assertIn(match.title, result['report'])
+        self.assertNotIn(unrelated.title, result['report'])
+        self.assertNotIn(excluded.title, result['report'])
+        self.assertEqual(result['context']['filtered'], {
+            'outside_window': 0, 'undated': 0, 'excluded': 1,
+            'irrelevant': 1, 'already_reported': 0,
+        })
+
+    def test_imported_exact_channel_requires_local_approval_before_fetch(self):
+        custom = self.root / 'presets/imported-channel-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='imported-channel-fixture', name='Imported channel fixture')
+        radar_path.write_text(json.dumps(radar))
+        (custom / 'identity-baseline.json').unlink()
+        endpoint = 'https://api.github.com/repos/openai/codex/releases?per_page=5'
+        requests = []
+
+        def transport(url, headers):
+            requests.append(url)
+            if url.endswith('/robots.txt'):
+                if url != 'https://api.github.com/robots.txt':
+                    raise AssertionError('unexpected robots host')
+                return Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /\n')
+            if url != endpoint:
+                raise AssertionError('unexpected non-robots endpoint')
+            return Response(200, {'content-type': 'application/json'}, b'[]')
+
+        with Application(self.root / 'imported-data', self.root, now=lambda: self.now,
+                         sleep=self.sleep, jitter=lambda: 0, transport=transport) as app:
+            app.import_preset(custom)
+            plan = app.plans['github-codex']
+            self.assertEqual(plan['access'], 'public_allowed')
+            self.assertNotIn('github-codex', app.approved())
+
+            before_approval = app.run('imported-channel-fixture', sources=['github-codex'])
+            self.assertEqual(before_approval['attempts'], 0)
+            self.assertEqual(requests, [])
+            self.assertEqual(before_approval['coverage'][0]['state'], 'disabled')
+            _, states = app.channel_snapshot('imported-channel-fixture')
+            self.assertEqual(states['github-codex']['approval_state'], 'not_approved')
+
+            app.approve('github-codex')
+            after_approval = app.run('imported-channel-fixture', sources=['github-codex'])
+
+        robots = [url for url in requests if url.endswith('/robots.txt')]
+        non_robots = [url for url in requests if not url.endswith('/robots.txt')]
+        self.assertTrue(all(url == 'https://api.github.com/robots.txt' for url in robots))
+        self.assertEqual(non_robots, [endpoint])
+        self.assertGreater(after_approval['attempts'], 0)
+        self.assertEqual(after_approval['coverage'][0]['state'], 'fetched')
+
+    def test_catalog_and_discovery_additions_require_fresh_exact_preset_review(self):
+        custom = self.root / 'presets/preset-state-fixture'
+        shutil.copytree(self.preset, custom)
+        radar_path = custom / 'radar.yaml'
+        radar = json.loads(radar_path.read_text())
+        radar.update(id='preset-state-fixture', name='Preset state fixture')
+        radar_path.write_text(json.dumps(radar))
+
+        discovery_path = custom / 'discovery.yaml'
+        discovery = json.loads(discovery_path.read_text())
+        discovery['entries'].append({
+            'id': 'new-observatory-directory', 'name': 'New observatory directory',
+            'kind': 'directory', 'url': 'https://directory.example/new',
+            'collection_endpoint': 'https://directory.example/new/feed.xml',
+            'verification': 'verified', 'enabled': True,
+        })
+        discovery_path.write_text(json.dumps(discovery))
+
+        projects_path = custom / 'projects.yaml'
+        projects = json.loads(projects_path.read_text())
+        project = dict(next(row for row in projects['entries'] if row['id'] == 'openai-codex'))
+        project.update(id='observatory-tool', name='fixture/observatory',
+                       url='https://github.com/fixture/observatory',
+                       repository='fixture/observatory', verification='verified', enabled=True)
+        projects['entries'].append(project)
+        projects_path.write_text(json.dumps(projects))
+
+        with self.app() as app:
+            app.import_preset(custom)
+            discovery_id = 'discovery:new-observatory-directory'
+            self.assertNotIn(discovery_id, {
+                record for plan in app.plans.values() for record in plan['record_ids']
+            })
+            catalog_plan = app.plans['pr-observatory-tool-releases']
+            self.assertEqual(catalog_plan['record_ids'], ['projects:observatory-tool'])
+            self.assertEqual(catalog_plan['access'], 'policy_unknown')
+            self.assertEqual(app.gate(catalog_plan['id']), 'policy_unknown')
+            self.assertFalse(app.approved())
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            stale_review = app.preset_review('preset-state-fixture')
+            selected = next(plan for plan in stale_review['eligible_channels']
+                            if plan['id'] == 'github-codex')
+            before_approval = app.run('preset-state-fixture', sources=[selected['id']])
+            self.assertEqual(before_approval['attempts'], 0)
+            self.assertEqual(before_approval['coverage'][0]['state'], 'disabled')
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            # Change catalog state after review. The previous review must no
+            # longer authorize this exact plan.
+            discovery['entries'].append({
+                'id': 'second-observatory-directory', 'name': 'Second observatory directory',
+                'kind': 'directory', 'url': 'https://directory.example/second',
+                'collection_endpoint': 'https://directory.example/second/feed.xml',
+                'verification': 'verified', 'enabled': True,
+            })
+            discovery_path.write_text(json.dumps(discovery))
+            app.import_preset(custom, replace=True)
+            self.assertFalse(app.approved())
+            with self.assertRaisesRegex(ValueError, 'preset sources changed'):
+                app.approve_preset('preset-state-fixture', stale_review['fingerprint'])
+            self.assertEqual(app.attempts, 0)
+            self.assertFalse(self.calls)
+
+            current_review = app.preset_review('preset-state-fixture')
+            current_selected = next(plan for plan in current_review['eligible_channels']
+                                    if plan['id'] == selected['id'])
+            self.assertEqual(current_selected['fingerprint'], selected['fingerprint'])
+            app.approve_preset('preset-state-fixture', current_review['fingerprint'])
+            self.assertIn(selected['id'], app.approved())
+            self.assertNotIn(discovery_id, app.approved())
+            self.assertEqual(app.gate(catalog_plan['id']), 'policy_unknown')
+
+            def reviewed_transport(url, headers):
+                self.calls.append((url, self.now))
+                if url.endswith('/robots.txt'):
+                    return Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /\n')
+                self.assertEqual(url, selected['endpoint'])
+                return Response(200, {'content-type': 'application/json'}, b'[]')
+
+            app.transport = reviewed_transport
+            after_approval = app.run('preset-state-fixture', sources=[selected['id']])
+
+            self.assertGreater(after_approval['attempts'], 0)
+            self.assertEqual(after_approval['coverage'][0]['state'], 'fetched')
+            requested = [url for url, _ in self.calls if not url.endswith('/robots.txt')]
+            self.assertEqual(requested, [selected['endpoint']])
 
     def test_project_candidates_need_exact_access_matrix_approval(self):
         bundle = validate_bundle(self.preset, self.root)

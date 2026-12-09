@@ -3,10 +3,16 @@
 Based on the bounded event discovery proposal and deterministic offline
 implementation. Live recall and editorial acceptance remain unverified.
 
+## Purpose
+
+Define how approved, collected publications become bounded event candidates,
+how evidence relationships remain explainable, and how event evidence reaches
+editorial review without expanding source access or claiming unsupported facts.
+
 ## Requirements
 
 ### Requirement: Discover candidate events beyond preset people
-The runtime SHOULD evaluate substantive publications from approved discovery
+The runtime MUST evaluate substantive publications from approved discovery
 channels even when the author is not in the people catalog. A lead is eligible
 for event analysis only when it has a collected evidence ID, publication date
 or explicit undated status, source provenance, and a deterministic match to
@@ -65,7 +71,7 @@ deterministic evidence graph.
   forced merges
 
 ### Requirement: Follow only explicitly permitted related sources
-The runtime MAY retrieve a linked original only when its URL appears in a
+The runtime MUST restrict linked-original retrieval to URLs that appear in a
 saved collected observation and the exact URL, host, path scope, source
 approval, access policy, capability, robots result, cache, cooldown, and
 persistent request budget permit it. Discovery MUST NOT grant domain or
