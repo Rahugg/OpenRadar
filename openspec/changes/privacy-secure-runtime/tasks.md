@@ -6,6 +6,7 @@
 - [ ] Verify repository `.env` is never auto-loaded or shell-executed; no secret in argv, full child environment, SQLite, preset, report, prompt, logs, diagnostics, export or backup.
   - [x] CLI doctor ignores a repository `.env` containing synthetic Telegram and shell-shaped provider values; verifies no shell marker is created and diagnostics report credentials missing (`tests/test_inference_credentials_delivery.py::test_cli_doctor_never_loads_or_executes_repository_dotenv`).
 - [ ] Run a synthetic secret canary through setup, provider/Telegram failures, model input, logs, export and backup; assert no value or token-bearing URL/header escapes redaction.
+  - [x] Mocked Telegram pairing carries a synthetic token through `getMe`, `getUpdates`, and confirmation while retaining it only in the owner-only token file; output, pairing metadata, SQLite backup, and exported preset do not contain it (`tests.test_telegram_bot.TelegramBotTests.test_pairing_secret_canary_stays_out_of_output_backup_and_export`). This verifies the pairing path with mocked Telegram only; it does not verify native setup, live Telegram, or every secret source.
 - [ ] Audit private data directories and permissions; verify no default encryption claim, app-level DB credential storage, or backup of credentials; document uninstall retention and secure deletion limits.
   - [x] Restore refuses an existing group/world-accessible destination directory or symlink before creating `radar.sqlite3`; regression tests confirm no database is written there. This covers restore destinations only; the broader private-data and retention audit remains open.
   - [x] Backup/restore regression asserts the backup file, newly restored directory, and restored database have no group/world permission bits. This is a mode check only; it does not verify encrypted storage or secure erasure.
@@ -85,9 +86,13 @@
 - Offline Telegram delivery canary: a synthetic token is embedded in a failed
   transport exception; the full returned result and persisted delivery ledger
   expose only a generic error, and a SQLite backup contains neither the token
-  nor its Bot API URL. This covers one failure-to-backup path; the complete
-  setup/model/diagnostic/export canary flow and backend/encryption matrix remain
-  open.
+  nor its Bot API URL. This covers one failure-to-backup path; the broader
+  cross-backend and encryption matrix remains open.
+- Offline Telegram setup canary: mocked `getMe`, `getUpdates`, and confirmation
+  transport complete pairing with a synthetic token. The token remains only in
+  the private `telegram.token` file; pairing output/config, SQLite backup and
+  exported preset exclude it. Live Telegram and other credential-source paths
+  remain unverified.
 - Cloud activation notice: TTY test confirms provider `openai`, exact HTTPS
   endpoint, source title/excerpt/URL/publication-author metadata, configured
   report instructions, and possible provider charges are shown before the
