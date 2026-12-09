@@ -29,7 +29,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --- Runtime stage ---
 FROM python:3.14.11-slim-trixie@sha256:4f5e968fa5626f4e8cd05b669f930d985d25643c98017d71e4a013f42c5debe0
 
-RUN groupadd --system --gid 10001 radar && \
+RUN python -m pip uninstall --yes pip && \
+    groupadd --system --gid 10001 radar && \
     useradd --system --gid radar --uid 10001 --create-home radar && \
     mkdir -p /data && \
     chown radar:radar /data && \
@@ -43,6 +44,8 @@ COPY --from=builder --chown=radar:radar /app/presets /app/presets
 COPY --from=builder --chown=radar:radar /app/schemas /app/schemas
 COPY --from=builder --chown=radar:radar /app/docs /app/docs
 COPY --from=builder --chown=radar:radar /app/pyproject.toml /app/pyproject.toml
+
+RUN /usr/local/bin/python -c 'import importlib.util; assert importlib.util.find_spec("pip") is None, "unused global pip remains in the runtime image"'
 
 ENV PATH="/app/.venv/bin:$PATH" \
     RADAR_DATA_DIR="/data" \

@@ -156,13 +156,12 @@ jobs:
           ignore-unfixed: 'false'
           exit-code: '0'
 
-      - name: Locate fixable runtime library findings
+      - name: Verify no vulnerable setuptools package remains
         run: |
           trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/runtime-vulnerabilities.json" openradar/radar:ci
-          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"class":result.get("Class"),"type":result.get("Type"),"vulnerability":vulnerability} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); print("No setuptools finding" if not matches else "Setuptools finding details reported above")' "$RUNNER_TEMP/runtime-vulnerabilities.json"
-          docker run --rm --entrypoint /bin/sh openradar/radar:ci -ec 'find /usr/local /app/.venv \( -iname "*setuptools*" -o -iname "pkg_resources" \) -print'
+          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"class":result.get("Class"),"type":result.get("Type"),"vulnerability":vulnerability} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); sys.exit(1 if matches else 0)' "$RUNNER_TEMP/runtime-vulnerabilities.json"
 
-      - name: Fail on fixable HIGH and CRITICAL vulnerabilities
+      - name: Fail on remaining fixable HIGH and CRITICAL vulnerabilities
         run: trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 openradar/radar:ci
 
       - name: Validate runtime
@@ -281,11 +280,10 @@ jobs:
           ignore-unfixed: 'false'
           exit-code: '0'
 
-      - name: Locate fixable ARM64 runtime library findings
+      - name: Verify no vulnerable ARM64 setuptools package remains
         run: |
           trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/runtime-vulnerabilities.json" openradar/radar:ci
-          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"class":result.get("Class"),"type":result.get("Type"),"vulnerability":vulnerability} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); print("No setuptools finding" if not matches else "Setuptools finding details reported above")' "$RUNNER_TEMP/runtime-vulnerabilities.json"
-          docker run --rm --entrypoint /bin/sh openradar/radar:ci -ec 'find /usr/local /app/.venv \( -iname "*setuptools*" -o -iname "pkg_resources" \) -print'
+          python3 -c 'import json,sys; data=json.load(open(sys.argv[1],encoding="utf-8")); matches=[{"target":result.get("Target"),"class":result.get("Class"),"type":result.get("Type"),"vulnerability":vulnerability} for result in data.get("Results",[]) for vulnerability in result.get("Vulnerabilities",[]) if vulnerability.get("PkgName")=="setuptools"]; print(json.dumps(matches,indent=2)); sys.exit(1 if matches else 0)' "$RUNNER_TEMP/runtime-vulnerabilities.json"
 
-      - name: Fail on fixable ARM64 HIGH and CRITICAL vulnerabilities
+      - name: Fail on remaining fixable ARM64 HIGH and CRITICAL vulnerabilities
         run: trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 openradar/radar:ci
