@@ -40,6 +40,26 @@ jobs:
           export RADAR_DATA_DIR
           PYTHONPATH=src uv run --locked --no-sync --no-dev python -m radar run ai-engineering --fixtures
 
+      - name: Smoke test clean native checkout and source archive
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          printf 'Native launcher smoke host: '; uname -sm
+          python3 --version
+          uv --version
+          git clone --no-hardlinks --local "$GITHUB_WORKSPACE" "$RUNNER_TEMP/radar-native-checkout"
+          (
+            cd "$RUNNER_TEMP/radar-native-checkout"
+            ./run start --help >/dev/null
+          )
+          mkdir "$RUNNER_TEMP/radar-native-archive"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/radar-native-archive"
+          test ! -e "$RUNNER_TEMP/radar-native-archive/.git"
+          (
+            cd "$RUNNER_TEMP/radar-native-archive"
+            ./run start --help >/dev/null
+          )
+
       - name: Build and smoke test Docker deployment
         run: |
           set -euo pipefail
