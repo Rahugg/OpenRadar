@@ -4,6 +4,7 @@ import ssl
 import unittest
 from unittest.mock import patch
 
+from radar.core import MAX_BYTES
 from radar.net import fetch_https, public_addresses, resolve, trusted_context
 
 URL = 'https://api.github.com/repos/openai/codex/releases?per_page=20'
@@ -145,6 +146,40 @@ class TransportTests(unittest.TestCase):
                 fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda h: ['8.8.8.8'], dial=lambda f: FakeSocket(data), context=FakeTLS())
         with self.assertRaises(ValueError):
             fetch_https(URL, {'Authorization': 'synthetic-canary'}, allowed_urls={URL}, resolver=lambda h: ['8.8.8.8'], dial=lambda f: FakeSocket(b''), context=FakeTLS())
+
+    def test_streamed_response_limit_rejects_oversize_without_content_length(self):
+        body = b'x' * (MAX_BYTES + 1)
+        wire = b'HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n' + body
+        sock = FakeSocket(wire)
+        with self.assertRaisesRegex(ValueError, '^response size limit$'):
+            fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda _host: ['8.8.8.8'],
+                        dial=lambda _family: sock, context=FakeTLS())
+        self.assertTrue(sock.closed)
+
+    def test_unsupported_content_encodings_fail_before_body_read(self):
+        class TrackingStream(io.BytesIO):
+            def __init__(self, data):
+                super().__init__(data)
+                self.body_reads = 0
+
+            def read(self, amount=-1):
+                self.body_reads += 1
+                return super().read(amount)
+
+        for encoding in ('gzip', 'br', 'deflate', 'identity, gzip'):
+            with self.subTest(encoding=encoding):
+                stream = TrackingStream(
+                    f'HTTP/1.1 200 OK\r\nContent-Encoding: {encoding}\r\nContent-Length: 1\r\n\r\nx'.encode()
+                )
+
+                class TrackingSocket(FakeSocket):
+                    def makefile(self, mode):
+                        return stream
+
+                with self.assertRaisesRegex(ValueError, '^compressed response unsupported$'):
+                    fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda _host: ['8.8.8.8'],
+                                dial=lambda _family: TrackingSocket(b''), context=FakeTLS())
+                self.assertEqual(stream.body_reads, 0)
 
     def test_disallowed_headers_are_rejected_before_dns_or_socket(self):
         for headers in (

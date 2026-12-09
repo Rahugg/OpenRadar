@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from radar.core import Item, Store, parse_feed, parse_releases, parse_hn, render_report
+from radar.core import MAX_BYTES, Item, Store, parse_feed, parse_releases, parse_hn, render_report
 from radar.coverage import audit_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +32,12 @@ class CoreTests(unittest.TestCase):
         for body in (b'<!DOCTYPE rss [<!ENTITY x "boom">]><rss/>', b'<rss>' * 40, b'x' * (2 * 1024 * 1024 + 1), b'not XML'):
             with self.subTest(body=body[:25]), self.assertRaises(ValueError):
                 parse_feed(body, 'rss')
+
+    def test_oversized_feed_is_rejected_before_parser_construction(self):
+        with patch('radar.core.expat.ParserCreate', side_effect=AssertionError('oversized XML reached parser')) as create:
+            with self.assertRaisesRegex(ValueError, '^invalid feed size$'):
+                parse_feed(b'x' * (MAX_BYTES + 1), 'oversized-xml-fixture')
+        create.assert_not_called()
 
     def test_utf16_entity_is_rejected(self):
         with self.assertRaises(ValueError):

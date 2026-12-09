@@ -149,3 +149,13 @@
   specific rejection and completes within three seconds. This closes that
   local file-open hang path only; it does not complete the full credential
   source/platform audit.
+- Parser/transport size and compression regressions: an oversized feed is
+  rejected before XML parser construction; a streamed HTTPS body over
+  `MAX_BYTES` is rejected even without `Content-Length`; and gzip, Brotli,
+  deflate, and mixed identity/compressed encodings fail before body reads.
+  Evidence: `tests.test_core.CoreTests.test_oversized_feed_is_rejected_before_parser_construction`,
+  `tests.test_transport.TransportTests.test_streamed_response_limit_rejects_oversize_without_content_length`,
+  and `test_unsupported_content_encodings_fail_before_body_read`. This verifies
+  these local size/compression paths only; parser complexity, redirects,
+  deadlines, malformed-body handling, and the full hostile-payload matrix
+  remain open under the parser/MIME/size task.
