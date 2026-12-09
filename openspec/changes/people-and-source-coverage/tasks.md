@@ -75,6 +75,12 @@
   model construction and pre/post-training. The report records one-page access
   scope and leaves feed membership, collection policy, and channel qualification
   unresolved; his terminal status remains `inconclusive`.
+- Opened the first-party Hugging Face profile linked from the `_akhaliq` seed
+  identity on 2026-12-09. It displays AK and links back to `@_akhaliq`, supporting
+  handle binding, while its posts and project listings do not establish
+  substantive authorship. The report changes the row from `not_researched` to
+  `inconclusive`; dated author work, publication feed, policy, and qualification
+  remain open. No publication channel was added.
 - The offline report now exposes the 92 source-registry rows separately from
   people, retaining exact IDs, raw statuses, dated evidence, alternative
   channel states, and missing-evidence reasons. Regression checks preserve a

@@ -78,8 +78,8 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(report['status_counts'], {
             'verified_publication_channels': 19,
             'no_verified_free_channel': 0,
-            'inconclusive': 68,
-            'not_researched': 5,
+            'inconclusive': 69,
+            'not_researched': 4,
         })
         self.assertEqual(sum(report['status_counts'].values()), 92)
         self.assertEqual(len(report['people']), 92)
@@ -136,8 +136,15 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
 
         ak = next(person for person in report['people']
                   if person['person_id'] == 'people:_akhaliq')
-        self.assertIs(ak['queries_executed'], False)
-        self.assertEqual(ak['terminal_research_status'], 'not_researched')
+        self.assertIs(ak['queries_executed'], True)
+        self.assertEqual(ak['terminal_research_status'], 'inconclusive')
+        self.assertEqual(ak['identity_status'], 'verified')
+        ak_profile = next(item for item in ak['evidence']
+                          if item['url'] == 'https://huggingface.co/akhaliq')
+        self.assertEqual(ak_profile['evidence_type'], 'opened_primary_profile_crosslink')
+        self.assertEqual(ak_profile['observed_on'], '2026-12-09')
+        self.assertIn('do not establish substantive authorship', ak_profile['scope'])
+        self.assertFalse(ak['channels'])
 
         geoffrey = next(person for person in report['people']
                          if person['person_id'] == 'people:geoffreyhuntley')

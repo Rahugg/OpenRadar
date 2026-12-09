@@ -72,3 +72,9 @@ Its byline names Kent Beck, the page is dated August 14, 2026, and the article
 discusses model construction and pre/post-training. This adds one dated authored
 publication observation; it does not establish feed membership or collection
 permission, so his status remains inconclusive and no source is activated.
+
+On December 9, the first-party Hugging Face profile linked from the seeded
+`_akhaliq` identity was opened. It displays AK and links to `@_akhaliq`, which
+supports handle binding. The profile and its content listings do not establish
+substantive authorship; the person remains inconclusive with no publication
+channel, feed, or collection permission established.

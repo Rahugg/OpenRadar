@@ -4391,24 +4391,33 @@
       "validation_evidence": [],
       "alternative_channels": [],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Dated substantive original contribution with attributable authorship",
+        "Source-specific retrieval policy and an authorized parsed publication endpoint"
       ],
       "status": "pending",
       "enabled": false,
       "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
       "next_research_queries": [
-        "AK official publishing feed API terms",
-        "AK original work GitHub blog talks"
+        "Inspect dated AK Hugging Face posts or projects for original contributions and attribution",
+        "Check whether AK has a public author publication feed with documented retrieval policy"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "primary_huggingface_profile_opened_author_publication_unverified",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
-      "identity_status": "unverified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
+      "identity_status": "verified",
+      "identity_scope": "The Hugging Face profile displays AK and links to @_akhaliq, supporting the seeded handle binding; a fuller personal identity and substantive authored publications are not established.",
+      "identity_evidence": [
+        {
+          "url": "https://huggingface.co/akhaliq",
+          "detail": "Opened the first-party Hugging Face profile. It displays AK, username akhaliq, and links to @_akhaliq. The page lists posts, models, datasets, and Spaces, but a profile and owned-content listing alone do not establish substantive authorship or a dated publication channel.",
+          "evidence_kind": "opened_primary_profile_crosslink",
+          "observed_on": "2026-12-09",
+          "access_class": "public_profile_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single profile page inspected; linked X account, individual posts/projects, feed membership, and collection policy not reviewed."
+        }
+      ],
       "activity_evidence": [],
       "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
     },

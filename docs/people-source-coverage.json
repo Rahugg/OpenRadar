@@ -7,9 +7,9 @@
     "additional_people": 9
   },
   "status_counts": {
-    "inconclusive": 68,
+    "inconclusive": 69,
     "no_verified_free_channel": 0,
-    "not_researched": 5,
+    "not_researched": 4,
     "verified_publication_channels": 19
   },
   "identity_reconciliation": {
@@ -7978,27 +7978,38 @@
       "person_id": "people:_akhaliq",
       "name": "AK",
       "baseline_member": true,
-      "terminal_research_status": "not_researched",
-      "research_status": "query_executed_primary_verification_pending",
-      "identity_status": "unverified",
-      "queries_executed": false,
+      "terminal_research_status": "inconclusive",
+      "research_status": "primary_huggingface_profile_opened_author_publication_unverified",
+      "identity_status": "verified",
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [],
       "evidence_gaps": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Dated substantive original contribution with attributable authorship",
+        "Source-specific retrieval policy and an authorized parsed publication endpoint"
       ],
       "next_research_queries": [
-        "AK official publishing feed API terms",
-        "AK original work GitHub blog talks"
+        "Inspect dated AK Hugging Face posts or projects for original contributions and attribution",
+        "Check whether AK has a public author publication feed with documented retrieval policy"
       ],
-      "last_evidence_observed_on": null,
-      "evidence": [],
+      "last_evidence_observed_on": "2026-12-09",
+      "evidence": [
+        {
+          "url": "https://huggingface.co/akhaliq",
+          "evidence_type": "opened_primary_profile_crosslink",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Opened the first-party Hugging Face profile. It displays AK, username akhaliq, and links to @_akhaliq. The page lists posts, models, datasets, and Spaces, but a profile and owned-content listing alone do not establish substantive authorship or a dated publication channel.",
+          "source_matrix_record_id": "people:_akhaliq",
+          "access_class": "public_profile_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single profile page inspected; linked X account, individual posts/projects, feed membership, and collection policy not reviewed."
+        }
+      ],
       "channels": [],
-      "reason": "Primary handle/name/channel binding where not explicit; Recent dated original contribution; Source-specific retrieval policy and actual parsed endpoint",
-      "next_review_state": "research_not_started"
+      "reason": "Dated substantive original contribution with attributable authorship; Source-specific retrieval policy and an authorized parsed publication endpoint",
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:natolambert",
