@@ -5,7 +5,7 @@
   "scope": "entire curated preset; mechanisms extensible",
   "seed_file_sha256": {
     "people": "f4e27b1db5090914bd2671692c070c583120fcf2d7bfe401fe181f570a0ecad5",
-    "sources": "217d5c1b5d8558b2995decb52dd1e9ef8a2132b2feca229aa1db8370a5a65ecc",
+    "sources": "a4538426cf7e17b649771a8a8d27be1535a825354c20a738738034d8a1fcf5e8",
     "projects": "69c37fa62fa5cafac174fd194703d4b7bd7bd1017923844ee8e3fb5572e4ecc5",
     "discovery": "2782c56925c27cfb7cb9bc828d7a68df0d0d86108be1b82ed26fafa7d711bbf0"
   },
@@ -15795,6 +15795,50 @@
       "research_status": "documentary_review",
       "identity_status": "verified",
       "identity_scope": "Official CISA-issued AI roadmap; this record documents one historical policy publication only.",
+      "access_status": "policy_unknown"
+    },
+    {
+      "record_id": "sources:src-nist-genai-eval",
+      "source_id": "src-nist-genai-eval",
+      "registry": "sources",
+      "name": "NIST Generative AI Evaluation Program",
+      "seed_url": "https://www.nist.gov/programs-projects/generative-artificial-intelligence-evaluation-program-genai",
+      "intended_data": "Official NIST generative-AI evaluation program descriptions, challenge plans, tasks, and public results when available; no specific result is asserted by this record.",
+      "canonical_endpoint": null,
+      "proposed_method": "identity_and_channel_discovery",
+      "authorized_retrieval_method": null,
+      "robots_terms_api_restrictions": "Review NIST terms and program-specific access policy before any collection; page review is not collection permission.",
+      "authentication": "Unknown for any collection channel or challenge platform",
+      "cost": "No paid access authorized",
+      "rate_limits": null,
+      "local_minimum_poll_seconds": 21600,
+      "effective_minimum_poll_seconds": null,
+      "pagination": "one feed/page default; details require documented exception",
+      "timestamps": null,
+      "conditional_requests": null,
+      "expected_format": null,
+      "validation_evidence": [
+        {
+          "url": "https://www.nist.gov/programs-projects/generative-artificial-intelligence-evaluation-program-genai",
+          "checked_on": "2026-12-09",
+          "publication_date": "2025-09-29",
+          "evidence_kind": "opened_official_government_genai_evaluation_program",
+          "scope": "NIST identifies this ongoing program as administered by the Technology Test and Evaluation Division of its Information Technology Laboratory to assess generative-AI technologies developed by the global research community. The page says the umbrella program supports evaluations for research and measurement science and links Code Challenge 2025, Image Challenges 2025/2026, and Text Challenges 2024 and 2026. It was created September 29, 2025 and updated May 7, 2026. This verifies the official program role and listed task categories only; the page does not present specific evaluation results, establish independence for any result, or promise comprehensive coverage. The linked challenge server is not reviewed here. No feed/API, terms, challenge-platform access, or collection permission reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party NIST program page",
+          "retrieval_scope": "One program page only; no challenge platform, feed/API, or collector request."
+        }
+      ],
+      "alternative_channels": [],
+      "missing_evidence": [
+        "NIST source-specific terms and collection policy; feed/API or documented retrieval endpoint; public result coverage and challenge-platform access rules."
+      ],
+      "status": "pending",
+      "enabled": false,
+      "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
+      "research_status": "documentary_review",
+      "identity_status": "verified",
+      "identity_scope": "Official NIST GenAI evaluation-program page; does not verify specific result authorship, complete program coverage, or challenge-platform access.",
       "access_status": "policy_unknown"
     }
   ],

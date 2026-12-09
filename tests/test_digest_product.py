@@ -92,9 +92,9 @@ class DigestTests(unittest.TestCase):
             set_language(app.con,'telegram','ui_language','ru')
             text,_=_handle_bot_action(app,'doctor',chat_id='42',selected='ai-engineering')
             self.assertIn('это записи, не статьи',text.lower())
-            self.assertIn('235',text)
+            self.assertIn('236',text)
             self.assertIn('101',text)
-            self.assertIn('93',text)
+            self.assertIn('94',text)
             self.assertIn('29',text)
 
     def test_unapproved_and_cross_radar_material_never_enters_digest(self):

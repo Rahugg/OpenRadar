@@ -34,10 +34,10 @@
     "unqualified_author_channels": 81
   },
   "source_inventory": {
-    "matrix_record_count": 93,
+    "matrix_record_count": 94,
     "status_counts": {
       "discovery_only": 1,
-      "pending": 57,
+      "pending": 58,
       "restricted": 28,
       "reviewed": 6,
       "unavailable": 1
@@ -46,7 +46,7 @@
       "directory": 1,
       "github_releases": 8,
       "hacker_news": 1,
-      "official_site": 13,
+      "official_site": 14,
       "publication": 41,
       "reddit": 18,
       "search": 1,
@@ -63,7 +63,7 @@
         "pending": 1
       },
       "official_site": {
-        "pending": 13
+        "pending": 14
       },
       "publication": {
         "pending": 34,
@@ -80,7 +80,7 @@
         "restricted": 10
       }
     },
-    "records_with_dated_evidence": 62,
+    "records_with_dated_evidence": 63,
     "records": [
       {
         "source_record_id": "sources:src-001",
@@ -3583,6 +3583,44 @@
         "alternative_channels": [],
         "missing_evidence": [
           "Governed runtime rejected feed redirect: http_redirect_rejected. Requires source review, no alternate-route bypass."
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-nist-genai-eval",
+        "name": "NIST Generative AI Evaluation Program",
+        "kind": "official_site",
+        "intended_data": "Official NIST generative-AI evaluation program descriptions, challenge plans, tasks, and public results when available; no specific result is asserted by this record.",
+        "proposed_method": "identity_and_channel_discovery",
+        "authorized_retrieval_method": null,
+        "robots_terms_api_restrictions": "Review NIST terms and program-specific access policy before any collection; page review is not collection permission.",
+        "authentication": "Unknown for any collection channel or challenge platform",
+        "cost": "No paid access authorized",
+        "seed_url": "https://www.nist.gov/programs-projects/generative-artificial-intelligence-evaluation-program-genai",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "identity_scope": "Official NIST GenAI evaluation-program page; does not verify specific result authorship, complete program coverage, or challenge-platform access.",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://www.nist.gov/programs-projects/generative-artificial-intelligence-evaluation-program-genai",
+            "checked_on": "2026-12-09",
+            "publication_date": "2025-09-29",
+            "evidence_kind": "opened_official_government_genai_evaluation_program",
+            "scope": "NIST identifies this ongoing program as administered by the Technology Test and Evaluation Division of its Information Technology Laboratory to assess generative-AI technologies developed by the global research community. The page says the umbrella program supports evaluations for research and measurement science and links Code Challenge 2025, Image Challenges 2025/2026, and Text Challenges 2024 and 2026. It was created September 29, 2025 and updated May 7, 2026. This verifies the official program role and listed task categories only; the page does not present specific evaluation results, establish independence for any result, or promise comprehensive coverage. The linked challenge server is not reviewed here. No feed/API, terms, challenge-platform access, or collection permission reviewed.",
+            "access_class": "public_page_opened",
+            "retrieval_method": "single human-viewed first-party NIST program page",
+            "retrieval_scope": "One program page only; no challenge platform, feed/API, or collector request."
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "NIST source-specific terms and collection policy; feed/API or documented retrieval endpoint; public result coverage and challenge-platform access rules."
         ],
         "next_research_queries": []
       },

@@ -678,6 +678,24 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('does not establish feed/API terms or collection permission',
                       methodology['scope'])
 
+        nist = records['sources:src-nist-genai-eval']
+        self.assertEqual(nist['status'], 'pending')
+        self.assertEqual(nist['access_status'], 'policy_unknown')
+        self.assertFalse(nist['enabled'])
+        self.assertIsNone(nist['canonical_endpoint'])
+        self.assertIsNone(nist['authorized_retrieval_method'])
+        program = next(row for row in nist['validation_evidence']
+                       if row['evidence_kind'] ==
+                       'opened_official_government_genai_evaluation_program')
+        self.assertEqual(program['checked_on'], '2026-12-09')
+        self.assertEqual(program['publication_date'], '2025-09-29')
+        self.assertIn('administered by the Technology Test and Evaluation Division',
+                      program['scope'])
+        self.assertIn('Code Challenge 2025', program['scope'])
+        self.assertIn('does not present specific evaluation results', program['scope'])
+        self.assertIn('No feed/API, terms, challenge-platform access, or collection permission',
+                      program['scope'])
+
         google_security = records['sources:src-google-security']
         self.assertEqual(google_security['status'], 'pending')
         self.assertEqual(google_security['access_status'], 'public_allowed')
@@ -740,7 +758,7 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertTrue(any(row['id'] == 'src-cisa-ai-roadmap' and not row['enabled']
                             and row['collection_endpoint'] is None
                             for row in catalog['entries']))
-        self.assertEqual(report['source_inventory']['matrix_record_count'], 93)
+        self.assertEqual(report['source_inventory']['matrix_record_count'], 94)
 
     def test_trail_of_bits_patching_article_records_practitioner_limits(self):
         report = audit(ROOT)
