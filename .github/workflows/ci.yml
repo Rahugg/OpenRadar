@@ -87,7 +87,7 @@ jobs:
           python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-runtime.tar" "${canaries[@]}"
           docker compose --env-file /dev/null run --rm radar doctor
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
-          saved_history=$(docker compose --env-file /dev/null run --rm radar history)
+          saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
           printf '%s\n' "$saved_history" | python3 -c 'import json, sys; reports = json.load(sys.stdin); assert reports, "fixture report was not persisted in the Compose volume"'
 
       - name: Validate runtime
