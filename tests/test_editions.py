@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -29,6 +30,9 @@ def answer(evidence, text='Команда проверила 12 примеров
     return {
         'category': 'research',
         'paragraphs': [{'text': text, 'kind': 'claim', 'evidence_ids': list(evidence)}],
+        'claims': [{'text': text, 'kind': 'claim', 'evidence_ids': list(evidence)}],
+        'limitations': [],
+        'unknowns': [],
     }
 
 
@@ -196,6 +200,52 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(story['secondary_tags'], [])
         self.assertEqual([call['phase'] for call in self.calls], ['story', 'overview'])
 
+    def test_cross_job_cache_revalidates_raw_contradiction_citations(self):
+        first = material('event-a', 'Компания запустила Atlas.')
+        second = material('event-b', f'Компания не запускала Atlas. {first.url}')
+        original_evidence = editions._evidence
+
+        def event_evidence(items, unit):
+            evidence = original_evidence(items, unit)
+            for value in evidence.values():
+                value['event_context'] = {'event_id': 'event-fixture'}
+            return evidence
+
+        story_text = 'Компания запустила Atlas, но другая публикация сообщает, что компания не запускала Atlas.'
+
+        def run(prompt, schema, timeout):
+            request = json.loads(prompt.split('\n', 1)[1])
+            self.calls.append(request)
+            response = answer(request['evidence'], story_text)
+            if request['phase'] == 'story':
+                ids = list(request['evidence'])
+                response['contradictions'] = [{'evidence': [
+                    {'evidence_id': ids[0], 'quote': 'Компания запустила Atlas.'},
+                    {'evidence_id': ids[1], 'quote': 'Компания не запускала Atlas.'},
+                ]}]
+            return json.dumps(response, ensure_ascii=False)
+
+        self.freeze(first, second)
+        with patch.object(editions, '_evidence', side_effect=event_evidence):
+            initial = self.analyze(run)
+            self.assertEqual(initial['sections'][0]['contradictions_status'], 'model_proposed')
+            self.assertEqual(initial['sections'][0]['contradictions'][0]['evidence'][0]['quote'],
+                             'Компания запустила Atlas.')
+            self.restart()
+            editions.freeze(self.con, 'cache-reuse', radar='fixture', period='weekly', language='ru',
+                            items=[first, second], now=lambda: self.clock)
+            self.calls.clear()
+            reused = editions.analyze(self.con, 'cache-reuse', model='fixture@digest', period='weekly',
+                                      language='ru', run=run, now=lambda: self.clock)
+
+        self.assertEqual([call['phase'] for call in self.calls], ['overview'])
+        self.assertEqual(reused['story_cache_hits'], 1)
+        cached_story = reused['sections'][0]
+        self.assertEqual(cached_story['contradictions_status'], 'model_proposed')
+        self.assertEqual(cached_story['contradictions'][0]['event_id'], 'event-fixture')
+        self.assertEqual([citation['quote'] for citation in cached_story['contradictions'][0]['evidence']],
+                         ['Компания запустила Atlas.', 'Компания не запускала Atlas.'])
+
     def test_identical_syndicated_text_is_grouped_without_claiming_an_origin(self):
         text = ('The team tested 12 examples and recorded the result. ' * 3)
         first = material('syndicated-one', text)
@@ -291,6 +341,11 @@ class EditionTests(unittest.TestCase):
         omitted = [part for row in report['omissions'] for part in row.get('story_parts', [])]
         self.assertEqual({(part['story_id'], part['part_index']) for part in omitted},
                          {(report['sections'][0]['story_id'], 1)})
+        accounting = report['fragment_accounting']
+        self.assertEqual(accounting['checked'], 3)
+        self.assertEqual(accounting['pending'], 3)
+        self.assertEqual(accounting['omitted'], 0)
+        self.assertEqual(accounting['accounted'], accounting['planned'])
 
     def test_invalid_story_does_not_erase_success(self):
         bad, good = material('bad'), material('good')
@@ -347,6 +402,9 @@ class EditionTests(unittest.TestCase):
         }
         base = {'category': 'research', 'paragraphs': [{'text': 'Компания запустила Atlas, но другая публикация сообщает, что компания не запускала Atlas.',
                 'kind': 'claim', 'evidence_ids': ['E1', 'E2']}],
+                'claims': [{'text': 'Компания запустила Atlas, но другая публикация сообщает, что компания не запускала Atlas.',
+                            'kind': 'claim', 'evidence_ids': ['E1', 'E2']}],
+                'limitations': [], 'unknowns': [],
                 'contradictions': [{'evidence': [
                     {'evidence_id': 'E1', 'quote': 'Компания запустила Atlas.'},
                     {'evidence_id': 'E2', 'quote': 'Компания не запускала Atlas.'}]}]}
@@ -360,6 +418,27 @@ class EditionTests(unittest.TestCase):
                                             'ru', 'story')['contradictions_status'], 'not_assessed')
         schema = editions._schema(evidence)
         self.assertEqual(schema['properties']['contradictions']['maxItems'], 5)
+        self.assertTrue({'claims', 'limitations', 'unknowns'} <= set(schema['required']))
+        self.assertNotIn('source_relations', schema['properties'])
+        missing = {key: value for key, value in base.items() if key != 'unknowns'}
+        with self.assertRaises(ValueError):
+            editions._validate(json.dumps(missing), evidence, 'ru', 'story')
+        malformed = json.loads(json.dumps(base))
+        malformed['claims'][0]['kind'] = ['claim']
+        with self.assertRaises(ValueError):
+            editions._validate(json.dumps(malformed), evidence, 'ru', 'story')
+        malformed = json.loads(json.dumps(base))
+        malformed['claims'][0]['text'] = 'Подробности: https://example.org'
+        with self.assertRaises(ValueError):
+            editions._validate(json.dumps(malformed), evidence, 'ru', 'story')
+        malformed = json.loads(json.dumps(base))
+        malformed['claims'][0]['evidence_ids'] = ['UNKNOWN']
+        with self.assertRaises(editions.EditorialFailure):
+            editions._validate(json.dumps(malformed), evidence, 'ru', 'story')
+        malformed = json.loads(json.dumps(base))
+        malformed['unknowns'] = [{'text': 'Ссылка https://example.org не проверена.', 'evidence_ids': ['E1']}]
+        with self.assertRaises(ValueError):
+            editions._validate(json.dumps(malformed), evidence, 'ru', 'story')
         bad_quote = json.loads(json.dumps(base))
         bad_quote['contradictions'][0]['evidence'][1]['quote'] = 'Компания сообщила Atlas.'
         bad_id = json.loads(json.dumps(base))
@@ -406,6 +485,8 @@ class EditionTests(unittest.TestCase):
         report = self.analyze(max_attempts=1)
         self.assertEqual(report['attempts_total'], 1)
         self.assertIn(report['omissions'][0]['reason'], ('attempt_limit', 'interrupted'))
+        self.assertEqual(report['fragment_accounting']['pending'], 1)
+        self.assertEqual(report['fragment_accounting']['omitted'], 0)
         self.assertFalse(self.calls)
 
     def test_crashed_attempt_stays_charged_and_releases_after_lease(self):
@@ -434,6 +515,58 @@ with sqlite3.connect(sys.argv[1]) as con:
         self.assertEqual(report['attempt_diagnostics'][0]['code'], 'interrupted')
         self.assertEqual([call['phase'] for call in self.calls], ['story', 'overview'])
         self.assertTrue(report['complete'])
+
+    def test_cancelled_story_fragments_remain_pending_in_accounting(self):
+        from radar.inference import InferenceCancelled
+        self.freeze(material('cancelled'))
+
+        def cancel(*_):
+            raise InferenceCancelled()
+
+        with self.assertRaises(InferenceCancelled):
+            self.analyze(cancel)
+        frozen = editions._snapshot(self.con, 'job')
+        units, blank_parts = editions._plan(frozen['items'], frozen.get('event_candidates'))
+        report = editions._report(frozen, editions._job(self.con, 'job'), units, blank_parts,
+                                  editions._attempts(self.con, 'job'), 1)
+        accounting = report['fragment_accounting']
+        self.assertEqual(accounting['pending'], accounting['planned'])
+        self.assertEqual(accounting['omitted'], 0)
+        self.assertEqual(accounting['accounted'], accounting['planned'])
+
+    def test_cancellation_after_checked_story_preserves_it_across_restart(self):
+        from radar.inference import InferenceCancelled
+        items = [material('first'), material('second')]
+        self.freeze(*items)
+        units, blank_parts = editions._plan(items)
+        first_index = units[0].fragments[0][0]
+        first_url = items[first_index].url
+        calls = 0
+
+        def cancel_after_first(prompt, schema, timeout):
+            nonlocal calls
+            calls += 1
+            request = json.loads(prompt.split('\n', 1)[1])
+            urls = {row['url'] for row in request['evidence'].values()}
+            if first_url in urls:
+                return json.dumps(answer(request['evidence']))
+            raise InferenceCancelled()
+
+        with self.assertRaises(InferenceCancelled):
+            self.analyze(cancel_after_first)
+        self.assertEqual(calls, 2)
+        self.restart()
+
+        frozen = editions._snapshot(self.con, 'job')
+        report = editions._report(frozen, editions._job(self.con, 'job'), units, blank_parts,
+                                  editions._attempts(self.con, 'job'), calls)
+        self.assertEqual([story['sources'][0]['url'] for story in report['sections']], [first_url])
+        self.assertEqual(report['fragment_accounting'], {
+            'planned': 2, 'checked': 1, 'excluded': 0, 'omitted': 0, 'pending': 1,
+            'accounted': 2, 'complete': True,
+        })
+        source_omissions = [row['url'] for row in report['omissions'] if row['url']]
+        self.assertEqual(source_omissions, [items[units[1].fragments[0][0]].url])
 
     def test_running_attempt_cannot_be_claimed_by_overlapping_worker(self):
         self.freeze(material('one'))
@@ -528,7 +661,63 @@ with sqlite3.connect(sys.argv[1]) as con:
         self.assertEqual(report['overview_included'], 7)
         self.assertEqual(len(report['overview_source_urls']), 7)
         self.assertEqual(len(set(report['overview_source_urls'])), 7)
+        self.assertEqual(report['overview_included_story_ids'],
+                         [story['story_id'] for story in report['sections'][:7]])
+        self.assertTrue(report['fragment_accounting']['complete'])
+        self.assertEqual(report['fragment_accounting']['planned'], report['fragment_accounting']['accounted'])
         self.assertTrue(report['complete'])
+
+    def test_full_bound_corpus_accounts_for_fragment_and_display_caps(self):
+        long_story = material('long', 'The team tested 12 examples. ' * 100)
+        ordinary = [material(f'candidate-{n}', f'The team tested {n + 1} examples.') for n in range(8)]
+        planned, _ = editions._plan([long_story, *ordinary])
+        shuffled, _ = editions._plan([*reversed(ordinary), long_story])
+        self.assertEqual([(unit.story_id, unit.key) for unit in planned],
+                         [(unit.story_id, unit.key) for unit in shuffled])
+        self.freeze(long_story, *ordinary)
+
+        def bounded_run(prompt, schema, timeout):
+            payload = json.loads(prompt.split('\n', 1)[1])
+            self.calls.append(payload)
+            if payload['phase'] == 'story':
+                text_sizes = [len(row['text']) for row in payload['evidence'].values()]
+                self.assertLessEqual(len(text_sizes), editions.STORY_FRAGMENTS)
+                self.assertTrue(all(size <= editions.FRAGMENT_CHARS for size in text_sizes))
+                self.assertLessEqual(sum(text_sizes), editions.STORY_FRAGMENTS * editions.FRAGMENT_CHARS)
+                numbers = sorted({number for row in payload['evidence'].values()
+                                  for number in re.findall(r'\d+', row['text'])}, key=int)
+                text = f"Команда проверила {', '.join(numbers)} примеров."
+                return json.dumps(answer(payload['evidence'], text), ensure_ascii=False)
+            self.assertLessEqual(len(payload['evidence']), editions.OVERVIEW_STORIES)
+            self.assertLessEqual(sum(len(row['text']) for row in payload['evidence'].values()), editions.OVERVIEW_CHARS)
+            numbers = sorted({number for row in payload['evidence'].values()
+                              for number in re.findall(r'\d+', row['text'])}, key=int)
+            text = f"В материалах описаны {', '.join(numbers)} примеров."
+            result = answer(payload['evidence'], text)
+            result.update(category='research', claims=[{'kind': 'claim', 'text': text,
+                                                        'evidence_ids': list(payload['evidence'])}],
+                          limitations=[], unknowns=[])
+            return json.dumps(result, ensure_ascii=False)
+
+        while True:
+            try:
+                report = self.analyze(bounded_run)
+                break
+            except AnalysisPending:
+                continue
+
+        self.assertEqual(len(report['sections']), 9)
+        self.assertEqual(report['overview_scope'], 'selected_highlights')
+        self.assertEqual(len(report['overview_included_story_ids']), editions.OVERVIEW_STORIES)
+        story_calls = [call for call in self.calls if call['phase'] == 'story']
+        long_units = [call for call in story_calls if any(row.get('url') == long_story.url
+                                                          for row in call['evidence'].values())]
+        self.assertGreater(len(long_units), 1)
+        accounting = report['fragment_accounting']
+        self.assertTrue(accounting['complete'])
+        self.assertEqual(accounting['planned'], accounting['accounted'])
+        self.assertEqual(accounting['omitted'], 0)
+        self.assertEqual(accounting['pending'], 0)
 
     def test_all_frozen_text_reaches_model_and_is_retained_as_provenance(self):
         item = material('long', 'Introduction. ' + 'Documented finding. ' * 91 + 'Last limitation.')
@@ -609,6 +798,8 @@ with sqlite3.connect(sys.argv[1]) as con:
 
         report = self.analyze(run)
         self.assertEqual(report['terminal_reason'], 'deadline')
+        self.assertEqual(report['fragment_accounting']['pending'], 1)
+        self.assertEqual(report['fragment_accounting']['omitted'], 0)
 
     def test_blank_parts_do_not_prevent_checked_sections_from_being_saved(self):
         self.freeze(material('one', 'The team tested 12 examples.' + ' ' * 2400 + 'The scope was limited.'))
@@ -635,9 +826,16 @@ with sqlite3.connect(sys.argv[1]) as con:
         self.assertEqual([ev['url'] for ev in self.calls[0]['evidence'].values()], ['https://example.org/earlier'])
         target_story = next(story for story in result['sections'] if story['sources'][0]['url'] == target.url)
         self.assertEqual(next(iter(target_story['source_evidence'].values()))['text'], target.description)
+        self.assertTrue(target_story['dossier_claims'])
+        self.assertEqual(target_story['limitations'], [])
+        self.assertEqual(target_story['unknowns'], [])
         self.restart()
         cached = editions.analyze(self.con, 'week', model='fixture@digest', period='weekly', language='ru',
                                   run=self.run_model, now=lambda: self.clock, max_attempts=2)
+        cached_target = next(story for story in cached['sections'] if story['sources'][0]['url'] == target.url)
+        self.assertTrue(cached_target['dossier_claims'])
+        self.assertIn('limitations', cached_target)
+        self.assertIn('unknowns', cached_target)
         self.assertEqual(cached['story_cache_hits'], 1)
         self.assertEqual(cached['model_calls_this_pass'], 0)
 
