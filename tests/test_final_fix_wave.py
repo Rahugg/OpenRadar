@@ -85,7 +85,7 @@ class PublicationContractTests(unittest.TestCase):
         self.assertTrue(self.validate(source,'AI Studio выполнила поиск; автор проверил корректность данных.'))
 
     def test_current_profile_keeps_old_seven_history_and_refuses_old_migration(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-14-bounded-local-editorial-pipeline')
+        self.assertEqual(editions.PROFILE,'durable-edition-15-story-centered-bounded-local-editorial')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-7-source-fragments'):
                 frozen=editions.freeze(con,'acceptance-v2-primary',radar='ai-engineering',period='primary',
