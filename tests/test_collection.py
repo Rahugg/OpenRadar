@@ -135,6 +135,24 @@ class CollectionTests(unittest.TestCase):
                 self.assertNotIn('secret', repr(result))
                 self.now[0] += 21601
 
+    def test_redirect_to_other_approved_endpoint_is_not_followed(self):
+        with self.collector() as c:
+            c.approve('github-codex')
+            c.approve('simon')
+            source_url = c.plans['github-codex']['endpoint']
+            separately_approved_target = c.plans['simon']['endpoint']
+            self.assertIn('github-codex', c.approved())
+            self.assertIn('simon', c.approved())
+            self.responses = [Response(302, {'location':separately_approved_target}, b'')]
+
+            result = c.fetch('github-codex')
+
+            self.assertEqual(result.state, 'failed')
+            self.assertEqual(result.error_code, 'http_redirect_rejected')
+            self.assertEqual([url for url, _ in self.calls], [source_url])
+            self.assertNotIn(separately_approved_target, [url for url, _ in self.calls])
+            self.assertEqual(c.con.execute('SELECT count(*) FROM fetch_cache').fetchone()[0], 0)
+
     def test_failures_trip_persistent_circuit(self):
         for i in range(3):
             with self.collector() as c:
