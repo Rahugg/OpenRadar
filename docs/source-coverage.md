@@ -4,7 +4,7 @@ OpenRadar's bundled AI Engineering preset keeps a broad research catalog and a s
 
 | Measure | Count | Meaning |
 | --- | ---: | --- |
-| Preset catalog | 236 | 101 people, 94 source records, 32 projects and 9 discovery resources. These are directory records, not articles. |
+| Preset catalog | 237 | 101 people, 95 source records, 32 projects and 9 discovery resources. These are directory records, not articles. |
 | Daily qualified channels | 29 | Exact public endpoints and adapters that passed a dated substantive/dated-content check. |
 | Candidate publication channels | 15 | Potential publication references without an admitted daily collector plan. They are not collected. |
 | Current issue materials | Varies | Relevant dated publications found within the selected 24-hour or 7-day window, after filtering and deduplication. |
@@ -46,7 +46,7 @@ negative channel search remains inconclusive. These counts describe retained
 audit evidence; they do not prove that no other free channel exists.
 Qualification does not approve a source for collection.
 
-The report also carries a separate inventory of all 94 source-registry rows,
+The report also carries a separate inventory of all 95 source-registry rows,
 preserving their recorded identity/access/research statuses, dated evidence,
 alternative-channel states, and remaining gaps. For example, Netflix TechBlog's
 governed redirect rejection remains `unavailable`; Swiggy Bytes remains pending

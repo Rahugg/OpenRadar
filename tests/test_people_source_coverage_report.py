@@ -696,6 +696,25 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('No feed/API, terms, challenge-platform access, or collection permission',
                       program['scope'])
 
+        aisi = records['sources:src-aisi-frontier-trends']
+        self.assertEqual(aisi['status'], 'pending')
+        self.assertEqual(aisi['access_status'], 'policy_unknown')
+        self.assertFalse(aisi['enabled'])
+        self.assertIsNone(aisi['canonical_endpoint'])
+        self.assertIsNone(aisi['authorized_retrieval_method'])
+        report_evidence = next(row for row in aisi['validation_evidence']
+                               if row['evidence_kind'] ==
+                               'opened_official_government_frontier_ai_evaluation_report')
+        self.assertIn('more than 30 frontier systems', report_evidence['scope'])
+        self.assertIn('not a forecast or model/developer comparison',
+                      report_evidence['scope'])
+        self.assertIn('not independent replication', report_evidence['scope'])
+        factsheet = next(row for row in aisi['validation_evidence']
+                         if row['evidence_kind'] ==
+                         'opened_official_government_report_factsheet')
+        self.assertEqual(factsheet['publication_date'], '2025-12-18')
+        self.assertIn('does not establish independent replication', factsheet['scope'])
+
         google_security = records['sources:src-google-security']
         self.assertEqual(google_security['status'], 'pending')
         self.assertEqual(google_security['access_status'], 'public_allowed')
@@ -758,7 +777,7 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertTrue(any(row['id'] == 'src-cisa-ai-roadmap' and not row['enabled']
                             and row['collection_endpoint'] is None
                             for row in catalog['entries']))
-        self.assertEqual(report['source_inventory']['matrix_record_count'], 94)
+        self.assertEqual(report['source_inventory']['matrix_record_count'], 95)
 
     def test_trail_of_bits_patching_article_records_practitioner_limits(self):
         report = audit(ROOT)

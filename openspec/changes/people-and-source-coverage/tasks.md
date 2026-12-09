@@ -93,7 +93,7 @@
   The row remains `inconclusive`; RSS retrieval policy and parsed feed content
   remain unverified. Regression checks preserve the evidence without granting
   channel qualification.
-- The offline report now exposes the 94 source-registry rows separately from
+- The offline report now exposes the 95 source-registry rows separately from
   people, retaining exact IDs, raw statuses, dated evidence, alternative
   channel states, and missing-evidence reasons. Regression checks preserve a
   governed Netflix redirect rejection, the unreadable Swiggy page, and a reader
@@ -199,3 +199,5 @@
 - Opened METR's first-party [Task-Completion Time Horizons methodology page](https://metr.org/time-horizons/) on 2026-12-09. It says the page is no longer actively updated (last updated 2026-09-08), describes the TH 1.1 software-task suite and logistic-fit method, and discloses limited model coverage, possible human-baseline overestimation, and unreliability above 16 hours. Recorded methodology and coverage limits under `sources:src-metr`; the CC BY 4.0 license is only recorded for page data/plots, not treated as collection permission. METR remains pending/disabled with no endpoint or authorized retrieval method.
 
 - Added a disabled NIST Generative AI Evaluation Program inventory record from its official program page, created 2025-09-29 and updated 2026-05-07. The page names NIST’s administering division and links specific code, image, and text challenge categories; it does not itself establish evaluation findings, independence, comprehensive coverage, challenge-platform access, or collection permission. The source stays pending with no endpoint/authorized retrieval method. Source and preset counts now record 94 source rows and 236 total records.
+
+- Added a disabled UK AI Security Institute Frontier AI Trends report source from its AISI page and GOV.UK factsheet. The first-party report describes two years of internal evaluations across multiple domains and expressly limits conclusions to trends, not forecasts or model/developer comparisons; it withholds some high-risk task details and is not independent replication. The factsheet dates it 2025-12-18. The source remains pending with policy, recurring endpoint, complete output coverage, and collection permission unverified. Source/preset counts now account for 95 source rows and 237 total records.

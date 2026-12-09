@@ -97,7 +97,7 @@ class CoreTests(unittest.TestCase):
 
     def test_matrix_covers_all_seeds_and_preserves_fingerprints(self):
         result = audit_coverage(ROOT)
-        self.assertEqual(result['total'], 236)
+        self.assertEqual(result['total'], 237)
         self.assertEqual(result['enabled'], 0)
 
     def test_matrix_missing_record_fails(self):

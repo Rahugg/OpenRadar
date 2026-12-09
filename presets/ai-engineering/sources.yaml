@@ -1034,6 +1034,17 @@
       "enabled": false,
       "collection_endpoint": null,
       "notes": "Official NIST program page reviewed for role and task categories only. Evaluation-result coverage, source-specific terms, feed/API and collection permission remain unverified; no runtime activation."
+    },
+    {
+      "id": "src-aisi-frontier-trends",
+      "name": "UK AI Security Institute Frontier AI Trends Report",
+      "url": "https://www.aisi.gov.uk/frontier-ai-trends-report",
+      "kind": "official_site",
+      "priority": "secondary",
+      "verification": "pending",
+      "enabled": false,
+      "collection_endpoint": null,
+      "notes": "Official government evaluation report reviewed as documentary evidence only. Report coverage, publication endpoint, terms and collection permission remain unverified; no runtime activation."
     }
   ]
 }

@@ -27,7 +27,7 @@ The day/week buttons are digest jobs: they use the governed collector for due ap
 
 ## Coverage and counts
 
-The AI Engineering preset has **236 catalog records**: 101 people, 94 publishers/sources, 32 projects and 9 discovery resources. These are records in the preset, not a count of articles. The current daily working set has **29 channels** with exact-plan, free-access qualification receipts. A source is not counted as a working channel merely because it appears in the preset.
+The AI Engineering preset has **237 catalog records**: 101 people, 95 publishers/sources, 32 projects and 9 discovery resources. These are records in the preset, not a count of articles. The current daily working set has **29 channels** with exact-plan, free-access qualification receipts. A source is not counted as a working channel merely because it appears in the preset.
 
 Counts use distinct units and scopes:
 
@@ -37,7 +37,7 @@ Counts use distinct units and scopes:
 - **Reserved network request attempts for this job:** persisted attempt-reservation rows for the durable issue job, cumulative across pauses and resumes. Reservations happen before DNS/TLS and do not prove an HTTP request reached the server. Cache reuse can need no reservation; a 304 requires one. Attempt count is not channel count.
 - **Materials in this issue:** relevant dated publications selected for the fixed 24-hour or 7-day window. Duplicates and routine release noise are filtered.
 - **Model attempts:** persisted analysis attempts charged to this issue. They persist through pauses/restarts; interrupted attempts can consume budget. Attempts are not materials or articles. Limits remain 4 attempts per pass, 60 per job, and 60 minutes.
-- **Preset catalog records:** directory entries, not articles and not all enabled for collection. The 236-record figure is a dated preset snapshot, not a live total.
+- **Preset catalog records:** directory entries, not articles and not all enabled for collection. The 237-record figure is a dated preset snapshot, not a live total.
 
 Counts come from the frozen issue manifest, its durable outcome ledger, request-attempt rows, selected material records, and persisted analysis attempts. Job values reset only when a new issue job is created. Progress counts source endpoint groups in the current collector pass; they are transient and do not equal channel plans. `/status` shows preset snapshot/working-set channel plans; `/sources` lists approved state, not fetched coverage; History lists saved report IDs and dates. The reported `102` has no exact output or traceable producer available and remains unresolved; it is not documented as a verified metric.
 

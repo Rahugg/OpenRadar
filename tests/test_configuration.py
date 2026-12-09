@@ -139,7 +139,7 @@ class ConfigurationTests(unittest.TestCase):
     def test_full_seed_bundle_uses_runtime_schema(self):
         bundle = validate_bundle(ROOT / 'presets/ai-engineering', ROOT)
         self.assertEqual(len(bundle['people']['entries']), 101)
-        self.assertEqual(len(bundle['sources']['entries']), 94)
+        self.assertEqual(len(bundle['sources']['entries']), 95)
 
     def test_bundle_rejects_schema_version_two_in_every_registry_and_channels_file(self):
         import re

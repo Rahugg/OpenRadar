@@ -5,7 +5,7 @@
   "scope": "entire curated preset; mechanisms extensible",
   "seed_file_sha256": {
     "people": "f4e27b1db5090914bd2671692c070c583120fcf2d7bfe401fe181f570a0ecad5",
-    "sources": "a4538426cf7e17b649771a8a8d27be1535a825354c20a738738034d8a1fcf5e8",
+    "sources": "d8a455d77529e82c0e334f05ff48972709e31c3f99664074b154155496ddb640",
     "projects": "69c37fa62fa5cafac174fd194703d4b7bd7bd1017923844ee8e3fb5572e4ecc5",
     "discovery": "2782c56925c27cfb7cb9bc828d7a68df0d0d86108be1b82ed26fafa7d711bbf0"
   },
@@ -15839,6 +15839,59 @@
       "research_status": "documentary_review",
       "identity_status": "verified",
       "identity_scope": "Official NIST GenAI evaluation-program page; does not verify specific result authorship, complete program coverage, or challenge-platform access.",
+      "access_status": "policy_unknown"
+    },
+    {
+      "record_id": "sources:src-aisi-frontier-trends",
+      "source_id": "src-aisi-frontier-trends",
+      "registry": "sources",
+      "name": "UK AI Security Institute Frontier AI Trends Report",
+      "seed_url": "https://www.aisi.gov.uk/frontier-ai-trends-report",
+      "intended_data": "Official AISI frontier-model capability and safeguard evaluation reports and methodology; this candidate records the first public trends report only.",
+      "canonical_endpoint": null,
+      "proposed_method": "identity_and_channel_discovery",
+      "authorized_retrieval_method": null,
+      "robots_terms_api_restrictions": "Review source terms and applicable access policy before collection; documentary page review is not collection permission.",
+      "authentication": "Unknown for any publication or report endpoint",
+      "cost": "No paid access authorized",
+      "rate_limits": null,
+      "local_minimum_poll_seconds": 21600,
+      "effective_minimum_poll_seconds": null,
+      "pagination": "one feed/page default; details require documented exception",
+      "timestamps": null,
+      "conditional_requests": null,
+      "expected_format": null,
+      "validation_evidence": [
+        {
+          "url": "https://www.aisi.gov.uk/frontier-ai-trends-report",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_official_government_frontier_ai_evaluation_report",
+          "scope": "AISI identifies this as its first public evidence-based assessment, aggregating two years of frontier-model testing. The report describes evaluations across cyber, autonomy, chemistry and biology, safeguards, and societal impacts; it says AISI tested more than 30 frontier systems. It states these are high-level trends, not a forecast or model/developer comparison, and not a comprehensive literature review; some high-risk task details are withheld and the institute may underestimate capability ceilings. Results are primarily aggregated from AISI internal evaluations, not independent replication. The report does not establish complete model coverage, a recurring publication endpoint, or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party AISI report page",
+          "retrieval_scope": "One report page only; no dataset, feed/API, or collector request."
+        },
+        {
+          "url": "https://www.gov.uk/government/publications/ai-security-institute-frontier-ai-trends-report-factsheet",
+          "checked_on": "2026-12-09",
+          "publication_date": "2025-12-18",
+          "evidence_kind": "opened_official_government_report_factsheet",
+          "scope": "The Department for Science, Innovation and Technology and AI Security Institute factsheet dates the report 2025-12-18 and describes it as a public summary of two years of AISI frontier-model testing since November 2023. This corroborates the report publication date and government issuer; it does not establish independent replication, full results coverage, a collection endpoint, or permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party GOV.UK factsheet",
+          "retrieval_scope": "One report factsheet only; no feed/API or collector request."
+        }
+      ],
+      "alternative_channels": [],
+      "missing_evidence": [
+        "Recurring report/feed endpoint, source-specific access/collection policy, complete public evaluation-results coverage, and results-specific replication or access limits."
+      ],
+      "status": "pending",
+      "enabled": false,
+      "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
+      "research_status": "documentary_review",
+      "identity_status": "verified",
+      "identity_scope": "Official UK AI Security Institute report and GOV.UK factsheet; evaluation output is primarily internal and is not independent replication.",
       "access_status": "policy_unknown"
     }
   ],
