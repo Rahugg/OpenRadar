@@ -105,7 +105,7 @@ class RetentionCalibrationTests(unittest.TestCase):
             (0,'Первый метод обработал 99 примеров.'),(1,'Второй метод обработал 99 примеров.')])
 
     def test_current_profile_refuses_old_nine_without_mutation(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-14-bounded-local-editorial-pipeline')
+        self.assertEqual(editions.PROFILE,'durable-edition-15-story-centered-bounded-local-editorial')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-9-publication-contract'):
                 editions.freeze(con,'old',radar='fixture',period='primary',language='ru',items=[],now=lambda:1000)
