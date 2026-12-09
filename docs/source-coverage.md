@@ -45,6 +45,15 @@ negative channel search remains inconclusive. These counts describe retained
 audit evidence; they do not prove that no other free channel exists.
 Qualification does not approve a source for collection.
 
+The report also carries a separate inventory of all 92 source-registry rows,
+preserving their recorded identity/access/research statuses, dated evidence,
+alternative-channel states, and remaining gaps. For example, Netflix TechBlog's
+governed redirect rejection remains `unavailable`; Swiggy Bytes remains pending
+with policy unknown after its page could not be read; a robots-reader 404 for
+Birgitta Böckeler is retained as a reader result, not an upstream denial or
+permission finding. All remain disabled unless independently admitted through
+the source state machine.
+
 Each reported author channel includes its exact person ID and associated preset
 record IDs. Evidence rows retain their source-matrix record ID; exact-plan
 receipt rows additionally link the channel ID. Channel lineage is marked

@@ -88,6 +88,8 @@ def audit(root=ROOT):
     receipts = load_publication_qualifications(root)
     qualified = apply_publication_qualifications(plans, receipts)
     people = {f'people:{entry["id"]}': entry for entry in bundle['people']['entries']}
+    source_registry = {f'sources:{entry["id"]}': entry
+                       for entry in bundle['sources']['entries']}
 
     seeds = [row for row in baseline['records'] if row['registry'] == 'people']
     seed_ids = [row['baseline_id'] for row in seeds]
@@ -246,6 +248,43 @@ def audit(root=ROOT):
                           if channel['publication_qualified']]
     unqualified_channels = [channel for row in rows for channel in row['channels']
                             if not channel['publication_qualified']]
+    source_records = [row for row in matrix_doc['records'] if row.get('registry') == 'sources']
+    source_status_counts = Counter(row.get('status', 'not_recorded') for row in source_records)
+    source_inventory = {
+        'matrix_record_count': len(source_records),
+        'status_counts': dict(sorted(source_status_counts.items())),
+        'records_with_dated_evidence': sum(
+            any(item.get('checked_on') or item.get('observed_on')
+                for field in ('validation_evidence', 'identity_evidence', 'activity_evidence')
+                for item in row.get(field, []) if isinstance(item, dict))
+            for row in source_records
+        ),
+        'records': [],
+    }
+    for source in sorted(source_records, key=lambda row: row['record_id']):
+        registry = source_registry.get(source['record_id'], {})
+        source_inventory['records'].append({
+            'source_record_id': source['record_id'],
+            'name': registry.get('name', source.get('name')),
+            'kind': registry.get('kind'),
+            'seed_url': source.get('seed_url'),
+            'canonical_endpoint': source.get('canonical_endpoint'),
+            'status': source.get('status'),
+            'enabled': source.get('enabled'),
+            'identity_status': source.get('identity_status'),
+            'access_status': source.get('access_status'),
+            'research_status': source.get('research_status'),
+            'validation_evidence': [dict(item) for item in source.get('validation_evidence', [])
+                                    if isinstance(item, dict)],
+            'identity_evidence': [dict(item) for item in source.get('identity_evidence', [])
+                                  if isinstance(item, dict)],
+            'activity_evidence': [dict(item) for item in source.get('activity_evidence', [])
+                                  if isinstance(item, dict)],
+            'alternative_channels': [dict(item) for item in source.get('alternative_channels', [])
+                                     if isinstance(item, dict)],
+            'missing_evidence': list(source.get('missing_evidence', [])),
+            'next_research_queries': list(source.get('next_research_queries', [])),
+        })
     reconciled_people = [row for row in inventory['records'] if row['registry'] == 'people']
     unexplained_people = [row['baseline_id'] for row in reconciled_people
                           if row['disposition'] not in {'exact_match', 'corrected'}]
@@ -273,6 +312,7 @@ def audit(root=ROOT):
             'qualified_publication_channels': len(qualified_channels),
             'unqualified_author_channels': len(unqualified_channels),
         },
+        'source_inventory': source_inventory,
         'additional_people_ids': additions,
         'scope': (
             'Offline evidence audit. checked_on is the channel-qualification and '

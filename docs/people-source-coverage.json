@@ -33,6 +33,3040 @@
     "qualified_publication_channels": 22,
     "unqualified_author_channels": 81
   },
+  "source_inventory": {
+    "matrix_record_count": 92,
+    "status_counts": {
+      "discovery_only": 1,
+      "pending": 56,
+      "restricted": 28,
+      "reviewed": 6,
+      "unavailable": 1
+    },
+    "records_with_dated_evidence": 61,
+    "records": [
+      {
+        "source_record_id": "sources:src-001",
+        "name": "Latent Space / AINews",
+        "kind": "publication",
+        "seed_url": "https://www.latent.space/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://latent.space/feeds/articles.xml",
+            "status": "policy_pending",
+            "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+            "authorized_retrieval_method": "rss",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://latent.space/feeds/",
+              "https://www.beehiiv.com/tou",
+              "https://www.beehiiv.com/aup"
+            ],
+            "identity_evidence": [
+              "https://latent.space/feeds/"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Latent Space / AINews official publishing feed API terms",
+          "Latent Space / AINews original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-002",
+        "name": "AI Coding Weekly",
+        "kind": "publication",
+        "seed_url": "https://aicodingweekly.news/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "AI Coding Weekly official publishing feed API terms",
+          "AI Coding Weekly original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-003",
+        "name": "AI Hero",
+        "kind": "publication",
+        "seed_url": "https://www.aihero.dev/posts",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://www.aihero.dev/rss.xml",
+            "status": "policy_pending",
+            "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+            "authorized_retrieval_method": "rss",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [],
+            "identity_evidence": [
+              "https://www.aihero.dev/armin-ronacher-and-mario-zechner-on-coding-with-agents~fn8vd",
+              "https://www.mattpocock.com/"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "AI Hero official publishing feed API terms",
+          "AI Hero original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-004",
+        "name": "Agentic Engineering Weekly",
+        "kind": "publication",
+        "seed_url": "https://agentic-engineering-weekly.jovaneyck.be/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Agentic Engineering Weekly official publishing feed API terms",
+          "Agentic Engineering Weekly original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-005",
+        "name": "The Agentic Engineer",
+        "kind": "publication",
+        "seed_url": "https://amitrawat.dev/newsletter/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "The Agentic Engineer official publishing feed API terms",
+          "The Agentic Engineer original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-006",
+        "name": "Agentic Coding Weekly",
+        "kind": "publication",
+        "seed_url": "https://www.agenticcodingweekly.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Agentic Coding Weekly official publishing feed API terms",
+          "Agentic Coding Weekly original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-007",
+        "name": "Register Spill",
+        "kind": "publication",
+        "seed_url": "https://registerspill.thorstenball.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Register Spill official publishing feed API terms",
+          "Register Spill original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-008",
+        "name": "Simon Willison",
+        "kind": "publication",
+        "seed_url": "https://simonwillison.net/",
+        "canonical_endpoint": "https://simonwillison.net/atom/everything/",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://simonwillison.net/",
+            "checked_on": "2026-12-01",
+            "scope": "dated original work visible 2026-11-30; feed permission unverified"
+          },
+          {
+            "url": "https://simonwillison.net/about/",
+            "checked_on": "2026-12-01",
+            "scope": "primary identity link and exact advertised feed, not runtime access test"
+          },
+          {
+            "url": "https://simonwillison.net/robots.txt",
+            "checked_on": "2026-12-01",
+            "scope": "Opened actual plain-text rules: wildcard excludes /admin/ and /search/; feed path not denied. Robots is not sole authorization."
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://simonwillison.net/atom/everything/",
+            "status": "reviewed_unapproved",
+            "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+            "authorized_retrieval_method": "feed",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://simonwillison.net/about/",
+              "https://simonwillison.net/robots.txt"
+            ],
+            "identity_evidence": [
+              "https://simonwillison.net/about/"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "Native live feed parsing and metadata/cache persistence",
+          "Explicit source activation approval"
+        ],
+        "next_research_queries": [
+          "Simon Willison official publishing feed API terms",
+          "Simon Willison original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-009",
+        "name": "Armin Ronacher",
+        "kind": "publication",
+        "seed_url": "https://lucumr.pocoo.org/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://lucumr.pocoo.org/feed.atom",
+            "status": "reviewed_unapproved",
+            "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+            "authorized_retrieval_method": "atom",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://lucumr.pocoo.org/"
+            ],
+            "identity_evidence": [
+              "https://lucumr.pocoo.org/"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Armin Ronacher official publishing feed API terms",
+          "Armin Ronacher original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-010",
+        "name": "Mario Zechner",
+        "kind": "publication",
+        "seed_url": "https://mariozechner.at/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://mariozechner.at/rss.xml",
+            "status": "reviewed_unapproved",
+            "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+            "authorized_retrieval_method": "rss",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://mariozechner.at/posts/"
+            ],
+            "identity_evidence": [
+              "https://mariozechner.at/posts/",
+              "https://github.com/badlogic"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Mario Zechner official publishing feed API terms",
+          "Mario Zechner original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-011",
+        "name": "Mitchell Hashimoto",
+        "kind": "publication",
+        "seed_url": "https://mitchellh.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Mitchell Hashimoto official publishing feed API terms",
+          "Mitchell Hashimoto original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-012",
+        "name": "Addy Osmani",
+        "kind": "publication",
+        "seed_url": "https://addyosmani.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Addy Osmani official publishing feed API terms",
+          "Addy Osmani original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-013",
+        "name": "The Pragmatic Engineer",
+        "kind": "publication",
+        "seed_url": "https://blog.pragmaticengineer.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "The Pragmatic Engineer official publishing feed API terms",
+          "The Pragmatic Engineer original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-014",
+        "name": "Martin Fowler",
+        "kind": "publication",
+        "seed_url": "https://martinfowler.com/",
+        "canonical_endpoint": "https://martinfowler.com/feed.atom",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://martinfowler.com/",
+            "checked_on": "2026-12-02",
+            "scope": "First-party page advertises /feed.atom and states that the site publishes Fowler’s own and colleagues’ articles.",
+            "evidence_kind": "opened_primary_page"
+          },
+          {
+            "url": "https://martinfowler.com/robots.txt",
+            "checked_on": "2026-12-02",
+            "scope": "robots.txt contains User-agent: * and Allow: /; this is not blanket collection authorization.",
+            "evidence_kind": "opened_policy_page"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "record_id": "people:martinfowler",
+            "url": "https://martinfowler.com/feed.atom",
+            "status": "reviewed_unapproved",
+            "coverage": "Mixed-author publication feed; keep as a source lead and do not infer per-item Fowler authorship.",
+            "authorized_retrieval_method": "atom",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://martinfowler.com/"
+            ],
+            "identity_evidence": [
+              "https://martinfowler.com/"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "Source-specific terms and feed access/authentication; actual item bylines and feed metadata; validators, timestamps, pagination and local source approval. No feed request was made."
+        ],
+        "next_research_queries": [
+          "Martin Fowler official publishing feed API terms",
+          "Martin Fowler original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-015",
+        "name": "Birgitta Böckeler",
+        "kind": "publication",
+        "seed_url": "https://birgitta.info/",
+        "canonical_endpoint": "https://birgitta.info/feed.xml",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://birgitta.info/",
+            "checked_on": "2026-12-02",
+            "scope": "First-party page identifies Birgitta Boeckeler, links her public profiles, and explicitly advertises https://birgitta.info/feed.xml.",
+            "evidence_kind": "opened_primary_page"
+          },
+          {
+            "url": "https://birgitta.info/robots.txt",
+            "checked_on": "2026-12-02",
+            "scope": "Reader returned HTTP 404; this does not establish permission or an upstream policy denial.",
+            "evidence_kind": "reader_http_status"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "record_id": "people:candidate-birgitta-b-ckeler",
+            "url": "https://birgitta.info/feed.xml",
+            "status": "reviewed_unapproved",
+            "coverage": "First-party author feed lead; no fetch because the collector fails closed on the unreadable robots endpoint.",
+            "authorized_retrieval_method": "rss",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://birgitta.info/"
+            ],
+            "identity_evidence": [
+              "https://birgitta.info/"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "Readable robots policy and source-specific terms; feed authentication, timestamps, validators and pagination; explicit local approval. No feed request was made."
+        ],
+        "next_research_queries": [
+          "Birgitta Böckeler official publishing feed API terms",
+          "Birgitta Böckeler original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-016",
+        "name": "Hamel Husain",
+        "kind": "publication",
+        "seed_url": "https://hamel.dev/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Hamel Husain official publishing feed API terms",
+          "Hamel Husain original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-017",
+        "name": "Chip Huyen",
+        "kind": "publication",
+        "seed_url": "https://huyenchip.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Chip Huyen official publishing feed API terms",
+          "Chip Huyen original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-018",
+        "name": "Eugene Yan",
+        "kind": "publication",
+        "seed_url": "https://eugeneyan.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Eugene Yan official publishing feed API terms",
+          "Eugene Yan original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-019",
+        "name": "Sebastian Raschka",
+        "kind": "publication",
+        "seed_url": "https://magazine.sebastianraschka.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Sebastian Raschka official publishing feed API terms",
+          "Sebastian Raschka original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-020",
+        "name": "OpenAI news",
+        "kind": "official_site",
+        "seed_url": "https://openai.com/news/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/",
+            "checked_on": "2026-12-03",
+            "scope": "Official statement includes exact RSS link; statement does not establish demonstrated cryptographic break.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://openai.com/news/rss.xml",
+            "status": "policy_pending",
+            "checked_on": "2026-12-03",
+            "authorized_retrieval_method": "rss",
+            "coverage": "Official mixed news feed; technical publication selection required; full text and live availability unverified.",
+            "identity_evidence": [
+              "https://openai.com/index/joint-statement-post-quantum-cryptography/"
+            ],
+            "policy_evidence": [
+              "https://openai.com/policies/terms-of-use/"
+            ],
+            "validation": "Official RSS anchor observed; research reader unavailable; no live smoke, credentials or approval."
+          }
+        ],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "OpenAI news official publishing feed API terms",
+          "OpenAI news original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-021",
+        "name": "OpenAI developers",
+        "kind": "official_site",
+        "seed_url": "https://developers.openai.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "OpenAI developers official publishing feed API terms",
+          "OpenAI developers original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-022",
+        "name": "Anthropic news",
+        "kind": "official_site",
+        "seed_url": "https://www.anthropic.com/news",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Anthropic news official publishing feed API terms",
+          "Anthropic news original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-023",
+        "name": "Cursor changelog",
+        "kind": "official_site",
+        "seed_url": "https://cursor.com/changelog",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Cursor changelog official publishing feed API terms",
+          "Cursor changelog original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-024",
+        "name": "GitHub changelog",
+        "kind": "official_site",
+        "seed_url": "https://github.blog/changelog/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "GitHub changelog official publishing feed API terms",
+          "GitHub changelog original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-025",
+        "name": "Model Context Protocol",
+        "kind": "official_site",
+        "seed_url": "https://modelcontextprotocol.io/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Model Context Protocol official publishing feed API terms",
+          "Model Context Protocol original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-026",
+        "name": "MCP GitHub",
+        "kind": "official_site",
+        "seed_url": "https://github.com/modelcontextprotocol",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "MCP GitHub official publishing feed API terms",
+          "MCP GitHub original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-027",
+        "name": "DeepMind blog",
+        "kind": "official_site",
+        "seed_url": "https://deepmind.google/discover/blog/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "DeepMind blog official publishing feed API terms",
+          "DeepMind blog original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-028",
+        "name": "Hugging Face papers",
+        "kind": "official_site",
+        "seed_url": "https://huggingface.co/papers",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Hugging Face papers official publishing feed API terms",
+          "Hugging Face papers original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-029",
+        "name": "Hugging Face blog",
+        "kind": "official_site",
+        "seed_url": "https://huggingface.co/blog",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Hugging Face blog official publishing feed API terms",
+          "Hugging Face blog original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-030",
+        "name": "Code x Radar",
+        "kind": "official_site",
+        "seed_url": "https://codexradar.dev/changes/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Code x Radar official publishing feed API terms",
+          "Code x Radar original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-031",
+        "name": "r/ClaudeCode",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/ClaudeCode/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/ClaudeCode official publishing feed API terms",
+          "r/ClaudeCode original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-032",
+        "name": "r/Codex",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/Codex/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/Codex official publishing feed API terms",
+          "r/Codex original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-033",
+        "name": "r/ClaudeAI",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/ClaudeAI/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/ClaudeAI official publishing feed API terms",
+          "r/ClaudeAI original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-034",
+        "name": "r/LocalLLaMA",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/LocalLLaMA/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/LocalLLaMA official publishing feed API terms",
+          "r/LocalLLaMA original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-035",
+        "name": "r/ChatGPTCoding",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/ChatGPTCoding/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/ChatGPTCoding official publishing feed API terms",
+          "r/ChatGPTCoding original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-036",
+        "name": "r/ChatGPT",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/ChatGPT/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/ChatGPT official publishing feed API terms",
+          "r/ChatGPT original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-037",
+        "name": "r/mcp",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/mcp/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/mcp official publishing feed API terms",
+          "r/mcp original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-038",
+        "name": "r/programming",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/programming/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/programming official publishing feed API terms",
+          "r/programming original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-039",
+        "name": "r/ExperiencedDevs",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/ExperiencedDevs/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/ExperiencedDevs official publishing feed API terms",
+          "r/ExperiencedDevs original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-040",
+        "name": "r/SoftwareEngineering",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/SoftwareEngineering/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/SoftwareEngineering official publishing feed API terms",
+          "r/SoftwareEngineering original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-041",
+        "name": "r/SideProject",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/SideProject/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/SideProject official publishing feed API terms",
+          "r/SideProject original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-042",
+        "name": "r/selfhosted",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/selfhosted/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/selfhosted official publishing feed API terms",
+          "r/selfhosted original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-043",
+        "name": "r/macapps",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/macapps/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/macapps official publishing feed API terms",
+          "r/macapps original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-044",
+        "name": "r/neovim",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/neovim/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/neovim official publishing feed API terms",
+          "r/neovim original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-045",
+        "name": "r/rust",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/rust/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/rust official publishing feed API terms",
+          "r/rust original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-046",
+        "name": "r/golang",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/golang/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/golang official publishing feed API terms",
+          "r/golang original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-047",
+        "name": "r/java",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/java/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/java official publishing feed API terms",
+          "r/java original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-048",
+        "name": "r/typescript",
+        "kind": "reddit",
+        "seed_url": "https://www.reddit.com/r/typescript/",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+            "checked_on": "2026-12-01",
+            "scope": "approval prerequisite"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Reddit explicit application approval",
+          "current API terms and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "r/typescript official publishing feed API terms",
+          "r/typescript original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-049",
+        "name": "@OpenAI",
+        "kind": "x",
+        "seed_url": "https://x.com/OpenAI",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@OpenAI official publishing feed API terms",
+          "@OpenAI original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-050",
+        "name": "@OpenAIDevs",
+        "kind": "x",
+        "seed_url": "https://x.com/OpenAIDevs",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@OpenAIDevs official publishing feed API terms",
+          "@OpenAIDevs original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-051",
+        "name": "@AnthropicAI",
+        "kind": "x",
+        "seed_url": "https://x.com/AnthropicAI",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@AnthropicAI official publishing feed API terms",
+          "@AnthropicAI original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-052",
+        "name": "@claudeai",
+        "kind": "x",
+        "seed_url": "https://x.com/claudeai",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@claudeai official publishing feed API terms",
+          "@claudeai original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-053",
+        "name": "@GoogleDeepMind",
+        "kind": "x",
+        "seed_url": "https://x.com/GoogleDeepMind",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@GoogleDeepMind official publishing feed API terms",
+          "@GoogleDeepMind original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-054",
+        "name": "@cursor_ai",
+        "kind": "x",
+        "seed_url": "https://x.com/cursor_ai",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@cursor_ai official publishing feed API terms",
+          "@cursor_ai original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-055",
+        "name": "@github",
+        "kind": "x",
+        "seed_url": "https://x.com/github",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@github official publishing feed API terms",
+          "@github original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-056",
+        "name": "@huggingface",
+        "kind": "x",
+        "seed_url": "https://x.com/huggingface",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@huggingface official publishing feed API terms",
+          "@huggingface original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-057",
+        "name": "@vercel",
+        "kind": "x",
+        "seed_url": "https://x.com/vercel",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@vercel official publishing feed API terms",
+          "@vercel original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-058",
+        "name": "@MistralAI",
+        "kind": "x",
+        "seed_url": "https://x.com/MistralAI",
+        "canonical_endpoint": null,
+        "status": "restricted",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.x.com/developer-terms/policy",
+            "checked_on": "2026-12-01",
+            "scope": "policy only; no access established"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "approved access and cost review",
+          "current API endpoint and quotas",
+          "user activation approval"
+        ],
+        "next_research_queries": [
+          "@MistralAI official publishing feed API terms",
+          "@MistralAI original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-059",
+        "name": "Hacker News",
+        "kind": "hacker_news",
+        "seed_url": "https://news.ycombinator.com/",
+        "canonical_endpoint": "https://hacker-news.firebaseio.com/v0/newstories.json",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://github.com/HackerNews/API",
+            "checked_on": "2026-12-01",
+            "scope": "official API mechanism"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://hacker-news.firebaseio.com/v0/newstories.json",
+            "status": "reviewed_unapproved",
+            "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+            "authorized_retrieval_method": "hn",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://github.com/HackerNews/API"
+            ],
+            "identity_evidence": [],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "live response and cache-header verification",
+          "bounded detail fan-out policy review",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Hacker News official publishing feed API terms",
+          "Hacker News original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-060",
+        "name": "HN Search",
+        "kind": "search",
+        "seed_url": "https://hn.algolia.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "provider terms, auth, costs and query quotas",
+          "endpoint verification"
+        ],
+        "next_research_queries": [
+          "HN Search official publishing feed API terms",
+          "HN Search original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-061",
+        "name": "Lobsters",
+        "kind": "publication",
+        "seed_url": "https://lobste.rs/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Lobsters official publishing feed API terms",
+          "Lobsters original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-062",
+        "name": "daily.dev",
+        "kind": "publication",
+        "seed_url": "https://daily.dev/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "daily.dev official publishing feed API terms",
+          "daily.dev original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-063",
+        "name": "Product Hunt",
+        "kind": "publication",
+        "seed_url": "https://www.producthunt.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "advertised feed/API endpoint",
+          "source-specific terms/robots",
+          "timestamps, validators and pagination",
+          "current channel activity",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "Product Hunt official publishing feed API terms",
+          "Product Hunt original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-064",
+        "name": "arXiv",
+        "kind": "official_site",
+        "seed_url": "https://arxiv.org/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://info.arxiv.org/help/api/tou.html",
+            "checked_on": "2026-12-01",
+            "scope": "serial legacy API minimum 3 seconds; local 5-second floor applies"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.SE&sortBy=submittedDate&sortOrder=descending&max_results=20",
+            "status": "reviewed_unapproved",
+            "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+            "authorized_retrieval_method": "arxiv_atom",
+            "checked_on": "2026-12-03",
+            "policy_evidence": [
+              "https://info.arxiv.org/help/api/user-manual.html"
+            ],
+            "identity_evidence": [
+              "https://info.arxiv.org/help/api/user-manual.html"
+            ],
+            "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+          }
+        ],
+        "missing_evidence": [
+          "category/query selection",
+          "canonical endpoint",
+          "metadata/content license and retention review",
+          "activation approval"
+        ],
+        "next_research_queries": [
+          "arXiv official publishing feed API terms",
+          "arXiv original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-065",
+        "name": "GitHub Trending",
+        "kind": "directory",
+        "seed_url": "https://github.com/trending",
+        "canonical_endpoint": null,
+        "status": "discovery_only",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "current maintenance evidence",
+          "individual outbound references verification"
+        ],
+        "next_research_queries": [
+          "GitHub Trending official publishing feed API terms",
+          "GitHub Trending original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-066",
+        "name": "openai/codex releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/openai/codex/releases",
+        "canonical_endpoint": "https://api.github.com/repos/openai/codex/releases?per_page=5",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          },
+          {
+            "url": "https://github.com/openai/codex",
+            "checked_on": "2026-12-01",
+            "scope": "canonical repository identity; live releases response not yet tested"
+          },
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-02",
+            "scope": "Official per_page parameter; five-release page bounded smaller than rejected20release payload. New query not live-tested. Existing approval invalidates, explicit reapproval required."
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "successful bounded live response/metadata persistence",
+          "real repeat-run cache verification",
+          "separate approval for any future activation"
+        ],
+        "next_research_queries": [
+          "openai/codex releases official publishing feed API terms",
+          "openai/codex releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-067",
+        "name": "anthropics/claude-code releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/anthropics/claude-code/releases",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "repository canonical identity and current availability",
+          "release existence",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "anthropics/claude-code releases official publishing feed API terms",
+          "anthropics/claude-code releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-068",
+        "name": "anomalyco/opencode releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/anomalyco/opencode/releases",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "repository canonical identity and current availability",
+          "release existence",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "anomalyco/opencode releases official publishing feed API terms",
+          "anomalyco/opencode releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-069",
+        "name": "badlogic/pi-mono releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/badlogic/pi-mono/releases",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "repository canonical identity and current availability",
+          "release existence",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "badlogic/pi-mono releases official publishing feed API terms",
+          "badlogic/pi-mono releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-070",
+        "name": "mattpocock/skills releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/mattpocock/skills/releases",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "repository canonical identity and current availability",
+          "release existence",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "mattpocock/skills releases official publishing feed API terms",
+          "mattpocock/skills releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-071",
+        "name": "obra/superpowers releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/obra/superpowers/releases",
+        "canonical_endpoint": "https://api.github.com/repos/obra/superpowers/releases?per_page=20",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": "public_allowed",
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          },
+          {
+            "url": "https://github.com/obra/superpowers/releases",
+            "checked_on": "2026-12-01",
+            "scope": "Opened canonical public release page; publishing account obra, exact year not inferred, no personal-opinion association"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Source-specific native payload/cache smoke",
+          "Explicit activation approval"
+        ],
+        "next_research_queries": [
+          "obra/superpowers releases official publishing feed API terms",
+          "obra/superpowers releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-072",
+        "name": "mvanhorn/last30days-skill releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/mvanhorn/last30days-skill/releases",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "repository canonical identity and current availability",
+          "release existence",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "mvanhorn/last30days-skill releases official publishing feed API terms",
+          "mvanhorn/last30days-skill releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-073",
+        "name": "ghostty-org/ghostty releases",
+        "kind": "github_releases",
+        "seed_url": "https://github.com/ghostty-org/ghostty/releases",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": null,
+        "access_status": null,
+        "research_status": null,
+        "validation_evidence": [
+          {
+            "url": "https://docs.github.com/en/rest/releases/releases",
+            "checked_on": "2026-12-01",
+            "scope": "mechanism only, not this repository"
+          }
+        ],
+        "identity_evidence": [],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "repository canonical identity and current availability",
+          "release existence",
+          "source activation approval"
+        ],
+        "next_research_queries": [
+          "ghostty-org/ghostty releases official publishing feed API terms",
+          "ghostty-org/ghostty releases original work GitHub blog talks"
+        ]
+      },
+      {
+        "source_record_id": "sources:src-aws-builders-library",
+        "name": "AWS Builders' Library",
+        "kind": "publication",
+        "seed_url": "https://builder.aws.com/learn/topics/builders-library",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "pending_retrieval_review",
+        "validation_evidence": [
+          {
+            "url": "https://builder.aws.com/learn/topics/builders-library",
+            "checked_on": "2026-12-05",
+            "scope": "Named requested publication; retrieval unestablished. Swiggy page could not be read.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://builder.aws.com/learn/topics/builders-library",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Exact offered feed or permitted retrieval"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-bair",
+        "name": "Berkeley AI Research Blog",
+        "kind": "publication",
+        "seed_url": "https://bair.berkeley.edu/blog/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://bair.berkeley.edu/blog/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://bair.berkeley.edu/blog/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-cloudflare-blog",
+        "name": "Cloudflare Blog",
+        "kind": "publication",
+        "seed_url": "https://blog.cloudflare.com/",
+        "canonical_endpoint": "https://blog.cloudflare.com/rss/",
+        "status": "reviewed",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": "offered_syndication_review",
+        "validation_evidence": [
+          {
+            "url": "https://blog.cloudflare.com/",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://blog.cloudflare.com/",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Current live reachability and publication-history extent"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-discord-engineering",
+        "name": "Discord Engineering",
+        "kind": "publication",
+        "seed_url": "https://discord.com/category/engineering",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "pending_retrieval_review",
+        "validation_evidence": [
+          {
+            "url": "https://discord.com/category/engineering",
+            "checked_on": "2026-12-05",
+            "scope": "Named requested publication; retrieval unestablished. Swiggy page could not be read.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://discord.com/category/engineering",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Exact offered feed or permitted retrieval"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-embrace-the-red",
+        "name": "Embrace The Red",
+        "kind": "publication",
+        "seed_url": "https://embracethered.com/blog/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://embracethered.com/blog/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://embracethered.com/blog/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-epoch-ai",
+        "name": "Epoch AI",
+        "kind": "publication",
+        "seed_url": "https://epoch.ai/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://epoch.ai/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://epoch.ai/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-google-security",
+        "name": "Google Security Blog",
+        "kind": "publication",
+        "seed_url": "https://blog.google/security/",
+        "canonical_endpoint": "https://blog.google/security/rss/",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://blog.google/security/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://blog.google/security/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://blog.google/security/rss/",
+            "status": "reviewed_unapproved",
+            "policy_evidence": [
+              "https://blog.google/security/",
+              "https://policies.google.com/terms"
+            ],
+            "identity_evidence": [
+              "https://blog.google/security/"
+            ],
+            "validation": "Offered endpoint documentary evidence; full current feed payload/reachability unverified."
+          }
+        ],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-meta-engineering",
+        "name": "Engineering at Meta",
+        "kind": "publication",
+        "seed_url": "https://engineering.fb.com/",
+        "canonical_endpoint": "https://engineering.fb.com/feed/",
+        "status": "reviewed",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": "offered_syndication_review",
+        "validation_evidence": [
+          {
+            "url": "https://engineering.fb.com/",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://engineering.fb.com/",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Current live reachability and publication-history extent"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-metr",
+        "name": "METR",
+        "kind": "publication",
+        "seed_url": "https://metr.org/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://metr.org/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://metr.org/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-microsoft-research",
+        "name": "Microsoft Research Blog",
+        "kind": "publication",
+        "seed_url": "https://www.microsoft.com/en-us/research/blog/",
+        "canonical_endpoint": "https://www.microsoft.com/en-us/research/feed/",
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://www.microsoft.com/en-us/research/blog/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://www.microsoft.com/en-us/research/blog/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [
+          {
+            "url": "https://www.microsoft.com/en-us/research/feed/",
+            "status": "policy_pending",
+            "policy_evidence": [
+              "https://www.microsoft.com/en-us/research/blog/",
+              "https://www.microsoft.com/en-us/legal/terms-of-use"
+            ],
+            "identity_evidence": [
+              "https://www.microsoft.com/en-us/research/blog/"
+            ],
+            "validation": "Offered endpoint documentary evidence; full current feed payload/reachability unverified."
+          }
+        ],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-ncsc",
+        "name": "NCSC",
+        "kind": "publication",
+        "seed_url": "https://www.ncsc.gov.uk/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://www.ncsc.gov.uk/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://www.ncsc.gov.uk/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-netflix-tech",
+        "name": "Netflix TechBlog",
+        "kind": "publication",
+        "seed_url": "https://netflixtechblog.com/",
+        "canonical_endpoint": "https://netflixtechblog.com/feed",
+        "status": "unavailable",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "unavailable",
+        "research_status": "offered_syndication_review",
+        "validation_evidence": [
+          {
+            "url": "https://netflixtechblog.com/",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          },
+          {
+            "url": "https://help.medium.com/hc/en-us/articles/214874118-Using-RSS-feeds-of-profiles-publications-and-topics/",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          },
+          {
+            "url": "https://netflixtechblog.com/feed",
+            "checked_on": "2026-12-05",
+            "scope": "Owner-approved bounded runtime smoke failed with http_redirect_rejected. See docs/review/publication-smoke-2026-12-05.json.",
+            "evidence_kind": "bounded_runtime_smoke"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://netflixtechblog.com/",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Governed runtime rejected feed redirect: http_redirect_rejected. Requires source review, no alternate-route bypass."
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-razorpay-engineering",
+        "name": "Razorpay Engineering",
+        "kind": "publication",
+        "seed_url": "https://engineering.razorpay.com/",
+        "canonical_endpoint": "https://engineering.razorpay.com/feed",
+        "status": "reviewed",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": "offered_syndication_review",
+        "validation_evidence": [
+          {
+            "url": "https://engineering.razorpay.com/",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          },
+          {
+            "url": "https://help.medium.com/hc/en-us/articles/214874118-Using-RSS-feeds-of-profiles-publications-and-topics/",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://engineering.razorpay.com/",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Current live reachability and publication-history extent"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-stripe-dev",
+        "name": "Stripe Engineering",
+        "kind": "publication",
+        "seed_url": "https://stripe.dev/blog/topic/engineering",
+        "canonical_endpoint": "https://stripe.dev/blog/feed",
+        "status": "reviewed",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": "offered_syndication_review",
+        "validation_evidence": [
+          {
+            "url": "https://stripe.dev/blog/topic/engineering",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://stripe.dev/blog/topic/engineering",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Current live reachability and publication-history extent"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-superlogical-updates",
+        "name": "Superlogical Updates / Rex",
+        "kind": "publication",
+        "seed_url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+        "canonical_endpoint": "https://www.superlogical.com/updates/rss.xml",
+        "status": "reviewed",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": "offered_syndication_review",
+        "validation_evidence": [
+          {
+            "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Current live reachability and publication-history extent"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-swiggy-bytes",
+        "name": "Swiggy Bytes",
+        "kind": "publication",
+        "seed_url": "https://bytes.swiggy.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "unverified",
+        "access_status": "policy_unknown",
+        "research_status": "pending_retrieval_review",
+        "validation_evidence": [
+          {
+            "url": "https://bytes.swiggy.com/",
+            "checked_on": "2026-12-05",
+            "scope": "Named requested publication; retrieval unestablished. Swiggy page could not be read.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://bytes.swiggy.com/",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "user_supplied_reference",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Exact offered feed or permitted retrieval"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-trailofbits",
+        "name": "Trail of Bits Blog",
+        "kind": "publication",
+        "seed_url": "https://blog.trailofbits.com/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://blog.trailofbits.com/",
+            "checked_on": "2026-12-03",
+            "scope": "Named primary publication/identity documentary review; no live collection smoke.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://blog.trailofbits.com/",
+            "detail": "Named primary author/publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-03"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Runtime approval and live reachability",
+          "Current feed full-text extent; older syndication offers do not prove current payload"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-uber-engineering",
+        "name": "Uber Engineering",
+        "kind": "publication",
+        "seed_url": "https://www.uber.com/us/en/blog/engineering/",
+        "canonical_endpoint": null,
+        "status": "pending",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "policy_unknown",
+        "research_status": "pending_retrieval_review",
+        "validation_evidence": [
+          {
+            "url": "https://www.uber.com/us/en/blog/engineering/",
+            "checked_on": "2026-12-05",
+            "scope": "Named requested publication; retrieval unestablished. Swiggy page could not be read.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://www.uber.com/us/en/blog/engineering/",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Exact offered feed or permitted retrieval"
+        ],
+        "next_research_queries": []
+      },
+      {
+        "source_record_id": "sources:src-zerodha-tech",
+        "name": "Zerodha Tech Blog",
+        "kind": "publication",
+        "seed_url": "https://zerodha.tech/",
+        "canonical_endpoint": "https://zerodha.tech/index.xml",
+        "status": "reviewed",
+        "enabled": false,
+        "identity_status": "verified",
+        "access_status": "public_allowed",
+        "research_status": "offered_syndication_review",
+        "validation_evidence": [
+          {
+            "url": "https://zerodha.tech/",
+            "checked_on": "2026-12-05",
+            "scope": "Publisher offers feed via HTML alternate link or documented Medium custom-domain RSS. Runtime access remains governed.",
+            "evidence_kind": "opened_primary_page"
+          }
+        ],
+        "identity_evidence": [
+          {
+            "url": "https://zerodha.tech/",
+            "detail": "Named publisher page or user-supplied requested publication",
+            "evidence_kind": "opened_primary_page",
+            "observed_on": "2026-12-05"
+          }
+        ],
+        "activity_evidence": [],
+        "alternative_channels": [],
+        "missing_evidence": [
+          "Current live reachability and publication-history extent"
+        ],
+        "next_research_queries": []
+      }
+    ]
+  },
   "additional_people_ids": [
     "people:alessio-fanelli",
     "people:bas-westerbaan",

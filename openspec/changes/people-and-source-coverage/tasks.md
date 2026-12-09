@@ -75,3 +75,10 @@
   model construction and pre/post-training. The report records one-page access
   scope and leaves feed membership, collection policy, and channel qualification
   unresolved; his terminal status remains `inconclusive`.
+- The offline report now exposes the 92 source-registry rows separately from
+  people, retaining exact IDs, raw statuses, dated evidence, alternative
+  channel states, and missing-evidence reasons. Regression checks preserve a
+  governed Netflix redirect rejection, the unreadable Swiggy page, and a reader
+  404 without treating these as activation or upstream-denial evidence. The
+  broader organization/advisory inventory and live reachability work remains
+  open.

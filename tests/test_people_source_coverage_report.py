@@ -1,6 +1,7 @@
 import json
 import sys
 import unittest
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -293,6 +294,39 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         )
         self.assertTrue(all(channel['runtime_admission'] == 'qualification_only_not_activation'
                             for person in report['people'] for channel in person['channels']))
+
+    def test_source_inventory_preserves_distinct_recorded_outcomes_without_admission(self):
+        report = audit(ROOT)
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source_rows = [row for row in matrix['records'] if row['registry'] == 'sources']
+        inventory = report['source_inventory']
+        self.assertEqual(inventory['matrix_record_count'], len(source_rows))
+        self.assertEqual(inventory['status_counts'], dict(sorted(Counter(
+            row.get('status', 'not_recorded') for row in source_rows
+        ).items())))
+        records = {row['source_record_id']: row for row in inventory['records']}
+
+        netflix = records['sources:src-netflix-tech']
+        self.assertEqual(netflix['status'], 'unavailable')
+        self.assertEqual(netflix['access_status'], 'unavailable')
+        self.assertFalse(netflix['enabled'])
+        redirect = next(row for row in netflix['validation_evidence']
+                        if row['evidence_kind'] == 'bounded_runtime_smoke')
+        self.assertIn('http_redirect_rejected', redirect['scope'])
+        self.assertIn('no alternate-route bypass', netflix['missing_evidence'][0])
+
+        swiggy = records['sources:src-swiggy-bytes']
+        self.assertEqual(swiggy['status'], 'pending')
+        self.assertEqual(swiggy['access_status'], 'policy_unknown')
+        self.assertFalse(swiggy['enabled'])
+        self.assertIn('page could not be read', swiggy['validation_evidence'][0]['scope'])
+
+        birgitta = records['sources:src-015']
+        robots = next(row for row in birgitta['validation_evidence']
+                      if row['evidence_kind'] == 'reader_http_status')
+        self.assertIn('HTTP 404', robots['scope'])
+        self.assertIn('does not establish permission', robots['scope'])
+        self.assertTrue(all(not row['enabled'] for row in inventory['records']))
 
 
 if __name__ == '__main__':
