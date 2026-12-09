@@ -9,6 +9,7 @@ from radar.app import Application
 from radar.collect import Collector
 from radar.governor import Governor, Deferred
 from radar.net import Response
+from radar.core import MAX_BYTES
 
 
 class StrategyTests(unittest.TestCase):
@@ -73,6 +74,39 @@ class StrategyTests(unittest.TestCase):
             _, status=reader.collect('github-codex')
             self.assertEqual(status['deferral_reason'],'service_day_budget')
             self.assertEqual(status['next_at'],186400)
+
+    def test_run_byte_budget_resumes_from_persisted_usage(self):
+        calls=[]
+        wire=lambda url,headers:(calls.append(url) or Response(200,{'content-type':'application/json'},b'{}'))
+        db=self.path/'run-bytes.sqlite3'
+        with patch('radar.collect.RUN_BYTE_LIMIT',MAX_BYTES+2):
+            with Collector(db,now=lambda:100000,jitter=lambda:0,transport=wire,sleep=lambda _:None) as reader:
+                first='github-codex';reader.approve(first);reader.run_id='durable-job'
+                self.assertEqual(reader.fetch(first).state,'fetched')
+                self.assertEqual(reader.run_bytes('durable-job'),2)
+            with Collector(db,now=lambda:100000,jitter=lambda:0,transport=wire,sleep=lambda _:None) as reader:
+                second='person-bsky-thorstenball';reader.approve(second);reader.run_id='durable-job'
+                result=reader.fetch(second)
+                self.assertEqual((result.state,result.deferral_reason),('deferred_budget','run_bytes'))
+                self.assertEqual(reader.run_bytes('durable-job'),2)
+        self.assertEqual(len(calls),1)
+
+    def test_failed_transport_releases_reserved_run_bytes(self):
+        calls=[]
+        def wire(url,headers):
+            calls.append(url)
+            if len(calls)==1: raise OSError('fixture failure')
+            return Response(200,{'content-type':'application/json'},b'{}')
+        with patch('radar.collect.RUN_BYTE_LIMIT',MAX_BYTES+2):
+            with Collector(self.path/'failed-run-bytes.sqlite3',now=lambda:100000,jitter=lambda:0,
+                           transport=wire,sleep=lambda _:None) as reader:
+                reader.run_id='job';reader.approve('github-codex')
+                self.assertEqual(reader.fetch('github-codex').state,'failed')
+                self.assertEqual(reader.run_bytes('job'),0)
+                reader.approve('person-bsky-thorstenball')
+                self.assertEqual(reader.fetch('person-bsky-thorstenball').state,'fetched')
+                self.assertEqual(reader.run_bytes('job'),2)
+        self.assertEqual(len(calls),2)
 
     def test_saved_activity_is_excluded_even_when_it_contains_technical_text(self):
         from radar.core import Item

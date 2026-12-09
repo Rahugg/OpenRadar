@@ -35,6 +35,33 @@ def publication_channel(radar, plan):
              and plan.get('publication_qualified', True)))
 
 
+def reconcile_plan_manifest_registry(bundle, plans):
+    """Reconcile resolved catalog plans to the saved manifest and registries."""
+    registry_ids = {
+        f'{kind}:{row["id"]}'
+        for kind in REGISTRIES
+        for row in bundle.get(kind, {}).get('entries', [])
+    }
+    manifest_ids = [row['id'] for row in bundle.get('channels', {}).get('entries', [])]
+    plan_ids = set(plans)
+    unregistered = sorted(
+        f'{plan_id}:{record_id}'
+        for plan_id, plan in plans.items()
+        for record_id in plan.get('record_ids', [])
+        if record_id not in registry_ids
+    )
+    unassociated = sorted(plan_id for plan_id, plan in plans.items()
+                          if not plan.get('record_ids'))
+    return {
+        'manifest_count': len(manifest_ids),
+        'resolved_count': len(plan_ids),
+        'duplicate_manifest_ids': sorted({item for item in manifest_ids if manifest_ids.count(item) > 1}),
+        'missing_manifest_ids': sorted(set(manifest_ids) - plan_ids),
+        'unregistered_associations': unregistered,
+        'unassociated_plan_ids': unassociated,
+    }
+
+
 def load_publication_qualifications(root):
     """Local reviewed collection receipts, never website identity or fixture proof."""
     from datetime import date, datetime

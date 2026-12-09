@@ -115,10 +115,13 @@ def create(app, job, radar, period, language, *, chat=None):
             if removed['source'] not in current_sources:
                 snapshot.append({**removed, 'eligible': False, 'decision': 'excluded',
                                  'reason': 'removed_from_active_preset'})
+    decision_counts = {decision: sum(row['decision'] == decision for row in snapshot)
+                       for decision in ('due', 'excluded', 'blocked', 'not_due',
+                                        'no_free_channel', 'not_approved')}
     frozen = {'schema_version': 1, 'radar': radar, 'preset_version': preset_version,
               'period': period, 'window_start': now - window_hours * 3600,
               'window_end': now, 'created_at': now, 'plans': snapshot,
-              'expected_sources': sorted(manifest)}
+              'expected_sources': sorted(manifest), 'decision_counts': decision_counts}
     with app.con:
         app.con.execute('INSERT INTO collection_jobs VALUES (?,?,?,?,?,?,?,?,?,?)',
                         (job,radar,period,language,now,'collecting',json.dumps(manifest), '{}',None,None))
@@ -158,9 +161,33 @@ def advance(app, job, *, progress=None):
     # they remain outside the frozen due denominator and attempt ledger.
     cached_not_due=[entry['source'] for entry in (snapshot or {}).get('plans',[])
                     if entry.get('decision')=='not_due' and entry.get('cache_fresh')]
-    app.run_id=job  # One durable request allowance; resumption never resets it.
-    result=app.collect_for_digest(radar,period,on_progress=progress,
-                                  sources=list(dict.fromkeys([*pending,*cached_not_due])),window_end=end)
+    if hasattr(app, 'begin_run'):
+        app.begin_run(job)  # Request and active-time allowances share durable job identity.
+    else:
+        app.run_id=job  # Lightweight test doubles retain the request-ledger contract.
+    scheduled_sources=list(dict.fromkeys([*pending,*cached_not_due]))
+    # A replay of an already satisfied job must not re-enter the collector.
+    # This keeps terminal evidence immutable and avoids side effects from an
+    # otherwise empty collection pass.
+    try:
+        if scheduled_sources:
+            result=app.collect_for_digest(radar,period,on_progress=progress,
+                                          sources=scheduled_sources,window_end=end)
+        else:
+            result={'outcomes': []}
+            if radar == 'ai-engineering':
+                from radar.publications import pending_summary
+                window_start=(snapshot or {}).get('window_start',
+                    end - (168 if period == 'weekly' else 24) * 3600)
+                result['linked_publications']=pending_summary(app,start=window_start,end=end)
+    finally:
+        if hasattr(app, 'persist_active_time'):
+            app.persist_active_time(job)
+    # A source belongs to one endpoint plan in a frozen job. If the collector
+    # reports it more than once in a pass, do not let the last row silently
+    # overwrite the primary outcome or inflate the append-only attempt ledger.
+    source_outcomes = {}
+    duplicate_sources = set()
     for outcome in result['outcomes']:
         eligible_by_channel = outcome.get('eligible_identities_by_channel', {})
         for source in outcome['channels']:
@@ -172,16 +199,29 @@ def advance(app, job, *, progress=None):
             member=plan_snapshot.get(source,{})
             channel_outcome.update(source=source, tier=member.get('tier'),
                                    expected=True, next_due_at=member.get('next_due_at'))
-            outcomes[source] = channel_outcome
-            next_due=channel_outcome.get('next_at') or channel_outcome.get('retry_at') or member.get('next_due_at')
-            with app.con:
-                app.con.execute('INSERT INTO collection_job_attempts '
-                    '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
-                    'VALUES (?,?,?,?,?,?,?,?,?,?)',
-                    (job, source, app.now(), channel_outcome.get('state','not_checked'),
-                     channel_outcome.get('error_code'), channel_outcome.get('deferral_reason') or channel_outcome.get('reason'),
-                     next_due, member.get('cache_age_seconds'), member.get('tier','unknown'),
-                     json.dumps(channel_outcome, sort_keys=True)))
+            if source in source_outcomes:
+                duplicate_sources.add(source)
+            else:
+                source_outcomes[source] = channel_outcome
+    for source in duplicate_sources:
+        member = plan_snapshot.get(source, {})
+        source_outcomes[source] = {
+            'source': source, 'endpoint': member.get('endpoint'), 'channels': [source],
+            'state': 'failed', 'attempts': 0, 'scheduled': False, 'parsed': False,
+            'expected': True, 'error_code': 'duplicate_source_outcome',
+            'deferral_reason': 'collector_returned_multiple_outcomes',
+            'tier': member.get('tier'), 'next_due_at': member.get('next_due_at'),
+        }
+    attempt_rows = []
+    for source, channel_outcome in source_outcomes.items():
+        outcomes[source] = channel_outcome
+        member=plan_snapshot.get(source,{})
+        next_due=channel_outcome.get('next_at') or channel_outcome.get('retry_at') or member.get('next_due_at')
+        attempt_rows.append((job, source, app.now(), channel_outcome.get('state','not_checked'),
+                             channel_outcome.get('error_code'),
+                             channel_outcome.get('deferral_reason') or channel_outcome.get('reason'),
+                             next_due, member.get('cache_age_seconds'), member.get('tier','unknown'),
+                             json.dumps(channel_outcome, sort_keys=True)))
     # Any due plan absent from this pass remains explicitly unchecked.
     for source in pending:
         if source not in outcomes:
@@ -191,14 +231,15 @@ def advance(app, job, *, progress=None):
                     'error_code':None,'deferral_reason':'collector_returned_no_outcome',
                     'tier':member.get('tier'),'next_due_at':member.get('next_due_at')}
             outcomes[source]=status
-            with app.con:
-                app.con.execute('INSERT INTO collection_job_attempts '
-                    '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
-                    'VALUES (?,?,?,?,?,?,?,?,?,?)',
-                    (job,source,app.now(),status['state'],None,status['deferral_reason'],
-                     status['next_due_at'],member.get('cache_age_seconds'),member.get('tier','unknown'),
-                     json.dumps(status,sort_keys=True)))
+            attempt_rows.append((job,source,app.now(),status['state'],None,status['deferral_reason'],
+                                 status['next_due_at'],member.get('cache_age_seconds'),
+                                 member.get('tier','unknown'),json.dumps(status,sort_keys=True)))
+    # The latest outcomes and their append-only history are one durable fact.
+    # A crash or constraint failure must not commit only half of the ledger.
     with app.con:
+        app.con.executemany('INSERT INTO collection_job_attempts '
+            '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
+            'VALUES (?,?,?,?,?,?,?,?,?,?)', attempt_rows)
         app.con.execute('UPDATE collection_jobs SET outcomes=? WHERE id=?',(json.dumps(outcomes),job))
     # A source restriction limits collection, not publication of available news.
     # Keep every outcome so the issue accurately reports missing coverage.
@@ -236,7 +277,9 @@ def advance(app, job, *, progress=None):
                 'window_start':snapshot.get('window_start'), 'window_end':end,
                 'recorded_at':app.now()}
     snapshot.update(status=status, outcomes={source:primary_outcome(source) for source in manifest})
-    decisions=[entry.get('decision') for entry in snapshot.get('plans',[])]
+    decisions = snapshot.get('decision_counts') or {
+        decision: sum(entry.get('decision') == decision for entry in snapshot.get('plans', []))
+        for decision in ('due', 'excluded', 'blocked', 'not_due', 'no_free_channel', 'not_approved')}
     result.update(approved_relevant_channels=len(manifest),
                   current_channels=channel_counts['fetched_with_relevant_material']+channel_counts['cache_reused_with_relevant_material']+channel_counts['no_relevant_publication'],
                   deferred_channels=channel_counts['deferred'],
@@ -247,11 +290,11 @@ def advance(app, job, *, progress=None):
                   eligible_materials=len({i for row in parsed for i in row.get('eligible_identities',[])}),
                   channel_outcome_counts=channel_counts,
                   coverage_snapshot=snapshot,
-                  due_plan_count=len(manifest), not_due_plan_count=decisions.count('not_due'),
-                  blocked_plan_count=decisions.count('blocked'),
-                  excluded_plan_count=decisions.count('excluded'),
-                  awaiting_approval_plan_count=decisions.count('not_approved'),
-                  no_free_channel_count=decisions.count('no_free_channel'),
+                  due_plan_count=decisions['due'], not_due_plan_count=decisions['not_due'],
+                  blocked_plan_count=decisions['blocked'],
+                  excluded_plan_count=decisions['excluded'],
+                  awaiting_approval_plan_count=decisions['not_approved'],
+                  no_free_channel_count=decisions['no_free_channel'],
                   collection_status=status,
                   collection_request_attempts_for_job=app.con.execute('SELECT count(*) FROM attempts WHERE run=?',(job,)).fetchone()[0],
                   request_count=app.con.execute('SELECT count(*) FROM attempts WHERE run=?',(job,)).fetchone()[0],

@@ -33,10 +33,13 @@ class Governor:
         self.store = Store(path)
         self.con = self.store.con
         self.now, self.jitter = now, jitter
+        self.monotonic = time.monotonic
         self.run_limit, self.day_limit, self.service_limit = run_limit, day_limit, service_limit
         with self.con:
             self.con.execute('CREATE TABLE IF NOT EXISTS attempts (run TEXT NOT NULL, service TEXT NOT NULL, at REAL NOT NULL)')
             self.con.execute('CREATE INDEX IF NOT EXISTS attempts_service_time ON attempts(service, at)')
+            self.con.execute('CREATE TABLE IF NOT EXISTS run_byte_usage (run TEXT PRIMARY KEY, used INTEGER NOT NULL CHECK(used >= 0))')
+            self.con.execute('CREATE TABLE IF NOT EXISTS run_active_time (run TEXT PRIMARY KEY, seconds REAL NOT NULL CHECK(seconds >= 0))')
             self.con.execute('CREATE TABLE IF NOT EXISTS starts (service TEXT PRIMARY KEY, next_start REAL NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS cooldowns (service TEXT PRIMARY KEY, until REAL NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS clock_guard (id INTEGER PRIMARY KEY CHECK(id=1), last_seen REAL NOT NULL)')
@@ -67,6 +70,67 @@ class Governor:
     def service_budget(self, service):
         daily, hourly = SERVICE_BUDGETS.get(service, (20, None))
         return (min(daily, self.service_limit) if self.service_limit is not None else daily), hourly
+
+    def run_bytes(self, run):
+        row = self.con.execute('SELECT used FROM run_byte_usage WHERE run=?', (run,)).fetchone()
+        return row[0] if row else 0
+
+    def reserve_run_bytes(self, run, amount, limit):
+        """Persist a worst-case response reservation before outbound I/O."""
+        if not run or type(amount) is not int or amount < 1 or type(limit) is not int or limit < 1:
+            raise ValueError('invalid byte reservation')
+        with self.con:
+            self.con.execute('BEGIN IMMEDIATE')
+            used = self.run_bytes(run)
+            if used + amount > limit:
+                return False
+            self.con.execute(
+                'INSERT INTO run_byte_usage VALUES (?,?) ON CONFLICT(run) DO UPDATE SET used=excluded.used',
+                (run, used + amount),
+            )
+            return True
+
+    def settle_run_bytes(self, run, reserved, actual):
+        """Replace a request's worst-case reservation with received bytes."""
+        if (not run or type(reserved) is not int or reserved < 1 or type(actual) is not int
+                or actual < 0):
+            raise ValueError('invalid byte settlement')
+        with self.con:
+            row = self.con.execute('SELECT used FROM run_byte_usage WHERE run=?', (run,)).fetchone()
+            if row is None or row[0] < reserved:
+                raise ValueError('missing byte reservation')
+            self.con.execute('UPDATE run_byte_usage SET used=? WHERE run=?',
+                             (row[0] - reserved + actual, run))
+
+    def begin_run(self, run):
+        if not run:
+            raise ValueError('invalid run identity')
+        row = self.con.execute('SELECT seconds FROM run_active_time WHERE run=?', (run,)).fetchone()
+        self.run_id = run
+        self._active_time_run = run
+        self._active_time_base = row[0] if row else 0.0
+        self.started = self.monotonic()
+
+    def active_elapsed(self, run):
+        row = self.con.execute('SELECT seconds FROM run_active_time WHERE run=?', (run,)).fetchone()
+        saved = row[0] if row else 0.0
+        if run != getattr(self, '_active_time_run', None):
+            return saved
+        return max(saved, self._active_time_base + max(0.0, self.monotonic() - self.started))
+
+    def persist_active_time(self, run):
+        elapsed = self.active_elapsed(run)
+        with self.con:
+            row = self.con.execute('SELECT seconds FROM run_active_time WHERE run=?', (run,)).fetchone()
+            saved = max(elapsed, row[0] if row else 0.0)
+            self.con.execute(
+                'INSERT INTO run_active_time VALUES (?,?) ON CONFLICT(run) DO UPDATE SET seconds=excluded.seconds',
+                (run, saved),
+            )
+        if run == getattr(self, '_active_time_run', None):
+            self._active_time_base = saved
+            self.started = self.monotonic()
+        return saved
 
     def reservation_wait(self, run, service, *, now=None):
         """Read-only estimate; reserve repeats it inside BEGIN IMMEDIATE."""

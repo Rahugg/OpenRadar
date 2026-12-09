@@ -15,6 +15,8 @@ from radar.core import MAX_BYTES, parse_hn, parse_json
 from radar.governor import Deferred, Governor
 from radar.net import Response, TransportFailure, fetch_https, validate_endpoint
 
+RUN_BYTE_LIMIT = 50 * 1024 * 1024
+
 @dataclass(frozen=True)
 class FetchResult:
     state: str
@@ -39,7 +41,7 @@ class Collector(Governor):
         self.transport, self.sleep = transport, sleep
         self.run_id = str(uuid.uuid4())
         self.attempts = self.cache_hits = self.bytes = 0
-        self.started = time.monotonic()
+        self.begin_run(self.run_id)
         self.stopped_services = set()
         with self.con:
             old_cache = self.con.execute("SELECT 1 FROM sqlite_master WHERE name='fetch_cache'").fetchone()
@@ -223,22 +225,29 @@ class Collector(Governor):
             return FetchResult('cooldown', deferral_reason='service_cooldown', next_at=cooldown[0] if cooldown else None)
         if state and state[0] == 'failed' and state[1] + plan['minimum_poll_seconds'] > self.now():
             return FetchResult('deferred_ttl', error_code=state[2], deferral_reason='source_backoff', next_at=state[1]+plan['minimum_poll_seconds'])
-        if time.monotonic() - self.started >= 900:
+        elapsed = self.active_elapsed(self.run_id)
+        self.persist_active_time(self.run_id)
+        if elapsed >= 900:
             return FetchResult('deferred_budget', deferral_reason='run_duration')
-        if self.bytes + MAX_BYTES > 50 * 1024 * 1024:
+        byte_reservation = MAX_BYTES + 1
+        if self.run_bytes(self.run_id) + byte_reservation > RUN_BYTE_LIMIT:
             return FetchResult('deferred_budget', deferral_reason='run_bytes')
         next_start = self.con.execute('SELECT next_start FROM starts WHERE service=?', (service,)).fetchone()
         if next_start and next_start[0] > self.now():
             self.sleep(min(7, next_start[0] - self.now()))
+        if not self.reserve_run_bytes(self.run_id, byte_reservation, RUN_BYTE_LIMIT):
+            return FetchResult('deferred_budget', deferral_reason='run_bytes')
         try:
             self.reserve(self.run_id, service)
         except Deferred as exc:
+            self.settle_run_bytes(self.run_id, byte_reservation, 0)
             return FetchResult('deferred_budget', deferral_reason=exc.reason, next_at=exc.next_at)
         self.attempts += 1
         headers = {'Accept': 'text/plain' if robots else ('application/atom+xml, application/rss+xml, application/xml, text/xml' if kind in XML else 'application/feed+json, application/json')}
         if cache and cache[0] is not None:
             if cache[1]: headers['If-None-Match'] = cache[1]
             if cache[2]: headers['If-Modified-Since'] = cache[2]
+        byte_reservation_pending = True
         try:
             if self.transport is fetch_https:
                 response = self.transport(url, headers, allowed_urls=allowed_urls)
@@ -250,6 +259,9 @@ class Collector(Governor):
                 if 'ratelimit-'+field in h:
                     h.setdefault('x-ratelimit-'+field,h['ratelimit-'+field])
             self.bytes += len(response.body)
+            self.settle_run_bytes(self.run_id, byte_reservation, len(response.body))
+            byte_reservation_pending = False
+            self.persist_active_time(self.run_id)
             if len(response.body) > MAX_BYTES or h.get('content-encoding', 'identity').lower() not in ('identity', ''):
                 raise ValueError('response limit')
             if response.status == 429 or (response.status == 403 and (h.get('x-ratelimit-remaining') == '0' or 'retry-after' in h)):
@@ -313,6 +325,9 @@ class Collector(Governor):
                 self.con.execute('INSERT INTO service_failures VALUES (?,0) ON CONFLICT(service) DO UPDATE SET failures=0', (service,))
             return FetchResult(state, body)
         except (OSError, ValueError, TimeoutError, http.client.HTTPException) as exc:
+            if byte_reservation_pending:
+                self.settle_run_bytes(self.run_id, byte_reservation, 0)
+            self.persist_active_time(self.run_id)
             if isinstance(exc, TransportFailure):
                 code = exc.code if exc.code in ('dns_failure', 'dns_timeout', 'http_redirect_rejected',
                                                'http_server_failure', 'http_status_rejected') else 'transport_failure'

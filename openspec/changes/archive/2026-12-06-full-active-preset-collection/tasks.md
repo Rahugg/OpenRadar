@@ -19,3 +19,35 @@
 - `git diff --check` — clean.
 
 All collection tests use synthetic time, local SQLite, and mocked collection outcomes. No live-source qualification or network smoke test is claimed.
+
+## Post-archive regression follow-up
+
+Run byte accounting is reserved in SQLite by durable run/job ID before
+outbound I/O, then settled to the received body size. Failed requests release
+their reservation; interrupted processes leave the worst-case reservation in
+place. `test_run_byte_budget_resumes_from_persisted_usage` confirms that a
+second collector process cannot exceed the byte ceiling after reopening the
+same job ledger. Focused tests passed after syncing the implementation branch
+with `develop`; these synthetic transports do not establish live-source
+qualification or background dispatch behavior.
+
+Cumulative active collection time is checkpointed in the persistent governor
+ledger by durable job ID. Resume restores accumulated monotonic active time but
+excludes process downtime. `test_active_duration_budget_accumulates_across_job_restart`
+simulates the 15-minute ceiling, restarts the application, and verifies the
+due source remains `run_duration` deferred without an outbound request. This
+offline fixture does not certify live provider timing or background dispatch.
+
+The complete offline partial-issue path is now exercised by
+`test_partial_collection_outcomes_survive_saved_issue_rendering`: one fetched
+due plan and one pending plan pass through job reconciliation, zero-attempt
+edition preparation, persisted article JSON, and rendered issue text. The exact
+plan outcomes and preliminary status survive each boundary. Collection output
+and publication data are synthetic; no model, provider, or Telegram dispatch
+was performed.
+
+The latest per-source outcome snapshot and append-only attempt history now
+commit in one SQLite transaction. `test_outcome_snapshot_and_attempt_history_commit_atomically`
+injects a failure on the second history insert and verifies that neither the
+first history row nor the partially updated snapshot is committed. This
+protects restart reconciliation from recording only half of a collection pass.
