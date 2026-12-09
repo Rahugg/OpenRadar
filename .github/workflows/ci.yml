@@ -134,7 +134,7 @@ jobs:
           fi
           grep -q 'No Telegram pairing\.' "$secret_log"
           ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
-          chmod 0644 "$secret_file"
+          sudo chmod 0644 "$secret_file"
           if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
             echo "A bot accepted a group/world-readable secret"
             exit 1
@@ -310,7 +310,7 @@ jobs:
           fi
           grep -q 'No Telegram pairing\.' "$secret_log"
           ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
-          chmod 0644 "$secret_file"
+          sudo chmod 0644 "$secret_file"
           if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
             echo "An ARM64 bot accepted a group/world-readable secret"
             exit 1
