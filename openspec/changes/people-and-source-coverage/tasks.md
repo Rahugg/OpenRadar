@@ -100,3 +100,8 @@
   404 without treating these as activation or upstream-denial evidence. The
   broader organization/advisory inventory and live reachability work remains
   open.
+- The source inventory also retains each registry row's publication intent,
+  proposed and authorized retrieval methods, terms/robots boundary,
+  authentication/cost declarations, and identity scope. Regression checks
+  cover both an unavailable but reviewed feed and a pending source with
+  unverified identity and no authorized retrieval method.

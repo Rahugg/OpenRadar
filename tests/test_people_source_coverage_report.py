@@ -332,6 +332,10 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         netflix = records['sources:src-netflix-tech']
         self.assertEqual(netflix['status'], 'unavailable')
         self.assertEqual(netflix['access_status'], 'unavailable')
+        self.assertEqual(netflix['intended_data'], 'Original tools, AI methods/comparisons and substantive backend/engineering publications')
+        self.assertEqual(netflix['authorized_retrieval_method'], 'Public publisher RSS subscription only')
+        self.assertEqual(netflix['robots_terms_api_restrictions'], 'Reviewed offered syndication only; runtime robots/denials still gate. No arbitrary HTML crawling.')
+        self.assertEqual(netflix['identity_scope'], 'Named publisher; no automatic social-profile binding')
         self.assertFalse(netflix['enabled'])
         redirect = next(row for row in netflix['validation_evidence']
                         if row['evidence_kind'] == 'bounded_runtime_smoke')
@@ -341,6 +345,9 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         swiggy = records['sources:src-swiggy-bytes']
         self.assertEqual(swiggy['status'], 'pending')
         self.assertEqual(swiggy['access_status'], 'policy_unknown')
+        self.assertEqual(swiggy['identity_status'], 'unverified')
+        self.assertIsNone(swiggy['authorized_retrieval_method'])
+        self.assertEqual(swiggy['cost'], 'No paid access authorized')
         self.assertFalse(swiggy['enabled'])
         self.assertIn('page could not be read', swiggy['validation_evidence'][0]['scope'])
 

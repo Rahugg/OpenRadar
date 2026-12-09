@@ -267,11 +267,21 @@ def audit(root=ROOT):
             'source_record_id': source['record_id'],
             'name': registry.get('name', source.get('name')),
             'kind': registry.get('kind'),
+            # Preserve declared research intent and access boundary. These
+            # fields are review evidence, not runtime admission or a current
+            # reachability claim.
+            'intended_data': source.get('intended_data'),
+            'proposed_method': source.get('proposed_method'),
+            'authorized_retrieval_method': source.get('authorized_retrieval_method'),
+            'robots_terms_api_restrictions': source.get('robots_terms_api_restrictions'),
+            'authentication': source.get('authentication'),
+            'cost': source.get('cost'),
             'seed_url': source.get('seed_url'),
             'canonical_endpoint': source.get('canonical_endpoint'),
             'status': source.get('status'),
             'enabled': source.get('enabled'),
             'identity_status': source.get('identity_status'),
+            'identity_scope': source.get('identity_scope'),
             'access_status': source.get('access_status'),
             'research_status': source.get('research_status'),
             'validation_evidence': [dict(item) for item in source.get('validation_evidence', [])
