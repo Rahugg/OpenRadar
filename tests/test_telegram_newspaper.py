@@ -252,6 +252,15 @@ class TelegramNewspaperTests(unittest.TestCase):
         self.assertTrue(report['sections'][0]['common_origin'])
         self.assertEqual(report['sections'][0]['independence'],
                          'shared_text_not_independent_confirmation')
+        # Saved issue payloads pass through JSON before History/article rendering.
+        saved_sections = json.loads(json.dumps(report['sections']))
+        self.assertEqual(saved_sections[0]['source_relations'], report['sections'][0]['source_relations'])
+        self.assertEqual({source['url'] for source in saved_sections[0]['sources']},
+                         {'https://example.org/origin', 'https://example.org/reprint',
+                          'https://example.org/followup'})
+        self.assertIn('https://example.org/origin',
+                      next(source for source in saved_sections[0]['sources']
+                           if source['url'] == 'https://example.org/reprint')['references'])
         self.assertTrue(any('Weekly: explain chronology' in prompt for prompt in prompts))
         self.assertTrue(any('For weekly reports describe evolution and trends' in prompt
                             for prompt in prompts))
@@ -264,7 +273,7 @@ class TelegramNewspaperTests(unittest.TestCase):
             'current_channels': None,
         }
         article = _build_article(
-            'fixture', 'weekly', 'en', stamp, items, report['sections'], {}, ['local'], [],
+            'fixture', 'weekly', 'en', stamp, items, saved_sections, {}, ['local'], [],
             report, {'name': 'Fixture', 'timezone': 'UTC'}, {
                 'truncated': False, 'editorial_noise': 0, 'exclusions': [],
                 'outside_selection': 0,
@@ -274,6 +283,7 @@ class TelegramNewspaperTests(unittest.TestCase):
         self.assertLess(markdown.index('On Monday'), markdown.index('On Friday'))
         self.assertIn('No evidence establishes a trend', markdown)
         self.assertIn('not independent confirmations', markdown)
+        self.assertIn('https://example.org/origin', markdown)
         self.assertIn('https://example.org/reprint', markdown)
         self.assertIn('https://example.org/separate', markdown)
         self.assertEqual(markdown.count('## 2. A separate project released a storage change.'), 1)

@@ -1,6 +1,7 @@
 from publication_fixture import bsky_body
 """Product-flow checks with dated synthetic observations and mocked Telegram only."""
 import json
+import re
 import socket
 import tempfile
 import unittest
@@ -508,6 +509,87 @@ class DigestTests(unittest.TestCase):
             self.assertEqual(len(article['sections']),1)
             self.assertEqual(len(article['sections'][0]['sources']),2)
             self.assertEqual(article['material_count'],2)
+
+    def test_weekly_story_provenance_survives_resume_and_history_reload(self):
+        from radar.newspaper import AnalysisPending
+
+        job = 'weekly-story-provenance-restart'
+
+        def model_output(provider, model, prompt, **kwargs):
+            request = json.loads(prompt.split('\n', 1)[1])
+            evidence = request['evidence']
+            text = ' '.join(re.sub(r'https?://\S+', '', row['text'])
+                            for row in evidence.values())
+            text = ' '.join(text.split()).strip()
+            if text and text[-1] not in '.!?':
+                text += '.'
+            claim = {'text': text, 'kind': 'claim', 'evidence_ids': list(evidence)}
+            return json.dumps({'category': 'research', 'paragraphs': [claim],
+                               'claims': [claim], 'limitations': [], 'unknowns': []})
+
+        model = {'model': 'qwen3.5:4b', 'digest': 'weekly-story-fixture', 'size': 1}
+        with self.app() as app:
+            source = self.author_source(app)
+            app.approve(source)
+            origin = self.seed(app, source=source, title='Agent benchmark evaluation results',
+                               url='https://example.org/agent-origin',
+                               description='Acme tested Atlas in Paris on October 12 and measured 12 examples.')
+            self.seed(app, source=source, title='Agent benchmark follow-up report',
+                      url='https://example.org/agent-follow-up',
+                      description=f'Acme reported the Atlas test result from Paris on October 12. {origin.url}')
+            self.seed(app, source=source, title='Agent storage benchmark evaluation',
+                      url='https://example.org/storage-evaluation',
+                      description='Beta evaluated Orion storage in Oslo on November 1 and measured 20 examples.')
+            app.configure_ai('ai-engineering', mode='local', model='qwen3.5:4b', activate=True)
+            with patch('radar.inference.verify_local_ollama_model', return_value=model), \
+                 patch('radar.inference._call_provider', side_effect=model_output):
+                with self.assertRaises(AnalysisPending):
+                    app.digest('ai-engineering', 'weekly', language='en', owned_no_cloud=True,
+                               analysis_job_id=job, analysis_budget=1)
+            self.assertEqual(app.con.execute('SELECT count(*) FROM digest_articles').fetchone()[0], 0)
+
+        with self.app() as app:
+            with patch('radar.inference.verify_local_ollama_model', return_value=model), \
+                 patch('radar.inference._call_provider', side_effect=model_output):
+                result = app.digest('ai-engineering', 'weekly', language='en', owned_no_cloud=True,
+                                    analysis_job_id=job, analysis_budget=10)
+            article = result['article']
+            self.assertTrue(article['analysis']['complete_corpus_processed'], article['analysis'])
+            self.assertEqual(article['material_count'], 3)
+            linked = next(section for section in article['sections']
+                          if any(source['url'] == origin.url for source in section['sources']))
+            self.assertEqual(linked['story_id'], next(
+                section['story_id'] for section in article['sections']
+                if any(source['url'] == 'https://example.org/agent-follow-up'
+                       for source in section['sources'])))
+            self.assertEqual({source['url'] for source in linked['sources']},
+                             {origin.url, 'https://example.org/agent-follow-up'})
+            relations = {source['url']: source for source in linked['sources']}
+            self.assertEqual(relations[origin.url]['relation'], 'origin')
+            self.assertEqual(relations['https://example.org/agent-follow-up']['relation'],
+                             'secondary_report')
+            self.assertTrue(relations[origin.url]['common_origin'])
+            self.assertTrue(relations['https://example.org/agent-follow-up']['common_origin'])
+            evidence = next(value for value in linked['source_evidence'].values()
+                            if value['url'] == origin.url)
+            self.assertEqual(evidence['channel_provenance'],
+                             [list(row) for row in origin.channel_provenance])
+            report_id = result['report_id']
+            stored = json.loads(app.con.execute(
+                'SELECT article FROM digest_articles WHERE report=?', (report_id,)
+            ).fetchone()[0])
+            self.assertEqual(stored, json.loads(json.dumps(article)))
+            history = app.history('ai-engineering')
+            self.assertIn(report_id, [row['id'] for row in history])
+
+        with self.app() as app:
+            from radar.delivery import _handle_bot_action
+            cached = app.digest('ai-engineering', 'weekly', language='en', owned_no_cloud=True,
+                                analysis_job_id=job)
+            self.assertTrue(cached['cached'])
+            self.assertEqual(cached['article'], json.loads(json.dumps(article)))
+            rendered, _ = _handle_bot_action(app, f'show:{report_id}', chat_id='42')
+            self.assertEqual(rendered, article['markdown'])
 
     def test_empty_or_demo_data_never_claims_no_real_news_or_full_coverage(self):
         from radar.digest_demo import save

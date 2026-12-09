@@ -36,6 +36,9 @@ novelty in the reporting window. Signal definitions MUST be versioned in the
 editorial profile. The score MUST be calculated exactly in integer hundredths
 as `35*relevance + 30*impact + 25*evidence_strength + 10*novelty`; uncertainty
 MUST cap evidence strength at 1 until corroborated or explicitly resolved.
+When one story spans multiple analyzed parts, each story-level signal MUST be
+the maximum value for that signal among the checked parts; unchecked parts
+remain subject to the edition's omission accounting.
 Engagement/popularity MUST NOT enter the score. Stories MUST be sorted by
 descending score, then descending evidence strength, publication time ascending, then stable
 story identity ascending. An editor override MUST come from trusted non-model

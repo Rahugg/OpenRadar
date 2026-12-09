@@ -22,7 +22,7 @@ from radar.newspaper import (
     _references, failure_code, partitions, significance, source_kind, validate_story,
 )
 
-PROFILE = 'durable-edition-15-story-centered-bounded-local-editorial'
+PROFILE = 'durable-edition-17-story-part-max-ranking-signals'
 EDITION_SECONDS = 3600
 FINALIZATION_SECONDS = 15
 CALL_SECONDS = 60
@@ -330,6 +330,7 @@ def _validate_merge_proposal(proposal, evidence, left_identity, right_identity):
     planner does not generate merge proposals or spend additional model calls.
     """
     if (not isinstance(proposal, dict) or set(proposal) != {'matches'} or
+            not isinstance(evidence, dict) or
             not isinstance(proposal['matches'], list)):
         return False, 'invalid_merge_proposal'
     matched = set()
@@ -345,7 +346,9 @@ def _validate_merge_proposal(proposal, evidence, left_identity, right_identity):
                 left_id not in evidence or right_id not in evidence):
             continue
         left, right = evidence[left_id], evidence[right_id]
-        if (left.get('material_identity') != left_identity or
+        if (not isinstance(left, dict) or not isinstance(right, dict) or
+                not isinstance(left.get('text'), str) or not isinstance(right.get('text'), str) or
+                left.get('material_identity') != left_identity or
                 right.get('material_identity') != right_identity):
             continue
         normalized = re.sub(r'\W+', ' ', value.casefold()).strip()
@@ -372,7 +375,10 @@ def _story_identity(items, indices):
                                         item.source, item.external_id, item.description,
                                         item.published_at, item.submitted_at,
                                         sorted(item.channel_provenance)])
-    evidence = sorted(materials.values(), key=lambda row: (row[1], row[0], row[2], row[3]))
+    # Equal canonical URL/identity/version/source rows can still differ in
+    # publication metadata or provenance. Sort the full material record so
+    # input order never leaks into a persisted story identity.
+    evidence = sorted(materials.values(), key=_json)
     digest = hashlib.sha256(_json(evidence).encode()).hexdigest()
     canonical_ids = sorted({items[index].identity for index in indices})
     identity = hashlib.sha256(_json([canonical_ids, digest]).encode()).hexdigest()
@@ -1017,6 +1023,12 @@ def _stories(units, latest):
                     if entry not in story[field]:
                         story[field].append(entry)
         story['claim_statuses'].extend(part.get('claim_statuses', []))
+        part_signals = part.get('ranking_signals', {})
+        if part_signals:
+            story['ranking_signals'] = {
+                signal: max(story['ranking_signals'].get(signal, 0), part_signals.get(signal, 0))
+                for signal in RANKING_SIGNALS
+            }
         if primary != story.get('editorial_category'):
             part_tags.add(primary)
         story['secondary_tags'] = sorted((set(story.get('secondary_tags', [])) | part_tags) -

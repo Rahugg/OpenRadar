@@ -55,3 +55,6 @@
   identity test. 3.3 is covered by bounded-call and resource-bound tests; the
   planner itself makes no model call. 3.4 is covered by issue resume/cache and
   source provenance output tests.
+
+
+Additional offline schema-upgrade evidence: `tests/test_core.py::CoreTests.test_version_one_upgrade_preserves_saved_weekly_edition_history` opens a synthetic version-1 database, upgrades it to version 3, and verifies the saved report, serialized weekly edition, story identity, and origin provenance remain intact. This verifies local SQLite upgrade compatibility; it does not substitute for inspecting a user's real database or editorial acceptance.
