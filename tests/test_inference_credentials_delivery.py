@@ -105,6 +105,26 @@ class Task3Tests(unittest.TestCase):
                 self.assertEqual(store.resolve('openai'), (None, 'missing'))
                 self.assertEqual(store.resolve('openai', allow_env=True), ('sk-synthetic-env-canary-abcdefgh', 'env'))
 
+    def test_cli_doctor_never_loads_or_executes_repository_dotenv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            marker = root / 'dotenv-was-executed'
+            (root / '.env').write_text(
+                f'OPENAI_API_KEY=$(touch {marker})\n'
+                'TELEGRAM_BOT_TOKEN=123456:SYNTHETIC_dotenv-canary-token\n'
+            )
+            output = StringIO()
+            with patch('pathlib.Path.cwd', return_value=root), \
+                    patch('radar.credentials._macos_keyring', return_value=None), \
+                    patch.dict(os.environ, {}, clear=True), redirect_stdout(output):
+                result = main(['doctor', '--data-dir', str(root / 'data')])
+
+            self.assertEqual(result, 0)
+            self.assertFalse(marker.exists())
+            diagnostic = output.getvalue()
+            self.assertIn('"source": "missing"', diagnostic)
+            self.assertNotIn('SYNTHETIC_dotenv-canary-token', diagnostic)
+
     def test_credential_control_characters_are_rejected_before_storage_or_transport(self):
         canary = 'sk-synthetic-header-canary-5091'
         malformed = canary + '\r\nX-Injected: yes'

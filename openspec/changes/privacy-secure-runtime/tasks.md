@@ -2,6 +2,7 @@
 
 - [ ] Trace each secret source (Keychain, hidden prompt/session, explicit 0600 file, explicit env) through resolution, exact-host use, child processes, redaction, deletion, rotation and revocation guidance; reject unsafe file permissions/symlinks where feasible.
 - [ ] Verify repository `.env` is never auto-loaded or shell-executed; no secret in argv, full child environment, SQLite, preset, report, prompt, logs, diagnostics, export or backup.
+  - [x] CLI doctor ignores a repository `.env` containing synthetic Telegram and shell-shaped provider values; verifies no shell marker is created and diagnostics report credentials missing (`tests/test_inference_credentials_delivery.py::test_cli_doctor_never_loads_or_executes_repository_dotenv`).
 - [ ] Run a synthetic secret canary through setup, provider/Telegram failures, model input, logs, export and backup; assert no value or token-bearing URL/header escapes redaction.
 - [ ] Audit private data directories and permissions; verify no default encryption claim, app-level DB credential storage, or backup of credentials; document uninstall retention and secure deletion limits.
 - [ ] Verify hostile source/preset/model/skill content cannot invoke tools, shell, file access, install, network, credential disclosure or application actions; local inference cannot use cloud routes.
