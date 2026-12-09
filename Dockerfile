@@ -29,7 +29,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --- Runtime stage ---
 FROM python:3.14.11-slim-trixie@sha256:f3c13909edec21adff2ae88e171c0af453ba392f40a7ce914147a30dafe7b9ed
 
-RUN groupadd --system --gid 10001 radar && \
+RUN python -m pip uninstall --yes setuptools && \
+    groupadd --system --gid 10001 radar && \
     useradd --system --gid radar --uid 10001 --create-home radar && \
     mkdir -p /data && \
     chown radar:radar /data && \

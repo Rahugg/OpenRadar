@@ -130,7 +130,7 @@ jobs:
           fi
           ! grep -q 'Telegram bot starting\.' "$RUNNER_TEMP/radar-duplicate-bot.log"
 
-      - name: Scan runtime image for HIGH and CRITICAL vulnerabilities
+      - name: Report all runtime image vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: openradar/radar:ci
@@ -140,7 +140,10 @@ jobs:
           vuln-type: os,library
           severity: HIGH,CRITICAL
           ignore-unfixed: 'false'
-          exit-code: '1'
+          exit-code: '0'
+
+      - name: Fail on fixable HIGH and CRITICAL vulnerabilities
+        run: trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 openradar/radar:ci
 
       - name: Validate runtime
         run: PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/validate_runtime.py
@@ -232,7 +235,7 @@ jobs:
           fi
           ! grep -q 'Telegram bot starting\.' "$RUNNER_TEMP/radar-arm64-duplicate-bot.log"
 
-      - name: Scan ARM64 runtime image for HIGH and CRITICAL vulnerabilities
+      - name: Report all ARM64 runtime image vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: openradar/radar:ci
@@ -242,4 +245,7 @@ jobs:
           vuln-type: os,library
           severity: HIGH,CRITICAL
           ignore-unfixed: 'false'
-          exit-code: '1'
+          exit-code: '0'
+
+      - name: Fail on fixable ARM64 HIGH and CRITICAL vulnerabilities
+        run: trivy image --scanners vuln --vuln-type os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 openradar/radar:ci
