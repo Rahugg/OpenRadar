@@ -14816,6 +14816,16 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://blog.trailofbits.com/2026/09/15/1passwords-ai-patching-benchmark-is-misleading/",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-09-15",
+          "evidence_kind": "opened_first_party_practitioner_evaluation_review",
+          "scope": "Trail of Bits authors critique 1Password’s FLAWED benchmark, citing a six-vulnerability sample, prompts to apply incorrect fixes (22% of trials), and a mode that prohibited building or testing (36%). They reanalyze a subset: 2,634 of 3,067 patches (86%) blocked the supplied exploit, while explicitly cautioning that exploit blocking does not establish a complete repair. The article also draws on Trail of Bits consulting records and Patch the Planet, its joint initiative with OpenAI, and states that direct human/agent comparison requires the same tasks and working conditions. This is first-party practitioner analysis with disclosed institutional involvement, not independent replication. One article page only; feed/API terms and collection permission were not reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party Trail of Bits article",
+          "retrieval_scope": "One article page only; no feed/API or collector request."
         }
       ],
       "alternative_channels": [],

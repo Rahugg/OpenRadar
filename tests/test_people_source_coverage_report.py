@@ -642,6 +642,25 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('University College London and Google affiliations', preprint['scope'])
         self.assertIn('labels this copy a preprint', preprint['scope'])
 
+    def test_trail_of_bits_patching_article_records_practitioner_limits(self):
+        report = audit(ROOT)
+        source = next(row for row in report['source_inventory']['records']
+                      if row['source_record_id'] == 'sources:src-trailofbits')
+        self.assertEqual(source['status'], 'pending')
+        self.assertEqual(source['access_status'], 'policy_unknown')
+        self.assertFalse(source['enabled'])
+        self.assertIsNone(source['authorized_retrieval_method'])
+        evidence = next(item for item in source['validation_evidence']
+                        if item['evidence_kind'] ==
+                        'opened_first_party_practitioner_evaluation_review')
+        self.assertEqual(evidence['checked_on'], '2026-12-09')
+        self.assertEqual(evidence['publication_date'], '2026-09-15')
+        self.assertIn('2,634 of 3,067 patches', evidence['scope'])
+        self.assertIn('does not establish a complete repair', evidence['scope'])
+        self.assertIn('joint initiative with OpenAI', evidence['scope'])
+        self.assertIn('not independent replication', evidence['scope'])
+        self.assertIn('collection permission were not reviewed', evidence['scope'])
+
     def test_microsoft_research_agentrx_records_first_party_evaluation_limits(self):
         report = audit(ROOT)
         source = next(row for row in report['source_inventory']['records']
