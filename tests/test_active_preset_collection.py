@@ -353,6 +353,30 @@ class ActivePresetCollectionTests(unittest.TestCase):
                                 for state, reason in attempts[2:]))
             self.assertEqual(calls, [])
 
+    def test_duration_budget_keeps_due_sources_in_denominator(self):
+        self.app.approve('armin-ronacher-atom')
+        collection_jobs.create(self.app, 'duration-budget-job-two', 'ai-engineering', 'primary', 'en')
+        frozen = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?',
+            ('duration-budget-job-two',)).fetchone()[0])
+        self.assertEqual(frozen['expected_sources'], ['armin-ronacher-atom', 'simon'])
+        self.app.started -= 901
+        with patch.object(self.app, 'transport', side_effect=AssertionError('expired pass must not fetch')):
+            result = collection_jobs.advance(self.app, 'duration-budget-job-two')
+
+        self.assertEqual(result['coverage_snapshot']['status'], 'partial')
+        self.assertEqual(set(result['coverage_snapshot']['outcomes']), set(frozen['expected_sources']))
+        self.assertTrue(all(row['state'] == 'deferred_budget'
+                            and row['deferral_reason'] == 'run_duration'
+                            for row in result['coverage_snapshot']['outcomes'].values()))
+        attempts = self.app.con.execute(
+            'SELECT source,state,reason FROM collection_job_attempts WHERE job=? ORDER BY source',
+            ('duration-budget-job-two',)).fetchall()
+        self.assertEqual(attempts, [
+            ('armin-ronacher-atom', 'deferred_budget', 'run_duration'),
+            ('simon', 'deferred_budget', 'run_duration'),
+        ])
+
 
 if __name__ == '__main__':
     unittest.main()

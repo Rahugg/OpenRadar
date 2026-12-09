@@ -5,6 +5,7 @@
 - [ ] Implement deterministic due-set construction from approved relevant plans and configured refresh tiers; report excluded, blocked, not-due, and no-free-channel counts separately.
 - [ ] Reconcile every expected plan to exactly one primary outcome and append-only attempt history; retain error class, timestamp, next due, cache age, and tier.
 - [ ] Ensure due plans deferred by budget remain in the denominator; honor all persistent request/byte/time/service limits and cooldowns.
+- [x] Verify active-pass duration expiry leaves due plans in the denominator with `run_duration` outcomes and attempt history.
 - [ ] Define complete-for-expected-set and partial edition criteria; persist denominator and exact per-plan statuses in the edition snapshot.
 - [ ] Ensure bounded partial editions can proceed per current architecture while visibly identifying unresolved sources; keep editorial-analysis omissions separate from source coverage.
 - [x] Verify fresh cache satisfaction, quiet response, unavailable, pending, cooldown, budget deferral, rotation, manual exclusion, and stale/unqualified plan fixtures.
@@ -90,3 +91,10 @@ stale/unqualified plans, and no-free-channel are covered by
 11-test `test_active_preset_collection` suite passed with strict OpenSpec
 validation and `git diff --check`. These are deterministic offline fixtures;
 they do not qualify live sources.
+
+`test_duration_budget_keeps_due_sources_in_denominator` expires the active pass
+before collection, verifies no transport call occurs, and checks both expected
+plans retain partial `deferred_budget` outcomes plus append-only
+`run_duration` attempts. The focused regression passed. This proves the
+per-pass duration guard; cumulative active-time persistence across process
+restart and byte-budget replay remain open.
