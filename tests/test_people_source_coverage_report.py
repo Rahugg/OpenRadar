@@ -642,6 +642,23 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(source['alternative_channels'], [])
         self.assertIn('seeded X handle @AmandaAskell', source['identity_scope'])
 
+    def test_epoch_benchmark_review_role_and_conflict_limits_are_reported(self):
+        report = audit(ROOT)
+        source = next(row for row in report['source_inventory']['records']
+                      if row['source_record_id'] == 'sources:src-epoch-ai')
+        review = next(item for item in source['validation_evidence']
+                      if item['evidence_kind'] ==
+                      'opened_first_party_independent_benchmark_review_methodology')
+
+        self.assertEqual(source['status'], 'pending')
+        self.assertFalse(source['enabled'])
+        self.assertIsNone(source['canonical_endpoint'])
+        self.assertEqual(review['checked_on'], '2026-12-09')
+        self.assertIn('external AI benchmarks', review['scope'])
+        self.assertIn('conflict of interest', review['scope'])
+        self.assertIn('does not establish methodological independence', review['scope'])
+        self.assertIn('collection permission', review['scope'])
+
     def test_clement_delangue_first_party_testimony_keeps_channel_gaps_open(self):
         report = audit(ROOT)
         clement = next(row for row in report['people']

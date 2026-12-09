@@ -14918,6 +14918,12 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_independent_benchmark_review_methodology",
+          "scope": "Epoch AI's own benchmark-review index documents a review program for external AI benchmarks. It names benchmark verdicts and dates, states that Epoch-created benchmarks are excluded from its own reviews due to conflict of interest, says external reviews are commissioned for Epoch-created benchmarks, and notes that reviews are generally unpaid with exceptions disclosed. It warns that insufficient public information yields 'Not enough information' and limits disclosed results to generic error categories to avoid benchmark leakage. This supports Epoch's role as a first-party publisher of external benchmark reviews with disclosed conflict boundaries; it does not establish methodological independence for any specific verdict, source-feed access, or collection permission. No feed/API or collector request was made."
         }
       ],
       "alternative_channels": [],
