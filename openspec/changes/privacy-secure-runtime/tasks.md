@@ -107,3 +107,16 @@
   — 640 passed, 3 skipped; strict validation of this proposal and
   `git diff --check` passed. The full run printed ignored SQLite `ResourceWarning`
   messages for unrelated unclosed database connections; the suite exited 0.
+- A failing mocked HTTPS opener now echoes a synthetic provider key inside a
+  `URLError`; the integration regression confirms retry count is bounded at two,
+  only the Authorization header carries the key, and it is absent from request
+  bodies, returned/persisted report, SQLite dump, captured output, backup and
+  export. A separate `doctor --from-env` canary confirms diagnostics expose
+  only `configured` and `source`, never the value. These add failure and
+  diagnostic paths; full guided setup/Keychain and all diagnostic/export
+  variants remain unverified, so tasks 2–3 stay open.
+- Reverification after the provider-failure and diagnostic canaries:
+  credential/startup/transport/collection/application focused suites — 64
+  passed; full suite — 649 passed, 3 skipped; proposal strict validation and
+  `git diff --check` passed. The full suite still prints ignored SQLite
+  `ResourceWarning` messages for unrelated connections and exits 0.

@@ -272,6 +272,58 @@ class Task3Tests(unittest.TestCase):
                 if path.is_file():
                     self.assertNotIn(canary.encode(), path.read_bytes())
 
+    def test_provider_failure_canary_is_redacted_before_report_and_export_persistence(self):
+        data = self.sandbox()
+        canary = 'sk-synthetic-provider-failure-canary-3920'
+        requests = []
+
+        class FailingOpener:
+            def open(self, request, timeout):
+                requests.append(request)
+                raise urllib.error.URLError(f'provider echoed {canary} at {request.full_url}')
+
+        with Application(data) as app:
+            app.configure_ai('ai-engineering', mode='openai', model='gpt-5-mini', activate=True,
+                             privacy_notice_accepted=True)
+            stdout, stderr = StringIO(), StringIO()
+            with patch('radar.inference.urllib.request.build_opener', return_value=FailingOpener()), \
+                    redirect_stdout(stdout), redirect_stderr(stderr):
+                result = app.run('ai-engineering', fixtures=True, api_key=canary)
+
+            self.assertEqual(len(requests), 2)  # bounded corrective retry
+            self.assertTrue(all(req.full_url == 'https://api.openai.com/v1/responses' for req in requests))
+            self.assertTrue(all(req.get_header('Authorization') == f'Bearer {canary}' for req in requests))
+            self.assertTrue(all(canary.encode() not in req.data for req in requests))
+            self.assertTrue(result['ai_summary']['fallback_used'])
+            self.assertNotIn(canary, json.dumps(result))
+            self.assertNotIn(canary, '\n'.join(app.con.iterdump()))
+            self.assertNotIn(canary, stdout.getvalue() + stderr.getvalue())
+            report = app.con.execute('SELECT markdown FROM reports ORDER BY id DESC LIMIT 1').fetchone()[0]
+            self.assertNotIn(canary, report)
+
+            backup = data.parent / 'provider-failure-backup.sqlite3'
+            app.backup(backup)
+            self.assertNotIn(canary.encode(), backup.read_bytes())
+            exported = data.parent / 'provider-failure-preset'
+            app.export('ai-engineering', exported)
+            for path in exported.rglob('*'):
+                if path.is_file():
+                    self.assertNotIn(canary.encode(), path.read_bytes())
+
+    def test_doctor_diagnostic_reports_credential_presence_without_value(self):
+        data = self.sandbox()
+        canary = 'sk-synthetic-doctor-canary-6104'
+        output = StringIO()
+        with patch.dict(os.environ, {'OPENAI_API_KEY': canary}, clear=True), \
+                redirect_stdout(output):
+            result = main(['doctor', '--from-env', '--data-dir', str(data)])
+
+        self.assertEqual(result, 0)
+        diagnostic = output.getvalue()
+        self.assertIn('"configured": true', diagnostic)
+        self.assertIn('"source": "env"', diagnostic)
+        self.assertNotIn(canary, diagnostic)
+
     def test_telegram_delivery_ledger_and_redaction(self):
         data = self.sandbox()
         token = '123456:ABC_canary_secret'
