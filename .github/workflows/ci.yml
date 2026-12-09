@@ -42,10 +42,47 @@ jobs:
 
       - name: Build and smoke test Docker deployment
         run: |
-          docker compose build radar
-          docker compose run --rm radar doctor
-          docker compose run --rm radar run ai-engineering --fixtures --format markdown
-          docker compose down --volumes --remove-orphans
+          set -euo pipefail
+          test ! -e .env
+          canary_env=OPENRADAR_PRIVATE_CANARY_ENV_21A78C
+          canary_db=OPENRADAR_PRIVATE_CANARY_DATABASE_8F60B3
+          canary_report=OPENRADAR_PRIVATE_CANARY_REPORT_63A14D
+          canary_config=OPENRADAR_PRIVATE_CANARY_CONFIG_8E12F9
+          canary_model=OPENRADAR_PRIVATE_CANARY_MODEL_WEIGHT_5D09A7
+          canary_token=OPENRADAR_PRIVATE_CANARY_TOKEN_4BF310
+          canary_key=OPENRADAR_PRIVATE_CANARY_KEY_1C638E
+          cleanup() {
+            docker compose --env-file /dev/null down --volumes --remove-orphans || true
+            rm -f .env radar-ci-canary.sqlite3 private/ci-canary.json reports/ci-canary.md \
+              models/ci-canary.gguf local-config/ci-canary.json ci-canary.token ci-canary.key
+            rmdir private reports models local-config 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          mkdir -p private reports models local-config
+          printf 'CANARY=%s\n' "$canary_env" > .env
+          printf '%s\n' "$canary_db" > radar-ci-canary.sqlite3
+          printf '%s\n' "$canary_report" > reports/ci-canary.md
+          printf '%s\n' "$canary_config" > private/ci-canary.json
+          printf '%s\n' "$canary_model" > models/ci-canary.gguf
+          printf '%s\n' "$canary_config" > local-config/ci-canary.json
+          printf '%s\n' "$canary_token" > ci-canary.token
+          printf '%s\n' "$canary_key" > ci-canary.key
+
+          canaries=(env="$canary_env" database="$canary_db" report="$canary_report" \
+            private_config="$canary_config" model_weight="$canary_model" \
+            token="$canary_token" key="$canary_key")
+          docker build --target builder --tag openradar:ci-builder .
+          docker image save openradar:ci-builder --output "$RUNNER_TEMP/openradar-builder.tar"
+          python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-builder.tar" "${canaries[@]}"
+
+          docker compose --env-file /dev/null build radar
+          docker compose --env-file /dev/null create radar
+          runtime_image=$(docker compose --env-file /dev/null images -q radar)
+          test -n "$runtime_image"
+          docker image save "$runtime_image" --output "$RUNNER_TEMP/openradar-runtime.tar"
+          python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-runtime.tar" "${canaries[@]}"
+          docker compose --env-file /dev/null run --rm radar doctor
+          docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
 
       - name: Validate runtime
         run: PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/validate_runtime.py
