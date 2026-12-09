@@ -39,8 +39,8 @@ policy-pending RSS candidate remains unqualified.
 
 The current report (qualification and source-matrix snapshot checked December 5,
 with row evidence through December 9, 2026) records 19 people with 22 qualified
-author channels, 70 inconclusive people, no completed `no_verified_free_channel`
-findings, and 3 not researched. The 81 unqualified author-channel records are
+author channels, 71 inconclusive people, no completed `no_verified_free_channel`
+findings, and 2 not researched. The 81 unqualified author-channel records are
 leads, not active sources. A profile or other opened page without a completed
 negative channel search remains inconclusive. These counts describe retained
 audit evidence; they do not prove that no other free channel exists.
@@ -86,3 +86,11 @@ identifies Amanda Askell as its primary author. The observation establishes a
 substantive authored policy publication but does not bind the seed X handle,
 show current AI-engineering coverage, or establish feed access or collection
 permission. Her row remains inconclusive and no channel is qualified.
+
+On December 9, Hugging Face's first-party policy index and its linked “Written
+Opening Statement of Clement Delangue” were opened. The statement is dated
+September 13, 2023, identifies him as Hugging Face co-founder and CEO, and
+contains substantive AI policy testimony. It does not bind the seed X handle,
+establish recent AI-engineering publication coverage, or establish feed access
+or collection permission. His row remains inconclusive and no channel is
+qualified.

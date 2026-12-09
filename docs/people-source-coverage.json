@@ -7,9 +7,9 @@
     "additional_people": 9
   },
   "status_counts": {
-    "inconclusive": 70,
+    "inconclusive": 71,
     "no_verified_free_channel": 0,
-    "not_researched": 3,
+    "not_researched": 2,
     "verified_publication_channels": 19
   },
   "identity_reconciliation": {
@@ -8358,27 +8358,55 @@
       "person_id": "people:clementdelangue",
       "name": "Clement Delangue",
       "baseline_member": true,
-      "terminal_research_status": "not_researched",
+      "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
-      "queries_executed": false,
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI-engineering publication attributable to the author; observed work is policy testimony from 2023",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "next_research_queries": [
         "Clement Delangue official publishing feed API terms",
         "Clement Delangue original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": null,
-      "evidence": [],
+      "last_evidence_observed_on": "2026-12-09",
+      "evidence": [
+        {
+          "url": "https://huggingface.co/blog/policy-blog",
+          "evidence_type": "opened_first_party_publication_index",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Hugging Face's first-party policy index lists a September 2023 Senate AI Insight Forum statement under Clement Delangue (CEO) and links the written statement. The index and document do not link this identity to the seeded X handle or authorize recurring retrieval.",
+          "source_matrix_record_id": "people:clementdelangue",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party index and linked document",
+          "retrieval_scope": "Publication index and one linked document only; no feed/API, robots/terms, or collector request reviewed."
+        },
+        {
+          "url": "https://huggingface.co/blog/assets/164_ethics-soc-5/clem_ai_insight_forum.pdf",
+          "evidence_type": "opened_official_publication_author_statement",
+          "observed_on": "2026-12-09",
+          "publication_date": "2023-09-13",
+          "scope": "The first-party written statement names Clement Delangue as Hugging Face co-founder and CEO and identifies itself as his opening statement; it does not establish a social-handle binding.",
+          "source_matrix_record_id": "people:clementdelangue"
+        },
+        {
+          "url": "https://huggingface.co/blog/assets/164_ethics-soc-5/clem_ai_insight_forum.pdf",
+          "evidence_type": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2023-09-13",
+          "scope": "Written Opening Statement of Clement Delangue for the AI Insight Forum Kickoff, dated September 13, 2023. Substantive AI policy testimony about openness, transparency, harms, safeguards, and research; not evidence of current engineering-publication coverage or recurring feed access.",
+          "source_matrix_record_id": "people:clementdelangue"
+        }
+      ],
       "channels": [],
-      "reason": "Primary handle/name/channel binding where not explicit; Recent dated original contribution; Source-specific retrieval policy and actual parsed endpoint",
-      "next_review_state": "research_not_started"
+      "reason": "Primary handle/name/channel binding where not explicit; Recent dated AI-engineering publication attributable to the author; observed work is policy testimony from 2023; Source-specific retrieval policy and actual parsed endpoint",
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:karpathy",

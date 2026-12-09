@@ -4122,11 +4122,21 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://huggingface.co/blog/policy-blog",
+          "checked_on": "2026-12-09",
+          "scope": "Hugging Face's first-party policy index lists a September 2023 Senate AI Insight Forum statement under Clement Delangue (CEO) and links the written statement. The index and document do not link this identity to the seeded X handle or authorize recurring retrieval.",
+          "evidence_kind": "opened_first_party_publication_index",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party index and linked document",
+          "retrieval_scope": "Publication index and one linked document only; no feed/API, robots/terms, or collector request reviewed."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI-engineering publication attributable to the author; observed work is policy testimony from 2023",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4136,14 +4146,30 @@
         "Clement Delangue official publishing feed API terms",
         "Clement Delangue original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "query_executed_primary_verification_pending",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "unverified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "Hugging Face's first-party policy index and statement identify Clement Delangue as Hugging Face co-founder and CEO; they do not bind the seeded X handle @ClementDelangue to this authored statement.",
+      "identity_evidence": [
+        {
+          "url": "https://huggingface.co/blog/assets/164_ethics-soc-5/clem_ai_insight_forum.pdf",
+          "detail": "The first-party written statement names Clement Delangue as Hugging Face co-founder and CEO and identifies itself as his opening statement; it does not establish a social-handle binding.",
+          "evidence_kind": "opened_official_publication_author_statement",
+          "observed_on": "2026-12-09",
+          "publication_date": "2023-09-13"
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://huggingface.co/blog/assets/164_ethics-soc-5/clem_ai_insight_forum.pdf",
+          "detail": "Written Opening Statement of Clement Delangue for the AI Insight Forum Kickoff, dated September 13, 2023. Substantive AI policy testimony about openness, transparency, harms, safeguards, and research; not evidence of current engineering-publication coverage or recurring feed access.",
+          "evidence_kind": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2023-09-13"
+        }
+      ],
       "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
     },
     {

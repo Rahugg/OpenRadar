@@ -78,8 +78,8 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(report['status_counts'], {
             'verified_publication_channels': 19,
             'no_verified_free_channel': 0,
-            'inconclusive': 70,
-            'not_researched': 3,
+            'inconclusive': 71,
+            'not_researched': 2,
         })
         self.assertEqual(sum(report['status_counts'].values()), 92)
         self.assertEqual(len(report['people']), 92)
@@ -421,6 +421,30 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertFalse(source['enabled'])
         self.assertEqual(source['alternative_channels'], [])
         self.assertIn('seeded X handle @AmandaAskell', source['identity_scope'])
+
+    def test_clement_delangue_first_party_testimony_keeps_channel_gaps_open(self):
+        report = audit(ROOT)
+        clement = next(row for row in report['people']
+                       if row['person_id'] == 'people:clementdelangue')
+        self.assertEqual(clement['terminal_research_status'], 'inconclusive')
+        self.assertEqual(clement['research_status'], 'query_executed_primary_verification_pending')
+        self.assertEqual(clement['identity_status'], 'unverified')
+        self.assertTrue(clement['queries_executed'])
+        statement = next(item for item in clement['evidence']
+                         if item['url'].endswith('/clem_ai_insight_forum.pdf')
+                         and item['evidence_type'] == 'opened_primary_author_publication')
+        self.assertEqual(statement['publication_date'], '2023-09-13')
+        self.assertEqual(statement['observed_on'], '2026-12-09')
+        self.assertIn('Written Opening Statement of Clement Delangue', statement['scope'])
+        self.assertIn('not evidence of current engineering-publication coverage', statement['scope'])
+        self.assertTrue(all(not channel['publication_qualified'] for channel in clement['channels']))
+
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:clementdelangue')
+        self.assertIsNone(source['authorized_retrieval_method'])
+        self.assertFalse(source['enabled'])
+        self.assertEqual(source['alternative_channels'], [])
+        self.assertIn('seeded X handle @ClementDelangue', source['identity_scope'])
 
 
 if __name__ == '__main__':

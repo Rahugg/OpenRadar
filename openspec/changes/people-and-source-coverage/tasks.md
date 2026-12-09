@@ -121,3 +121,10 @@
   policy-publication scope; it does not bind the seeded X handle, establish
   current AI-engineering coverage, or authorize feed retrieval. Amanda remains
   inconclusive and no channel was qualified or added.
+- Opened Hugging Face's first-party [policy index](https://huggingface.co/blog/policy-blog)
+  and linked [Clement Delangue opening statement](https://huggingface.co/blog/assets/164_ethics-soc-5/clem_ai_insight_forum.pdf)
+  on 2026-12-09. The document is dated 2023-09-13, names Clement Delangue as
+  Hugging Face co-founder and CEO, and contains substantive AI policy testimony.
+  It does not establish a seed X handle binding, recent engineering-publication
+  coverage, feed permission, or collection authorization. Clement remains
+  inconclusive; no channel was qualified or added.
