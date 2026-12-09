@@ -146,7 +146,7 @@ jobs:
           ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
           docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
           docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
-          shared_data="$RUNNER_TEMP/radar-native-container-data"
+          shared_data="$(sudo mktemp -d /tmp/radar-native-container-data.XXXXXX)"
           sudo install -d -o 10001 -g 10001 -m 0700 "$shared_data"
           native_lock_log="$RUNNER_TEMP/radar-native-lock.log"
           docker_lock_log="$RUNNER_TEMP/radar-container-lock.log"
@@ -156,7 +156,10 @@ jobs:
             if grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"; then break; fi
             sleep 1
           done
-          grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"
+          if ! grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"; then
+            cat "$native_lock_log"
+            exit 1
+          fi
           if docker run --rm --volume "$shared_data:/data" --env RADAR_DATA_DIR=/data openradar/radar:ci bot > "$docker_lock_log" 2>&1; then
             echo "The container bot started while a native process held the shared data lock"
             exit 1
@@ -164,7 +167,10 @@ jobs:
             status=$?
             test "$status" -eq 2
           fi
-          grep -q 'Operation failed\.' "$docker_lock_log"
+          if ! grep -q 'Operation failed\.' "$docker_lock_log"; then
+            cat "$docker_lock_log"
+            exit 1
+          fi
           ! grep -q 'Telegram bot starting\.' "$docker_lock_log"
           sudo kill "$host_lock_pid"
           wait "$host_lock_pid" 2>/dev/null || true
@@ -324,7 +330,7 @@ jobs:
           ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
           docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
           docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
-          shared_data="$RUNNER_TEMP/radar-arm64-native-container-data"
+          shared_data="$(sudo mktemp -d /tmp/radar-arm64-native-container-data.XXXXXX)"
           sudo install -d -o 10001 -g 10001 -m 0700 "$shared_data"
           native_lock_log="$RUNNER_TEMP/radar-arm64-native-lock.log"
           docker_lock_log="$RUNNER_TEMP/radar-arm64-container-lock.log"
@@ -334,7 +340,10 @@ jobs:
             if grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"; then break; fi
             sleep 1
           done
-          grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"
+          if ! grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"; then
+            cat "$native_lock_log"
+            exit 1
+          fi
           if docker run --rm --volume "$shared_data:/data" --env RADAR_DATA_DIR=/data openradar/radar:ci bot > "$docker_lock_log" 2>&1; then
             echo "The ARM64 container bot started while a native process held the shared data lock"
             exit 1
@@ -342,7 +351,10 @@ jobs:
             status=$?
             test "$status" -eq 2
           fi
-          grep -q 'Operation failed\.' "$docker_lock_log"
+          if ! grep -q 'Operation failed\.' "$docker_lock_log"; then
+            cat "$docker_lock_log"
+            exit 1
+          fi
           ! grep -q 'Telegram bot starting\.' "$docker_lock_log"
           sudo kill "$host_lock_pid"
           wait "$host_lock_pid" 2>/dev/null || true
