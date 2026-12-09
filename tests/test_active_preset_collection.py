@@ -369,14 +369,16 @@ class ActivePresetCollectionTests(unittest.TestCase):
 
     def test_duration_budget_keeps_due_sources_in_denominator(self):
         self.app.approve('armin-ronacher-atom')
-        collection_jobs.create(self.app, 'duration-budget-job-two', 'ai-engineering', 'primary', 'en')
+        job='duration-budget-job-two'
+        collection_jobs.create(self.app, job, 'ai-engineering', 'primary', 'en')
         frozen = json.loads(self.app.con.execute(
             'SELECT snapshot FROM collection_job_snapshots WHERE job=?',
-            ('duration-budget-job-two',)).fetchone()[0])
+            (job,)).fetchone()[0])
         self.assertEqual(frozen['expected_sources'], ['armin-ronacher-atom', 'simon'])
-        self.app.started -= 901
+        with self.app.con:
+            self.app.con.execute('INSERT INTO run_active_time VALUES (?,?)',(job,900))
         with patch.object(self.app, 'transport', side_effect=AssertionError('expired pass must not fetch')):
-            result = collection_jobs.advance(self.app, 'duration-budget-job-two')
+            result = collection_jobs.advance(self.app, job)
 
         self.assertEqual(result['coverage_snapshot']['status'], 'partial')
         self.assertEqual(set(result['coverage_snapshot']['outcomes']), set(frozen['expected_sources']))
@@ -385,11 +387,46 @@ class ActivePresetCollectionTests(unittest.TestCase):
                             for row in result['coverage_snapshot']['outcomes'].values()))
         attempts = self.app.con.execute(
             'SELECT source,state,reason FROM collection_job_attempts WHERE job=? ORDER BY source',
-            ('duration-budget-job-two',)).fetchall()
+            (job,)).fetchall()
         self.assertEqual(attempts, [
             ('armin-ronacher-atom', 'deferred_budget', 'run_duration'),
             ('simon', 'deferred_budget', 'run_duration'),
         ])
+
+    def test_active_duration_budget_accumulates_across_job_restart(self):
+        data=Path(self.temp.name)/'active-time-restart'
+        job='active-time-restart-job'
+        mono=[0.0]
+        with Application(data,now=lambda:self.now) as first:
+            first.select_channels('ai-engineering');first.approve('simon')
+            first.monotonic=lambda:mono[0]
+            collection_jobs.initialize(first.con)
+            collection_jobs.create(first,job,'ai-engineering','primary','en')
+            outcome={'source':'simon','endpoint':first.plans['simon']['endpoint'],
+                     'channels':['simon'],'state':'deferred_budget','attempts':0,
+                     'scheduled':True,'parsed':False,'deferral_reason':'run_budget'}
+            def consume_first_pass(*args,**kwargs):
+                mono[0]=900
+                return {'outcomes':[outcome]}
+            with patch.object(first,'collect_for_digest',side_effect=consume_first_pass):
+                collection_jobs.advance(first,job)
+            self.assertEqual(first.con.execute(
+                'SELECT seconds FROM run_active_time WHERE run=?',(job,)).fetchone()[0],900)
+            with first.con:
+                first.con.execute("UPDATE collection_jobs SET state='collecting' WHERE id=?",(job,))
+
+        outbound=[]
+        with Application(data,now=lambda:self.now,
+                         transport=lambda *args:outbound.append(args)) as resumed:
+            resumed.select_channels('ai-engineering')
+            resumed.monotonic=lambda:1000.0  # Process restart does not add downtime.
+            collection_jobs.initialize(resumed.con)
+            result=collection_jobs.advance(resumed,job)
+            self.assertEqual(result['coverage_snapshot']['outcomes']['simon']['deferral_reason'],
+                             'run_duration')
+            self.assertEqual(resumed.con.execute(
+                'SELECT seconds FROM run_active_time WHERE run=?',(job,)).fetchone()[0],900)
+        self.assertEqual(outbound,[])
 
     def test_mixed_fetched_and_missing_outcomes_stay_partial_in_edition_snapshot(self):
         expected = ['armin-ronacher-atom', 'simon']

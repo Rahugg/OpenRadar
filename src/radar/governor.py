@@ -33,11 +33,13 @@ class Governor:
         self.store = Store(path)
         self.con = self.store.con
         self.now, self.jitter = now, jitter
+        self.monotonic = time.monotonic
         self.run_limit, self.day_limit, self.service_limit = run_limit, day_limit, service_limit
         with self.con:
             self.con.execute('CREATE TABLE IF NOT EXISTS attempts (run TEXT NOT NULL, service TEXT NOT NULL, at REAL NOT NULL)')
             self.con.execute('CREATE INDEX IF NOT EXISTS attempts_service_time ON attempts(service, at)')
             self.con.execute('CREATE TABLE IF NOT EXISTS run_byte_usage (run TEXT PRIMARY KEY, used INTEGER NOT NULL CHECK(used >= 0))')
+            self.con.execute('CREATE TABLE IF NOT EXISTS run_active_time (run TEXT PRIMARY KEY, seconds REAL NOT NULL CHECK(seconds >= 0))')
             self.con.execute('CREATE TABLE IF NOT EXISTS starts (service TEXT PRIMARY KEY, next_start REAL NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS cooldowns (service TEXT PRIMARY KEY, until REAL NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS clock_guard (id INTEGER PRIMARY KEY CHECK(id=1), last_seen REAL NOT NULL)')
@@ -99,6 +101,36 @@ class Governor:
                 raise ValueError('missing byte reservation')
             self.con.execute('UPDATE run_byte_usage SET used=? WHERE run=?',
                              (row[0] - reserved + actual, run))
+
+    def begin_run(self, run):
+        if not run:
+            raise ValueError('invalid run identity')
+        row = self.con.execute('SELECT seconds FROM run_active_time WHERE run=?', (run,)).fetchone()
+        self.run_id = run
+        self._active_time_run = run
+        self._active_time_base = row[0] if row else 0.0
+        self.started = self.monotonic()
+
+    def active_elapsed(self, run):
+        row = self.con.execute('SELECT seconds FROM run_active_time WHERE run=?', (run,)).fetchone()
+        saved = row[0] if row else 0.0
+        if run != getattr(self, '_active_time_run', None):
+            return saved
+        return max(saved, self._active_time_base + max(0.0, self.monotonic() - self.started))
+
+    def persist_active_time(self, run):
+        elapsed = self.active_elapsed(run)
+        with self.con:
+            row = self.con.execute('SELECT seconds FROM run_active_time WHERE run=?', (run,)).fetchone()
+            saved = max(elapsed, row[0] if row else 0.0)
+            self.con.execute(
+                'INSERT INTO run_active_time VALUES (?,?) ON CONFLICT(run) DO UPDATE SET seconds=excluded.seconds',
+                (run, saved),
+            )
+        if run == getattr(self, '_active_time_run', None):
+            self._active_time_base = saved
+            self.started = self.monotonic()
+        return saved
 
     def reservation_wait(self, run, service, *, now=None):
         """Read-only estimate; reserve repeats it inside BEGIN IMMEDIATE."""

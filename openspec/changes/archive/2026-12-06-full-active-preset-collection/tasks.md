@@ -30,3 +30,10 @@ second collector process cannot exceed the byte ceiling after reopening the
 same job ledger. Focused tests passed after syncing the implementation branch
 with `develop`; these synthetic transports do not establish live-source
 qualification or background dispatch behavior.
+
+Cumulative active collection time is checkpointed in the persistent governor
+ledger by durable job ID. Resume restores accumulated monotonic active time but
+excludes process downtime. `test_active_duration_budget_accumulates_across_job_restart`
+simulates the 15-minute ceiling, restarts the application, and verifies the
+due source remains `run_duration` deferred without an outbound request. This
+offline fixture does not certify live provider timing or background dispatch.

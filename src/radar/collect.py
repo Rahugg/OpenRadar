@@ -41,7 +41,7 @@ class Collector(Governor):
         self.transport, self.sleep = transport, sleep
         self.run_id = str(uuid.uuid4())
         self.attempts = self.cache_hits = self.bytes = 0
-        self.started = time.monotonic()
+        self.begin_run(self.run_id)
         self.stopped_services = set()
         with self.con:
             old_cache = self.con.execute("SELECT 1 FROM sqlite_master WHERE name='fetch_cache'").fetchone()
@@ -225,7 +225,9 @@ class Collector(Governor):
             return FetchResult('cooldown', deferral_reason='service_cooldown', next_at=cooldown[0] if cooldown else None)
         if state and state[0] == 'failed' and state[1] + plan['minimum_poll_seconds'] > self.now():
             return FetchResult('deferred_ttl', error_code=state[2], deferral_reason='source_backoff', next_at=state[1]+plan['minimum_poll_seconds'])
-        if time.monotonic() - self.started >= 900:
+        elapsed = self.active_elapsed(self.run_id)
+        self.persist_active_time(self.run_id)
+        if elapsed >= 900:
             return FetchResult('deferred_budget', deferral_reason='run_duration')
         byte_reservation = MAX_BYTES + 1
         if self.run_bytes(self.run_id) + byte_reservation > RUN_BYTE_LIMIT:
@@ -259,6 +261,7 @@ class Collector(Governor):
             self.bytes += len(response.body)
             self.settle_run_bytes(self.run_id, byte_reservation, len(response.body))
             byte_reservation_pending = False
+            self.persist_active_time(self.run_id)
             if len(response.body) > MAX_BYTES or h.get('content-encoding', 'identity').lower() not in ('identity', ''):
                 raise ValueError('response limit')
             if response.status == 429 or (response.status == 403 and (h.get('x-ratelimit-remaining') == '0' or 'retry-after' in h)):
@@ -324,6 +327,7 @@ class Collector(Governor):
         except (OSError, ValueError, TimeoutError, http.client.HTTPException) as exc:
             if byte_reservation_pending:
                 self.settle_run_bytes(self.run_id, byte_reservation, 0)
+            self.persist_active_time(self.run_id)
             if isinstance(exc, TransportFailure):
                 code = exc.code if exc.code in ('dns_failure', 'dns_timeout', 'http_redirect_rejected',
                                                'http_server_failure', 'http_status_rejected') else 'transport_failure'

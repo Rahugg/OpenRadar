@@ -161,21 +161,28 @@ def advance(app, job, *, progress=None):
     # they remain outside the frozen due denominator and attempt ledger.
     cached_not_due=[entry['source'] for entry in (snapshot or {}).get('plans',[])
                     if entry.get('decision')=='not_due' and entry.get('cache_fresh')]
-    app.run_id=job  # One durable request allowance; resumption never resets it.
+    if hasattr(app, 'begin_run'):
+        app.begin_run(job)  # Request and active-time allowances share durable job identity.
+    else:
+        app.run_id=job  # Lightweight test doubles retain the request-ledger contract.
     scheduled_sources=list(dict.fromkeys([*pending,*cached_not_due]))
     # A replay of an already satisfied job must not re-enter the collector.
     # This keeps terminal evidence immutable and avoids side effects from an
     # otherwise empty collection pass.
-    if scheduled_sources:
-        result=app.collect_for_digest(radar,period,on_progress=progress,
-                                      sources=scheduled_sources,window_end=end)
-    else:
-        result={'outcomes': []}
-        if radar == 'ai-engineering':
-            from radar.publications import pending_summary
-            window_start=(snapshot or {}).get('window_start',
-                end - (168 if period == 'weekly' else 24) * 3600)
-            result['linked_publications']=pending_summary(app,start=window_start,end=end)
+    try:
+        if scheduled_sources:
+            result=app.collect_for_digest(radar,period,on_progress=progress,
+                                          sources=scheduled_sources,window_end=end)
+        else:
+            result={'outcomes': []}
+            if radar == 'ai-engineering':
+                from radar.publications import pending_summary
+                window_start=(snapshot or {}).get('window_start',
+                    end - (168 if period == 'weekly' else 24) * 3600)
+                result['linked_publications']=pending_summary(app,start=window_start,end=end)
+    finally:
+        if hasattr(app, 'persist_active_time'):
+            app.persist_active_time(job)
     # A source belongs to one endpoint plan in a frozen job. If the collector
     # reports it more than once in a pass, do not let the last row silently
     # overwrite the primary outcome or inflate the append-only attempt ledger.
