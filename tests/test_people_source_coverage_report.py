@@ -236,6 +236,22 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                       article['retrieval_scope'])
         self.assertFalse(any(channel.get('qualification') for channel in kent['channels']))
 
+        poteto = next(person for person in report['people']
+                      if person['person_id'] == 'people:poteto')
+        self.assertEqual(poteto['terminal_research_status'], 'inconclusive')
+        talk = next(item for item in poteto['evidence']
+                    if item['url'] == 'https://ai.engineer/code/2026/talks/lauren-tan')
+        self.assertEqual(talk['evidence_type'], 'opened_primary_event_page')
+        self.assertEqual(talk['observed_on'], '2026-12-09')
+        self.assertEqual(talk['publication_date'], '2026-11-11')
+        self.assertIn('editorial summary is not treated as her authored prose', talk['scope'])
+        self.assertEqual(talk['access_class'], 'public_page_opened')
+        self.assertIn('No transcript or publishing-feed policy was reviewed',
+                      talk['retrieval_scope'])
+        self.assertTrue(poteto['queries_executed'])
+        self.assertIsNone(poteto['research_complete'])
+        self.assertFalse(any(channel['publication_qualified'] for channel in poteto['channels']))
+
         harper = next(person for person in report['people']
                       if person['person_id'] == 'people:harper')
         self.assertEqual(harper['terminal_research_status'], 'inconclusive')

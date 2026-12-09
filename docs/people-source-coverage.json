@@ -3087,7 +3087,7 @@
       "terminal_research_status": "inconclusive",
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
-      "queries_executed": false,
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [
@@ -3127,10 +3127,9 @@
         "Confirm author-owned publication or specific attributed project release."
       ],
       "next_research_queries": [
-        "Lauren Tan official publishing feed API terms",
-        "Lauren Tan original work GitHub blog talks"
+        "Lauren Tan author-operated publishing feed and collection terms"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://github.com/poteto",
@@ -3195,6 +3194,17 @@
           "publication_date": "2026-11-11",
           "scope": "All Code Is Slop (Except Mine), on preserving corrections in executable checks and APIs.",
           "source_matrix_record_id": "people:poteto"
+        },
+        {
+          "url": "https://ai.engineer/code/2026/talks/lauren-tan",
+          "evidence_type": "opened_primary_event_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-11",
+          "scope": "Official AI Engineer CODE event page lists Lauren Tan as speaker for “All Code Is Slop (Except Mine)” on 2026-11-11 and links the source recording. The event page confirms the talk attribution/date; its editorial summary is not treated as her authored prose.",
+          "source_matrix_record_id": "people:poteto",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One official event page and the linked session recording reference. No transcript or publishing-feed policy was reviewed."
         }
       ],
       "channels": [

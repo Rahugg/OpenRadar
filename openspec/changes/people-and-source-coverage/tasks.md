@@ -81,6 +81,11 @@
   substantive authorship. The report changes the row from `not_researched` to
   `inconclusive`; dated author work, publication feed, policy, and qualification
   remain open. No publication channel was added.
+- Opened the official AI Engineer CODE 2026 event page for Lauren Tan's
+  2026-11-11 talk. The evidence records the speaker, date, and linked recording;
+  it does not treat the event's editorial summary as her authored prose. The row
+  stays `inconclusive`; publication-feed policy and exact-channel qualification
+  remain open.
 - The offline report now exposes the 92 source-registry rows separately from
   people, retaining exact IDs, raw statuses, dated evidence, alternative
   channel states, and missing-evidence reasons. Regression checks preserve a

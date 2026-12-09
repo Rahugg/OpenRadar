@@ -96,10 +96,9 @@
       "enabled": false,
       "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
       "next_research_queries": [
-        "Lauren Tan official publishing feed API terms",
-        "Lauren Tan original work GitHub blog talks"
+        "Lauren Tan author-operated publishing feed and collection terms"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "primary_person_and_dated_work",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
@@ -135,6 +134,16 @@
           "evidence_kind": "opened_primary_organizer_program",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-11"
+        },
+        {
+          "url": "https://ai.engineer/code/2026/talks/lauren-tan",
+          "detail": "Official AI Engineer CODE event page lists Lauren Tan as speaker for “All Code Is Slop (Except Mine)” on 2026-11-11 and links the source recording. The event page confirms the talk attribution/date; its editorial summary is not treated as her authored prose.",
+          "evidence_kind": "opened_primary_event_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-11",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One official event page and the linked session recording reference. No transcript or publishing-feed policy was reviewed."
         }
       ],
       "technical_author_identity_status": "verified",
