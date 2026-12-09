@@ -16,7 +16,7 @@
 - [ ] 3.1 Add offline fixtures for explicit references, independently verified same event, common-origin copies, similar-title distinct events, conflicting event attributes, duplicate inputs, and retries.
 - [ ] 3.2 Assert identity/order stability for the same frozen corpus and identity change when evidence/profile changes.
 - [ ] 3.3 Verify grouping adds no model calls and stays within 4 calls/pass, 60/job, two attempts/unit, and 60-minute deadline.
-- [x] 3.4 Confirm persisted History/link/provenance rendering and safe rejection of legacy-profile story-cache reuse.
+- [ ] 3.4 Confirm saved issue compatibility and link/provenance rendering.
 
 Evidence for 2.4: `tests/test_editions.py::EditionTests.test_omissions_name_unchecked_story_parts`
 asserts that every range omitted from an unchecked oversized story part matches
@@ -38,9 +38,11 @@ relations, channel provenance, saved JSON payload, and History rendering.
 `tests/test_editions.py::EditionTests.test_legacy_profile_story_cache_is_ignored_after_database_reopen`
 loads a persisted story-cache payload tagged with the previous edition profile,
 proves current-profile analysis calls the model instead of reusing it, and
-verifies the old key/profile/payload remain unchanged. This covers saved issue
-and cache-profile compatibility at the application layer; schema migration
-coverage and human/model acceptance remain open.
+verifies the old key/profile/payload remain unchanged. These synthetic offline
+checks cover persisted application payloads and safe legacy-cache invalidation.
+They do not verify compatibility of a live saved issue across a real upgrade;
+task 3.4 remains open for that evidence. Schema migration coverage and
+human/model acceptance also remain open.
 
 Exact grouping fixtures also distinguish explicit links from title similarity
 and duplicates: `tests/test_editions.py::EditionTests.test_similar_titles_without_reference_remain_separate`,
