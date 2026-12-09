@@ -75,7 +75,12 @@ jobs:
           canary_token=OPENRADAR_PRIVATE_CANARY_TOKEN_4BF310
           canary_key=OPENRADAR_PRIVATE_CANARY_KEY_1C638E
           lock_container=openradar-bot-lock-holder
+          host_lock_pid=
           cleanup() {
+            if [[ -n "$host_lock_pid" ]]; then
+              sudo kill "$host_lock_pid" >/dev/null 2>&1 || true
+              wait "$host_lock_pid" 2>/dev/null || true
+            fi
             docker rm -f "$lock_container" >/dev/null 2>&1 || true
             docker compose --env-file /dev/null down --volumes --remove-orphans || true
             rm -f .env radar-ci-canary.sqlite3 private/ci-canary.json reports/ci-canary.md \
@@ -115,6 +120,53 @@ jobs:
           container_id=$(docker compose --env-file /dev/null ps --all --quiet radar)
           docker inspect "$container_id" | python3 -c 'import json, sys; c = json.load(sys.stdin)[0]; h = c["HostConfig"]; assert c["Config"]["User"] == "10001:10001"; assert h["ReadonlyRootfs"] is True; assert h["Privileged"] is False; assert "ALL" in h["CapDrop"]; assert "no-new-privileges:true" in h["SecurityOpt"]; assert h["Memory"] == 536870912; assert h["NanoCpus"] == 1000000000; assert h["NetworkMode"] != "host"; assert not any(h.get("PortBindings", {}).values()); assert any(m["Destination"] == "/data" and m["Type"] == "volume" and m["RW"] for m in c["Mounts"]); print("Docker runtime user, rootfs, limits, capabilities, ports, and data volume passed")'
           docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'import os,stat; s=os.stat("/data"); assert (s.st_uid,s.st_gid)==(10001,10001) and stat.S_IMODE(s.st_mode)==0o700,(s.st_uid,s.st_gid,oct(stat.S_IMODE(s.st_mode)))'
+          secret_file="$RUNNER_TEMP/openradar-telegram-token"
+          secret_log="$RUNNER_TEMP/openradar-secret-mount.log"
+          printf '%s\n' '123456:SYNTHETIC_ci_token_ABCDEFGHIJKLMNOP' > "$secret_file"
+          sudo chown 10001:10001 "$secret_file"
+          chmod 0600 "$secret_file"
+          if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
+            echo "A bot without a confirmed pairing unexpectedly started"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          grep -q 'No Telegram pairing\.' "$secret_log"
+          ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
+          chmod 0644 "$secret_file"
+          if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
+            echo "A bot accepted a group/world-readable secret"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          grep -q 'Operation failed\.' "$secret_log"
+          ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
+          shared_data="$RUNNER_TEMP/radar-native-container-data"
+          sudo install -d -o 10001 -g 10001 -m 0700 "$shared_data"
+          native_lock_log="$RUNNER_TEMP/radar-native-lock.log"
+          docker_lock_log="$RUNNER_TEMP/radar-container-lock.log"
+          sudo -u '#10001' env PYTHONPATH="$GITHUB_WORKSPACE/src" RADAR_DATA_DIR="$shared_data" /usr/bin/python3 -c 'from pathlib import Path; import os,time; from radar.governor import RunLock; lock=RunLock(Path(os.environ["RADAR_DATA_DIR"])/"bot.lock"); lock.__enter__(); print("NATIVE_BOT_LOCK_HELD",flush=True); time.sleep(90)' > "$native_lock_log" 2>&1 &
+          host_lock_pid=$!
+          for _ in $(seq 1 30); do
+            if grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"; then break; fi
+            sleep 1
+          done
+          grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"
+          if docker run --rm --volume "$shared_data:/data" --env RADAR_DATA_DIR=/data openradar/radar:ci bot > "$docker_lock_log" 2>&1; then
+            echo "The container bot started while a native process held the shared data lock"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          grep -q 'Operation failed\.' "$docker_lock_log"
+          ! grep -q 'Telegram bot starting\.' "$docker_lock_log"
+          sudo kill "$host_lock_pid"
+          wait "$host_lock_pid" 2>/dev/null || true
+          host_lock_pid=
           docker compose --env-file /dev/null run --rm radar doctor
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
@@ -202,7 +254,12 @@ jobs:
           canary_token=OPENRADAR_PRIVATE_CANARY_TOKEN_4BF310
           canary_key=OPENRADAR_PRIVATE_CANARY_KEY_1C638E
           lock_container=openradar-arm64-bot-lock-holder
+          host_lock_pid=
           cleanup() {
+            if [[ -n "$host_lock_pid" ]]; then
+              sudo kill "$host_lock_pid" >/dev/null 2>&1 || true
+              wait "$host_lock_pid" 2>/dev/null || true
+            fi
             docker rm -f "$lock_container" >/dev/null 2>&1 || true
             docker compose --env-file /dev/null down --volumes --remove-orphans || true
             rm -f .env radar-ci-canary.sqlite3 reports/ci-canary.md private/ci-canary.json \
@@ -239,6 +296,53 @@ jobs:
           container_id=$(docker compose --env-file /dev/null ps --all --quiet radar)
           docker inspect "$container_id" | python3 -c 'import json, sys; c = json.load(sys.stdin)[0]; h = c["HostConfig"]; assert c["Config"]["User"] == "10001:10001"; assert h["ReadonlyRootfs"] is True; assert h["Privileged"] is False; assert "ALL" in h["CapDrop"]; assert "no-new-privileges:true" in h["SecurityOpt"]; assert h["Memory"] == 536870912; assert h["NanoCpus"] == 1000000000; assert h["NetworkMode"] != "host"; assert not any(h.get("PortBindings", {}).values()); assert any(m["Destination"] == "/data" and m["Type"] == "volume" and m["RW"] for m in c["Mounts"]); print("ARM64 Docker runtime restrictions passed")'
           docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'import os,stat; s=os.stat("/data"); assert (s.st_uid,s.st_gid)==(10001,10001) and stat.S_IMODE(s.st_mode)==0o700,(s.st_uid,s.st_gid,oct(stat.S_IMODE(s.st_mode)))'
+          secret_file="$RUNNER_TEMP/openradar-arm64-telegram-token"
+          secret_log="$RUNNER_TEMP/openradar-arm64-secret-mount.log"
+          printf '%s\n' '123456:SYNTHETIC_ci_token_ABCDEFGHIJKLMNOP' > "$secret_file"
+          sudo chown 10001:10001 "$secret_file"
+          chmod 0600 "$secret_file"
+          if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
+            echo "An ARM64 bot without a confirmed pairing unexpectedly started"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          grep -q 'No Telegram pairing\.' "$secret_log"
+          ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
+          chmod 0644 "$secret_file"
+          if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
+            echo "An ARM64 bot accepted a group/world-readable secret"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          grep -q 'Operation failed\.' "$secret_log"
+          ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
+          shared_data="$RUNNER_TEMP/radar-arm64-native-container-data"
+          sudo install -d -o 10001 -g 10001 -m 0700 "$shared_data"
+          native_lock_log="$RUNNER_TEMP/radar-arm64-native-lock.log"
+          docker_lock_log="$RUNNER_TEMP/radar-arm64-container-lock.log"
+          sudo -u '#10001' env PYTHONPATH="$GITHUB_WORKSPACE/src" RADAR_DATA_DIR="$shared_data" /usr/bin/python3 -c 'from pathlib import Path; import os,time; from radar.governor import RunLock; lock=RunLock(Path(os.environ["RADAR_DATA_DIR"])/"bot.lock"); lock.__enter__(); print("NATIVE_BOT_LOCK_HELD",flush=True); time.sleep(90)' > "$native_lock_log" 2>&1 &
+          host_lock_pid=$!
+          for _ in $(seq 1 30); do
+            if grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"; then break; fi
+            sleep 1
+          done
+          grep -q NATIVE_BOT_LOCK_HELD "$native_lock_log"
+          if docker run --rm --volume "$shared_data:/data" --env RADAR_DATA_DIR=/data openradar/radar:ci bot > "$docker_lock_log" 2>&1; then
+            echo "The ARM64 container bot started while a native process held the shared data lock"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          grep -q 'Operation failed\.' "$docker_lock_log"
+          ! grep -q 'Telegram bot starting\.' "$docker_lock_log"
+          sudo kill "$host_lock_pid"
+          wait "$host_lock_pid" 2>/dev/null || true
+          host_lock_pid=
           docker compose --env-file /dev/null run --rm radar doctor
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)

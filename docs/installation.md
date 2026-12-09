@@ -1,6 +1,6 @@
 # Installation and operation
 
-OpenRadar runs locally and exposes its main workflow through a private Telegram bot. The native launch path has a limited macOS smoke check; Linux remains unverified. The application requires Python 3.12 or newer and `uv`; RSS/Atom collection also requires a patched Expat version accepted by `radar doctor`.
+OpenRadar runs locally and exposes its main workflow through a private Telegram bot. Clean Git checkout and versioned source archive launcher smokes pass on macOS arm64 and Ubuntu x86_64; other OS/architecture combinations and full native release certification remain unverified. The application requires Python 3.12 or newer and `uv`; RSS/Atom collection also requires a patched Expat version accepted by `radar doctor`.
 
 ## Install
 
@@ -60,11 +60,11 @@ For operational Telegram details, see [telegram.md](telegram.md). For Docker ins
 | Target | Recorded evidence | Status |
 | --- | --- | --- |
 | macOS 26.6.2 arm64 (Darwin 25.6.0, Python 3.14.7, uv 0.12.7) | Clean Git checkout and versioned source release archive `OpenRadar-0.1.0.tar.gz`; `./run start --help` passed in isolated temporary uv environments. | Launcher smoke check only. Archive was not published. No full native release certification. |
-| Ubuntu 24.04.5 x86_64 | CI clean Git clone and generated `git archive`; `./run start --help` passed with uv 0.12.7 and uv-managed CPython 3.14.7 (system Python 3.12.3). The versioned `OpenRadar-0.1.0.tar.gz` CI smoke is pending. | CI launcher smoke only. No full native release certification. |
+| Ubuntu 24.04.5 x86_64 | CI clean Git clone and versioned source release archive `OpenRadar-0.1.0.tar.gz`; `./run start --help` passed with uv 0.12.7 and uv-managed CPython 3.14.7 (system Python 3.12.3). | CI launcher smoke only. Archive was not published. No full native release certification. |
 | Other Linux and macOS/architecture combinations | No clean-install or runtime evidence recorded. | Unverified. |
 | Published release archive | No published archive was tested; the generated Git archive check does not establish release packaging. | Unverified. |
 
-CI runs unit/regression tests, a clean Linux Git checkout/source-archive launcher smoke, an offline fixture CLI flow, runtime validation, report evaluation and a dependency audit. The versioned source-archive smoke was added and is pending its CI run; no archive is published as a GitHub release. These checks do not verify live Ollama model download, real Telegram pairing/delivery, or native support across untested OS versions and architectures. Do not infer full platform support from either launcher smoke check.
+CI runs unit/regression tests, a clean Linux Git checkout and versioned source release-archive launcher smoke, an offline fixture CLI flow, runtime validation, report evaluation and a dependency audit. The generated archive is tested but not published as a GitHub release. These checks do not verify live Ollama model download, real Telegram pairing/delivery, or native support across untested OS versions and architectures. Do not infer full platform support from either launcher smoke check.
 
 ## Local data
 

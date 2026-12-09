@@ -57,6 +57,16 @@ Follow the one-time private pairing instructions. The bot and CLI use the same `
 - macOS Keychain is not available inside a Linux container.
 - Do not put secrets in `compose.yaml`, `Dockerfile`, CLI arguments, or `.env`.
 - OpenRadar accepts an explicitly selected secret file only when it is a regular file owned by the process UID (`10001` in this image) with mode `0600` or stricter. A Compose secret backed by a host file is a read-only bind mount; Docker Compose ignores its `uid`, `gid`, and `mode` settings for file sources. Prepare and verify the source file's owner and mode on the host before mounting it. If the host cannot provide those properties, use no-AI mode or another documented credential backend; do not loosen the file check.
+- To pair from a host-mounted token file on Linux, keep the file outside the repository, set its owner/mode, then pass only its path to Compose:
+  ```sh
+  export TELEGRAM_SECRET_FILE="$HOME/private/telegram-token"
+  sudo chown 10001:10001 "$TELEGRAM_SECRET_FILE"
+  chmod 0600 "$TELEGRAM_SECRET_FILE"
+  docker compose run --rm \
+    --volume "$TELEGRAM_SECRET_FILE:/run/secrets/telegram-token:ro" \
+    radar start --no-ai --secret-file /run/secrets/telegram-token
+  ```
+  Pairing still requires a private chat and confirmation. The token is then saved as a `0600` file in the persistent volume so the opt-in background `bot` service can use the confirmed pairing. The pending CI update checks an owner-only mounted file is accepted up to the no-pairing boundary, a group/world-readable mount is rejected, and neither output exposes the synthetic token; it does not call Telegram.
 - Compose secrets sourced from an environment variable support an explicit container owner/mode, but the source value still exists in the host process environment. Do not treat this as protection from other host users or Docker administrators.
 - Pairing writes the Telegram token as a plaintext `0600` file in the persistent data volume, separate from SQLite backups. Keep the data volume private and revoke/rotate the token with BotFather if exposed. Optional AI secrets are read only when a secret file or `--from-env` is explicitly selected.
 - A Docker daemon administrator can inspect or replace containers, enter their namespaces, read mounted files and the data volume, and inspect process memory. The container's non-root user, read-only root filesystem, and secret mount do not protect credentials from a host administrator with Docker access.

@@ -14,12 +14,13 @@ class InstallationSupportClaimsTests(unittest.TestCase):
         self.assertIn('Launcher smoke check only.', docs)
         self.assertIn('No full native release certification.', docs)
         self.assertIn('Ubuntu 24.04.5 x86_64', docs)
-        self.assertIn('CI launcher smoke only. No full native release certification.', docs)
-        self.assertIn('The versioned `OpenRadar-0.1.0.tar.gz` CI smoke is pending.', docs)
+        self.assertIn('CI launcher smoke only.', docs)
+        self.assertIn('No full native release certification.', docs)
+        self.assertIn('CI clean Git clone and versioned source release archive `OpenRadar-0.1.0.tar.gz`', docs)
         self.assertIn('| Other Linux and macOS/architecture combinations |', docs)
         self.assertIn('| Unverified. |', docs)
         self.assertIn('| Published release archive |', docs)
-        self.assertIn('no archive is published as a GitHub release', docs)
+        self.assertIn('not published as a GitHub release', docs)
 
 
 if __name__ == '__main__':
