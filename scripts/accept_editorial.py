@@ -71,8 +71,8 @@ def validate_corpus(corpus: dict) -> list[str]:
     if not isinstance(corpus, dict):
         return ["corpus must be an object"]
     cases = corpus.get("cases")
-    if corpus.get("schema_version") != 1 or corpus.get("synthetic") is not True:
-        errors.append("corpus must be version 1 and explicitly synthetic")
+    if corpus.get("schema_version") != 2 or corpus.get("synthetic") is not True:
+        errors.append("corpus must be version 2 and explicitly synthetic")
     if not isinstance(cases, list) or len(cases) < 12:
         errors.append("corpus must contain at least 12 cases")
         return errors
@@ -112,6 +112,27 @@ def validate_corpus(corpus: dict) -> list[str]:
             errors.append(f"{ident}: gold must list meaning-critical details")
         elif any(not isinstance(item, str) or not item.strip() for item in gold["must_preserve"]):
             errors.append(f"{ident}: gold details must be non-empty strings")
+        elif len(set(gold["must_preserve"])) != len(gold["must_preserve"]):
+            errors.append(f"{ident}: gold details must be unique")
+        else:
+            details = set(gold["must_preserve"])
+            annotations = gold.get("evidence_by_detail")
+            if not isinstance(annotations, dict) or set(annotations) != details:
+                errors.append(f"{ident}: every must_preserve detail needs evidence annotations")
+            else:
+                for detail, supporting_ids in annotations.items():
+                    if not isinstance(supporting_ids, list):
+                        errors.append(f"{ident}: gold evidence IDs must belong to the case")
+                    elif scenario == "empty_period" and supporting_ids:
+                        errors.append(f"{ident}: empty_period gold details cannot cite evidence")
+                    elif any(
+                            not isinstance(source_id, str) or source_id not in valid_ids
+                            for source_id in supporting_ids):
+                        errors.append(f"{ident}: gold evidence IDs must belong to the case")
+                    elif len(supporting_ids) != len(set(supporting_ids)):
+                        errors.append(f"{ident}: gold evidence IDs must be unique per detail")
+                    elif scenario != "empty_period" and not supporting_ids:
+                        errors.append(f"{ident}: non-empty cases need evidence for each gold detail")
         if case.get("empty_period", False) is not False and type(case.get("empty_period")) is not bool:
             errors.append(f"{ident}: empty_period must be a boolean when present")
         if scenario == "empty_period" and case.get("empty_period") is not True:
@@ -413,10 +434,19 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
             "deterministic_checks_support": ["fixed synthetic corpus coverage", "review record shape",
                                              "rubric weights and release thresholds match validator policy",
                                              "budget accounting", "anonymized reviewer ID uniqueness",
+                                             "gold-detail evidence annotations belong to each case",
                                              "claim-to-evidence and citation IDs belong to the annotated case",
                                              "every annotated input receives an explicit disposition",
                                              "reviewer disagreement protocol",
                                              "numeric release thresholds"],
+            "gold_detail_evidence_by_case": [
+                {"case_id": case["id"], "details": [
+                    {"detail": detail,
+                     "evidence_ids": case["gold"]["evidence_by_detail"][detail]}
+                    for detail in case["gold"]["must_preserve"]
+                ]}
+                for case in cases
+            ],
             "claim_support_by_review": claim_support,
             "not_established": ["semantic truth", "real-world news completeness", "quality beyond this corpus"]}
 

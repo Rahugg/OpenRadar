@@ -28,7 +28,11 @@ credentials, databases and model weights MUST NOT be copied to the repository.
 
 ### Requirement: Evaluate a fixed representative corpus with a defined rubric
 The acceptance corpus MUST contain at least 12 publication-safe cases with
-source text and gold evidence annotations, covering: direct factual claim,
+source text and gold evidence annotations. Every meaning-critical gold detail
+MUST map to one or more stable evidence IDs from that case; empty-period details
+MUST explicitly map to an empty list. The offline validator checks annotation
+completeness and membership, not whether a source semantically entails a detail.
+Cases MUST cover: direct factual claim,
 contradictory sources, shared-origin duplicates, independent corroboration,
 experimental conditions, negation/limitation, technical mechanism, numerical
 result, English-to-Russian translation, low-relevance release noise, empty

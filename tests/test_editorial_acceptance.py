@@ -78,6 +78,12 @@ class EditorialAcceptanceTests(unittest.TestCase):
         self.assertTrue(all(case['evidence'] or case.get('empty_period')
                             for case in self.corpus['cases']))
 
+    def test_corpus_schema_version_matches_gold_evidence_mapping_contract(self):
+        corpus = json.loads(json.dumps(self.corpus))
+        corpus['schema_version'] = 1
+        self.assertTrue(any('corpus must be version 2' in error
+                            for error in validate_corpus(corpus)))
+
     def test_rubric_matches_weighted_dimensions_anchors_thresholds_and_bounds(self):
         rubric = RUBRIC.read_text()
         self.assertEqual(validate_rubric(rubric), [])
@@ -112,6 +118,54 @@ class EditorialAcceptanceTests(unittest.TestCase):
         del corpus['cases'][0]['evidence'][0]['source']
         self.assertTrue(any('non-empty source names' in error for error in validate_corpus(corpus)))
 
+    def test_gold_details_require_case_local_evidence_annotations(self):
+        corpus = json.loads(json.dumps(self.corpus))
+        case = corpus['cases'][0]
+        case['gold']['evidence_by_detail'] = {
+            detail: ['E1'] for detail in case['gold']['must_preserve']
+        }
+        self.assertEqual(validate_corpus(corpus), [])
+
+        del case['gold']['evidence_by_detail'][case['gold']['must_preserve'][0]]
+        errors = validate_corpus(corpus)
+        self.assertTrue(any('every must_preserve detail needs evidence annotations' in error
+                            for error in errors))
+
+        corpus = json.loads(json.dumps(self.corpus))
+        case = corpus['cases'][0]
+        case['gold']['evidence_by_detail'] = {
+            detail: ['unknown-source'] for detail in case['gold']['must_preserve']
+        }
+        errors = validate_corpus(corpus)
+        self.assertTrue(any('gold evidence IDs must belong to the case' in error
+                            for error in errors))
+
+        corpus = json.loads(json.dumps(self.corpus))
+        case = corpus['cases'][0]
+        case['gold']['evidence_by_detail'] = {
+            detail: [] for detail in case['gold']['must_preserve']
+        }
+        errors = validate_corpus(corpus)
+        self.assertTrue(any('non-empty cases need evidence for each gold detail' in error
+                            for error in errors))
+
+        corpus = json.loads(json.dumps(self.corpus))
+        case = corpus['cases'][0]
+        case['gold']['evidence_by_detail'] = {
+            item: ['E1', 'E1'] for item in case['gold']['must_preserve']
+        }
+        errors = validate_corpus(corpus)
+        self.assertTrue(any('gold evidence IDs must be unique per detail' in error
+                            for error in errors))
+
+        corpus = json.loads(json.dumps(self.corpus))
+        empty_case = next(case for case in corpus['cases'] if case['scenario'] == 'empty_period')
+        detail = empty_case['gold']['must_preserve'][0]
+        empty_case['gold']['evidence_by_detail'][detail] = ['E1']
+        errors = validate_corpus(corpus)
+        self.assertTrue(any('empty_period gold details cannot cite evidence' in error
+                            for error in errors))
+
     def test_empty_period_case_is_explicit_and_contains_no_evidence(self):
         corpus = json.loads(json.dumps(self.corpus))
         empty_case = next(case for case in corpus['cases'] if case['scenario'] == 'empty_period')
@@ -129,6 +183,11 @@ class EditorialAcceptanceTests(unittest.TestCase):
         self.assertEqual(claim_entry['claims'], [
             {'claim_id': 'C1', 'evidence_ids': ['E1'], 'supported': True}
         ])
+        gold_entry = next(entry for entry in result['gold_detail_evidence_by_case']
+                          if entry['case_id'] == 'direct-claim')
+        self.assertEqual(gold_entry['details'][0], {
+            'detail': '120 records', 'evidence_ids': ['E1']
+        })
 
         record = self.record()
         record['reviews']['reviewer_a']['cases']['direct-claim']['fabricated_citation'] = True

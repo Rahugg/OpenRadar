@@ -4,6 +4,12 @@ This corpus is synthetic, publication-safe, and fixed at 12 annotated cases. Its
 SHA-256 digest is recorded in each review record. It is a regression instrument,
 not a measure of news coverage or objective truth.
 
+Each `gold.must_preserve` detail has a matching entry in
+`gold.evidence_by_detail`. Each entry lists stable evidence IDs from that case
+that reviewers should consult. An empty-period case uses an empty list because
+there is no source evidence. Membership checks only validate the annotation's
+shape and case-local IDs; they do not prove entailment.
+
 ## Scores
 
 Review every case independently on six dimensions. Use integer scores only.
