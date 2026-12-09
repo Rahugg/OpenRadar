@@ -68,7 +68,7 @@ def validate_secret(value):
 def read_secret_file(path):
     """Read a single secret from a user-selected 0600 regular file without following symlinks."""
     p = Path(path)
-    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
     fd = os.open(p, flags)
     try:
         st = os.fstat(fd)

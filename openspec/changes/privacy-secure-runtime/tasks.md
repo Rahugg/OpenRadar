@@ -132,3 +132,9 @@
   validation of this proposal and `git diff --check` passed. The full run still
   emits ignored SQLite `ResourceWarning` messages for unrelated connections and
   exits 0.
+- Credential-file FIFO regression: `read_secret_file` now opens with
+  `O_NONBLOCK` where available, so its regular-file check rejects a 0600 FIFO
+  instead of waiting for a writer. The bounded subprocess fixture asserts the
+  specific rejection and completes within three seconds. This closes that
+  local file-open hang path only; it does not complete the full credential
+  source/platform audit.

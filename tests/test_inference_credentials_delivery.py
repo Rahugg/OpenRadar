@@ -2,6 +2,8 @@ import json
 import os
 import stat
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 import urllib.error
@@ -70,6 +72,25 @@ class Task3Tests(unittest.TestCase):
         disc = store.disconnect('openai')
         self.assertTrue(disc['removed'])
         self.assertEqual(store.resolve('openai'), (None, 'missing'))
+
+    @unittest.skipUnless(hasattr(os, 'mkfifo') and hasattr(os, 'O_NONBLOCK'),
+                         'FIFO and nonblocking open are unavailable')
+    def test_secret_fifo_is_rejected_without_blocking(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fifo = Path(temp) / 'credential.fifo'
+            os.mkfifo(fifo, 0o600)
+            result = subprocess.run(
+                [sys.executable, '-c',
+                 'import sys; from radar.credentials import read_secret_file; read_secret_file(sys.argv[1])',
+                 str(fifo)],
+                cwd=ROOT,
+                env={'PYTHONPATH': str(ROOT / 'src')},
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('secret file must be a regular file', result.stderr)
 
     def test_provider_credentials_ignore_dotenv_and_ambient_env_by_default(self):
         with tempfile.TemporaryDirectory() as tmp:
