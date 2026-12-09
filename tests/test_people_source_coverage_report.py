@@ -125,6 +125,17 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(relationship['related_publication_url'], evidence['url'])
         self.assertEqual(relationship['observed_on'], '2026-12-09')
         self.assertIn('not a configured collection channel', relationship['detail'])
+        self.assertIn('not independent corroboration', relationship['detail'])
+        self.assertEqual(relationship['publication_date'], '2026-12-07')
+        self.assertEqual(relationship['evidence_urls'], [
+            'https://simonwillison.net/newsletters/2026/',
+            'https://simonwillison.net/2026/Dec/7/transcribe-2/',
+            evidence['url'],
+        ])
+        self.assertEqual(len(channel['lineage']['relationships']), 1)
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:simonw')
+        self.assertEqual(channel['lineage'], source['publication_lineage'][0])
         self.assertFalse(any('substack.com' in row['endpoint'] for row in person['channels']))
         self.assertTrue(channel['publication_qualified'])
         self.assertEqual(channel['runtime_admission'], 'qualification_only_not_activation')
