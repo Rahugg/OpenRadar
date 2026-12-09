@@ -10871,7 +10871,7 @@
       "name": "Gergely Orosz",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "snippet_lead",
+      "research_status": "opened_first_party_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
       "research_complete": null,
@@ -10907,13 +10907,13 @@
         }
       ],
       "evidence_gaps": [
-        "Confirm a dated original article byline. Review public vs subscriber-only content, exact feed and source policy."
+        "Review public versus subscriber-only content extent, exact feed and source policy."
       ],
       "next_research_queries": [
         "Gergely Orosz official publishing feed API terms",
         "Gergely Orosz original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://newsletter.pragmaticengineer.com/",
@@ -10970,6 +10970,17 @@
           "publication_date": null,
           "scope": "2026 industry analysis includes discussion of AI-generated changes and verification interfaces. No exact publication date confirmed.",
           "source_matrix_record_id": "people:gergelyorosz"
+        },
+        {
+          "url": "https://newsletter.pragmaticengineer.com/p/the-state-of-the-tech-industry-in",
+          "evidence_type": "opened_first_party_dated_work_with_access_limit",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-06",
+          "scope": "First-party article by Gergely Orosz, dated 2026-10-06, presents a keynote on software and AI engineering trends. The page exposes an excerpt and a video; it states that bonus slides require paid subscription. This confirms one dated author publication and partial public access, not free access to the full article, feed/API policy, or permission for collection.",
+          "source_matrix_record_id": "people:gergelyorosz",
+          "access_class": "public_page_with_paid_bonus_content",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request."
         }
       ],
       "channels": [
@@ -10993,7 +11004,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Confirm a dated original article byline. Review public vs subscriber-only content, exact feed and source policy.",
+      "reason": "Review public versus subscriber-only content extent, exact feed and source policy.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {

@@ -689,5 +689,24 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(source['alternative_channels'], [])
 
 
+    def test_gergely_dated_publication_keeps_paywall_and_admission_limits(self):
+        report = audit(ROOT)
+        row = next(person for person in report['people']
+                   if person['person_id'] == 'people:gergelyorosz')
+        evidence = next(item for item in row['evidence']
+                        if item['evidence_type'] ==
+                        'opened_first_party_dated_work_with_access_limit')
+
+        self.assertEqual(row['terminal_research_status'], 'inconclusive')
+        self.assertEqual(row['research_status'], 'opened_first_party_dated_work')
+        self.assertEqual(evidence['publication_date'], '2026-10-06')
+        self.assertEqual(evidence['source_matrix_record_id'], 'people:gergelyorosz')
+        self.assertEqual(evidence['access_class'], 'public_page_with_paid_bonus_content')
+        self.assertIn('not free access to the full article', evidence['scope'])
+        self.assertIn('feed/API policy', evidence['scope'])
+        self.assertTrue(all(not channel['publication_qualified']
+                            for channel in row['channels']))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -6462,7 +6462,7 @@
         }
       ],
       "missing_evidence": [
-        "Confirm a dated original article byline. Review public vs subscriber-only content, exact feed and source policy."
+        "Review public versus subscriber-only content extent, exact feed and source policy."
       ],
       "status": "pending",
       "enabled": false,
@@ -6473,7 +6473,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "opened_first_party_dated_work",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -6505,6 +6505,16 @@
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
           "publication_date": null
+        },
+        {
+          "url": "https://newsletter.pragmaticengineer.com/p/the-state-of-the-tech-industry-in",
+          "detail": "First-party article by Gergely Orosz, dated 2026-10-06, presents a keynote on software and AI engineering trends. The page exposes an excerpt and a video; it states that bonus slides require paid subscription. This confirms one dated author publication and partial public access, not free access to the full article, feed/API policy, or permission for collection.",
+          "evidence_kind": "opened_first_party_dated_work_with_access_limit",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-06",
+          "access_class": "public_page_with_paid_bonus_content",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request."
         }
       ],
       "identity_status": "verified",
