@@ -13,6 +13,7 @@
 - [ ] Verify hostile source/preset/model/skill content cannot invoke tools, shell, file access, install, network, credential disclosure or application actions; local inference cannot use cloud routes.
 - [x] Verify cloud first-use consent names provider/destination, data sent and possible charges; explicit activation and bounded use are required; local failure never selects cloud. Mocked tests cover TTY disclosure, non-TTY refusal, local-failure fallback without provider calls, and request/spend bounds across restart.
 - [ ] Verify no hidden telemetry, social account credentials, cookies, paywall/robots bypass, proxy rotation or auth redirect forwarding.
+  - [x] Cloud inference's urllib opener suppresses environment-derived proxy handlers. A mocked opener with synthetic HTTP(S)/ALL proxy credentials confirms no proxy is installed and no `Proxy-Authorization` or proxy credential is sent (`tests.test_inference_credentials_delivery.Task3Tests.test_cloud_inference_ignores_ambient_proxy_and_proxy_credentials`). This covers this cloud inference opener only; delivery, native proxy integrations, telemetry, and broader redirect behavior remain open.
 - [ ] Verify SSRF controls for schemes, userinfo, ports, DNS answers/rebinding, IPv4/IPv6/mapped addresses, redirects, TLS identity and proxies using offline mocked transports.
   - [x] Reject DNS answers in the RFC 6052 well-known NAT64 prefix `64:ff9b::/96`; fixtures cover private and public embedded IPv4 values (`tests.test_transport.TransportTests.test_private_and_transition_ipv6_answers_are_rejected`).
   - [x] Empty, oversized, and malformed resolver answer sets fail before dialing; mocked cases assert the socket callback is never reached (`tests.test_transport.TransportTests.test_empty_oversized_and_malformed_dns_answers_never_dial`). This covers resolver-shape failures only; DNS rebinding and the full SSRF matrix remain open.
@@ -199,3 +200,8 @@
   status --from-env` command only; guided setup, other diagnostics, provider
   failures, exports, backups, and the broader secret-canary acceptance task
   remain open.
+- Cloud inference now explicitly installs an empty `ProxyHandler` before opener
+  construction. The environment-proxy regression uses only synthetic proxy and
+  provider credentials, intercepts the opener before any network call, and
+  confirms no environment-derived proxy or proxy authorization reaches the
+  request. This does not certify other transports or clear the broader task.

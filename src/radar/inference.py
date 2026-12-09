@@ -266,13 +266,14 @@ def _http_json(url, *, method='GET', payload=None, headers=None, timeout=15.0, t
             raise InferenceCancelled()
         if not ok:raise value
         return value
-    handlers = [_NoRedirect()]
+    # Do not inherit urllib's ambient proxy configuration. Cloud credentials
+    # and request metadata must go only to the provider endpoint shown at
+    # activation time, never through an unreviewed proxy from the environment.
+    handlers = [urllib.request.ProxyHandler({}), _NoRedirect()]
     if tls:
         handlers.insert(0, urllib.request.HTTPSHandler(context=_ssl_context()))
     else:
         handlers.insert(0, _LocalHTTPHandler(_control) if _control is not None else urllib.request.HTTPHandler())
-        # Local inference must never be routed through an ambient HTTP proxy.
-        handlers.insert(0, urllib.request.ProxyHandler({}))
     opener = urllib.request.build_opener(*handlers)
     req_headers = {'Accept': 'application/json'}
     if payload is not None:

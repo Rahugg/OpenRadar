@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+import urllib.request
 from contextlib import closing, redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -259,6 +260,58 @@ class Task3Tests(unittest.TestCase):
             verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:cloud', owned_no_cloud=True, transport=mock_ollama)
         verified = verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:4b', owned_no_cloud=True, transport=mock_ollama)
         self.assertEqual(verified['model'], 'qwen3.5:4b')
+
+    def test_cloud_inference_ignores_ambient_proxy_and_proxy_credentials(self):
+        proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
+        environment = {
+            name: proxy for name in (
+                'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY',
+                'http_proxy', 'https_proxy', 'all_proxy',
+            )
+        }
+        environment.update({'NO_PROXY': '', 'no_proxy': ''})
+        captured = {}
+
+        class Response:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self, limit):
+                return b'{"ok":true}'
+
+        build_opener = urllib.request.build_opener
+
+        def capture_opener(*handlers):
+            opener = build_opener(*handlers)
+            proxy_handlers = [handler for handler in opener.handlers
+                              if isinstance(handler, urllib.request.ProxyHandler)]
+            captured['proxies'] = [handler.proxies for handler in proxy_handlers]
+            def open_request(request, timeout):
+                captured['headers'] = request.header_items()
+                return Response()
+            opener.open = open_request
+            return opener
+
+        with patch.dict(os.environ, environment, clear=False), \
+                patch('urllib.request.build_opener', side_effect=capture_opener):
+            status, payload = _http_json(
+                'https://api.openai.com/v1/responses', method='POST', payload={'store': False},
+                headers={'Authorization': 'Bearer synthetic-provider-key'}, tls=True,
+            )
+
+        self.assertEqual((status, payload), (200, {'ok': True}))
+        # urllib omits the empty handler from its dispatch list, but its
+        # presence during build_opener suppresses the environment-derived one.
+        self.assertFalse(any(captured['proxies']))
+        header_names = {name.lower() for name, _ in captured['headers']}
+        self.assertNotIn('proxy-authorization', header_names)
+        self.assertNotIn('proxy-user', str(captured['headers']))
+        self.assertNotIn('proxy-secret', str(captured['headers']))
 
     def test_grounding_retry_and_extractive_fallback(self):
         data = self.sandbox()
