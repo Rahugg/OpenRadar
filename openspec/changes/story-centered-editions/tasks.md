@@ -46,6 +46,14 @@ and duplicates: `tests/test_editions.py::EditionTests.test_similar_titles_withou
 broader fixture matrix remains open while independently verified same-event
 merge behavior and all retry combinations are not yet fully covered.
 
+The frozen-input integration path is covered by
+`tests/test_editions.py::EditionTests.test_frozen_reference_edges_group_before_analysis_without_extra_calls`:
+the existing exact-reference event edge groups before any model call, keeps the
+explicit origin/secondary-report relations, leaves same-title distinct-city
+events separate, and yields the same story-ID set when the frozen item order is
+reversed. The complete fixture matrix and bounded multi-pass budget matrix
+remain open.
+
 The canonical-URL regression exposed order-sensitive hashing when multiple
 materials tied on URL, identity, version, and source. Story identity now sorts
 the complete frozen material record, and edition profile 15 prevents old cache

@@ -98,6 +98,32 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(relations[second.url]['relation'], 'secondary_report')
         self.assertTrue(relations[first.url]['common_origin'])
 
+    def test_frozen_reference_edges_group_before_analysis_without_extra_calls(self):
+        origin = material('frozen-origin',
+                          'Acme tested Atlas in Paris on October 12, according to the original report.')
+        report = material('frozen-report',
+                          f'Acme tested Atlas in Paris on October 12, a follow-up report. {origin.url}')
+        paris = Item('fixture', 'https://example.org/atlas-paris', 'Atlas launch in Paris',
+                     published_at='2026-12-03T04:00:00+00:00', external_id='fixture:paris',
+                     description='Acme launched Atlas in Paris on October 12 after its review.')
+        rome = Item('fixture', 'https://example.org/atlas-rome', 'Atlas launch in Paris',
+                    published_at='2026-12-03T04:00:00+00:00', external_id='fixture:rome',
+                    description='Beta launched Atlas in Rome on October 14 after a separate review.')
+
+        frozen = self.freeze(origin, report, paris, rome)
+        units, _ = editions._plan(frozen['items'], frozen['event_candidates'])
+        self.assertEqual(len(units), 3)
+        from radar.events import event_candidates
+        reversed_items = list(reversed(frozen['items']))
+        reversed_units, _ = editions._plan(reversed_items, event_candidates(reversed_items))
+        self.assertEqual({unit.story_id for unit in units},
+                         {unit.story_id for unit in reversed_units})
+        linked = next(unit for unit in units if unit.related_materials == 2)
+        relations = {row['url']: row for row in linked.source_relations}
+        self.assertEqual(relations[origin.url]['relation'], 'origin')
+        self.assertEqual(relations[report.url]['relation'], 'secondary_report')
+        self.assertEqual(self.calls, [])
+
     def test_canonical_url_variants_group_before_model_proposal(self):
         first = Item('fixture', 'https://EXAMPLE.org:443/atlas#overview',
                      'Atlas evaluation', published_at='2026-12-03T04:00:00+00:00',
