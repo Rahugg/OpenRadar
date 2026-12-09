@@ -650,10 +650,15 @@ class Application(Collector):
         dst_dir = Path(new_data_dir)
         if not src.is_file() or src.is_symlink():
             raise ValueError('backup source must be a regular file')
+        if dst_dir.is_symlink():
+            raise ValueError('restore directory must be a private owned directory')
         dst_db = dst_dir / 'radar.sqlite3'
         if dst_db.exists():
             raise ValueError('restore destination database already exists; refusing overwrite')
         dst_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        directory_stat = dst_dir.stat()
+        if directory_stat.st_uid != os.getuid() or directory_stat.st_mode & 0o077:
+            raise ValueError('restore directory must be private (0700) and owned by current user')
         src_con = sqlite3.connect(f'file:{src}?mode=ro', uri=True)
         try:
             check = src_con.execute('PRAGMA integrity_check').fetchone()

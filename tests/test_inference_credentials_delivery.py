@@ -509,3 +509,29 @@ class Task3Tests(unittest.TestCase):
             ids = {r['id'] for r in app.list_radars()}
             self.assertTrue({'ai-engineering', 'my-radar', 'my-radar-copy'} <= ids)
             app.prune_retention(max_items=100, max_reports=50)
+
+    def test_restore_rejects_insecure_existing_destination_directory(self):
+        data = self.sandbox()
+        with Application(data) as app, tempfile.TemporaryDirectory() as temporary:
+            backup_file = Path(temporary) / 'backup.sqlite3'
+            app.backup(backup_file)
+            restored_dir = Path(temporary) / 'restored'
+            restored_dir.mkdir(mode=0o700)
+            restored_dir.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, 'restore directory must be private'):
+                Application.restore(backup_file, restored_dir)
+            self.assertFalse((restored_dir / 'radar.sqlite3').exists())
+
+    @unittest.skipUnless(hasattr(os, 'symlink'), 'symlinks unavailable')
+    def test_restore_rejects_symlink_destination_directory(self):
+        data = self.sandbox()
+        with Application(data) as app, tempfile.TemporaryDirectory() as temporary:
+            backup_file = Path(temporary) / 'backup.sqlite3'
+            app.backup(backup_file)
+            actual_dir = Path(temporary) / 'actual'
+            actual_dir.mkdir(mode=0o700)
+            linked_dir = Path(temporary) / 'linked'
+            linked_dir.symlink_to(actual_dir, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'restore directory must be a private owned directory'):
+                Application.restore(backup_file, linked_dir)
+            self.assertFalse((actual_dir / 'radar.sqlite3').exists())
