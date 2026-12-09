@@ -317,6 +317,25 @@ class TelegramBotTests(unittest.TestCase):
         self.assertEqual(seen_offsets,[0,28])
         self.assertEqual(len(sent),1)
 
+    def test_conflict_from_another_poller_stops_without_retry(self):
+        data = self.sandbox()
+        token = '123456:SYNTHETIC_bot_token'
+        methods = []
+
+        def transport(url, payload, timeout=25):
+            methods.append(url.rsplit('/', 1)[-1])
+            return 409, b'{"ok":false,"error_code":409,"description":"Conflict: another getUpdates request is active"}'
+
+        with Application(data) as app:
+            with self.assertRaises(TelegramError) as raised:
+                run_telegram_bot(
+                    app, token=token, allowed_chat_id='1', allowed_user_id='1',
+                    transport=transport, sleep=lambda _: self.fail('poll conflict must not retry'),
+                )
+
+        self.assertEqual(raised.exception.status, 409)
+        self.assertEqual(methods, ['getUpdates'])
+
     def test_pending_update_is_resumed_after_poll_cursor_commit(self):
         data=self.sandbox();token='123456:SYNTHETIC_resume_bot';sent=[];polls=[0]
         update={'update_id':27,'message':{'text':'/start','from':{'id':1},

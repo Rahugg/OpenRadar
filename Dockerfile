@@ -30,6 +30,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.14.11-slim-trixie@sha256:4f5e968fa5626f4e8cd05b669f930d985d25643c98017d71e4a013f42c5debe0
 
 RUN python -m pip uninstall --yes setuptools && \
+    python -c 'from pathlib import Path; import ensurepip; [wheel.unlink() for wheel in (Path(ensurepip.__file__).parent / "_bundled").glob("setuptools-*.whl")]' && \
     groupadd --system --gid 10001 radar && \
     useradd --system --gid radar --uid 10001 --create-home radar && \
     mkdir -p /data && \
