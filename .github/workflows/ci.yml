@@ -105,6 +105,8 @@ jobs:
           test -n "$runtime_image"
           docker image save "$runtime_image" --output "$RUNNER_TEMP/openradar-runtime.tar"
           python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-runtime.tar" "${canaries[@]}"
+          container_id=$(docker compose --env-file /dev/null ps --all --quiet radar)
+          docker inspect "$container_id" | python3 -c 'import json, sys; c = json.load(sys.stdin)[0]; h = c["HostConfig"]; assert c["Config"]["User"] == "10001:10001"; assert h["ReadonlyRootfs"] is True; assert h["Privileged"] is False; assert "ALL" in h["CapDrop"]; assert "no-new-privileges:true" in h["SecurityOpt"]; assert h["Memory"] == 536870912; assert h["NanoCpus"] == 1000000000; assert h["NetworkMode"] != "host"; assert not any(h.get("PortBindings", {}).values()); assert any(m["Destination"] == "/data" and m["Type"] == "volume" and m["RW"] for m in c["Mounts"]); print("Docker runtime user, rootfs, limits, capabilities, ports, and data volume passed")'
           docker compose --env-file /dev/null run --rm radar doctor
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
