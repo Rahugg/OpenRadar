@@ -15,6 +15,7 @@
   - [x] Under a zero umask, active SQLite write transactions create the rollback journal with mode 0600 and, when WAL is enabled, both `-wal` and `-shm` sidecars with mode 0600 inside the mode-0700 data directory (`tests.test_core.CoreTests.test_sqlite_rollback_journal_is_private_during_write`, `test_sqlite_wal_sidecars_are_private_during_write`). This covers the tested SQLite build and local filesystem only; alternate builds, existing-directory validation, and broader retention/restore behavior remain open.
   - [x] Restore refuses an existing group/world-accessible destination directory or symlink before creating `radar.sqlite3`; regression tests confirm no database is written there. This covers restore destinations only; the broader private-data and retention audit remains open.
   - [x] Backup/restore regression asserts the backup file, newly restored directory, and restored database have no group/world permission bits. This is a mode check only; it does not verify encrypted storage or secure erasure.
+  - [x] Backup refuses a symlink destination without changing the existing target file (`tests.test_application.ApplicationTests.test_backup_refuses_symlink_destination_without_touching_target`). This covers destination symlink refusal only; it does not complete the broader storage, backup, or retention audit.
 - [ ] Verify hostile source/preset/model/skill content cannot invoke tools, shell, file access, install, network, credential disclosure or application actions; local inference cannot use cloud routes.
   - [x] A hostile publication asks the model to disclose credentials and approve itself. The real inference path sends a synthetic API key only in the authorization header, excludes it from model input/result, and ignores returned `tool_calls` and `actions`; shell subprocess entry points remain untouched (`tests.test_inference_credentials_delivery.Task3Tests.test_hostile_source_and_model_tool_payload_stay_data_only`). This covers source-text-to-cloud-inference/report only; preset/skill/imported model content, file/network access, and local-model boundaries remain open.
 - [x] Verify cloud first-use consent names provider/destination, data sent and possible charges; explicit activation and bounded use are required; local failure never selects cloud. Mocked tests cover TTY disclosure, non-TTY refusal, local-failure fallback without provider calls, and request/spend bounds across restart.
@@ -59,6 +60,11 @@
   levels deep and verifies the explicit 64-container depth limit rejects it
   before `json.loads`; bracket characters inside strings do not count as
   containers. Other parser formats and processing-time limits remain open.
+
+- Offline backup regression points the requested backup path at an existing
+  file through a symlink. Backup creation refuses the link and preserves the
+  target canary. Other backup destination races and retention behavior remain
+  open.
 
 - The real inference path receives hostile source text under an explicit
   untrusted-data instruction; a mocked model response containing synthetic

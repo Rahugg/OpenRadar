@@ -29,6 +29,18 @@ class ApplicationTests(unittest.TestCase):
                 self.assertEqual(app.config('databases')['name'], 'Distributed databases')
                 self.assertFalse(app.approved())
 
+    def test_backup_refuses_symlink_destination_without_touching_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / 'existing-private-file'
+            target.write_bytes(b'SYNTHETIC_BACKUP_TARGET_CANARY')
+            destination = root / 'backup.sqlite3'
+            destination.symlink_to(target)
+            with Application(root / 'data', ROOT) as app:
+                with self.assertRaises(FileExistsError):
+                    app.backup(destination)
+            self.assertEqual(target.read_bytes(), b'SYNTHETIC_BACKUP_TARGET_CANARY')
+
     def test_two_radars_share_a_fetch_and_preserve_report_history(self):
         calls = []
         def wire(url, headers):
