@@ -50,6 +50,32 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 2)
         self.assertEqual(self.calls[1][1]['If-None-Match'], '"one"')
 
+    def test_retry_after_cooldown_survives_collector_restart(self):
+        self.responses = [
+            Response(429, {'retry-after': '36000'}, b''),
+            Response(200, {'content-type': 'application/json'}, b'[]'),
+        ]
+        with self.collector() as c:
+            c.approve('github-codex')
+            self.assertEqual(c.fetch('github-codex').state, 'rate_limited')
+            deadline = c.con.execute(
+                'SELECT until FROM cooldowns WHERE service=?', ('github',)
+            ).fetchone()[0]
+            self.assertEqual(deadline, 136000)
+
+        self.now[0] = 121601
+        with self.collector() as c:
+            result = c.fetch('github-codex')
+            self.assertEqual(result.state, 'cooldown')
+            self.assertEqual(result.next_at, deadline)
+            self.assertEqual(c.attempts, 0)
+        self.assertEqual(len(self.calls), 1)
+
+        self.now[0] = deadline
+        with self.collector() as c:
+            self.assertEqual(c.fetch('github-codex').state, 'fetched')
+        self.assertEqual(len(self.calls), 2)
+
     def test_no_store_keeps_schedule_but_no_raw_body(self):
         self.responses = [Response(200, {'content-type': 'application/json', 'cache-control': 'no-store'}, b'[]')]
         with self.collector() as c:
