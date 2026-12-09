@@ -2782,6 +2782,18 @@
           "checked_on": "2026-12-02",
           "scope": "Thariq Shihipar; thariq.io and X trq212 linked. Correct account; similarly named thariq excluded.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "checked_on": "2026-12-09",
+          "scope": "Personal site lists dated posts and links RSS; footer names Thariq Shihipar. GitHub profile links this site and X @trq212. The RSS endpoint and its policy were not reviewed.",
+          "evidence_kind": "opened_primary_author_site"
+        },
+        {
+          "url": "https://www.thariq.io/blog/repetition/",
+          "checked_on": "2026-12-09",
+          "scope": "First-person essay Repetition, listed on the site as 27 Nov 2026. Personal, non-technical writing; not evidence of recent AI engineering work.",
+          "evidence_kind": "opened_primary_author_publication"
         }
       ],
       "alternative_channels": [
@@ -2803,11 +2815,16 @@
             "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
           ],
           "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "status": "proposed_unapproved",
+          "coverage": "First-party personal publication listing; observed recent essay is not technical AI engineering material. RSS endpoint, retrieval policy, and relevant coverage remain unverified.",
+          "authorized_retrieval_method": null
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI engineering work attributable to the author",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -2817,12 +2834,12 @@
         "Thariq Shihipar official publishing feed API terms",
         "Thariq Shihipar original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "query_executed_primary_verification_pending",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
+      "identity_scope": "GitHub profile identifies Thariq Shihipar and links thariq.io plus X @trq212; the personal site footer names Thariq Shihipar.",
       "identity_evidence": [
         {
           "url": "https://ai.engineer/code/2026/talks",
@@ -2837,6 +2854,20 @@
           "evidence_kind": "opened_directory",
           "observed_on": "2026-12-01",
           "publication_date": null
+        },
+        {
+          "url": "https://github.com/ThariqS",
+          "detail": "GitHub identifies Thariq Shihipar and links thariq.io plus X @trq212.",
+          "evidence_kind": "opened_primary_profile",
+          "observed_on": "2026-12-09",
+          "publication_date": null
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "detail": "Personal site's copyright footer identifies Thariq Shihipar; GitHub profile cross-links the site.",
+          "evidence_kind": "opened_primary_author_site",
+          "observed_on": "2026-12-09",
+          "publication_date": null
         }
       ],
       "activity_evidence": [
@@ -2846,6 +2877,13 @@
           "evidence_kind": "opened_primary_organizer_program",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-12"
+        },
+        {
+          "url": "https://www.thariq.io/blog/repetition/",
+          "detail": "First-person essay Repetition; the author's site listing dates it 2026-11-27. Personal, non-technical content, not evidence of AI engineering coverage.",
+          "evidence_kind": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-27"
         }
       ],
       "technical_author_identity_status": "verified",

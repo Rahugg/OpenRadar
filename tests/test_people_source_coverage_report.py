@@ -351,6 +351,23 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('does not establish permission', robots['scope'])
         self.assertTrue(all(not row['enabled'] for row in inventory['records']))
 
+    def test_thariq_first_party_personal_site_does_not_qualify_channel(self):
+        report = audit(ROOT)
+        thariq = next(row for row in report['people'] if row['person_id'] == 'people:trq212')
+        self.assertEqual(thariq['terminal_research_status'], 'inconclusive')
+        self.assertTrue(thariq['queries_executed'])
+        self.assertTrue(any(
+            item['url'] == 'https://www.thariq.io/blog/repetition/'
+            and item['publication_date'] == '2026-11-27'
+            and 'not evidence of AI engineering' in item['scope']
+            for item in thariq['evidence']
+        ))
+        self.assertTrue(all(not channel['publication_qualified'] for channel in thariq['channels']))
+        site = next(item for item in thariq['alternative_channels']
+                    if item['url'] == 'https://www.thariq.io/')
+        self.assertEqual(site['status'], 'proposed_unapproved')
+        self.assertIsNone(site['authorized_retrieval_method'])
+
 
 if __name__ == '__main__':
     unittest.main()

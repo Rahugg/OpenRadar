@@ -6243,7 +6243,7 @@
       "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
-      "queries_executed": false,
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [
@@ -6265,18 +6265,23 @@
             "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
           ],
           "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "status": "proposed_unapproved",
+          "coverage": "First-party personal publication listing; observed recent essay is not technical AI engineering material. RSS endpoint, retrieval policy, and relevant coverage remain unverified.",
+          "authorized_retrieval_method": null
         }
       ],
       "evidence_gaps": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI engineering work attributable to the author",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "next_research_queries": [
         "Thariq Shihipar official publishing feed API terms",
         "Thariq Shihipar original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://ai.engineer/code/2026/talks",
@@ -6303,6 +6308,22 @@
           "source_matrix_record_id": "people:trq212"
         },
         {
+          "url": "https://www.thariq.io/",
+          "evidence_type": "opened_primary_author_site",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Personal site lists dated posts and links RSS; footer names Thariq Shihipar. GitHub profile links this site and X @trq212. The RSS endpoint and its policy were not reviewed.",
+          "source_matrix_record_id": "people:trq212"
+        },
+        {
+          "url": "https://www.thariq.io/blog/repetition/",
+          "evidence_type": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "First-person essay Repetition, listed on the site as 27 Nov 2026. Personal, non-technical writing; not evidence of recent AI engineering work.",
+          "source_matrix_record_id": "people:trq212"
+        },
+        {
           "url": "https://ai.engineer/code/2026/talks",
           "evidence_type": "opened_primary_page",
           "observed_on": "2026-12-01",
@@ -6319,11 +6340,35 @@
           "source_matrix_record_id": "people:trq212"
         },
         {
+          "url": "https://github.com/ThariqS",
+          "evidence_type": "opened_primary_profile",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "GitHub identifies Thariq Shihipar and links thariq.io plus X @trq212.",
+          "source_matrix_record_id": "people:trq212"
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "evidence_type": "opened_primary_author_site",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Personal site's copyright footer identifies Thariq Shihipar; GitHub profile cross-links the site.",
+          "source_matrix_record_id": "people:trq212"
+        },
+        {
           "url": "https://ai.engineer/code/2026/talks",
           "evidence_type": "opened_primary_organizer_program",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-12",
           "scope": "Keep the human inside the creative loop.",
+          "source_matrix_record_id": "people:trq212"
+        },
+        {
+          "url": "https://www.thariq.io/blog/repetition/",
+          "evidence_type": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-27",
+          "scope": "First-person essay Repetition; the author's site listing dates it 2026-11-27. Personal, non-technical content, not evidence of AI engineering coverage.",
           "source_matrix_record_id": "people:trq212"
         }
       ],
@@ -6348,7 +6393,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Primary handle/name/channel binding where not explicit; Recent dated original contribution; Source-specific retrieval policy and actual parsed endpoint",
+      "reason": "Recent dated AI engineering work attributable to the author; Source-specific retrieval policy and actual parsed endpoint",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {

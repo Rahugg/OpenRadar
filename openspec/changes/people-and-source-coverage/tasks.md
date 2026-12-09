@@ -86,6 +86,13 @@
   it does not treat the event's editorial summary as her authored prose. The row
   stays `inconclusive`; publication-feed policy and exact-channel qualification
   remain open.
+- Opened Thariq Shihipar's personal site and a first-person essay listed there
+  as published 2026-11-27. His GitHub profile links both the site and seed X
+  handle `@trq212`; the site footer uses his full name. The observed essay is
+  personal and non-technical, so no AI-engineering source or channel was added.
+  The row remains `inconclusive`; RSS retrieval policy and parsed feed content
+  remain unverified. Regression checks preserve the evidence without granting
+  channel qualification.
 - The offline report now exposes the 92 source-registry rows separately from
   people, retaining exact IDs, raw statuses, dated evidence, alternative
   channel states, and missing-evidence reasons. Regression checks preserve a
