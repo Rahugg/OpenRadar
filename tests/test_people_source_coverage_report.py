@@ -18,6 +18,25 @@ from audit_people_coverage import (  # noqa: E402
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
+    def test_theo_dated_first_party_article_does_not_qualify_channel(self):
+        report = audit(ROOT)
+        theo = next(row for row in report['people'] if row['person_id'] == 'people:theo')
+        self.assertEqual(theo['terminal_research_status'], 'inconclusive')
+        article = next(item for item in theo['evidence']
+                       if item.get('url') == 'https://t3.gg/blog/post/what-is-a-harness/')
+        self.assertEqual(article['evidence_type'], 'opened_first_party_dated_substantive_publication')
+        self.assertEqual(article['observed_on'], '2026-12-09')
+        self.assertEqual(article['publication_date'], '2026-10-22')
+        self.assertIn('no explicit byline', article['scope'])
+        self.assertIn('not exact post authorship', article['scope'])
+        self.assertFalse(any(channel['publication_qualified'] for channel in theo['channels']))
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:theo')
+        self.assertEqual(source['status'], 'pending')
+        self.assertFalse(source['enabled'])
+        self.assertIsNone(source['canonical_endpoint'])
+        self.assertIsNone(source['authorized_retrieval_method'])
+
     def test_lee_robinson_article_evidence_does_not_qualify_a_feed(self):
         report = audit(ROOT)
         lee = next(row for row in report['people'] if row['person_id'] == 'people:leerob')

@@ -5406,7 +5406,7 @@
         }
       ],
       "missing_evidence": [
-        "Confirm exact seed handle association and a dated attributed contribution. T3 Code release authorship must be checked separately."
+        "Determine explicit authorship and archive/feed coverage, and review source-specific access and collection policy."
       ],
       "status": "pending",
       "enabled": false,
@@ -5440,7 +5440,19 @@
       "technical_author_identity_evidence": [
         "https://github.com/t3dotgg"
       ],
-      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
+      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json",
+      "activity_evidence": [
+        {
+          "url": "https://t3.gg/blog/post/what-is-a-harness/",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-22",
+          "evidence_kind": "opened_first_party_dated_substantive_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request.",
+          "scope": "T3.gg article “What is a harness?” is dated October 22, 2026 and contains substantive discussion of LLM harnesses, tools, MCP, and T3 Code. T3.gg is linked from the verified Theo homepage. The article page has no explicit byline; this supports one dated publication on the linked site, not exact post authorship, archive completeness, recurring coverage, feed policy, or collection permission."
+        }
+      ]
     },
     {
       "record_id": "people:theprimeagen",

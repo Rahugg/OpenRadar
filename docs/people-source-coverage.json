@@ -9805,13 +9805,13 @@
         }
       ],
       "evidence_gaps": [
-        "Confirm exact seed handle association and a dated attributed contribution. T3 Code release authorship must be checked separately."
+        "Determine explicit authorship and archive/feed coverage, and review source-specific access and collection policy."
       ],
       "next_research_queries": [
         "Theo official publishing feed API terms",
         "Theo original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://t3.gg/",
@@ -9852,6 +9852,17 @@
           "publication_date": null,
           "scope": "Publisher snippet credits Theo among the team and lists the T3 Code project.",
           "source_matrix_record_id": "people:theo"
+        },
+        {
+          "url": "https://t3.gg/blog/post/what-is-a-harness/",
+          "evidence_type": "opened_first_party_dated_substantive_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-22",
+          "scope": "T3.gg article “What is a harness?” is dated October 22, 2026 and contains substantive discussion of LLM harnesses, tools, MCP, and T3 Code. T3.gg is linked from the verified Theo homepage. The article page has no explicit byline; this supports one dated publication on the linked site, not exact post authorship, archive completeness, recurring coverage, feed policy, or collection permission.",
+          "source_matrix_record_id": "people:theo",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request."
         }
       ],
       "channels": [
@@ -9875,7 +9886,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Confirm exact seed handle association and a dated attributed contribution. T3 Code release authorship must be checked separately.",
+      "reason": "Determine explicit authorship and archive/feed coverage, and review source-specific access and collection policy.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
