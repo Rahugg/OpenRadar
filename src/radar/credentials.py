@@ -151,6 +151,15 @@ class CredentialStore:
 
     def resolve(self, provider, *, allow_env=False, secret_file=None):
         service = _service_name(provider)
+        # An explicitly supplied source is an operation-level choice. Resolve
+        # it before cached/Keychain credentials so rotation or a one-off key
+        # cannot silently keep using an older stored credential.
+        if secret_file is not None:
+            return read_secret_file(secret_file), 'secret_file'
+        if allow_env:
+            value = os.environ.get(ENV_VARS[provider], '')
+            if value:
+                return validate_secret(value), 'env'
         if provider in self._session and self._session[provider]:
             return validate_secret(self._session[provider]), 'session'
         backend = _macos_keyring()
@@ -158,12 +167,6 @@ class CredentialStore:
             stored = backend.get_password(service, provider)
             if stored:
                 return validate_secret(stored), 'macos_keychain'
-        if secret_file is not None:
-            return read_secret_file(secret_file), 'secret_file'
-        if allow_env:
-            value = os.environ.get(ENV_VARS[provider], '')
-            if value:
-                return validate_secret(value), 'env'
         return None, 'missing'
 
     def disconnect(self, provider):

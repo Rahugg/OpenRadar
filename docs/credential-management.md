@@ -16,11 +16,13 @@ The CLI supports `radar credential connect PROVIDER`, `status`, and
 - Otherwise, interactive input is hidden and session-only. A non-interactive
   command fails unless a credential source is explicitly selected.
 - `--from-env` reads only the provider's documented variable. Environment
-  values may be visible to other processes running as the same user.
+  values may be visible to other processes running as the same user. When set,
+  a present environment value takes precedence over session and Keychain values.
 - `--secret-file PATH` reads a user-selected single-line file. The file must
   be a regular file owned by the current user, have no group/other permissions,
   contain at most 8192 bytes, and not be a symlink. The secret-file value is
-  kept in process memory; this option does not copy it to Keychain.
+  kept in process memory; this option does not copy it to Keychain. An explicit
+  path takes precedence over session and Keychain credentials for that operation.
 
 Examples:
 

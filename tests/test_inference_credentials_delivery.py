@@ -106,6 +106,27 @@ class Task3Tests(unittest.TestCase):
                 self.assertEqual(store.resolve('openai'), (None, 'missing'))
                 self.assertEqual(store.resolve('openai', allow_env=True), ('sk-synthetic-env-canary-abcdefgh', 'env'))
 
+    def test_explicit_secret_file_and_environment_override_stored_keychain(self):
+        keychain_secret = 'sk-synthetic-old-keychain-key-12345678'
+        session_secret = 'sk-synthetic-old-session-key-12345678'
+        file_secret = 'sk-synthetic-file-rotation-key-12345678'
+        env_secret = 'sk-synthetic-env-rotation-key-12345678'
+        backend = Mock()
+        backend.get_password.return_value = keychain_secret
+        session_store = CredentialStore(session_cache={'openai': session_secret})
+        keychain_store = CredentialStore()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'credential.txt'
+            path.write_text(file_secret + '\n', encoding='utf-8')
+            path.chmod(0o600)
+            with patch('radar.credentials._macos_keyring', return_value=backend), \
+                    patch.dict(os.environ, {'OPENAI_API_KEY': env_secret}):
+                self.assertEqual(session_store.resolve('openai', secret_file=path), (file_secret, 'secret_file'))
+                backend.get_password.assert_not_called()
+                self.assertEqual(session_store.resolve('openai', allow_env=True), (env_secret, 'env'))
+                backend.get_password.assert_not_called()
+                self.assertEqual(keychain_store.resolve('openai'), (keychain_secret, 'macos_keychain'))
+
     def test_mock_keychain_credential_lifecycle_is_provider_scoped(self):
         backend = Mock()
         canary = 'sk-synthetic-keychain-canary-12345678'
