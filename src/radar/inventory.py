@@ -1,12 +1,12 @@
 """Offline reconciliation of the original preset with reviewed channel evidence."""
 
 import json
-from collections import Counter, defaultdict
-from datetime import date
+from collections import defaultdict
 from pathlib import Path
 
-from radar.channels import ACCESS_BLOCKS, matrix_blocks, matrix_record_policies, resolve_channels
-from radar.config import read_file, validate_bundle
+from radar.channels import (ACCESS_BLOCKS, load_publication_qualifications,
+                            matrix_blocks, matrix_record_policies, resolve_channels)
+from radar.config import _validate_seed_manifest, read_file, validate_bundle
 from radar.core import canonical_url, parse_json
 
 
@@ -40,6 +40,29 @@ LAST_RUN_STATES = {
 }
 
 
+def _plan_admission_state(channel, approval, access):
+    """Report only admission evidence explicitly present in the reviewed plan."""
+    if (not channel.get('wired') or access not in ELIGIBLE_ACCESS
+            or channel.get('auth_required') is not False):
+        return 'candidate'
+    if channel.get('publication_qualified') is not True:
+        return 'eligible'
+    if approval == 'approved':
+        return 'approved'
+    return 'qualified'
+
+
+def _run_outcome(state):
+    """Keep a run observation separate from the plan's admission state."""
+    return {
+        'fetched': 'fetched', 'unchanged': 'cache_satisfied', 'cached': 'cache_satisfied',
+        'checked_quiet': 'checked_quiet', 'deferred_budget': 'deferred',
+        'deferred_ttl': 'deferred', 'cooldown': 'deferred', 'rate_limited': 'deferred',
+        'failed': 'unavailable', 'failed_parse': 'unavailable', 'restricted': 'unavailable',
+        'stale': 'unavailable', 'unavailable': 'unavailable',
+    }.get(state)
+
+
 def _read(root, relative):
     return parse_json(read_file(root / relative))
 
@@ -61,24 +84,16 @@ def _original_identity(record):
     }
 
 
-def _load_corrections(matrix, original_ids, current):
-    corrections = matrix.get('identity_corrections', {})
-    if not isinstance(corrections, dict) or corrections.keys() - original_ids:
-        raise ValueError('identity correction references unknown original')
-    for original_id, correction in corrections.items():
-        if not isinstance(correction, dict):
-            raise ValueError('invalid identity correction')
-        canonical_id = correction.get('canonical_id')
+def _load_corrections(migrations, original_ids, current):
+    corrections = {}
+    for migration in migrations:
+        original_id = migration['baseline_id']
+        canonical_id = migration['current_id']
         registry = original_id.split(':', 1)[0]
-        if (not isinstance(canonical_id, str) or not canonical_id.startswith(registry + ':')
-                or not isinstance(correction.get('reason'), str) or not correction['reason'].strip()
-                or not isinstance(correction.get('evidence_urls'), list) or not correction['evidence_urls']
-                or not isinstance(correction.get('checked_on'), str)
-                or not current.get(canonical_id) or correction.get('identity') != _identity(registry, current[canonical_id])):
-            raise ValueError('identity correction needs current identity and reviewed evidence')
-        date.fromisoformat(correction['checked_on'])
-        for url in correction['evidence_urls']:
-            canonical_url(url)
+        if (original_id not in original_ids or canonical_id not in current
+                or migration['identity'] != _identity(registry, current[canonical_id])):
+            raise ValueError('identity migration does not match current registry')
+        corrections[original_id] = {**migration, 'canonical_id': canonical_id}
     return corrections
 
 
@@ -114,6 +129,7 @@ def _channel_index(channels, matrix, states, smoke):
         if latest is None and endpoint == smoke.get('endpoint'):
             latest = 'failed'
         approval = state.get('approval_state', 'not_approved')
+        admission = _plan_admission_state(channel, approval, access)
         if wired and approval == 'approved':
             default_runtime = 'configured'
         elif wired:
@@ -121,7 +137,10 @@ def _channel_index(channels, matrix, states, smoke):
         else:
             default_runtime = 'not_implemented'
         audit = {
-            'id': channel_id, 'endpoint': endpoint, 'adapter_id': adapter,
+            'id': channel_id, 'plan_identity': {'id': channel_id, 'fingerprint': channel.get('fingerprint')},
+            'admission_state': admission,
+            'run_outcome': _run_outcome(observed),
+            'endpoint': endpoint, 'adapter_id': adapter,
             'record_ids': record_ids, 'author_record_ids': authors, 'access_status': access,
             'auth_required': channel.get('auth_required'), 'wired': wired,
             'runtime_status': RUNTIME_STATES.get(reported, default_runtime),
@@ -209,7 +228,13 @@ def _record(record, canonical_id, entry, correction, matrix_record, channels):
     else:
         runtime = 'not_applicable' if access == 'discovery_only' else 'not_implemented'
     return {
-        **record, 'disposition': disposition, 'current_canonical_id': canonical_id if entry else None,
+        **record, 'record_identity': record['baseline_id'], 'catalog_state': 'catalog_record',
+        'admission_states': [{'plan_id': channel['id'],
+                              'plan_fingerprint': channel['plan_identity']['fingerprint'],
+                              'state': channel['admission_state'], 'run_outcome': channel['run_outcome']}
+                             for channel in channels],
+        'candidate_state': 'candidate' if matrix_record.get('canonical_endpoint') and not channels else None,
+        'disposition': disposition, 'current_canonical_id': canonical_id if entry else None,
         'current_identity': identity, 'identity_correction': correction, 'identity_status': identity_status,
         'access_status': access, 'runtime_status': runtime, 'evidence_status': evidence_status,
         'verification_checked_on': correction['checked_on'] if correction else max(checked_on, default=None),
@@ -277,26 +302,54 @@ def reconcile(root, channels=None, runtime_states=None):
     runtime snapshot, the public historical smoke record is the only run data.
     """
     root = Path(root)
-    manifest = _read(root, BASELINE)
+    manifest_path = root / BASELINE
+    manifest_raw = read_file(manifest_path)
+    manifest = parse_json(manifest_raw)
     matrix = _read(root, MATRIX)
-    original = manifest['records']
-    original_ids = {record['baseline_id'] for record in original}
-    if (manifest.get('schema_version') != 1 or len(original_ids) != len(original)
-            or Counter(r['registry'] for r in original) != REGISTRY_COUNTS):
-        raise ValueError('invalid original inventory')
     by_id = {record['record_id']: record for record in matrix['records']}
     if matrix.get('schema_version') != 1 or len(by_id) != len(matrix['records']):
         raise ValueError('invalid source access matrix')
-    bundle = validate_bundle(root / 'presets/ai-engineering', root)
+    bundle = validate_bundle(root / 'presets/ai-engineering', root, validate_seed=False)
+    seed_info = _validate_seed_manifest(manifest_path, bundle, check_current=False, raw=manifest_raw)
+    migrations = seed_info['migrations']
+    original = manifest['records']
+    original_ids = {record['baseline_id'] for record in original}
     current = {f'{registry}:{entry["id"]}': entry for registry in REGISTRY_COUNTS for entry in bundle[registry]['entries']}
-    corrections = _load_corrections(matrix, original_ids, current)
+    if matrix.get('identity_corrections'):
+        raise ValueError('identity corrections must be pinned in the seed manifest migrations')
+    corrections = _load_corrections(migrations, original_ids, current)
     smoke = _read(root, SMOKE) if (root / SMOKE).is_file() else {}
     if smoke.get('status') != 'BLOCKED_OR_FAILED' or smoke.get('wire_calls') != 1:
         smoke = {}
     if channels is None:
         channels = resolve_channels(bundle, bundle, matrix_blocks(by_id.values()),
                                     record_policies=matrix_record_policies(by_id.values())).values()
+    channels = list(channels)
     related, endpoints = _channel_index(channels, by_id, runtime_states or {}, smoke)
+    from radar.qualification_reconciliation import reconcile_source_states
+    states = runtime_states or {}
+    audited_by_id = {row['id']: row for row in endpoints}
+    reconciled_plans = [{**plan, 'access': audited_by_id[plan['id']]['access_status'],
+                         'wired': audited_by_id[plan['id']]['wired']}
+                        for plan in channels]
+    qualification_catalog = (_read(root, 'docs/publication-qualifications.json')
+                             if (root / 'docs/publication-qualifications.json').is_file() else {})
+    qualification_summary = qualification_catalog.get('reconciliation', {})
+    source_state_reconciliation = reconcile_source_states(
+        original, reconciled_plans, load_publication_qualifications(root),
+        approvals={ident: {
+            'state': state.get('approval_state'),
+            'fingerprint': state.get('plan_fingerprint') or state.get('fingerprint'),
+        } for ident, state in states.items() if state.get('approval_state')},
+        run_snapshots={ident: {
+            'state': state.get('collection_state', state.get('state')),
+            'fingerprint': state.get('plan_fingerprint') or state.get('fingerprint'),
+        } for ident, state in states.items() if state.get('collection_state', state.get('state'))},
+        unrecorded_outcomes=qualification_summary.get('unrecorded_outcomes', []),
+        qualification_review={key: qualification_summary.get(key) for key in (
+            'review_date', 'eligible_plan_denominator', 'requests_authorized_maximum',
+            'requests_used', 'qualified_count', 'not_qualified_count')},
+    )
     rows = []
     accounted = set(original_ids)
     for seed in original:
@@ -318,6 +371,7 @@ def reconcile(root, channels=None, runtime_states=None):
     proposals = _read(root, proposed)['patch'] if proposed.is_file() else []
     return {
         'schema_version': 1, 'baseline_provenance': manifest['provenance'], 'matrix_checked_on': matrix['checked_on'],
+        'source_state_reconciliation': source_state_reconciliation,
         'unexplained_originals': unexplained, 'identity_corrections': corrections,
         'new_entries': [{'record_id': record_id, **current[record_id]} for record_id in sorted(current.keys() - accounted)],
         'proposal_entries': [f'{p["registry"]}:{p["entry"]["id"]}' for p in proposals],

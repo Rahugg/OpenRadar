@@ -401,6 +401,52 @@ def _edition_key(job, frozen, hierarchy):
     return hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
 
 
+def _local_excerpt_sections(items, units, language):
+    """Build stable source-linked excerpts without model synthesis."""
+    grouped = {}
+    for unit in units:
+        story = grouped.setdefault(unit.story_id, {
+            'title': items[unit.fragments[0][0]].title[:200], 'paragraphs': [], 'sources': {},
+            'story_id': unit.story_id, 'story_part_indices': [], 'source_relations': [],
+            'category': None, 'claims': [], 'editorial_category': None,
+            'independence': 'not_established',
+        })
+        if unit.part_index not in story['story_part_indices']:
+            story['story_part_indices'].append(unit.part_index)
+        relation_by_url = {row['url']: row for row in unit.source_relations}
+        for index, _, _ in unit.fragments:
+            item = items[index]
+            text = excerpt(item.description)
+            if text:
+                paragraph = label(language, 'Выдержка из источника без AI-анализа: ',
+                                  'Source excerpt without AI analysis: ') + text
+                if paragraph not in story['paragraphs']:
+                    story['paragraphs'].append(paragraph)
+            relation = relation_by_url.get(item.url, {})
+            if relation and relation not in story['source_relations']:
+                story['source_relations'].append(relation)
+            story['sources'].setdefault(item.url, {
+                'url': item.url,
+                'label': (item.author or urlsplit(item.url).hostname or item.url)[:120],
+                'date': item.published_at or item.submitted_at,
+                'material_id': relation.get('material_id'),
+                'relation': relation.get('relation', 'unknown'),
+                'common_origin': bool(relation.get('common_origin')),
+                'references': relation.get('references', []),
+            })
+    sections = []
+    for story in grouped.values():
+        story['sources'] = list(story['sources'].values())
+        story['story_part_indices'].sort()
+        story['story_part_count'] = len(story['story_part_indices'])
+        story['common_origin'] = any(source['common_origin'] for source in story['sources'])
+        if story['common_origin']:
+            story['independence'] = 'shared_text_not_independent_confirmation'
+        if story['paragraphs']:
+            sections.append(story)
+    return sections
+
+
 def _saved_job(app, job_id):
     if job_id is None:
         return None
@@ -445,6 +491,11 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
             if requested != applied:
                 raise EditorialFailure('editorial_override_changed', 'preparation')
         if article['analysis'].get('analysis_job_id') is None:
+            if expected_model is not None:
+                stored_model = article['analysis'].get('model')
+                stored_digest = article['analysis'].get('model_digest')
+                if not stored_model or not stored_digest or f'{stored_model}@{stored_digest}' != expected_model:
+                    raise EditorialFailure('edition_model_profile_mismatch','preparation')
             return saved_job
     frozen = begin_analysis(app,analysis_job_id,radar,period,language=language,collection=collection,
                             window_end=window_end,deadline=deadline,on_progress=on_progress,
@@ -478,6 +529,8 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
     claims, modes, diagnostics = {}, [], []
     hierarchy = None
     model_digest = None
+    local_excerpt_fallback = False
+    excerpt_sections = []
     if frozen:
         remaining = frozen['deadline'] - app.now() - editions.FINALIZATION_SECONDS
         if frozen['finished_at'] is not None:
@@ -497,8 +550,9 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
                 model_identity = settings['model']+'@'+verified_model['digest']
             except (ValueError,OSError):
                 if model_identity is None:
-                    raise
-                finish_reason = 'deadline' if app.now()>=frozen['deadline']-editions.FINALIZATION_SECONDS else 'local_model_verification_failed'
+                    finish_reason = 'local_model_verification_failed'
+                else:
+                    finish_reason = 'deadline' if app.now()>=frozen['deadline']-editions.FINALIZATION_SECONDS else 'local_model_verification_failed'
         if expected_model and model_identity and model_identity != expected_model:
             raise EditorialFailure('edition_model_profile_mismatch','preparation')
         if on_preflight and not finish_reason:
@@ -524,13 +578,23 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
             exc.job_id = analysis_job_id
             raise
         if not hierarchy['sections']:
-            raise EditorialFailure('model_no_validated_stories','story')
+            if selected and hierarchy.get('omissions'):
+                units, _ = editions._plan(frozen['items'], frozen.get('event_candidates'))
+                excerpt_sections = _local_excerpt_sections(frozen['items'], units, language)
+                local_excerpt_fallback = bool(excerpt_sections)
+            if not local_excerpt_fallback:
+                raise EditorialFailure('model_no_validated_stories','story')
         if hierarchy['model']:
             model_digest = hierarchy['model'].rsplit('@',1)[-1]
-        modes = ['local']
+        modes = ['extractive' if local_excerpt_fallback else 'local']
         diagnostics = [{'profile':hierarchy['profile'],'processed_parts':hierarchy['processed_parts'],
                         'input_materials':len(selected),'model_calls_this_pass':hierarchy['model_calls_this_pass'],
-                        'source_fragment_fallbacks':hierarchy['source_fragment_fallbacks'],'validation':'validated'}]
+                        'source_fragment_fallbacks':hierarchy['source_fragment_fallbacks'],
+                        'validation':('not_run' if not hierarchy['attempts_total'] else 'failed')
+                                     if local_excerpt_fallback else 'validated',
+                        'fallback_reason':(hierarchy.get('terminal_reason') or
+                                           next((row['reason'] for row in hierarchy['omissions']), 'local_model_unavailable'))
+                                          if local_excerpt_fallback else None}]
         key = _edition_key(analysis_job_id,frozen,hierarchy)
     else:
         report_template = app.con.execute('SELECT bundle FROM radars WHERE id=?',(radar,)).fetchone()
@@ -562,7 +626,7 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
                 for url in claim.get('source_urls', [claim['url']]):
                     prefix = label(language,'Мнение автора: ','Author opinion: ') if claim.get('kind')=='opinion' else label(language,'Не подтверждено: ','Unverified: ') if claim.get('kind')=='unverified' else ''
                     claims.setdefault(url,[]).append(prefix+claim['text'])
-    sections = hierarchy['sections'] if hierarchy else []
+    sections = excerpt_sections if local_excerpt_fallback else hierarchy['sections'] if hierarchy else []
     for group in ([] if hierarchy else chosen):
         paragraphs = []
         for item in group:
@@ -581,7 +645,8 @@ def prepare(app, radar, period='primary', *, language='ru', on_progress=None,
                          'related_materials':len(group),'category':category(group) if radar=='ai-engineering' else None})
     article = _build_article(
         radar,period,language,window_end,selected,sections,claims,modes,diagnostics,
-        hierarchy,config,selection,counts,collection,settings['model'],model_digest,analysis_job_id,app.now())
+        hierarchy,config,selection,counts,collection,None if local_excerpt_fallback else settings['model'],
+        model_digest,None if local_excerpt_fallback else analysis_job_id,app.now())
     if on_progress: on_progress('saving')
     return _save_article(app.con,article,key,
                          job=analysis_job_id if durable_local or explicit_job else None,
@@ -597,7 +662,7 @@ def _build_article(radar, period, language, window_end, selected, sections, clai
     editorial_noise = selection['editorial_noise']
     if sections and all(section.get('ranking_key') for section in sections):
         sections.sort(key=lambda section: section['ranking_key'])
-    elif radar=='ai-engineering':
+    elif radar=='ai-engineering' and all(section.get('category') in CATEGORIES for section in sections):
         category_scores={key:max((section.get('significance',0) for section in sections if section['category']==key),default=0) for key in CATEGORIES}
         sections.sort(key=lambda section:(-category_scores[section['category']],list(CATEGORIES).index(section['category']),-section.get('significance',0)))
     editorial_incomplete=bool(hierarchy and (not hierarchy.get('complete',False) or hierarchy.get('omissions')))

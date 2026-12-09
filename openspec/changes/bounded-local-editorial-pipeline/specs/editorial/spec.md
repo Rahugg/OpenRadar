@@ -48,6 +48,11 @@ per-radar configuration and consent and MUST NOT be an automatic fallback.
 - WHEN local inference fails or is unavailable
 - THEN the issue MUST be partial or use clearly labelled no-AI excerpts
 - AND MUST NOT send collected text to a cloud provider
+- AND, when a frozen corpus exists but no story unit was checked, it MUST save
+  source-linked excerpts from that exact frozen corpus and preserve each
+  omission reason and stable story identity
+- AND a repeated request for the same durable job MUST return the saved issue
+  without another model verification or inference call
 
 ## ADDED Requirements
 
@@ -56,13 +61,15 @@ Profile version 1 MUST keep the current production path in `src/radar/editions.p
 Python MUST freeze and partition the corpus using stable fragment/evidence IDs.
 Each story work unit MUST receive only its assigned fragments and return a
 schema-validated dossier with: `claims[{text, kind, evidence_ids}]`,
-`paragraphs[]`, `category`, `secondary_tags[]`, `source_relations[]`,
-`limitations[]`, and `unknowns[]`. The overview MUST receive only checked
-story dossiers and return `claims[{text, kind, evidence_ids}]` plus the exact
-included story IDs. Python validates all IDs, resolves all URLs, and stores
-each attempt before another work unit starts. Claim kinds and category values
-MUST use the enums in the editorial requirements. Schema/profile changes MUST
-increment the profile version and invalidate incompatible cache entries.
+`paragraphs[]`, `category`, `secondary_tags[]`, `limitations[]`, and
+`unknowns[]`. Python MUST resolve source relations and URLs from the frozen
+corpus; the model MUST NOT author relation metadata. The overview MUST receive
+only checked story dossiers and return `claims[{text, kind, evidence_ids}]`;
+Python MUST report the exact included story IDs. Python validates all IDs and
+stores each attempt before another work unit starts. Claim kinds and category
+values MUST use the enums in the editorial requirements. Schema/profile
+changes MUST increment the profile version and invalidate incompatible cache
+entries.
 
 #### Scenario: One corpus fits multiple work units
 - GIVEN frozen material partitions into multiple stable work units
@@ -85,9 +92,9 @@ increment the profile version and invalidate incompatible cache entries.
 - AND the issue MUST disclose that the overview covers selected highlights,
   while preserving the checked story bodies
 
-### Requirement: Preserve the production attempt, deadline, and persistence contract
-Until an explicitly versioned budget change is approved, the production editor
-MUST preserve the current `editions.py` limits: at most 4 charged calls per
+### Requirement: The production attempt, deadline, and persistence contract MUST be preserved
+The production editor MUST preserve the current `editions.py` limits until an
+explicitly versioned budget change is approved: at most 4 charged calls per
 pass, 60 charged calls per job, two attempts per unit, the scheduled 60-second
 pause between passes, and an absolute 60-minute issue deadline. A story unit's
 structured dossier and prose MUST be produced within its existing bounded

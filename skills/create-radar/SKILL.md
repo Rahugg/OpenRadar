@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: A topic, audience, languages and exclusions; an existing preset only when explicitly selected.
 - Scope: Research and propose configuration; runtime collection and source activation are separate.
+- Permitted tools: Bounded public search/read, local schema validators, and non-secret repository configuration readers.
+- Forbidden inputs/actions: Credentials, private reports, executable preset content, unreviewed installs, or source activation.
 - Output: Versioned preset paths, scope, source matrix, gaps, validation command/result and reviewable diff.
+- Known limits: Missing research access allows only pending seed configuration; it does not count as verified coverage.
+- Validation: Compare with the cited unfamiliar-topic, malformed-preset, and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: unfamiliar-topic, malformed-preset, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.

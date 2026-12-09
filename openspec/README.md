@@ -20,11 +20,11 @@ the current specs.
 | P1 | [Bounded event discovery](changes/archive/2026-12-07-bounded-event-discovery/proposal.md) | Discover related primary sources beyond preset people without unrestricted crawling. | Offline implementation verified; live recall and editorial quality remain unverified |
 | P1 | [Rank and classify evidence](changes/archive/2026-12-07-evidence-ranking-and-categories/proposal.md) | Distinguish source types, claims, uncertainty, significance, and dynamic sections. | Implemented and offline verified; live model/editorial quality remains open |
 | P1 | [Build the local editorial pipeline](changes/bounded-local-editorial-pipeline/proposal.md) | Analyze relevant material in stages and write grounded Russian stories. | Proposed; audit first |
-| P2 | [Expand qualified free coverage](changes/qualified-free-coverage/proposal.md) | Improve useful free-source coverage without activating unverified endpoints or bypassing access controls. | Proposed; evidence-gated |
+| P2 | [Expand qualified free coverage](changes/qualified-free-coverage/proposal.md) | Improve useful free-source coverage without activating unverified endpoints or bypassing access controls. | In progress; launch counts implemented, per-plan qualification failure evidence incomplete |
 | P2 | [Set editorial acceptance gates](changes/editorial-acceptance-gates/proposal.md) | Define reproducible, evidence-grounded release criteria beyond synthetic happy paths. | Offline corpus and record gate implemented; actual model run and human review remain open |
 | P1 | [Secure runtime boundaries](changes/privacy-secure-runtime/proposal.md) | Protect local data, credentials and network access from untrusted content. | Proposed; policy-gated |
 | P1 | [Prepare first run and deployments](changes/first-run-and-deployment/proposal.md) | Specify `./run`, private bot pairing, Native, Docker and AI modes. | Proposed |
-| P2 | [Generalize radar presets](changes/reusable-radar-presets/proposal.md) | Make the engine consume complete declarative presets beyond AI-specific assumptions. | Proposed; audit first |
+| P2 | [Generalize radar presets](changes/archive/2026-12-08-reusable-radar-presets/proposal.md) | Make the engine consume complete declarative presets beyond AI-specific assumptions. | Implemented and verified; [PR #33](https://github.com/Rahugg/OpenRadar/pull/33) |
 | P2 | [Improve people and source coverage](changes/people-and-source-coverage/proposal.md) | Preserve seed people and qualify legitimate free author/organization channels. | Proposed; evidence-gated |
 | P2 | [Keep runtime independent of agent tools](changes/runtime-independence-and-skills/proposal.md) | Keep coding agents and Agent Skills in development-time workflows only. | Proposed; audit first |
 
