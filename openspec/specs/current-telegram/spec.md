@@ -3,6 +3,10 @@
 Based on `docs/telegram.md`; re-check implementation before changing these
 requirements.
 
+## Purpose
+
+Define the paired Telegram reader, delivery, diagnostics, and recovery contract.
+
 ## Requirements
 
 ### Requirement: Telegram exposes digest and diagnostic actions

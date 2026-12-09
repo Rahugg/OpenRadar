@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Define the verification gates and evaluation evidence required for safe product changes.
+
+## Requirements
 
 ### Requirement: Validate changes with offline CI
 
