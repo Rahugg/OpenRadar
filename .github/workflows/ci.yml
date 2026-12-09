@@ -71,6 +71,10 @@ jobs:
           canaries=(env="$canary_env" database="$canary_db" report="$canary_report" \
             private_config="$canary_config" model_weight="$canary_model" \
             token="$canary_token" key="$canary_key")
+          docker build --target uv --tag openradar:ci-uv .
+          docker image save openradar:ci-uv --output "$RUNNER_TEMP/openradar-uv.tar"
+          python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-uv.tar" "${canaries[@]}"
+
           docker build --target builder --tag openradar:ci-builder .
           docker image save openradar:ci-builder --output "$RUNNER_TEMP/openradar-builder.tar"
           python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-builder.tar" "${canaries[@]}"
