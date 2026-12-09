@@ -561,20 +561,25 @@ class Task3Tests(unittest.TestCase):
 
     def test_credential_status_diagnostic_never_echoes_environment_secrets(self):
         data = self.sandbox()
-        provider_canary = 'sk-synthetic-status-canary-7301'
-        telegram_canary = '123456:SYNTHETIC_status-canary-token'
+        env_canaries = {
+            'OPENAI_API_KEY': 'sk-synthetic-openai-status-canary-7301',
+            'ANTHROPIC_API_KEY': 'synthetic-anthropic-status-canary',
+            'GEMINI_API_KEY': 'AIzaSyntheticGeminiStatusCanary123456',
+            'OPENROUTER_API_KEY': 'synthetic-openrouter-status-canary',
+            'TELEGRAM_BOT_TOKEN': '123456:SYNTHETIC_status-canary-token',
+        }
+        expected = ('openai', 'anthropic', 'gemini', 'openrouter', 'telegram')
         stdout, stderr = StringIO(), StringIO()
-        with patch.dict(os.environ, {
-            'OPENAI_API_KEY': provider_canary,
-            'TELEGRAM_BOT_TOKEN': telegram_canary,
-        }, clear=True), redirect_stdout(stdout), redirect_stderr(stderr):
+        with patch.dict(os.environ, env_canaries, clear=True), redirect_stdout(stdout), redirect_stderr(stderr):
             result = main(['credential', 'status', '--from-env', '--data-dir', str(data)])
 
         self.assertEqual(result, 0)
         diagnostic = stdout.getvalue()
-        self.assertIn('"openai": {\n    "configured": true,\n    "source": "env"', diagnostic)
-        self.assertIn('"telegram": {\n    "configured": true,\n    "source": "env"', diagnostic)
-        for secret in (provider_canary, telegram_canary):
+        status = json.loads(diagnostic)
+        self.assertEqual(tuple(status), expected)
+        for provider in expected:
+            self.assertEqual(status[provider], {'configured': True, 'source': 'env'})
+        for secret in env_canaries.values():
             self.assertNotIn(secret, diagnostic)
             self.assertNotIn(secret, stderr.getvalue())
 
