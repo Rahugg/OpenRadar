@@ -651,6 +651,21 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('NCSC, CISA and 21 other agencies', advisory['scope'])
         self.assertIn('not a recurring source endpoint', advisory['scope'])
 
+        hn = records['sources:src-059']
+        self.assertEqual(hn['status'], 'pending')
+        self.assertFalse(hn['enabled'])
+        self.assertEqual(hn['canonical_endpoint'],
+                         'https://hacker-news.firebaseio.com/v0/newstories.json')
+        api_docs = next(row for row in hn['validation_evidence']
+                        if row['evidence_kind'] ==
+                        'opened_official_api_documentation')
+        self.assertEqual(api_docs['checked_on'], '2026-12-01')
+        self.assertIn('up to 500 top/new story IDs', api_docs['scope'])
+        self.assertIn('submission creation, not original article publication',
+                      api_docs['scope'])
+        self.assertIn('does not establish current live reachability', api_docs['scope'])
+        self.assertIn('no feed/API request', api_docs['retrieval_scope'])
+
         metr = records['sources:src-metr']
         self.assertEqual(metr['status'], 'pending')
         self.assertEqual(metr['access_status'], 'policy_unknown')

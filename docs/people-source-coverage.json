@@ -2351,7 +2351,12 @@
           {
             "url": "https://github.com/HackerNews/API",
             "checked_on": "2026-12-01",
-            "scope": "official API mechanism"
+            "publication_date": null,
+            "evidence_kind": "opened_official_api_documentation",
+            "scope": "Official Hacker News API documentation describes public story, comment, job, poll, and poll-option item records, with item author, Unix creation time, and optional story URL. It documents up to 500 top/new story IDs and says the v0 API is an in-memory data dump with awkward network traversal. The API timestamp is submission creation, not original article publication; an item URL is user-submitted provenance, not an endorsement or verification of the linked publication. Documentation identifies the public endpoint family but does not establish current live reachability, cache behavior, collection approval, or blanket permission beyond documented public GET access.",
+            "access_class": "public_documentation_opened",
+            "retrieval_method": "single human-viewed first-party API documentation page",
+            "retrieval_scope": "API documentation only; no feed/API request, live response, terms, or collector smoke reviewed."
           }
         ],
         "identity_evidence": [],
