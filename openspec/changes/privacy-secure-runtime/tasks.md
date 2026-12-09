@@ -31,6 +31,7 @@
   - [x] RSS parser rejects XML deeper than 32 elements and above the 5,000-node limit before accepting a tree; offline fixtures cover both boundaries in `tests.test_core.CoreTests.test_feed_xml_depth_and_node_limits_fail_closed`.
   - [x] A mocked HTTP 200 response without `Content-Type` fails as `unexpected_content_type` before body or channel-cache rows are written (`tests.test_collection.CollectionTests.test_missing_mime_response_is_rejected_before_cache_persistence`). This checks missing MIME only; malformed payload quarantine and other MIME cases remain open.
   - [x] Malformed RSS payloads are marked `invalid_source_payload`; the cache drops body bytes, ETag, and Last-Modified before return, preserving no malformed content and preventing later 304 reuse. Regression uses a synthetic entity canary, inspects SQLite, and confirms the second collection does not reparse or refetch (`tests.test_publication_sources.PublicationSourceTests.test_malformed_feed_is_not_reparsed_or_retried_until_review`). Other payload formats and full quarantine policy remain open.
+  - [x] JSON parsing rejects nesting deeper than 64 before decoder construction; a 4,097-byte array nested 2,048 levels is rejected, while bracket characters inside a JSON string remain ordinary text (`tests.test_core.CoreTests.test_deeply_nested_json_fails_as_controlled_parse_error`). This bounds JSON container depth only; other parser formats, processing-time limits, and broader quarantine remain open.
 - [ ] Verify atomic persisted global/service budgets, redirect/retry/robots accounting, locks, spacing, cache, 304, Retry-After, quota reset and cooldown across restart/resume; tests must not use live networking.
   - [x] Eight independent processes contend for a persisted installation-day limit of one across distinct services; exactly one reserves and seven receive `installation_day_budget` (`tests.test_source_strategy.StrategyTests.test_global_daily_budget_reservations_are_atomic_across_processes`). This verifies atomic global reservation under this local SQLite fixture only; it does not cover other budget windows, filesystems or hosts.
   - [x] With offline SQLite fixtures, a service-day limit survives Governor restarts and new run IDs; a different service can reserve against the same installation budget, then is deferred after a tightened installation limit is applied (`tests.test_governor_cli.GovernorTests.test_installation_and_service_budgets_survive_restart_new_runs_and_lowered_limit`). This covers these rolling-day paths only; other windows and configuration changes remain open.
@@ -53,6 +54,11 @@
   and fragment-bearing URLs as allowlist candidates, then a changed path against
   the reviewed endpoint. Each is rejected before DNS or socket callbacks. This
   covers these URL forms only; broader SSRF and platform behavior remain open.
+
+- Offline JSON parser regression supplies a 4,097-byte value nested 2,048
+  levels deep and verifies the explicit 64-container depth limit rejects it
+  before `json.loads`; bracket characters inside strings do not count as
+  containers. Other parser formats and processing-time limits remain open.
 
 - The real inference path receives hostile source text under an explicit
   untrusted-data instruction; a mocked model response containing synthetic

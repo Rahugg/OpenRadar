@@ -19,6 +19,7 @@ from xml.parsers import expat
 
 MAX_BYTES = 2 * 1024 * 1024
 MAX_PUBLICATION_CHARS = 200000
+MAX_JSON_DEPTH = 64
 
 
 def unique_pairs(pairs):
@@ -33,6 +34,24 @@ def unique_pairs(pairs):
 def parse_json(body):
     if not isinstance(body, bytes) or len(body) > MAX_BYTES:
         raise ValueError('invalid input size')
+    depth = 0
+    in_string = escaped = False
+    for byte in body:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif byte == 0x5c:
+                escaped = True
+            elif byte == 0x22:
+                in_string = False
+        elif byte == 0x22:
+            in_string = True
+        elif byte in (0x5b, 0x7b):
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError('JSON nesting limit')
+        elif byte in (0x5d, 0x7d):
+            depth -= 1
     try:
         return json.loads(body, object_pairs_hook=unique_pairs,
                           parse_constant=lambda _: reject('invalid JSON constant'))

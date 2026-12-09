@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from radar.core import MAX_BYTES, Item, Store, parse_feed, parse_releases, parse_hn, render_report
+from radar.core import MAX_BYTES, Item, Store, parse_feed, parse_json, parse_releases, parse_hn, render_report
 from radar.coverage import audit_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,6 +103,13 @@ class CoreTests(unittest.TestCase):
         for url in ['javascript:alert(1)', 'https://user:password@example.org/', 'https://127.0.0.1/', 'https://[::1]/', 'https://example.org/><img>', 'https://example.org/?api_key=SYNTHETIC_CANARY']:
             with self.subTest(url=url), self.assertRaises(ValueError):
                 Item('x', url, 'title')
+
+    def test_deeply_nested_json_fails_as_controlled_parse_error(self):
+        payload = b'[' * 2048 + b'0' + b']' * 2048
+        self.assertLess(len(payload), MAX_BYTES)
+        with self.assertRaisesRegex(ValueError, '^JSON nesting limit$'):
+            parse_json(payload)
+        self.assertEqual(parse_json(b'{"brackets":"[[[[{{{{"}'), {'brackets': '[[[[{{{{'})
 
     def test_item_batch_rolls_back_when_report_write_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
