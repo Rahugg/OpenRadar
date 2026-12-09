@@ -203,6 +203,24 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(editions._validate_merge_proposal(
             proposal, evidence, first.identity, second.identity), (True, None))
 
+    def test_merge_proposal_rejects_evidence_ids_from_only_one_material(self):
+        first = material('event-left', 'Acme launched Atlas in Paris on October 12.')
+        second = material('event-right', 'Acme launched Atlas in Paris on October 12.')
+        evidence = {
+            'L1': {'material_identity': first.identity, 'text': first.description},
+            'R1': {'material_identity': second.identity, 'text': second.description},
+        }
+        proposal = {'matches': [
+            {'attribute': 'actor', 'value': 'Acme', 'left_evidence_id': 'L1', 'right_evidence_id': 'L1'},
+            {'attribute': 'action', 'value': 'launched', 'left_evidence_id': 'L1', 'right_evidence_id': 'L1'},
+        ]}
+
+        accepted, reason = editions._validate_merge_proposal(
+            proposal, evidence, first.identity, second.identity)
+
+        self.assertFalse(accepted)
+        self.assertEqual(reason, 'merge_requires_two_evidence_backed_attributes')
+
     def test_merge_proposal_rejects_titles_missing_ids_and_unsupported_attributes(self):
         first = Item('fixture', 'https://example.org/event-left',
                      'Acme launched Atlas in Paris on October 12.',

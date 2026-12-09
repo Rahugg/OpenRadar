@@ -24,8 +24,12 @@ that part's deterministic fragment spans exactly.
 
 Evidence for merge-proposal input hardening: `tests/test_editions.py::EditionTests.test_merge_proposal_rejects_malformed_evidence_without_raising`
 confirms non-object evidence maps, malformed evidence rows, and non-text evidence
-are rejected without exceptions. Optional merge proposal generation/integration
-remains unimplemented; task 2.2 stays open.
+are rejected without exceptions. `tests/test_editions.py::EditionTests.test_merge_proposal_requires_two_attributes_grounded_in_both_materials`
+accepts two distinct evidence-backed attributes from each item, while
+`tests/test_editions.py::EditionTests.test_merge_proposal_rejects_evidence_ids_from_only_one_material`
+rejects reusing only the left item's evidence IDs for both sides. This verifies
+the pure proposal validator; proposal generation/integration remains
+unimplemented, so task 2.2 stays open.
 
 Evidence for saved-payload compatibility and reader rendering:
 `tests/test_telegram_newspaper.py::TelegramNewspaperTests.test_weekly_editorial_result_flows_into_reader_facing_article`
