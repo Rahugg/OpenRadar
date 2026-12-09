@@ -109,3 +109,8 @@
   matrix-status counts, including their cross-tab, while keeping every row's
   evidence and approval state visible. Counts describe catalog records only;
   they do not claim a category is complete or a source is usable.
+- The existing Harper Reed evidence record preserves the dated reader `403`,
+  `unavailable_with_snippet` research outcome, unresolved first-party work gap,
+  and an unqualified GitHub activity channel separately. Regression assertions
+  ensure neither the access failure nor the profile substitutes for a verified
+  publication channel. No new source research was performed.

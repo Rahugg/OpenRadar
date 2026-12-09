@@ -255,12 +255,22 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         harper = next(person for person in report['people']
                       if person['person_id'] == 'people:harper')
         self.assertEqual(harper['terminal_research_status'], 'inconclusive')
+        self.assertEqual(harper['research_status'], 'unavailable_with_snippet')
+        self.assertEqual(harper['identity_status'], 'verified')
         unavailable = next(item for item in harper['evidence']
                            if item['url'] == 'https://harper.blog/')
         self.assertEqual(unavailable['evidence_type'], 'unavailable')
+        self.assertEqual(unavailable['observed_on'], '2026-12-01')
         self.assertEqual(unavailable['scope'], 'Reader 403; stopped.')
         self.assertIsNone(harper['research_complete'])
         self.assertIsNone(harper['no_verified_free_channel_evidence'])
+        self.assertEqual(harper['evidence_gaps'], [
+            'Find independently accessible first-party dated original work; preserve host read failure.'
+        ])
+        github_activity = next(channel for channel in harper['channels']
+                               if channel['adapter'] == 'github_activity')
+        self.assertFalse(github_activity['publication_qualified'])
+        self.assertEqual(github_activity['runtime_admission'], 'qualification_only_not_activation')
 
         matt = next(person for person in report['people']
                     if person['person_id'] == 'people:mattpocockuk')
