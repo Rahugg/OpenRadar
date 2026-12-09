@@ -98,6 +98,30 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(relations[second.url]['relation'], 'secondary_report')
         self.assertTrue(relations[first.url]['common_origin'])
 
+    def test_canonical_url_variants_group_before_model_proposal(self):
+        first = Item('fixture', 'https://EXAMPLE.org:443/atlas#overview',
+                     'Atlas evaluation', published_at='2026-12-03T04:00:00+00:00',
+                     external_id='feed:one', description='The team tested 12 Atlas examples.')
+        second = Item('fixture', 'https://example.org/atlas',
+                      'Atlas evaluation update', published_at='2026-12-03T04:00:00+00:00',
+                      external_id='feed:two', description='The team tested 12 Atlas examples.')
+        self.assertEqual(first.url, second.url)
+        self.assertEqual(first.identity, second.identity)
+
+        units, _ = editions._plan([first, second])
+        reordered, _ = editions._plan([second, first])
+        self.assertEqual(len(units), 1)
+        self.assertEqual(units[0].related_materials, 1)
+        self.assertEqual(units[0].story_id, reordered[0].story_id)
+        self.assertEqual(units[0].key, reordered[0].key)
+
+        self.freeze(first, second)
+        report = self.analyze()
+        self.assertEqual(len(report['sections']), 1)
+        self.assertEqual([call['phase'] for call in self.calls], ['story', 'overview'])
+        self.assertEqual({source['url'] for source in report['sections'][0]['sources']},
+                         {'https://example.org/atlas'})
+
     def test_story_identity_changes_when_frozen_evidence_changes(self):
         original = material('one', 'The team tested 12 examples.')
         changed = material('one', 'The team tested 12 examples. A second result was recorded.')

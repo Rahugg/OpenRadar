@@ -6,7 +6,7 @@
 - [ ] 1.3 Define material identity, provenance relation vocabulary, and deterministic stable ordering.
 
 ## 2. Implement evidence-backed grouping
-- [ ] 2.1 Implement exact canonical/reference-edge grouping before any model proposal.
+- [x] 2.1 Implement exact canonical/reference-edge grouping before any model proposal. `src/radar/editions.py::_group_details` unions canonical `Item.url` identities and validated in-corpus references before story planning; `tests/test_editions.py::EditionTests.test_canonical_url_variants_group_before_model_proposal` and `test_explicit_publication_reference_produces_stable_story_identity` verify canonical variants/reference edges and stable ordering without a merge-proposal call.
 - [ ] 2.2 Validate optional merge proposals against two matching event attributes and evidence IDs from both items.
 - [ ] 2.3 Store origin/common-origin/independent-analysis/unknown relationships; never treat syndicated copies as independent.
 - [x] 2.4 Split oversized stories into deterministic indexed units within current budgets and preserve all omission ranges.
@@ -38,3 +38,15 @@ pauses a weekly issue after one model call, resumes it after reopening the
 application database, and verifies the exact story ID, origin/secondary-report
 relations, channel provenance, saved JSON payload, and History rendering.
 Upgrade/migration compatibility and human/model acceptance remain open.
+
+Exact grouping fixtures also distinguish explicit links from title similarity
+and duplicates: `tests/test_editions.py::EditionTests.test_similar_titles_without_reference_remain_separate`,
+`test_conflicting_event_facts_keep_same_title_publications_separate`, and
+`test_duplicate_input_does_not_duplicate_evidence_or_story_identity`. The
+broader fixture matrix remains open while independently verified same-event
+merge behavior and all retry combinations are not yet fully covered.
+
+The canonical-URL regression exposed order-sensitive hashing when multiple
+materials tied on URL, identity, version, and source. Story identity now sorts
+the complete frozen material record, and edition profile 15 prevents old cache
+or job identities from being reused under the new ordering contract.

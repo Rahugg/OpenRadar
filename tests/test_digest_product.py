@@ -1,6 +1,7 @@
 from publication_fixture import bsky_body
 """Product-flow checks with dated synthetic observations and mocked Telegram only."""
 import json
+import re
 import socket
 import tempfile
 import unittest
@@ -516,15 +517,15 @@ class DigestTests(unittest.TestCase):
 
         def model_output(provider, model, prompt, **kwargs):
             request = json.loads(prompt.split('\n', 1)[1])
-            paragraphs = []
-            for evidence_id, evidence in request['evidence'].items():
-                text = __import__('re').sub(r'https?://\S+', '', evidence['text'])
-                text = ' '.join(text.split()).strip()
-                if text and text[-1] not in '.!?':
-                    text += '.'
-                paragraphs.append({'text': text, 'kind': 'claim',
-                                   'evidence_ids': [evidence_id]})
-            return json.dumps({'category': 'research', 'paragraphs': paragraphs})
+            evidence = request['evidence']
+            text = ' '.join(re.sub(r'https?://\S+', '', row['text'])
+                            for row in evidence.values())
+            text = ' '.join(text.split()).strip()
+            if text and text[-1] not in '.!?':
+                text += '.'
+            claim = {'text': text, 'kind': 'claim', 'evidence_ids': list(evidence)}
+            return json.dumps({'category': 'research', 'paragraphs': [claim],
+                               'claims': [claim], 'limitations': [], 'unknowns': []})
 
         model = {'model': 'qwen3.5:4b', 'digest': 'weekly-story-fixture', 'size': 1}
         with self.app() as app:
@@ -553,7 +554,7 @@ class DigestTests(unittest.TestCase):
                 result = app.digest('ai-engineering', 'weekly', language='en', owned_no_cloud=True,
                                     analysis_job_id=job, analysis_budget=10)
             article = result['article']
-            self.assertTrue(article['analysis']['complete_corpus_processed'])
+            self.assertTrue(article['analysis']['complete_corpus_processed'], article['analysis'])
             self.assertEqual(article['material_count'], 3)
             linked = next(section for section in article['sections']
                           if any(source['url'] == origin.url for source in section['sources']))

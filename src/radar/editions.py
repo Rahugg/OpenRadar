@@ -22,7 +22,7 @@ from radar.newspaper import (
     _references, failure_code, partitions, significance, source_kind, validate_story,
 )
 
-PROFILE = 'durable-edition-14-bounded-local-editorial-pipeline'
+PROFILE = 'durable-edition-15-deterministic-material-order'
 EDITION_SECONDS = 3600
 FINALIZATION_SECONDS = 15
 CALL_SECONDS = 60
@@ -375,7 +375,10 @@ def _story_identity(items, indices):
                                         item.source, item.external_id, item.description,
                                         item.published_at, item.submitted_at,
                                         sorted(item.channel_provenance)])
-    evidence = sorted(materials.values(), key=lambda row: (row[1], row[0], row[2], row[3]))
+    # Equal canonical URL/identity/version/source rows can still differ in
+    # publication metadata or provenance. Sort the full material record so
+    # input order never leaks into a persisted story identity.
+    evidence = sorted(materials.values(), key=_json)
     digest = hashlib.sha256(_json(evidence).encode()).hexdigest()
     canonical_ids = sorted({items[index].identity for index in indices})
     identity = hashlib.sha256(_json([canonical_ids, digest]).encode()).hexdigest()
