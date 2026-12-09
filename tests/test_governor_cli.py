@@ -65,6 +65,30 @@ with Governor(Path(sys.argv[2]), now=lambda: 100000, jitter=lambda: 0, day_limit
                 with self.assertRaises(Deferred):
                     g.reserve('other', 'github')
 
+    def test_installation_and_service_budgets_survive_restart_new_runs_and_lowered_limit(self):
+        with tempfile.TemporaryDirectory() as tmp, patch(
+                'radar.governor.SERVICE_BUDGETS',
+                {'service-a': (1, None), 'service-b': (10, None), 'service-c': (10, None)}):
+            path = Path(tmp) / 'budget.sqlite3'
+            now = [100000]
+            with Governor(path, now=lambda: now[0], jitter=lambda: 0, day_limit=3) as g:
+                g.reserve('first-run', 'service-a')
+
+            now[0] += 7
+            # A changed run ID cannot reset the service quota. Lowering the
+            # installation limit also cannot erase the earlier reservation.
+            with Governor(path, now=lambda: now[0], jitter=lambda: 0, day_limit=2) as g:
+                with self.assertRaises(Deferred) as service_limit:
+                    g.reserve('second-run', 'service-a')
+                self.assertEqual(service_limit.exception.reason, 'service_day_budget')
+                g.reserve('second-run', 'service-b')
+
+            now[0] += 7
+            with Governor(path, now=lambda: now[0], jitter=lambda: 0, day_limit=2) as g:
+                with self.assertRaises(Deferred) as installation_limit:
+                    g.reserve('third-run', 'service-c')
+                self.assertEqual(installation_limit.exception.reason, 'installation_day_budget')
+
     def test_run_and_rolling_day_limits_cannot_be_raised(self):
         with tempfile.TemporaryDirectory() as tmp:
             now = [100000]
