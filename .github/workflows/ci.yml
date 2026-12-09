@@ -144,6 +144,8 @@ jobs:
           fi
           grep -q 'Operation failed\.' "$secret_log"
           ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
+          docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
+          docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
           shared_data="$RUNNER_TEMP/radar-native-container-data"
           sudo install -d -o 10001 -g 10001 -m 0700 "$shared_data"
           native_lock_log="$RUNNER_TEMP/radar-native-lock.log"
@@ -320,6 +322,8 @@ jobs:
           fi
           grep -q 'Operation failed\.' "$secret_log"
           ! grep -Fq 'SYNTHETIC_ci_token' "$secret_log"
+          docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
+          docker compose --env-file /dev/null run --rm -T --volume "$GITHUB_WORKSPACE/scripts/verify_docker_bot_recreation.py:/tmp/verify_docker_bot_recreation.py:ro" --entrypoint /app/.venv/bin/python radar /tmp/verify_docker_bot_recreation.py
           shared_data="$RUNNER_TEMP/radar-arm64-native-container-data"
           sudo install -d -o 10001 -g 10001 -m 0700 "$shared_data"
           native_lock_log="$RUNNER_TEMP/radar-arm64-native-lock.log"
