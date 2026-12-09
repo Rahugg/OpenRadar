@@ -28,7 +28,11 @@ credentials, databases and model weights MUST NOT be copied to the repository.
 
 ### Requirement: Evaluate a fixed representative corpus with a defined rubric
 The acceptance corpus MUST contain at least 12 publication-safe cases with
-source text and gold evidence annotations, covering: direct factual claim,
+source text and gold evidence annotations. Every meaning-critical gold detail
+MUST map to one or more stable evidence IDs from that case; empty-period details
+MUST explicitly map to an empty list. The offline validator checks annotation
+completeness and membership, not whether a source semantically entails a detail.
+Cases MUST cover: direct factual claim,
 contradictory sources, shared-origin duplicates, independent corroboration,
 experimental conditions, negation/limitation, technical mechanism, numerical
 result, English-to-Russian translation, low-relevance release noise, empty
@@ -37,6 +41,9 @@ case on a 0–4 scale for factual accuracy, technical meaning, important-detail
 retention, Russian naturalness, source use, and structure. Default weighted
 score uses the brief's proposed weights (25/25/20/15/10/5) and MUST be labelled
 an evaluation policy, not an objective truth measure.
+Each review MUST record a SHA-256 digest of the exact candidate output scored;
+the two independent reviewers and any required adjudicator MUST refer to the
+same digest for that case. Raw output remains outside the review record.
 
 For release acceptance, every factual claim MUST have valid evidence/source
 membership, there MUST be zero materially false or reversed claims, zero
