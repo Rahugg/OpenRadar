@@ -41,7 +41,8 @@ class RetentionCalibrationTests(unittest.TestCase):
             else:
                 output=[{'text':text,'kind':'sourced_fact','evidence_ids':list(evidence)}
                         for _,text in paragraphs]
-            return json.dumps({'category':'research','paragraphs':output})
+            return json.dumps({'category':'research','paragraphs':output, 'claims':output,
+                               'limitations':[], 'unknowns':[]})
         result=editions.analyze(con,'fixture',model='fixture',language='ru',period='primary',
                                 run=run,now=lambda:1000)
         after=editions.lookup(con,'fixture')
@@ -104,7 +105,7 @@ class RetentionCalibrationTests(unittest.TestCase):
             (0,'Первый метод обработал 99 примеров.'),(1,'Второй метод обработал 99 примеров.')])
 
     def test_current_profile_refuses_old_nine_without_mutation(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-13-story-centered-editions')
+        self.assertEqual(editions.PROFILE,'durable-edition-14-bounded-local-editorial-pipeline')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-9-publication-contract'):
                 editions.freeze(con,'old',radar='fixture',period='primary',language='ru',items=[],now=lambda:1000)
