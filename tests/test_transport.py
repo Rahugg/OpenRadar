@@ -205,6 +205,8 @@ class TransportTests(unittest.TestCase):
     def test_disallowed_headers_are_rejected_before_dns_or_socket(self):
         for headers in (
             {'Authorization': 'synthetic-canary'},
+            {'Cookie': 'session=SYNTHETIC_COOKIE_CANARY'},
+            {'Proxy-Authorization': 'Basic SYNTHETIC_PROXY_CANARY'},
             {'Host': 'attacker.example'},
             {'If-None-Match': 'ok\r\nAuthorization: synthetic-canary'},
         ):
