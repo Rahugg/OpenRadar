@@ -1,6 +1,6 @@
 # Installation and operation
 
-OpenRadar runs locally and exposes its main workflow through a private Telegram bot. Native macOS/Linux launch is the primary path, but automated tests do not establish clean-install support for every OS or architecture; see the verification limits below. The application requires Python 3.12 or newer and `uv`; RSS/Atom collection also requires a patched Expat version accepted by `radar doctor`.
+OpenRadar runs locally and exposes its main workflow through a private Telegram bot. The native launch path has a limited macOS smoke check; Linux remains unverified. The application requires Python 3.12 or newer and `uv`; RSS/Atom collection also requires a patched Expat version accepted by `radar doctor`.
 
 ## Install
 
@@ -57,7 +57,13 @@ For operational Telegram details, see [telegram.md](telegram.md). For Docker ins
 
 ## Verification limits
 
-CI runs unit/regression tests, an offline fixture CLI flow, runtime validation, report evaluation and a dependency audit. These checks do not verify a clean Git or release-archive installation, live Ollama model download, real Telegram pairing/delivery, or native support across macOS/Linux versions and architectures. No platform-by-platform native release certification is currently recorded.
+| Target | Recorded evidence | Status |
+| --- | --- | --- |
+| macOS 26.6.2 arm64 (Darwin 25.6.0, Python 3.14.7, uv 0.12.7) | Clean Git checkout and generated `git archive`; `./run start --help` passed in isolated temporary uv environments. | Launcher smoke check only. No full native release certification. |
+| Linux and other macOS/architecture combinations | No clean-install or runtime evidence recorded. | Unverified. |
+| Published release archive | No published archive was tested; the generated Git archive check does not establish release packaging. | Unverified. |
+
+CI runs unit/regression tests, an offline fixture CLI flow, runtime validation, report evaluation and a dependency audit. These checks do not verify live Ollama model download, real Telegram pairing/delivery, or native support across untested OS versions and architectures. Do not infer a platform support claim from the macOS launcher smoke check.
 
 ## Local data
 
