@@ -124,7 +124,7 @@ jobs:
           secret_log="$RUNNER_TEMP/openradar-secret-mount.log"
           printf '%s\n' '123456:SYNTHETIC_ci_token_ABCDEFGHIJKLMNOP' > "$secret_file"
           sudo chown 10001:10001 "$secret_file"
-          chmod 0600 "$secret_file"
+          sudo chmod 0600 "$secret_file"
           if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
             echo "A bot without a confirmed pairing unexpectedly started"
             exit 1
@@ -300,7 +300,7 @@ jobs:
           secret_log="$RUNNER_TEMP/openradar-arm64-secret-mount.log"
           printf '%s\n' '123456:SYNTHETIC_ci_token_ABCDEFGHIJKLMNOP' > "$secret_file"
           sudo chown 10001:10001 "$secret_file"
-          chmod 0600 "$secret_file"
+          sudo chmod 0600 "$secret_file"
           if docker compose --env-file /dev/null run --rm -T --volume "$secret_file:/run/secrets/telegram-token:ro" radar bot --secret-file /run/secrets/telegram-token > "$secret_log" 2>&1; then
             echo "An ARM64 bot without a confirmed pairing unexpectedly started"
             exit 1
