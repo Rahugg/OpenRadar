@@ -115,6 +115,15 @@ jobs:
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
           printf '%s\n' "$saved_history" | python3 -c 'import json, sys; reports = json.load(sys.stdin); assert reports, "fixture report was not persisted in the Compose volume"'
+          second_fixture=$(docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown)
+          printf '%s\n' "$second_fixture" | grep -q 'new=0 duplicates=4'
+          docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; from radar.governor import Governor; g=Governor(Path("/data/radar.sqlite3"),now=lambda:100000,jitter=lambda:0,day_limit=1); g.reserve("docker-budget","test"); g.cooldown("test",100500); g.__exit__(None,None,None)'
+          docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; from radar.governor import Governor; g=Governor(Path("/data/radar.sqlite3"),now=lambda:100100,jitter=lambda:0,day_limit=1); wait=g.reservation_wait("docker-next","test"); cooldown=g.con.execute("SELECT until FROM cooldowns WHERE service=?",("test",)).fetchone()[0]; g.__exit__(None,None,None); assert wait[0]=="installation_day_budget" and cooldown==100500,(wait,cooldown)'
+          docker compose --env-file /dev/null run --rm radar backup /data/ci-backup.sqlite3
+          docker compose --env-file /dev/null run --rm radar restore /data/ci-backup.sqlite3 /data/ci-restored
+          restored_history=$(docker compose --env-file /dev/null run --rm -T radar --data-dir /data/ci-restored history)
+          printf '%s\n' "$restored_history" | python3 -c 'import json, sys; reports=json.load(sys.stdin); assert reports, "restored Docker backup lost fixture history"'
+          docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; from radar.governor import Governor; g=Governor(Path("/data/ci-restored/radar.sqlite3"),now=lambda:100100,jitter=lambda:0,day_limit=1); wait=g.reservation_wait("docker-restored","test"); cooldown=g.con.execute("SELECT until FROM cooldowns WHERE service=?",("test",)).fetchone()[0]; g.__exit__(None,None,None); assert wait[0]=="installation_day_budget" and cooldown==100500,(wait,cooldown)'
           lock_container=$(docker compose --env-file /dev/null run -d --name "$lock_container" --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; import time; from radar.governor import RunLock; lock=RunLock(Path("/data/bot.lock")); lock.__enter__(); print("BOT_LOCK_HELD", flush=True); time.sleep(60)')
           for _ in $(seq 1 30); do
             if docker logs "$lock_container" 2>&1 | grep -q BOT_LOCK_HELD; then break; fi
@@ -220,6 +229,15 @@ jobs:
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
           printf '%s\n' "$saved_history" | python3 -c 'import json, sys; reports = json.load(sys.stdin); assert reports, "fixture report was not persisted in the Compose volume"'
+          second_fixture=$(docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown)
+          printf '%s\n' "$second_fixture" | grep -q 'new=0 duplicates=4'
+          docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; from radar.governor import Governor; g=Governor(Path("/data/radar.sqlite3"),now=lambda:100000,jitter=lambda:0,day_limit=1); g.reserve("docker-budget","test"); g.cooldown("test",100500); g.__exit__(None,None,None)'
+          docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; from radar.governor import Governor; g=Governor(Path("/data/radar.sqlite3"),now=lambda:100100,jitter=lambda:0,day_limit=1); wait=g.reservation_wait("docker-next","test"); cooldown=g.con.execute("SELECT until FROM cooldowns WHERE service=?",("test",)).fetchone()[0]; g.__exit__(None,None,None); assert wait[0]=="installation_day_budget" and cooldown==100500,(wait,cooldown)'
+          docker compose --env-file /dev/null run --rm radar backup /data/ci-backup.sqlite3
+          docker compose --env-file /dev/null run --rm radar restore /data/ci-backup.sqlite3 /data/ci-restored
+          restored_history=$(docker compose --env-file /dev/null run --rm -T radar --data-dir /data/ci-restored history)
+          printf '%s\n' "$restored_history" | python3 -c 'import json, sys; reports=json.load(sys.stdin); assert reports, "restored ARM64 Docker backup lost fixture history"'
+          docker compose --env-file /dev/null run --rm --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; from radar.governor import Governor; g=Governor(Path("/data/ci-restored/radar.sqlite3"),now=lambda:100100,jitter=lambda:0,day_limit=1); wait=g.reservation_wait("docker-restored","test"); cooldown=g.con.execute("SELECT until FROM cooldowns WHERE service=?",("test",)).fetchone()[0]; g.__exit__(None,None,None); assert wait[0]=="installation_day_budget" and cooldown==100500,(wait,cooldown)'
           lock_container=$(docker compose --env-file /dev/null run -d --name "$lock_container" --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; import time; from radar.governor import RunLock; lock=RunLock(Path("/data/bot.lock")); lock.__enter__(); print("BOT_LOCK_HELD", flush=True); time.sleep(60)')
           for _ in $(seq 1 30); do
             if docker logs "$lock_container" 2>&1 | grep -q BOT_LOCK_HELD; then break; fi
