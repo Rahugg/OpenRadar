@@ -415,8 +415,11 @@ class EditionTests(unittest.TestCase):
             return json.dumps({'category': category, 'editorial_category': 'ai_research' if part == 0 else 'ai_tools',
                                'ranking_signals': {'evidence_strength': 2, 'practical_impact': 2,
                                                    'relevance': 2, 'novelty': 1},
+                               'title': 'Grouped synthetic story',
                                'paragraphs': [f'part {part}'],
-                               'sources': [], 'source_evidence': {}, 'source_fragment_count': 1,
+                               'sources': [{'url': f'https://example.org/part-{part}',
+                                            'label': f'Part {part}'}],
+                               'source_evidence': {}, 'source_fragment_count': 1,
                                'secondary_tags': tags})
         latest = {
             units[0].key: [{'status': 'checked', 'result': result('research', ['ai_security'], 0)}],
@@ -433,6 +436,18 @@ class EditionTests(unittest.TestCase):
                          (repeated['ranking_score'], repeated['ranking_key'], repeated['editorial_category'],
                           repeated['secondary_tags']))
         self.assertEqual(story['story_part_indices'], [0, 1])
+        self.assertEqual(story['story_id'], 'story-x')
+        self.assertEqual(len(story['secondary_tags']), len(set(story['secondary_tags'])))
+
+        from radar.articles import render_markdown
+        rendered = render_markdown({
+            'language': 'en', 'hours': 168, 'title': 'Synthetic issue',
+            'generated_at': '2026-12-03T04:00:00+00:00', 'fixture': True,
+            'coverage_note': 'Synthetic fixture coverage.', 'sections': [story],
+        })
+        self.assertEqual(rendered.count('1. Grouped synthetic story'), 1)
+        self.assertEqual(rendered.count('AI research'), 1)
+        self.assertEqual(rendered.count('Topics: AI security, AI tools'), 1)
 
     def test_trusted_override_is_applied_and_never_saved_as_model_cache_metadata(self):
         item = material('override', 'The team tested 12 examples.')

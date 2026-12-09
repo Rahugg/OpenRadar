@@ -10,7 +10,7 @@
 - [ ] 2.2 Validate optional merge proposals against two matching event attributes and evidence IDs from both items.
 - [x] 2.3 Store origin/common-origin/independent-analysis/unknown relationships; never treat syndicated copies as independent.
 - [x] 2.4 Split oversized stories into deterministic indexed units within current budgets and preserve all omission ranges.
-- [ ] 2.5 Enforce one story identity and primary category per issue; preserve secondary tags without duplicate rendering.
+- [x] 2.5 Enforce one story identity and primary category per issue; preserve secondary tags without duplicate rendering.
 
 ## 3. Verify deterministic outcomes
 - [ ] 3.1 Add offline fixtures for explicit references, independently verified same event, common-origin copies, similar-title distinct events, conflicting event attributes, duplicate inputs, and retries.
@@ -21,6 +21,12 @@
 Evidence for 2.4: `tests/test_editions.py::EditionTests.test_omissions_name_unchecked_story_parts`
 asserts that every range omitted from an unchecked oversized story part matches
 that part's deterministic fragment spans exactly.
+
+Evidence for 2.5: `tests/test_editions.py::EditionTests.test_story_parts_keep_one_primary_category_and_union_supported_tags`
+combines two synthetic checked parts under one story ID, keeps the first
+primary category, unions secondary tags without duplicates, and renders one
+story heading, category label, and topic line to Markdown. This verifies
+deterministic aggregation/rendering, not semantic editorial quality.
 
 Evidence for 2.3: `tests/test_editions.py::EditionTests.test_common_origin_is_not_independent_confirmation`,
 `test_identical_syndicated_text_is_grouped_without_claiming_an_origin`,
