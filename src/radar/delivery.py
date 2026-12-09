@@ -734,7 +734,20 @@ def run_telegram_bot(app, *, token, allowed_chat_id, allowed_user_id, transport=
                         cb=upd.get('callback_query')
                         is_callback=isinstance(cb,dict)
                         msg=cb.get('message') if is_callback else upd.get('message')
-                        if not isinstance(msg,dict): continue
+                        if not isinstance(msg,dict):
+                            # Inline callbacks have no chat to authorize. Acknowledge
+                            # them without running the action so Telegram does not
+                            # leave the button spinning or leak paired-chat data.
+                            if is_callback and cb.get('id'):
+                                try:
+                                    _tg_api(token,'answerCallbackQuery',{
+                                        'callback_query_id':cb['id'],
+                                        'text':'Open this control in your paired private chat.',
+                                        'show_alert':False,
+                                    },timeout=10,transport=transport)
+                                except TelegramError:
+                                    pass
+                            continue
                         sender=cb.get('from',{}) if is_callback else msg.get('from',{})
                         chat=msg.get('chat',{})
                         if not isinstance(sender,dict) or not isinstance(chat,dict): continue
