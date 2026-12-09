@@ -18,6 +18,25 @@ from audit_people_coverage import (  # noqa: E402
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
+    def test_dax_old_first_party_publication_does_not_imply_current_coverage(self):
+        report = audit(ROOT)
+        dax = next(row for row in report['people'] if row['person_id'] == 'people:thdxr')
+        self.assertEqual(dax['terminal_research_status'], 'inconclusive')
+        self.assertEqual(dax['identity_status'], 'verified')
+        site = next(row for row in dax['evidence']
+                    if row.get('evidence_type') == 'opened_first_party_author_site')
+        self.assertEqual(site['url'], 'https://thdxr.com/')
+        self.assertIn('links the seeded handle @thdxr', site['scope'])
+        article = next(row for row in dax['evidence']
+                       if row.get('evidence_type') == 'opened_first_party_authored_publication')
+        self.assertEqual(article['source_matrix_record_id'], 'people:thdxr')
+        self.assertEqual(article['observed_on'], '2026-12-09')
+        self.assertEqual(article['publication_date'], '2021-10-20')
+        self.assertIn('signed Dax Raad', article['scope'])
+        self.assertIn('no current coverage', article['scope'])
+        self.assertIn('no feed endpoint, terms, robots policy, or collection permission reviewed', article['scope'])
+        self.assertFalse(any(channel['publication_qualified'] for channel in dax['channels']))
+
     def test_simon_newsletter_overlap_lead_does_not_infer_item_lineage(self):
         report = audit(ROOT)
         person = next(row for row in report['people']

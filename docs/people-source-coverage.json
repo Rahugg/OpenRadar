@@ -7247,7 +7247,7 @@
         "Dax Raad official publishing feed API terms",
         "Dax Raad original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://github.com/thdxr",
@@ -7255,6 +7255,22 @@
           "observed_on": "2026-12-02",
           "publication_date": null,
           "scope": "Dax; thdxr.com and X thdxr linked; OpenCode and SST. Full surname remains retained seed, not independently established here.",
+          "source_matrix_record_id": "people:thdxr"
+        },
+        {
+          "url": "https://thdxr.com/",
+          "evidence_type": "opened_first_party_author_site",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "First-party author site headed Dax Raad, links the seeded handle @thdxr, and lists dated writing. The site says he builds products; this page does not establish current publication cadence or retrieval policy.",
+          "source_matrix_record_id": "people:thdxr"
+        },
+        {
+          "url": "https://thdxr.com/post/serverless-relational-showdown",
+          "evidence_type": "opened_first_party_authored_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2021-10-20",
+          "scope": "First-party article “Serverless Relational Showdown,” dated 2021-10-20 and signed Dax Raad; describes benchmarks of Aurora Serverless, Aurora Data API, and PlanetScale using AWS Lambda. One old authored publication page only; no current coverage or syndication assessed, and no feed endpoint, terms, robots policy, or collection permission reviewed.",
           "source_matrix_record_id": "people:thdxr"
         }
       ],

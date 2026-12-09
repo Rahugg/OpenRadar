@@ -155,3 +155,11 @@
   no paired items or newsletter archive were compared, so item-level lineage
   stays unknown and the newsletter has no configured channel ID. No new feed
   qualification or permission is inferred; the broad lineage task remains open.
+
+- Opened Dax Raad's [first-party author site](https://thdxr.com/) and its
+  [Serverless Relational Showdown article](https://thdxr.com/post/serverless-relational-showdown)
+  on 2026-12-09. The site links `@thdxr`; the article is signed Dax Raad, dated
+  2021-10-20, and describes AWS Lambda relational-database benchmarks. This is
+  one old authorship example, not evidence of current coverage. Feed endpoint,
+  source policy, and collection permission remain unreviewed; Dax remains
+  inconclusive and no publication feed is qualified.

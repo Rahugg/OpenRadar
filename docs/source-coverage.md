@@ -128,3 +128,10 @@ this is a possible shared-origin or overlap lead. No paired items or newsletter
 archive were compared, so item-level lineage remains unknown; the newsletter
 is not a configured channel. This observation grants no feed permission or new
 qualification.
+
+On December 9, Dax Raad's first-party site was opened; it identifies him and
+links `@thdxr`. Its first-party “Serverless Relational Showdown” article is
+dated October 20, 2021, signed by Dax, and describes AWS Lambda relational
+database benchmarks. This is one old authorship example, not evidence of
+current coverage. Feed endpoint, source policy, and retrieval permission remain
+unreviewed; Dax remains inconclusive and no publication feed is qualified.
