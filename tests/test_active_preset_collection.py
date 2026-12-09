@@ -247,13 +247,17 @@ class ActivePresetCollectionTests(unittest.TestCase):
 
     def test_restart_keeps_snapshot_identity_and_request_reservations(self):
         data = Path(self.temp.name) / 'restart-data'
+        cooldown_until = self.now + 600
         with Application(data, now=lambda: self.now) as first:
             first.select_channels('ai-engineering')
             first.approve('simon')
             collection_jobs.initialize(first.con)
+            first.cooldown(first.plans['simon']['service'], cooldown_until)
             collection_jobs.create(first, 'restart-job', 'ai-engineering', 'primary', 'en')
             before = json.loads(first.con.execute(
                 'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('restart-job',)).fetchone()[0])
+            simon_snapshot = next(plan for plan in before['plans'] if plan['source'] == 'simon')
+            self.assertEqual(simon_snapshot['cooldown_until'], cooldown_until)
             with first.con:
                 first.con.execute('INSERT INTO attempts VALUES (?,?,?)',
                                   ('restart-job', first.plans['simon']['service'], self.now))
@@ -274,6 +278,22 @@ class ActivePresetCollectionTests(unittest.TestCase):
                                                  ('restart-job',)).fetchone()[0], 1)
             self.assertEqual(resumed.con.execute('SELECT count(*) FROM collection_job_attempts WHERE job=?',
                                                  ('restart-job',)).fetchone()[0], 1)
+            self.assertEqual(resumed.con.execute('SELECT until FROM cooldowns WHERE service=?',
+                                                 (resumed.plans['simon']['service'],)).fetchone()[0],
+                             cooldown_until)
+            from radar.scheduler import collection_readiness
+            readiness = collection_readiness(resumed)
+            simon = next(row for row in readiness['blocked'] if row['source'] == 'simon')
+            self.assertEqual(simon['next_eligible_fetch_at'],
+                             '2027-01-15T08:10:00+00:00')
+            self.assertEqual(simon['next_fetch_wait_reason'], 'service_cooldown')
+            from radar.governor import Deferred
+            with self.assertRaises(Deferred) as deferred:
+                resumed.reserve('restart-job', resumed.plans['simon']['service'])
+            self.assertEqual(deferred.exception.reason, 'service_cooldown')
+            self.assertEqual(deferred.exception.next_at, cooldown_until)
+            self.now = cooldown_until
+            resumed.reserve('restart-job', resumed.plans['simon']['service'])
 
 
 if __name__ == '__main__':

@@ -50,3 +50,13 @@ later `fetched` result while the current coverage snapshot reports the latest
 primary outcome. `test_wait_then_resume_keeps_reserved_attempts_cumulative`
 verifies these properties with offline fixtures. This does not verify crash
 recovery of transport reservations or scheduled cooldown replay.
+
+`test_restart_keeps_snapshot_identity_and_request_reservations` seeds a
+provider cooldown before freezing the job, then closes and reopens the
+application. It verifies the snapshot retains the original cooldown deadline,
+the request reservation and append-only attempt remain present, and the
+reopened read-only scheduler reports that same future eligibility time with
+`service_cooldown`; the governor rejects a reservation before that deadline
+and permits one when the fixture clock reaches it. This proves local SQLite
+restart persistence and deadline enforcement for one cooldown/reservation
+fixture; it does not test a live provider or background timer dispatch.
