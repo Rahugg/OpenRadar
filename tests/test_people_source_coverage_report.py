@@ -78,8 +78,8 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(report['status_counts'], {
             'verified_publication_channels': 19,
             'no_verified_free_channel': 0,
-            'inconclusive': 69,
-            'not_researched': 4,
+            'inconclusive': 70,
+            'not_researched': 3,
         })
         self.assertEqual(sum(report['status_counts'].values()), 92)
         self.assertEqual(len(report['people']), 92)
@@ -396,6 +396,31 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                     if item['url'] == 'https://www.thariq.io/')
         self.assertEqual(site['status'], 'proposed_unapproved')
         self.assertIsNone(site['authorized_retrieval_method'])
+
+    def test_amanda_askell_first_party_publication_keeps_channel_gaps_open(self):
+        report = audit(ROOT)
+        amanda = next(row for row in report['people'] if row['person_id'] == 'people:amandaaskell')
+        self.assertEqual(amanda['terminal_research_status'], 'inconclusive')
+        self.assertEqual(amanda['research_status'], 'query_executed_primary_verification_pending')
+        self.assertEqual(amanda['identity_status'], 'unverified')
+        self.assertTrue(amanda['queries_executed'])
+        self.assertIsNone(amanda['no_verified_free_channel_evidence'])
+        publication = next(item for item in amanda['evidence']
+                           if item['url'].endswith('/claudes-constitution.pdf')
+                           and item['evidence_type'] == 'opened_primary_author_publication')
+        self.assertEqual(publication['evidence_type'], 'opened_primary_author_publication')
+        self.assertEqual(publication['publication_date'], '2026-01-21')
+        self.assertEqual(publication['observed_on'], '2026-12-09')
+        self.assertIn('primary author', publication['scope'])
+        self.assertIn('not evidence of AI-engineering publication-channel coverage', publication['scope'])
+        self.assertTrue(all(not channel['publication_qualified'] for channel in amanda['channels']))
+
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:amandaaskell')
+        self.assertIsNone(source['authorized_retrieval_method'])
+        self.assertFalse(source['enabled'])
+        self.assertEqual(source['alternative_channels'], [])
+        self.assertIn('seeded X handle @AmandaAskell', source['identity_scope'])
 
 
 if __name__ == '__main__':

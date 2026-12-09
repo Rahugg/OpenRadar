@@ -4990,11 +4990,21 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://www.anthropic.com/constitution",
+          "checked_on": "2026-12-09",
+          "scope": "Anthropic's first-party publication page names Amanda Askell as the primary author and says she wrote most of the constitution. This browser-opened page does not establish a link to the seeded X handle or authorize recurring retrieval.",
+          "evidence_kind": "opened_primary_author_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party publication page",
+          "retrieval_scope": "One publication page only; no feed/API, robots/terms, or collector request reviewed."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI-engineering work attributable to the author; the observed publication is a substantive constitutional policy document",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -5004,14 +5014,30 @@
         "Amanda Askell official publishing feed API terms",
         "Amanda Askell original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "query_executed_primary_verification_pending",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "unverified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "Anthropic's first-party publication attributes Claude's Constitution to Amanda Askell as primary author; this does not bind the seeded X handle @AmandaAskell to that author identity.",
+      "identity_evidence": [
+        {
+          "url": "https://www-cdn.anthropic.com/f83650a21e480136866a3f504deb76e346f689d4/claudes-constitution.pdf",
+          "detail": "Anthropic lists Amanda Askell as primary author and says she wrote the majority of Claude's Constitution; this confirms the document attribution only, not a social-handle binding.",
+          "evidence_kind": "opened_official_publication_author_statement",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-01-21"
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://www-cdn.anthropic.com/f83650a21e480136866a3f504deb76e346f689d4/claudes-constitution.pdf",
+          "detail": "Claude's Constitution; Anthropic's publication identifies Amanda Askell as primary author and says she wrote the majority. Substantive policy/constitutional text, not evidence of AI-engineering publication-channel coverage or recurring feed access.",
+          "evidence_kind": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-01-21"
+        }
+      ],
       "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
     },
     {

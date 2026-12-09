@@ -37,9 +37,10 @@ alternative-channel records and statuses from the source matrix. For example,
 Harper's dated reader 403 remains `unavailable` and inconclusive; Matt Pocock's
 policy-pending RSS candidate remains unqualified.
 
-The snapshot checked on December 5, 2026 records 19 people with 22 qualified
-author channels, 68 inconclusive people, no completed `no_verified_free_channel`
-findings, and 5 not researched. The 81 unqualified author-channel records are
+The current report (qualification and source-matrix snapshot checked December 5,
+with row evidence through December 9, 2026) records 19 people with 22 qualified
+author channels, 70 inconclusive people, no completed `no_verified_free_channel`
+findings, and 3 not researched. The 81 unqualified author-channel records are
 leads, not active sources. A profile or other opened page without a completed
 negative channel search remains inconclusive. These counts describe retained
 audit evidence; they do not prove that no other free channel exists.
@@ -78,3 +79,10 @@ On December 9, the first-party Hugging Face profile linked from the seeded
 supports handle binding. The profile and its content listings do not establish
 substantive authorship; the person remains inconclusive with no publication
 channel, feed, or collection permission established.
+
+On December 9, Anthropic's first-party “Claude's Constitution” page and its
+publication PDF were opened. Anthropic dates the document January 21, 2026 and
+identifies Amanda Askell as its primary author. The observation establishes a
+substantive authored policy publication but does not bind the seed X handle,
+show current AI-engineering coverage, or establish feed access or collection
+permission. Her row remains inconclusive and no channel is qualified.

@@ -114,3 +114,10 @@
   and an unqualified GitHub activity channel separately. Regression assertions
   ensure neither the access failure nor the profile substitutes for a verified
   publication channel. No new source research was performed.
+- Opened Anthropic's first-party [Claude's Constitution](https://www.anthropic.com/constitution)
+  and its dated [publication PDF](https://www-cdn.anthropic.com/f83650a21e480136866a3f504deb76e346f689d4/claudes-constitution.pdf)
+  on 2026-12-09. Anthropic dates it 2026-01-21 and identifies Amanda Askell as
+  primary author who wrote most of the document. Recorded one-page access and
+  policy-publication scope; it does not bind the seeded X handle, establish
+  current AI-engineering coverage, or authorize feed retrieval. Amanda remains
+  inconclusive and no channel was qualified or added.
