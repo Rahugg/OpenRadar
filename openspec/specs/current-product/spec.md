@@ -3,6 +3,10 @@
 This baseline records the behavior promised by the maintained project docs.
 It is not a claim that every path has passed live end-to-end verification.
 
+## Purpose
+
+Define the maintained application behavior and its product-level limits.
+
 ## Requirements
 
 ### Requirement: Prepare a source-linked period digest
