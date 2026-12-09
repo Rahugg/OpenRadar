@@ -89,6 +89,21 @@ with Governor(Path(sys.argv[2]), now=lambda: 100000, jitter=lambda: 0, day_limit
                     g.reserve('third-run', 'service-c')
                 self.assertEqual(installation_limit.exception.reason, 'installation_day_budget')
 
+    def test_clock_rollback_does_not_allow_new_budget_reservation(self):
+        now = [100000.0]
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / 'clock-guard.sqlite3'
+            with Governor(db, now=lambda:now[0], jitter=lambda:0, day_limit=2) as governor:
+                governor.reserve('first-run', 'service-one')
+                now[0] = 99999.0
+                with self.assertRaises(Deferred) as caught:
+                    governor.reserve('after-clock-rollback', 'service-two')
+                self.assertEqual(caught.exception.reason, 'clock_rollback')
+                self.assertEqual(governor.con.execute('SELECT count(*) FROM attempts').fetchone()[0], 1)
+                now[0] = 100001.0
+                governor.reserve('clock-recovered', 'service-two')
+                self.assertEqual(governor.con.execute('SELECT count(*) FROM attempts').fetchone()[0], 2)
+
     def test_run_and_rolling_day_limits_cannot_be_raised(self):
         with tempfile.TemporaryDirectory() as tmp:
             now = [100000]
