@@ -837,10 +837,22 @@ class RuntimeTests(unittest.TestCase):
         with self.app() as app:
             app.approve('bad')
             responses = [Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /'),
-                         Response(200, {'content-type': 'application/feed+json'}, json.dumps(doc).encode())]
-            with patch.object(app, 'transport', side_effect=responses):
+                         Response(200, {'content-type': 'application/feed+json',
+                                        'etag': '"nested-json-v1"',
+                                        'last-modified': 'Tue, 09 Dec 2026 00:00:00 GMT'},
+                                  json.dumps(doc).encode())]
+            with patch.object(app, 'transport', side_effect=responses) as transport:
                 row = next(row for row in app.run('ai-engineering', list(app.plans))['coverage']
                            if row['source'] == 'bad')
+                endpoint = app.plans['bad']['endpoint']
+                cache = app.con.execute(
+                    'SELECT body,etag,modified FROM fetch_cache WHERE url=?', (endpoint,)
+                ).fetchone()
+                self.assertEqual(cache, (None, None, None))
+                again = next(row for row in app.run('ai-engineering', list(app.plans))['coverage']
+                             if row['source'] == 'bad')
+                self.assertEqual(again['state'], 'stale')
+                self.assertEqual(transport.call_count, 2)
             self.assertEqual((row['state'], row['error_code']), ('failed_parse', 'invalid_source_payload'))
 
     def test_legacy_name_only_approval_and_unbound_body_require_new_review(self):
