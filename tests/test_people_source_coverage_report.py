@@ -18,6 +18,25 @@ from audit_people_coverage import (  # noqa: E402
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
+    def test_simon_newsletter_overlap_lead_does_not_infer_item_lineage(self):
+        report = audit(ROOT)
+        person = next(row for row in report['people']
+                      if row['person_id'] == 'people:simonw')
+        evidence = next(row for row in person['evidence']
+                        if row.get('evidence_type') == 'opened_first_party_syndication_scope')
+        self.assertEqual(evidence['source_matrix_record_id'], 'people:simonw')
+        self.assertEqual(evidence['observed_on'], '2026-12-09')
+        self.assertEqual(evidence['url'], 'https://simonwillison.net/about/')
+        self.assertIn('channel_id simon', evidence['scope'])
+        self.assertIn('possible shared-origin or overlapping-publication lead', evidence['scope'])
+        self.assertIn('item-level syndication lineage remains unknown', evidence['scope'])
+        self.assertIn('newsletter is not a configured channel', evidence['scope'])
+        channel = next(row for row in person['channels'] if row['channel_id'] == 'simon')
+        self.assertEqual(channel['lineage']['state'], 'not_recorded')
+        self.assertEqual(channel['lineage']['relationships'], [])
+        self.assertTrue(channel['publication_qualified'])
+        self.assertEqual(channel['runtime_admission'], 'qualification_only_not_activation')
+
     def test_research_metadata_preserves_true_and_missing_query_states(self):
         self.assertIs(research_metadata({'queries_executed': True})['queries_executed'], True)
         self.assertIsNone(research_metadata({})['queries_executed'])

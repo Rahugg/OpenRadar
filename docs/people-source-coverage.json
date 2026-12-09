@@ -4781,7 +4781,7 @@
         "Simon Willison official publishing feed API terms",
         "Simon Willison original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-05",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://simonwillison.net/",
@@ -4829,6 +4829,14 @@
           "observed_on": "2026-12-02",
           "publication_date": null,
           "scope": "Simon Willison; blog and X linked. Profile lists dated original posts 2026-11-09 through 2026-11-29, releases through 2026-12-01.",
+          "source_matrix_record_id": "people:simonw"
+        },
+        {
+          "url": "https://simonwillison.net/about/",
+          "evidence_type": "opened_first_party_syndication_scope",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Person people:simonw; existing channel_id simon is https://simonwillison.net/atom/everything/. The author's first-party About page calls the Substack email a newsletter version of this blog and describes the combined Atom as blog entries, blogmarks, quotations, notes, guide chapters, and beats, while listing an entries-only feed separately. This supports a possible shared-origin or overlapping-publication lead between the blog and newsletter, but no paired items or newsletter archive were compared; item-level syndication lineage remains unknown. The newsletter is not a configured channel. This is page-scope evidence only, not permission to retrieve or qualify a feed.",
           "source_matrix_record_id": "people:simonw"
         },
         {

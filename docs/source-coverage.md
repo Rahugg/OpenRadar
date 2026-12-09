@@ -120,3 +120,11 @@ contribution or bind her to the seeded `@catwu` handle. This is a dated
 first-party research acknowledgement only; identity, authored-work detail,
 feed policy, and collection permission remain unresolved. Her row is
 inconclusive and no channel is qualified.
+
+On December 9, Simon Willison's first-party About page described his Substack
+email as a newsletter version of his blog and distinguished a combined Atom
+feed from an entries-only feed. For `people:simonw` and existing channel `simon`,
+this is a possible shared-origin or overlap lead. No paired items or newsletter
+archive were compared, so item-level lineage remains unknown; the newsletter
+is not a configured channel. This observation grants no feed permission or new
+qualification.

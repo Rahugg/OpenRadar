@@ -147,3 +147,11 @@
   payment. The record remains pending and disabled; current feed/access policy
   and runtime permission remain open. The broad research/evaluation inventory
   task is not complete.
+
+- Opened Simon Willison's first-party [About page](https://simonwillison.net/about/)
+  on 2026-12-09. For `people:simonw` and existing channel `simon`, it describes
+  a Substack newsletter version of his blog and a combined Atom feed spanning
+  several publication types. This is a possible common-origin/overlap lead;
+  no paired items or newsletter archive were compared, so item-level lineage
+  stays unknown and the newsletter has no configured channel ID. No new feed
+  qualification or permission is inferred; the broad lineage task remains open.
