@@ -73,6 +73,27 @@ class TransportTests(unittest.TestCase):
         self.assertIn(b'Accept-Encoding: identity', sock.sent)
         self.assertTrue(sock.closed)
 
+    def test_dns_rebinding_cannot_change_the_checked_numeric_dial(self):
+        sock = FakeSocket(b'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]')
+        ctx = FakeTLS()
+        answers = [['8.8.8.8'], ['127.0.0.1']]
+        calls = []
+
+        def rebinding_resolver(host):
+            calls.append(host)
+            return answers[min(len(calls) - 1, len(answers) - 1)]
+
+        with patch('socket.getaddrinfo', side_effect=AssertionError('unchecked second lookup')):
+            response = fetch_https(
+                URL, {}, allowed_urls={URL}, resolver=rebinding_resolver,
+                dial=lambda family: sock, context=ctx,
+            )
+
+        self.assertEqual(response.body, b'[]')
+        self.assertEqual(calls, ['api.github.com'])
+        self.assertEqual(sock.connected, ('8.8.8.8', 443))
+        self.assertEqual(ctx.hostname, 'api.github.com')
+
     def test_public_transport_ignores_ambient_proxy_credentials(self):
         sock = FakeSocket(b'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]')
         proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
