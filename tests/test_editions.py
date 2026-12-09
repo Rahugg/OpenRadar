@@ -412,9 +412,12 @@ class EditionTests(unittest.TestCase):
         units = [editions.StoryUnit(f'story-x:part:{index}', 'story-x', index, 2, (),
                                     2, 1, ()) for index in range(2)]
         def result(category, tags, part):
+            signals = ({'evidence_strength': 2, 'practical_impact': 2,
+                        'relevance': 2, 'novelty': 1} if part == 0 else
+                       {'evidence_strength': 3, 'practical_impact': 1,
+                        'relevance': 3, 'novelty': 0})
             return json.dumps({'category': category, 'editorial_category': 'ai_research' if part == 0 else 'ai_tools',
-                               'ranking_signals': {'evidence_strength': 2, 'practical_impact': 2,
-                                                   'relevance': 2, 'novelty': 1},
+                               'ranking_signals': signals,
                                'title': 'Grouped synthetic story',
                                'paragraphs': [f'part {part}'],
                                'sources': [{'url': f'https://example.org/part-{part}',
@@ -430,7 +433,9 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(story['category'], 'research')
         self.assertEqual(story['editorial_category'], 'ai_research')
         self.assertEqual(story['secondary_tags'], ['ai_security', 'ai_tools'])
-        self.assertEqual(story['ranking_score'], 190)  # exact hundredths
+        self.assertEqual(story['ranking_signals'], {'evidence_strength': 3, 'practical_impact': 2,
+                                                     'relevance': 3, 'novelty': 1})
+        self.assertEqual(story['ranking_score'], 250)  # max signal per part, exact hundredths
         self.assertEqual((story['ranking_score'], story['ranking_key'], story['editorial_category'],
                           story['secondary_tags']),
                          (repeated['ranking_score'], repeated['ranking_key'], repeated['editorial_category'],

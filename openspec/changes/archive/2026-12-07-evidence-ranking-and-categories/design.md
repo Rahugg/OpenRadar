@@ -35,3 +35,11 @@ source attribution, and override explanations. Cache keys include
 `EDITORIAL_PROFILE_VERSION` and cached story payloads retain the validated
 metadata. Full live model acceptance checks remain unverified; offline fixtures
 exercise the validation and rendering paths.
+
+When deterministic story fragmentation produces multiple analyzed parts for
+one story, aggregate each ranking signal independently using the maximum among
+checked parts. This lets any checked part's strongest supported relevance,
+impact, evidence, or novelty inform the single rendered story. Unchecked parts
+remain listed by the edition omission ledger. The aggregation is part of the
+durable edition profile so prior cached per-part results are recombined under
+the current rule.

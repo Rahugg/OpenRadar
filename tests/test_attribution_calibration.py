@@ -94,8 +94,8 @@ class AttributionCalibrationTests(unittest.TestCase):
         self.assert_rejected(source,['AI Studio выполнила поиск и подтвердила корректность данных.'])
 
     def test_current_profile_refuses_profile_eight_without_mutation(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-16-story-centered-deterministic-material-order')
-        self.assertEqual(editions.PROFILE,'durable-edition-16-story-centered-deterministic-material-order')
+        self.assertEqual(editions.PROFILE,'durable-edition-17-story-part-max-ranking-signals')
+        self.assertEqual(editions.PROFILE,'durable-edition-17-story-part-max-ranking-signals')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-8-publication-contract'):
                 editions.freeze(con,'old',radar='fixture',period='primary',language='ru',

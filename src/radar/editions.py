@@ -22,8 +22,7 @@ from radar.newspaper import (
     _references, failure_code, partitions, significance, source_kind, validate_story,
 )
 
-PROFILE = 'durable-edition-16-story-centered-deterministic-material-order'
-PROFILE = 'durable-edition-16-story-centered-deterministic-material-order'
+PROFILE = 'durable-edition-17-story-part-max-ranking-signals'
 EDITION_SECONDS = 3600
 FINALIZATION_SECONDS = 15
 CALL_SECONDS = 60
@@ -1024,6 +1023,12 @@ def _stories(units, latest):
                     if entry not in story[field]:
                         story[field].append(entry)
         story['claim_statuses'].extend(part.get('claim_statuses', []))
+        part_signals = part.get('ranking_signals', {})
+        if part_signals:
+            story['ranking_signals'] = {
+                signal: max(story['ranking_signals'].get(signal, 0), part_signals.get(signal, 0))
+                for signal in RANKING_SIGNALS
+            }
         if primary != story.get('editorial_category'):
             part_tags.add(primary)
         story['secondary_tags'] = sorted((set(story.get('secondary_tags', [])) | part_tags) -
