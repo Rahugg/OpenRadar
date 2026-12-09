@@ -94,7 +94,7 @@ class AttributionCalibrationTests(unittest.TestCase):
         self.assert_rejected(source,['AI Studio выполнила поиск и подтвердила корректность данных.'])
 
     def test_current_profile_refuses_profile_eight_without_mutation(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-14-bounded-local-editorial-pipeline')
+        self.assertEqual(editions.PROFILE,'durable-edition-15-story-centered-bounded-local-editorial')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-8-publication-contract'):
                 editions.freeze(con,'old',radar='fixture',period='primary',language='ru',

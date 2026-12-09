@@ -22,7 +22,7 @@ from radar.newspaper import (
     _references, failure_code, partitions, significance, source_kind, validate_story,
 )
 
-PROFILE = 'durable-edition-14-bounded-local-editorial-pipeline'
+PROFILE = 'durable-edition-15-story-centered-bounded-local-editorial'
 EDITION_SECONDS = 3600
 FINALIZATION_SECONDS = 15
 CALL_SECONDS = 60
