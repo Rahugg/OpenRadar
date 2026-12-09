@@ -134,3 +134,80 @@ jobs:
 
       - name: Audit locked dependencies
         run: uv audit --locked
+
+  docker-arm64-smoke:
+    name: Docker smoke (native ARM64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Build and smoke test ARM64 Docker deployment
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          printf 'Native Docker smoke host: '; uname -sm
+          test ! -e .env
+          canary_env=OPENRADAR_PRIVATE_CANARY_ENV_21A78C
+          canary_db=OPENRADAR_PRIVATE_CANARY_DATABASE_8F60B3
+          canary_report=OPENRADAR_PRIVATE_CANARY_REPORT_63A14D
+          canary_config=OPENRADAR_PRIVATE_CANARY_CONFIG_8E12F9
+          canary_model=OPENRADAR_PRIVATE_CANARY_MODEL_WEIGHT_5D09A7
+          canary_token=OPENRADAR_PRIVATE_CANARY_TOKEN_4BF310
+          canary_key=OPENRADAR_PRIVATE_CANARY_KEY_1C638E
+          cleanup() {
+            docker compose --env-file /dev/null down --volumes --remove-orphans || true
+            rm -f .env radar-ci-canary.sqlite3 reports/ci-canary.md private/ci-canary.json \
+              models/ci-canary.gguf local-config/ci-canary.json ci-canary.token ci-canary.key
+            rmdir reports private models local-config 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          mkdir -p reports private models local-config
+          printf 'CANARY=%s\n' "$canary_env" > .env
+          printf '%s\n' "$canary_db" > radar-ci-canary.sqlite3
+          printf '%s\n' "$canary_report" > reports/ci-canary.md
+          printf '%s\n' "$canary_config" > private/ci-canary.json
+          printf '%s\n' "$canary_model" > models/ci-canary.gguf
+          printf '%s\n' "$canary_config" > local-config/ci-canary.json
+          printf '%s\n' "$canary_token" > ci-canary.token
+          printf '%s\n' "$canary_key" > ci-canary.key
+          canaries=(env="$canary_env" database="$canary_db" report="$canary_report" \
+            private_config="$canary_config" model_weight="$canary_model" \
+            token="$canary_token" key="$canary_key")
+          docker build --target uv --tag openradar:ci-uv .
+          docker image save openradar:ci-uv --output "$RUNNER_TEMP/openradar-arm64-uv.tar"
+          python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-arm64-uv.tar" "${canaries[@]}"
+          docker build --target builder --tag openradar:ci-builder .
+          docker image save openradar:ci-builder --output "$RUNNER_TEMP/openradar-arm64-builder.tar"
+          python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-arm64-builder.tar" "${canaries[@]}"
+          docker compose --env-file /dev/null build radar
+          docker compose --env-file /dev/null create radar
+          runtime_image=$(docker compose --env-file /dev/null images -q radar)
+          test -n "$runtime_image"
+          docker tag "$runtime_image" openradar/radar:ci
+          docker image inspect --format='ARM64 runtime image ID: {{.Id}}' openradar/radar:ci | tee -a "$GITHUB_STEP_SUMMARY"
+          docker image save "$runtime_image" --output "$RUNNER_TEMP/openradar-arm64-runtime.tar"
+          python3 scripts/verify_docker_image.py "$RUNNER_TEMP/openradar-arm64-runtime.tar" "${canaries[@]}"
+          container_id=$(docker compose --env-file /dev/null ps --all --quiet radar)
+          docker inspect "$container_id" | python3 -c 'import json, sys; c = json.load(sys.stdin)[0]; h = c["HostConfig"]; assert c["Config"]["User"] == "10001:10001"; assert h["ReadonlyRootfs"] is True; assert h["Privileged"] is False; assert "ALL" in h["CapDrop"]; assert "no-new-privileges:true" in h["SecurityOpt"]; assert h["Memory"] == 536870912; assert h["NanoCpus"] == 1000000000; assert h["NetworkMode"] != "host"; assert not any(h.get("PortBindings", {}).values()); assert any(m["Destination"] == "/data" and m["Type"] == "volume" and m["RW"] for m in c["Mounts"]); print("ARM64 Docker runtime restrictions passed")'
+          docker compose --env-file /dev/null run --rm radar doctor
+          docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
+          saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
+          printf '%s\n' "$saved_history" | python3 -c 'import json, sys; reports = json.load(sys.stdin); assert reports, "fixture report was not persisted in the Compose volume"'
+
+      - name: Scan ARM64 runtime image for HIGH and CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: openradar/radar:ci
+          scan-type: image
+          version: v0.77.0
+          scanners: vuln
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '1'
