@@ -18,6 +18,29 @@ from audit_people_coverage import (  # noqa: E402
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
+    def test_shreya_primary_site_link_and_article_do_not_qualify_x_channel(self):
+        report = audit(ROOT)
+        shreya = next(row for row in report['people'] if row['person_id'] == 'people:sh_reya')
+        self.assertEqual(shreya['terminal_research_status'], 'inconclusive')
+        self.assertTrue(shreya['queries_executed'])
+        identity = next(item for item in shreya['evidence']
+                        if item.get('evidence_type') == 'opened_primary_identity_page')
+        self.assertEqual(identity['url'], 'https://www.sh-reya.com/')
+        self.assertIn('twitter.com/sh_reya', identity['scope'])
+        article = next(item for item in shreya['evidence']
+                       if item.get('url') == 'https://www.sh-reya.com/blog/ai-qual-analysis/')
+        self.assertEqual(article['evidence_type'], 'opened_first_party_dated_substantive_publication')
+        self.assertEqual(article['publication_date'], '2026-05-21')
+        self.assertIn('451 tweets', article['scope'])
+        self.assertIn('does not establish that this article was cross-posted', article['scope'])
+        self.assertFalse(any(channel['publication_qualified'] for channel in shreya['channels']))
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:sh_reya')
+        self.assertEqual(source['status'], 'pending')
+        self.assertFalse(source['enabled'])
+        self.assertIsNone(source['canonical_endpoint'])
+        self.assertIsNone(source['authorized_retrieval_method'])
+
     def test_theo_dated_first_party_article_does_not_qualify_channel(self):
         report = audit(ROOT)
         theo = next(row for row in report['people'] if row['person_id'] == 'people:theo')

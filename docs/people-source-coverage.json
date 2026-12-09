@@ -9228,9 +9228,9 @@
       "name": "Shreya Shankar",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_primary_dated_substantive_work",
       "identity_status": "verified",
-      "queries_executed": false,
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [
@@ -9249,15 +9249,13 @@
         }
       ],
       "evidence_gaps": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Review the site’s archive completeness and source-specific feed/API retrieval policy; determine whether any publication channel can be accessed and qualified under policy."
       ],
       "next_research_queries": [
         "Shreya Shankar official publishing feed API terms",
         "Shreya Shankar original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://github.com/shreyashankar",
@@ -9266,6 +9264,25 @@
           "publication_date": null,
           "scope": "Shreya Shankar; sh-reya.com and X sh_reya linked; DocETL/Quail original work.",
           "source_matrix_record_id": "people:sh_reya"
+        },
+        {
+          "url": "https://www.sh-reya.com/",
+          "evidence_type": "opened_primary_identity_page",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "First-party homepage names Shreya Shankar and links its Twitter icon to https://twitter.com/sh_reya, matching the seeded handle. This supports the site-to-seed identity association; the linked X page was not opened.",
+          "source_matrix_record_id": "people:sh_reya"
+        },
+        {
+          "url": "https://www.sh-reya.com/blog/ai-qual-analysis/",
+          "evidence_type": "opened_first_party_dated_substantive_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-05-21",
+          "scope": "First-party Shreya Shankar blog archive lists “Exploring Agent-Assisted Qualitative Analysis,” dated May 21, 2026; the opened article is written in first person and reports six agent setups tested on 451 tweets, including methodology and limitations. The page says some posts are cross-posted to Twitter but does not establish that this article was cross-posted. It is one dated author-site publication, not complete archive coverage, an X-channel publication, feed policy, or permission for collection.",
+          "source_matrix_record_id": "people:sh_reya",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API, X post, or collector request."
         }
       ],
       "channels": [
@@ -9289,7 +9306,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Primary handle/name/channel binding where not explicit; Recent dated original contribution; Source-specific retrieval policy and actual parsed endpoint",
+      "reason": "Review the site’s archive completeness and source-specific feed/API retrieval policy; determine whether any publication channel can be accessed and qualified under policy.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {

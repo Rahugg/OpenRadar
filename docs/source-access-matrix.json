@@ -4845,9 +4845,7 @@
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Review the site’s archive completeness and source-specific feed/API retrieval policy; determine whether any publication channel can be accessed and qualified under policy."
       ],
       "status": "pending",
       "enabled": false,
@@ -4856,14 +4854,32 @@
         "Shreya Shankar official publishing feed API terms",
         "Shreya Shankar original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_primary_dated_substantive_work",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "First-party homepage names Shreya Shankar and links twitter.com/sh_reya, matching the seeded X handle. The site also hosts her research blog; this verifies site-to-seed linkage but does not establish X content availability or collection permission.",
+      "identity_evidence": [
+        {
+          "url": "https://www.sh-reya.com/",
+          "observed_on": "2026-12-09",
+          "evidence_kind": "opened_primary_identity_page",
+          "detail": "First-party homepage names Shreya Shankar and links its Twitter icon to https://twitter.com/sh_reya, matching the seeded handle. This supports the site-to-seed identity association; the linked X page was not opened."
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://www.sh-reya.com/blog/ai-qual-analysis/",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-05-21",
+          "evidence_kind": "opened_first_party_dated_substantive_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API, X post, or collector request.",
+          "scope": "First-party Shreya Shankar blog archive lists “Exploring Agent-Assisted Qualitative Analysis,” dated May 21, 2026; the opened article is written in first person and reports six agent setups tested on 451 tweets, including methodology and limitations. The page says some posts are cross-posted to Twitter but does not establish that this article was cross-posted. It is one dated author-site publication, not complete archive coverage, an X-channel publication, feed policy, or permission for collection."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/shreyashankar"
