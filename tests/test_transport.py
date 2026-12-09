@@ -244,6 +244,16 @@ class TransportTests(unittest.TestCase):
                 public_addresses([address])
         self.assertEqual(public_addresses(['2001:4860:4860::8888']), ['2001:4860:4860::8888'])
 
+    def test_deprecated_ipv4_transition_relay_answers_never_dial(self):
+        # Python currently marks 192.88.99.1 as globally reachable even though
+        # the IPv4 6to4 relay anycast block is deprecated and not an ordinary
+        # public origin destination.
+        for address in ('192.88.99.1', '192.88.99.254'):
+            with self.subTest(address=address), self.assertRaisesRegex(ValueError, '^nonpublic DNS answer$'):
+                fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda _host: [address],
+                            dial=lambda _family: self.fail('deprecated transition relay reached socket'),
+                            context=FakeTLS())
+
     def test_dns_private_or_mixed_answers_never_dial(self):
         for values in (['127.0.0.1'], ['8.8.8.8', '::1']):
             with self.assertRaises(ValueError):
