@@ -328,6 +328,14 @@ class ActivePresetCollectionTests(unittest.TestCase):
             self.assertEqual({outcome['state'] for outcome in result['coverage_snapshot']['outcomes'].values()},
                              {'deferred_budget'})
             self.assertEqual(len(calls), 1)
+            first.configure_ai('ai-engineering', mode='local', model='qwen3.5:4b', activate=True)
+            from radar.articles import begin_analysis
+            edition = begin_analysis(first, 'bounded-run-job', 'ai-engineering', 'primary',
+                                     language='en', collection=result, window_end=self.now)
+            self.assertEqual(edition['collection']['coverage_snapshot']['expected_sources'], expected)
+            self.assertEqual(edition['collection']['coverage_snapshot']['status'], 'partial')
+            self.assertEqual(set(edition['collection']['coverage_snapshot']['outcomes']), set(expected))
+            self.assertEqual(edition['context']['counts']['collection_status'], 'partial')
 
         calls.clear()
         with Application(data, now=lambda: self.now, sleep=lambda _: None,

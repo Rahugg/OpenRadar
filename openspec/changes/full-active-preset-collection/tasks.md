@@ -67,8 +67,11 @@ drives the real collector with a synthetic transport and a one-request run
 limit: both due sources stay in the denominator with `deferred_budget`, one
 request is reserved, and reopening the database does not permit another
 request under the same job ID. This verifies only the existing request-count
-run limit; byte/time/provider-window budgets and edition finalization remain
-open.
+run limit. The same test passes that partial collection to `begin_analysis`
+with a local mock configuration and verifies its frozen edition retains the
+denominator, exact per-plan outcomes, and partial status. This proves snapshot
+handoff only; byte/time/provider-window budgets, bounded finalization, and full
+edition integration remain open.
 
 After syncing master at `327675a8ec7dc62afbbc3557ac1e5df3b95c19c2`, focused
 collection and edition verification passed: 74 tests across
