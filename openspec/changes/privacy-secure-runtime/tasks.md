@@ -2,6 +2,7 @@
 
 - [ ] Trace each secret source (Keychain, hidden prompt/session, explicit 0600 file, explicit env) through resolution, exact-host use, child processes, redaction, deletion, rotation and revocation guidance; reject unsafe file permissions/symlinks where feasible.
   - [x] Mocked Keychain adapter lifecycle stores under the provider-scoped service, resolves from a fresh session store, and deletes on disconnect (`tests/test_inference_credentials_delivery.py::Task3Tests.test_mock_keychain_credential_lifecycle_is_provider_scoped`). This tests the adapter contract only; native macOS Keychain behavior remains unverified.
+  - [x] If mocked Keychain deletion raises with a synthetic credential in its error, disconnect clears session memory, reports removal as unconfirmed, and excludes both the credential and exception text (`tests.test_inference_credentials_delivery.Task3Tests.test_keychain_delete_failure_does_not_claim_credential_was_cleared`). Native Keychain failure behavior remains unverified.
 - [ ] Verify repository `.env` is never auto-loaded or shell-executed; no secret in argv, full child environment, SQLite, preset, report, prompt, logs, diagnostics, export or backup.
   - [x] CLI doctor ignores a repository `.env` containing synthetic Telegram and shell-shaped provider values; verifies no shell marker is created and diagnostics report credentials missing (`tests/test_inference_credentials_delivery.py::test_cli_doctor_never_loads_or_executes_repository_dotenv`).
 - [ ] Run a synthetic secret canary through setup, provider/Telegram failures, model input, logs, export and backup; assert no value or token-bearing URL/header escapes redaction.
@@ -108,6 +109,10 @@
   cloud provider call boundary is never reached; the user-visible result stays
   on the extractive fallback path.
 - Mocked macOS Keychain adapter lifecycle regression checks exact provider-scoped service/user arguments for storing, fresh-store resolution, and credential deletion. This does not exercise native Keychain access or OS prompts; those remain open under task 1.
+- Mocked Keychain deletion failure regression uses a synthetic canary in the
+  raised exception. `disconnect` clears the in-memory session, reports removal
+  as unconfirmed, and does not echo the credential or exception text. Native
+  Keychain deletion remains unverified.
 - The synthetic OpenAI canary regression verifies the credential is absent from
   the captured request payload/prompt, returned and saved report, SQLite dump,
   stdout/stderr, backup bytes, and every exported preset file. The Telegram

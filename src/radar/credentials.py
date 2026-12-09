@@ -169,6 +169,7 @@ class CredentialStore:
     def disconnect(self, provider):
         service = _service_name(provider)
         removed = False
+        keychain_removal_failed = False
         if provider in self._session:
             self._session.pop(provider, None)
             removed = True
@@ -179,11 +180,18 @@ class CredentialStore:
                     backend.delete_password(service, provider)
                     removed = True
             except Exception:
-                pass
+                keychain_removal_failed = True
+        if keychain_removal_failed:
+            removed = False
+            note = ('Keychain removal could not be confirmed. Retry disconnect; '
+                    'remote key revocation must be performed with the provider.')
+        else:
+            note = 'Local credential cleared. Remote key revocation must be performed with the provider.'
         return {
             'provider': provider,
             'removed': removed,
-            'note': 'Local credential cleared. Remote key revocation must be performed with the provider.',
+            'keychain_removal_failed': keychain_removal_failed,
+            'note': note,
         }
 
     def status(self, *, allow_env=False):

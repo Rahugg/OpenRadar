@@ -125,6 +125,23 @@ class Task3Tests(unittest.TestCase):
             self.assertTrue(result['removed'])
             backend.delete_password.assert_called_once_with('radar.ai-cli.openai', 'openai')
 
+    def test_keychain_delete_failure_does_not_claim_credential_was_cleared(self):
+        backend = Mock()
+        canary = 'sk-synthetic-delete-failure-canary-12345678'
+        backend.get_password.return_value = canary
+        backend.delete_password.side_effect = RuntimeError(canary)
+        store = CredentialStore(session_cache={'openai': canary})
+        with patch('radar.credentials._macos_keyring', return_value=backend):
+            result = store.disconnect('openai')
+
+        self.assertFalse(result['removed'])
+        self.assertTrue(result['keychain_removal_failed'])
+        self.assertIn('Keychain removal could not be confirmed', result['note'])
+        self.assertNotIn(canary, result['note'])
+        self.assertNotIn(canary, repr(result))
+        self.assertEqual(store._session, {})
+        backend.delete_password.assert_called_once_with('radar.ai-cli.openai', 'openai')
+
     def test_cli_doctor_never_loads_or_executes_repository_dotenv(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
