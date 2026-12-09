@@ -422,6 +422,28 @@ class TelegramBotTests(unittest.TestCase):
         self.assertTrue(sent)
         self.assertIn('could not complete',sent[0]['text'].lower())
 
+    def test_inline_callback_is_acknowledged_without_running_action(self):
+        data=self.sandbox(); acknowledgements=[]; messages=[]
+        updates=[{'update_id':41,'callback_query':{'id':'inline-callback',
+            'from':{'id':1},'inline_message_id':'inline-message','data':'history'}}]
+        def transport(url,payload,timeout=25):
+            if url.endswith('/getUpdates'):
+                result=list(updates); updates.clear()
+            elif url.endswith('/answerCallbackQuery'):
+                acknowledgements.append(payload); result=True
+            else:
+                messages.append(payload); result={'message_id':1}
+            return 200,json.dumps({'ok':True,'result':result}).encode()
+        with Application(data) as app:
+            result=run_telegram_bot(app,token='123456:SYNTHETIC_inline_callback',
+                allowed_chat_id='1',allowed_user_id='1',transport=transport,max_polls=1)
+            inbox_count=app.con.execute('SELECT COUNT(*) FROM telegram_inbox').fetchone()[0]
+        self.assertEqual(result['processed'],0)
+        self.assertEqual(acknowledgements,[{'callback_query_id':'inline-callback',
+            'text':'Open this control in your paired private chat.','show_alert':False}])
+        self.assertEqual(messages,[])
+        self.assertEqual(inbox_count,0)
+
     def test_no_approved_sources_returns_help_without_network_collection(self):
         with Application(self.sandbox(),transport=lambda *a,**k: self.fail('unexpected collection')) as app:
             text,_=_handle_bot_action(app,'run:ai-engineering',chat_id='1')
