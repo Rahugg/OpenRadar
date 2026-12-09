@@ -10,7 +10,7 @@ import urllib.error
 from contextlib import closing, redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from radar.app import Application
 from radar.cli import main
@@ -104,6 +104,26 @@ class Task3Tests(unittest.TestCase):
                 store = CredentialStore()
                 self.assertEqual(store.resolve('openai'), (None, 'missing'))
                 self.assertEqual(store.resolve('openai', allow_env=True), ('sk-synthetic-env-canary-abcdefgh', 'env'))
+
+    def test_mock_keychain_credential_lifecycle_is_provider_scoped(self):
+        backend = Mock()
+        canary = 'sk-synthetic-keychain-canary-12345678'
+        backend.get_password.return_value = canary
+        store = CredentialStore()
+        with patch('radar.credentials._macos_keyring', return_value=backend), \
+                patch('radar.credentials.sys.stdin.isatty', return_value=True), \
+                patch('radar.credentials.getpass.getpass', return_value=canary):
+            result = store.connect('openai')
+            self.assertEqual(result['backend'], 'macos_keychain')
+            backend.set_password.assert_called_once_with('radar.ai-cli.openai', 'openai', canary)
+
+            fresh_store = CredentialStore()
+            self.assertEqual(fresh_store.resolve('openai'), (canary, 'macos_keychain'))
+            backend.get_password.assert_called_once_with('radar.ai-cli.openai', 'openai')
+
+            result = fresh_store.disconnect('openai')
+            self.assertTrue(result['removed'])
+            backend.delete_password.assert_called_once_with('radar.ai-cli.openai', 'openai')
 
     def test_cli_doctor_never_loads_or_executes_repository_dotenv(self):
         with tempfile.TemporaryDirectory() as tmp:
