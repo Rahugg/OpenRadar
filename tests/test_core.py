@@ -154,6 +154,28 @@ class CoreTests(unittest.TestCase):
             finally:
                 os.umask(previous_umask)
 
+    def test_sqlite_wal_sidecars_are_private_during_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            database = Path(tmp) / 'private-data' / 'radar.sqlite3'
+            previous_umask = os.umask(0)
+            try:
+                with Store(database) as store:
+                    mode = store.con.execute('PRAGMA journal_mode=WAL').fetchone()[0]
+                    self.assertEqual(mode.lower(), 'wal')
+                    store.con.execute('BEGIN IMMEDIATE')
+                    store.con.execute(
+                        "INSERT INTO items(identity,url,title,source,retrieved_at,version,author,description,first_retrieved_at) "
+                        "VALUES('fixture','https://example.org/a','Fixture','test','now','v1','','','now')"
+                    )
+                    for suffix in ('-wal', '-shm'):
+                        sidecar = Path(str(database) + suffix)
+                        self.assertTrue(sidecar.is_file())
+                        self.assertEqual(sidecar.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(database.parent.stat().st_mode & 0o777, 0o700)
+                    store.con.rollback()
+            finally:
+                os.umask(previous_umask)
+
     def test_sqlite_dedup_survives_restart_and_report_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'radar.sqlite3'

@@ -12,7 +12,7 @@
   - [x] Mocked Telegram pairing carries a synthetic token through `getMe`, `getUpdates`, and confirmation while retaining it only in the owner-only token file; output, pairing metadata, SQLite backup, and exported preset do not contain it (`tests.test_telegram_bot.TelegramBotTests.test_pairing_secret_canary_stays_out_of_output_backup_and_export`). This verifies the pairing path with mocked Telegram only; it does not verify native setup, live Telegram, or every secret source.
 - [ ] Audit private data directories and permissions; verify no default encryption claim, app-level DB credential storage, or backup of credentials; document uninstall retention and secure deletion limits.
   - [x] With process umask set to zero, a newly created data directory and SQLite database still have exact modes 0700 and 0600 after SQLite initialization (`tests.test_core.CoreTests.test_new_storage_directory_and_database_are_private`). This covers first creation only; existing-directory validation, sidecar files, backup/restore, retention and secure-deletion checks remain part of the broader audit.
-  - [x] Under a zero umask, an active SQLite write transaction creates its rollback journal with mode 0600 inside the mode-0700 data directory (`tests.test_core.CoreTests.test_sqlite_rollback_journal_is_private_during_write`). This verifies the default rollback-journal path only; WAL sidecars, alternate SQLite builds, and broader retention/restore behavior remain open.
+  - [x] Under a zero umask, active SQLite write transactions create the rollback journal with mode 0600 and, when WAL is enabled, both `-wal` and `-shm` sidecars with mode 0600 inside the mode-0700 data directory (`tests.test_core.CoreTests.test_sqlite_rollback_journal_is_private_during_write`, `test_sqlite_wal_sidecars_are_private_during_write`). This covers the tested SQLite build and local filesystem only; alternate builds, existing-directory validation, and broader retention/restore behavior remain open.
   - [x] Restore refuses an existing group/world-accessible destination directory or symlink before creating `radar.sqlite3`; regression tests confirm no database is written there. This covers restore destinations only; the broader private-data and retention audit remains open.
   - [x] Backup/restore regression asserts the backup file, newly restored directory, and restored database have no group/world permission bits. This is a mode check only; it does not verify encrypted storage or secure erasure.
 - [ ] Verify hostile source/preset/model/skill content cannot invoke tools, shell, file access, install, network, credential disclosure or application actions; local inference cannot use cloud routes.
@@ -45,8 +45,9 @@
 
 - Offline SQLite storage regression holds a write transaction open under
   umask 000 and verifies the rollback journal is mode 0600 while the containing
-  data directory remains mode 0700. This does not verify WAL sidecars or other
-  SQLite/platform configurations; those remain open.
+  data directory remains mode 0700. A second fixture enables WAL and verifies
+  both sidecars are mode 0600 in that directory. Other SQLite/platform
+  configurations remain open.
 
 - Offline transport regression passes HTTP, credential-bearing, alternate-port,
   and fragment-bearing URLs as allowlist candidates, then a changed path against
