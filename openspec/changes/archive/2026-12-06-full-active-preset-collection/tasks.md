@@ -37,3 +37,11 @@ excludes process downtime. `test_active_duration_budget_accumulates_across_job_r
 simulates the 15-minute ceiling, restarts the application, and verifies the
 due source remains `run_duration` deferred without an outbound request. This
 offline fixture does not certify live provider timing or background dispatch.
+
+The complete offline partial-issue path is now exercised by
+`test_partial_collection_outcomes_survive_saved_issue_rendering`: one fetched
+due plan and one pending plan pass through job reconciliation, zero-attempt
+edition preparation, persisted article JSON, and rendered issue text. The exact
+plan outcomes and preliminary status survive each boundary. Collection output
+and publication data are synthetic; no model, provider, or Telegram dispatch
+was performed.

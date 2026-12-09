@@ -473,6 +473,51 @@ class ActivePresetCollectionTests(unittest.TestCase):
             ('mixed-coverage-job',)).fetchall()
         self.assertEqual(attempts, [('armin-ronacher-atom', 'not_checked'), ('simon', 'fetched')])
 
+    def test_partial_collection_outcomes_survive_saved_issue_rendering(self):
+        from datetime import datetime, timezone
+        from radar.articles import prepare
+        from radar.core import Item
+
+        self.app.approve('armin-ronacher-atom')
+        source='simon'
+        record=self.app.plans[source]['record_ids'][0]
+        item=Item(source,'https://example.org/ai-agent-evaluation','AI agent evaluation report',
+                  published_at=datetime.fromtimestamp(self.now-60,timezone.utc).isoformat(),
+                  author='Simon Willison',
+                  description='This evaluation compares open source AI agents on software engineering tasks.',
+                  external_id='fixture:ai-agent-evaluation',
+                  channel_provenance=((source,record,True),))
+        self.app.store.save_items([item])
+        job='partial-issue-integration'
+        collection_jobs.create(self.app,job,'ai-engineering','primary','en')
+        fetched={'source':source,'endpoint':self.app.plans[source]['endpoint'],
+                 'channels':[source],'state':'fetched','attempts':1,
+                 'scheduled':True,'parsed':True,'eligible_identities':[record]}
+        with patch.object(self.app,'collect_for_digest',return_value={
+                'outcomes':[fetched],'editorially_excluded_channels':0}):
+            collection=collection_jobs.advance(self.app,job)
+
+        self.assertEqual(collection['coverage_snapshot']['status'],'partial')
+        self.assertEqual(collection['coverage_snapshot']['outcomes']['armin-ronacher-atom']['state'],'pending')
+        self.app.configure_ai('ai-engineering',mode='local',model='qwen3.5:4b',activate=True)
+        with patch('radar.inference.verify_local_ollama_model',
+                   side_effect=AssertionError('zero analysis budget must stay offline')):
+            issue=prepare(self.app,'ai-engineering','primary',language='en',collection=collection,
+                          window_end=self.now,analysis_job_id=job,analysis_budget=0,analysis_max_attempts=0)
+
+        article=issue['article']
+        self.assertEqual(article['collection_status'],'partial')
+        self.assertTrue(article['coverage']['preliminary'])
+        self.assertEqual(article['coverage']['coverage_snapshot']['status'],'partial')
+        self.assertEqual({source:row['state'] for source,row in
+                          article['coverage']['coverage_snapshot']['outcomes'].items()},
+                         {'armin-ronacher-atom':'pending','simon':'fetched'})
+        self.assertIn('not checked: 1',article['markdown'])
+        saved=self.app.con.execute('SELECT article FROM digest_articles WHERE report=?',
+                                   (issue['report_id'],)).fetchone()[0]
+        self.assertEqual(json.loads(saved)['coverage']['coverage_snapshot'],
+                         article['coverage']['coverage_snapshot'])
+
 
 if __name__ == '__main__':
     unittest.main()
