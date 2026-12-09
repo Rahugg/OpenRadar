@@ -14726,6 +14726,16 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-03-12",
+          "evidence_kind": "opened_first_party_corporate_research_evaluation",
+          "scope": "Microsoft Research Blog page names four Microsoft Research authors and describes AgentRx plus a released benchmark of 115 manually annotated failed trajectories across tau-bench, Flash, and Magentic-One, with a nine-category taxonomy. It reports +23.6% absolute failure-localization accuracy and +22.9% root-cause attribution over prompting baselines, and links the paper and code/data. This documents a first-party corporate research evaluation and its stated scope/results, not an independent evaluation or independent replication; no feed/API policy or collection permission was reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party Microsoft Research publication",
+          "retrieval_scope": "One article page only; no feed/API or collector request."
         }
       ],
       "alternative_channels": [
