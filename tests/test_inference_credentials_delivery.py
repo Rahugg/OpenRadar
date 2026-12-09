@@ -425,6 +425,25 @@ class Task3Tests(unittest.TestCase):
         self.assertIn('"source": "env"', diagnostic)
         self.assertNotIn(canary, diagnostic)
 
+    def test_credential_status_diagnostic_never_echoes_environment_secrets(self):
+        data = self.sandbox()
+        provider_canary = 'sk-synthetic-status-canary-7301'
+        telegram_canary = '123456:SYNTHETIC_status-canary-token'
+        stdout, stderr = StringIO(), StringIO()
+        with patch.dict(os.environ, {
+            'OPENAI_API_KEY': provider_canary,
+            'TELEGRAM_BOT_TOKEN': telegram_canary,
+        }, clear=True), redirect_stdout(stdout), redirect_stderr(stderr):
+            result = main(['credential', 'status', '--from-env', '--data-dir', str(data)])
+
+        self.assertEqual(result, 0)
+        diagnostic = stdout.getvalue()
+        self.assertIn('"openai": {\n    "configured": true,\n    "source": "env"', diagnostic)
+        self.assertIn('"telegram": {\n    "configured": true,\n    "source": "env"', diagnostic)
+        for secret in (provider_canary, telegram_canary):
+            self.assertNotIn(secret, diagnostic)
+            self.assertNotIn(secret, stderr.getvalue())
+
     def test_telegram_delivery_ledger_and_redaction(self):
         data = self.sandbox()
         token = '123456:ABC_canary_secret'

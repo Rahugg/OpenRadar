@@ -159,3 +159,10 @@
   these local size/compression paths only; parser complexity, redirects,
   deadlines, malformed-body handling, and the full hostile-payload matrix
   remain open under the parser/MIME/size task.
+- Credential-status diagnostic canary: `tests.test_inference_credentials_delivery.Task3Tests.test_credential_status_diagnostic_never_echoes_environment_secrets`
+  supplies synthetic OpenAI and Telegram environment credentials, confirms the
+  status output reports only configured/source metadata, and asserts neither
+  value appears in stdout or stderr. This covers the explicit `credential
+  status --from-env` command only; guided setup, other diagnostics, provider
+  failures, exports, backups, and the broader secret-canary acceptance task
+  remain open.
