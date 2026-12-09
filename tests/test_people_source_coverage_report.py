@@ -117,6 +117,75 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(source['status'], 'proposed_unapproved')
         self.assertIsNone(source['authorized_retrieval_method'])
 
+    def test_dated_author_publications_preserve_existing_channel_eligibility(self):
+        expected = {
+            'people:rasbt': {
+                'terminal_status': 'verified_publication_channels',
+                'url': 'https://magazine.sebastianraschka.com/p/understanding-positional-embeddings',
+                'publication_date': '2026-11-15',
+                'evidence_kind': 'opened_first_party_authored_publication',
+                'channel_qualification': [('person-github-rasbt', False),
+                                          ('person-rss-rasbt', True)],
+                'detail': 'byline Sebastian Raschka, PhD',
+            },
+            'people:chipro': {
+                'terminal_status': 'inconclusive',
+                'url': 'https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html',
+                'publication_date': '2025-01-16',
+                'evidence_kind': 'opened_first_party_authored_publication',
+                'channel_qualification': [('person-github-chipro', False)],
+                'detail': 'byline Chip Huyen',
+            },
+            'people:jeremyphoward': {
+                'terminal_status': 'verified_publication_channels',
+                'url': 'https://www.fast.ai/posts/2026-11-16-solveit-launch/',
+                'publication_date': '2026-11-16',
+                'evidence_kind': 'opened_first_party_coauthored_publication',
+                'channel_qualification': [('person-bsky-jeremyphoward', True),
+                                          ('person-github-jeremyphoward', False)],
+                'detail': 'Jeremy Howard and Rachel Thomas as coauthors',
+            },
+        }
+        report = audit(ROOT)
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source_rows = {row['record_id']: row for row in matrix['records']}
+        for person_id, facts in expected.items():
+            with self.subTest(person_id=person_id):
+                person = next(row for row in report['people']
+                              if row['person_id'] == person_id)
+                source = source_rows[person_id]
+                evidence = next(row for row in person['evidence']
+                                if row['url'] == facts['url'])
+                self.assertTrue(person['baseline_member'])
+                self.assertEqual(person['terminal_research_status'],
+                                 facts['terminal_status'])
+                self.assertEqual(person['research_status'],
+                                 'opened_dated_substantive_publication')
+                self.assertIs(person['queries_executed'], True)
+                self.assertEqual(evidence['evidence_type'], facts['evidence_kind'])
+                self.assertEqual(evidence['observed_on'], '2026-12-09')
+                self.assertEqual(evidence['publication_date'], facts['publication_date'])
+                self.assertIn(facts['detail'], evidence['scope'])
+                self.assertEqual(
+                    [(channel['channel_id'], channel['publication_qualified'])
+                     for channel in person['channels']],
+                    facts['channel_qualification'],
+                )
+                self.assertEqual(source['status'], 'pending')
+                self.assertFalse(source['enabled'])
+                self.assertIsNone(source['canonical_endpoint'])
+                self.assertIsNone(source['authorized_retrieval_method'])
+                self.assertNotIn('Recent dated original contribution',
+                                 source['missing_evidence'])
+                self.assertIn('Source-specific retrieval policy and actual parsed endpoint',
+                              source['missing_evidence'])
+
+        chip = next(row for row in report['people'] if row['person_id'] == 'people:chipro')
+        identity = next(item for item in chip['evidence']
+                        if item['evidence_type'] ==
+                        'opened_first_party_identity_and_channel_link')
+        self.assertIn('links the seeded @chipro account', identity['scope'])
+
     def test_research_metadata_preserves_true_and_missing_query_states(self):
         self.assertIs(research_metadata({'queries_executed': True})['queries_executed'], True)
         self.assertIsNone(research_metadata({})['queries_executed'])

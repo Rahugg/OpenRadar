@@ -4492,7 +4492,6 @@
       ],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4502,14 +4501,25 @@
         "Sebastian Raschka official publishing feed API terms",
         "Sebastian Raschka original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_dated_substantive_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
       "identity_evidence": [],
-      "activity_evidence": [],
+      "activity_evidence": [
+        {
+          "url": "https://magazine.sebastianraschka.com/p/understanding-positional-embeddings",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-15",
+          "evidence_kind": "opened_first_party_authored_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One article page on Sebastian Raschka’s first-party Ahead of AI publication; no feed/API or full history request.",
+          "detail": "The article is titled “Understanding Positional Embeddings in Modern LLMs,” carries the byline Sebastian Raschka, PhD, and is dated November 15, 2026. It explains absolute positional encodings, RoPE, and recent LLM architecture choices with technical examples and code. One public article was opened; recurring feed coverage, source-specific collection terms, and an exact live endpoint were not reviewed."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/rasbt"
@@ -4910,8 +4920,6 @@
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4921,14 +4929,32 @@
         "Chip Huyen official publishing feed API terms",
         "Chip Huyen original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_dated_substantive_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_evidence": [
+        {
+          "url": "https://huyenchip.com/",
+          "observed_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_identity_and_channel_link",
+          "detail": "The first-party homepage identifies Chip Huyen as a writer and computer scientist and links the seeded @chipro account. This supports the name/handle binding only; it does not approve a collection endpoint."
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html",
+          "observed_on": "2026-12-09",
+          "publication_date": "2025-01-16",
+          "evidence_kind": "opened_first_party_authored_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One article page linked from Chip Huyen’s first-party blog index; no feed/API or complete-history request.",
+          "detail": "The page is titled “Common pitfalls when building generative AI applications,” carries the byline Chip Huyen, and is dated January 16, 2025. It discusses six pitfalls drawn from public case studies and her experience building AI products, including evaluation, product design, and overscoping. One dated page was opened; no current publication cadence, feed endpoint, feed terms, or collection permission were verified."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/chiphuyen"
@@ -5081,7 +5107,6 @@
       ],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -5091,14 +5116,25 @@
         "Jeremy Howard official publishing feed API terms",
         "Jeremy Howard original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_dated_substantive_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
       "identity_evidence": [],
-      "activity_evidence": [],
+      "activity_evidence": [
+        {
+          "url": "https://www.fast.ai/posts/2026-11-16-solveit-launch/",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-16",
+          "evidence_kind": "opened_first_party_coauthored_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One fast.ai article page with two named authors; no feed/API or full publication history request.",
+          "detail": "The official fast.ai article “Announcing the Public Launch of SolveIt” names Jeremy Howard and Rachel Thomas as coauthors and is dated November 16, 2026. It describes the product’s human-centered learning workflow and how the organization uses it for software, research, teaching, and learning. This is organization-published, coauthored work, not a solo article or evidence of a personal feed. One article page was opened; feed scope, retrieval terms, and collection permission were not reviewed."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/jph00"

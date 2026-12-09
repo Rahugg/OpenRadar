@@ -171,3 +171,14 @@ Google models, the report records this as corporate-published joint research,
 not an independent evaluation of Google. The candidate remains pending and
 disabled; no feed/API request, current full-text feed behavior, or collection
 permission was verified.
+
+On December 9, three existing author leads received dated publication evidence.
+Sebastian Raschka's first-party Ahead of AI article “Understanding Positional
+Embeddings in Modern LLMs” is dated November 15, 2026 and explains positional
+encodings and RoPE with technical examples. Chip Huyen's first-party article
+“Common pitfalls when building generative AI applications” is dated January
+16, 2025 and discusses product design, evaluation, and implementation pitfalls.
+Jeremy Howard coauthored fast.ai's “Announcing the Public Launch of SolveIt,”
+dated November 16, 2026, with Rachel Thomas. Each record is limited to the
+observed article page. No new endpoint or collection permission was established;
+existing channel qualifications and person statuses were preserved.
