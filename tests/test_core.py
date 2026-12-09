@@ -153,6 +153,36 @@ class CoreTests(unittest.TestCase):
                 self.assertEqual(store.con.execute('select first_retrieved_at from items').fetchone()[0], '2026-12-01T00:00:00+00:00')
                 self.assertEqual(store.con.execute('select count(*) from observations').fetchone()[0], 1)
 
+    def test_version_one_upgrade_preserves_saved_weekly_edition_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'legacy.sqlite3'
+            con = sqlite3.connect(path)
+            con.executescript('''
+                CREATE TABLE items(identity TEXT PRIMARY KEY,url TEXT NOT NULL,title TEXT NOT NULL,source TEXT NOT NULL,published_at TEXT,submitted_at TEXT,retrieved_at TEXT NOT NULL,version TEXT NOT NULL);
+                CREATE TABLE reports(id INTEGER PRIMARY KEY,created_at TEXT NOT NULL,markdown TEXT NOT NULL);
+                CREATE TABLE digest_articles(report INTEGER PRIMARY KEY,radar TEXT NOT NULL,period TEXT NOT NULL,language TEXT NOT NULL,cache_key TEXT NOT NULL,article TEXT NOT NULL);
+                PRAGMA user_version=1;
+            ''')
+            saved_article = json.dumps({
+                'sections': [{'story_id': 'story-legacy', 'title': 'Saved edition',
+                              'sources': [{'url': 'https://example.org/origin', 'relation': 'origin'}]}],
+                'coverage_note': 'Saved synthetic history fixture.'
+            }, sort_keys=True)
+            con.execute('INSERT INTO reports VALUES (1,?,?)', ('2026-12-01T00:00:00+00:00', 'Saved weekly report'))
+            con.execute('INSERT INTO digest_articles VALUES (1,?,?,?,?,?)',
+                        ('ai-engineering', 'weekly', 'en', 'legacy-cache-key', saved_article))
+            con.commit(); con.close(); os.chmod(path, 0o600)
+
+            with Store(path) as store:
+                self.assertEqual(store.con.execute('PRAGMA user_version').fetchone()[0], 3)
+                self.assertEqual(store.con.execute('SELECT markdown FROM reports WHERE id=1').fetchone()[0],
+                                 'Saved weekly report')
+                raw = store.con.execute('SELECT article FROM digest_articles WHERE report=1').fetchone()[0]
+                self.assertEqual(json.loads(raw), json.loads(saved_article))
+                story = json.loads(raw)['sections'][0]
+                self.assertEqual(story['story_id'], 'story-legacy')
+                self.assertEqual(story['sources'][0]['relation'], 'origin')
+
 
 if __name__ == '__main__':
     unittest.main()

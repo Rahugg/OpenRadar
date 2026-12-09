@@ -16,7 +16,7 @@
 - [ ] 3.1 Add offline fixtures for explicit references, independently verified same event, common-origin copies, similar-title distinct events, conflicting event attributes, duplicate inputs, and retries.
 - [ ] 3.2 Assert identity/order stability for the same frozen corpus and identity change when evidence/profile changes.
 - [ ] 3.3 Verify grouping adds no model calls and stays within 4 calls/pass, 60/job, two attempts/unit, and 60-minute deadline.
-- [ ] 3.4 Confirm saved issue compatibility and link/provenance rendering.
+- [x] 3.4 Confirm saved issue compatibility and link/provenance rendering.
 
 Evidence for 2.4: `tests/test_editions.py::EditionTests.test_omissions_name_unchecked_story_parts`
 asserts that every range omitted from an unchecked oversized story part matches
@@ -82,3 +82,10 @@ The canonical-URL regression exposed order-sensitive hashing when multiple
 materials tied on URL, identity, version, and source. Story identity now sorts
 the complete frozen material record, and edition profile 15 prevents old cache
 or job identities from being reused under the new ordering contract.
+
+Additional offline schema-upgrade evidence: `tests/test_core.py::CoreTests.test_version_one_upgrade_preserves_saved_weekly_edition_history`
+opens a synthetic version-1 database, upgrades it to version 3, and verifies
+the saved report, serialized weekly edition, story identity, and origin
+provenance remain intact. This verifies local SQLite upgrade compatibility;
+it does not substitute for inspecting a user's real database or editorial
+acceptance.
