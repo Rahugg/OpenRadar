@@ -163,3 +163,11 @@
   one old authorship example, not evidence of current coverage. Feed endpoint,
   source policy, and collection permission remain unreviewed; Dax remains
   inconclusive and no publication feed is qualified.
+
+- Opened Lee Robinson's [first-party author site](https://leerob.com/) and
+  [“How we teach AI models”](https://leerob.com/model-behavior) on 2026-12-09.
+  The site links `@leerob`; the article is attributed to Lee Robinson and dated
+  July 2026, covering model training and benchmark evaluation. This is one
+  dated publication, not proof of recurring/current feed coverage. No feed
+  endpoint or retrieval permission was reviewed; his row stays inconclusive and
+  no publication feed is qualified.

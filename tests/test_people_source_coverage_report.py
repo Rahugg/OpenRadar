@@ -18,6 +18,28 @@ from audit_people_coverage import (  # noqa: E402
 
 
 class PeopleSourceCoverageReportTests(unittest.TestCase):
+    def test_lee_robinson_article_evidence_does_not_qualify_a_feed(self):
+        report = audit(ROOT)
+        lee = next(row for row in report['people'] if row['person_id'] == 'people:leerob')
+        self.assertEqual(lee['terminal_research_status'], 'inconclusive')
+        site = next(row for row in lee['evidence']
+                    if row.get('evidence_type') == 'opened_first_party_author_site')
+        self.assertEqual(site['url'], 'https://leerob.com/')
+        self.assertIn('links the seeded handle @leerob', site['scope'])
+        article = next(row for row in lee['evidence']
+                       if row.get('evidence_type') == 'opened_first_party_authored_publication')
+        self.assertEqual(article['source_matrix_record_id'], 'people:leerob')
+        self.assertEqual(article['observed_on'], '2026-12-09')
+        self.assertEqual(article['publication_date'], '2026-07')
+        self.assertIn('July 2026 · Lee Robinson', article['scope'])
+        self.assertIn('does not establish recurring coverage', article['scope'])
+        self.assertFalse(any(channel['publication_qualified'] for channel in lee['channels']))
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:leerob')
+        self.assertIsNone(source['canonical_endpoint'])
+        self.assertIsNone(source['authorized_retrieval_method'])
+        self.assertFalse(source['enabled'])
+
     def test_dax_old_first_party_publication_does_not_imply_current_coverage(self):
         report = audit(ROOT)
         dax = next(row for row in report['people'] if row['person_id'] == 'people:thdxr')

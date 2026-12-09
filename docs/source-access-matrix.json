@@ -3556,6 +3556,19 @@
           "checked_on": "2026-12-02",
           "scope": "Lee Robinson; leerob.com and X leerob linked, teaching AI, Cursor context.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://leerob.com/",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_author_site",
+          "scope": "First-party site identifies Lee Robinson, links the seeded handle @leerob, describes his engineering and writing work, and lists a blog index. This binding comes from the author site; current publication cadence and retrieval policy are not established."
+        },
+        {
+          "url": "https://leerob.com/model-behavior",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-07",
+          "evidence_kind": "opened_first_party_authored_publication",
+          "scope": "First-party article “How we teach AI models,” displayed as July 2026 · Lee Robinson. It explains pretraining, supervised fine-tuning, reinforcement learning, and benchmark evaluation for a general audience. This is one dated authored article; it does not establish recurring coverage or feed retrieval permission."
         }
       ],
       "alternative_channels": [

@@ -7771,7 +7771,7 @@
         "Lee Robinson official publishing feed API terms",
         "Lee Robinson original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://github.com/leerob",
@@ -7779,6 +7779,22 @@
           "observed_on": "2026-12-02",
           "publication_date": null,
           "scope": "Lee Robinson; leerob.com and X leerob linked, teaching AI, Cursor context.",
+          "source_matrix_record_id": "people:leerob"
+        },
+        {
+          "url": "https://leerob.com/",
+          "evidence_type": "opened_first_party_author_site",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "First-party site identifies Lee Robinson, links the seeded handle @leerob, describes his engineering and writing work, and lists a blog index. This binding comes from the author site; current publication cadence and retrieval policy are not established.",
+          "source_matrix_record_id": "people:leerob"
+        },
+        {
+          "url": "https://leerob.com/model-behavior",
+          "evidence_type": "opened_first_party_authored_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-07",
+          "scope": "First-party article “How we teach AI models,” displayed as July 2026 · Lee Robinson. It explains pretraining, supervised fine-tuning, reinforcement learning, and benchmark evaluation for a general audience. This is one dated authored article; it does not establish recurring coverage or feed retrieval permission.",
           "source_matrix_record_id": "people:leerob"
         }
       ],

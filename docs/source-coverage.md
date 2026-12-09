@@ -135,3 +135,10 @@ dated October 20, 2021, signed by Dax, and describes AWS Lambda relational
 database benchmarks. This is one old authorship example, not evidence of
 current coverage. Feed endpoint, source policy, and retrieval permission remain
 unreviewed; Dax remains inconclusive and no publication feed is qualified.
+
+On December 9, Lee Robinson's first-party site was opened; it links `@leerob`
+and lists his writing. Its “How we teach AI models” article is attributed to
+Lee Robinson and dated July 2026, covering model training and benchmark
+evaluation. This is one dated publication, not proof of recurring/current feed
+coverage. No feed endpoint or retrieval permission was reviewed; Lee remains
+inconclusive and no publication feed is qualified.
