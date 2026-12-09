@@ -134,3 +134,9 @@
   contribution or bind her to the seeded `@catwu` handle. Identity, authored
   engineering work, feed policy, and collection authorization remain unresolved;
   her row stays inconclusive and no channel is qualified.
+- Opened the first-party NCSC [“Introducing the guidelines for secure AI”](https://www.ncsc.gov.uk/blog-post/introducing-guidelines-secure-ai-system-development)
+  post on 2026-12-09. It is dated 2023-11-27 and identifies NCSC, CISA and 21
+  partner agencies as publishers of AI-system security guidance. This documents
+  one official advisory record and its lifecycle scope; it does not establish
+  recurring feed policy, runtime reachability, or collection permission. The
+  broad organizations/advisories inventory task remains open.

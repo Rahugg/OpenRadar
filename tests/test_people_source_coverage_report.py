@@ -380,6 +380,19 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('does not establish permission', robots['scope'])
         self.assertTrue(all(not row['enabled'] for row in inventory['records']))
 
+        ncsc = records['sources:src-ncsc']
+        self.assertEqual(ncsc['status'], 'pending')
+        self.assertEqual(ncsc['access_status'], 'policy_unknown')
+        self.assertIsNone(ncsc['canonical_endpoint'])
+        self.assertIsNone(ncsc['authorized_retrieval_method'])
+        self.assertFalse(ncsc['enabled'])
+        advisory = next(row for row in ncsc['validation_evidence']
+                        if row['evidence_kind'] == 'opened_official_advisory_record')
+        self.assertEqual(advisory['checked_on'], '2026-12-09')
+        self.assertEqual(advisory['publication_date'], '2023-11-27')
+        self.assertIn('NCSC, CISA and 21 other agencies', advisory['scope'])
+        self.assertIn('not a recurring source endpoint', advisory['scope'])
+
     def test_thariq_first_party_personal_site_does_not_qualify_channel(self):
         report = audit(ROOT)
         thariq = next(row for row in report['people'] if row['person_id'] == 'people:trq212')

@@ -14796,6 +14796,16 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.ncsc.gov.uk/blog-post/introducing-guidelines-secure-ai-system-development",
+          "checked_on": "2026-12-09",
+          "publication_date": "2023-11-27",
+          "evidence_kind": "opened_official_advisory_record",
+          "scope": "Opened the first-party NCSC blog post by Claire W, NCSC Cyber Policy. It is dated 27 November 2023 and announces the co-published Guidelines for secure AI system development from NCSC, CISA and 21 other agencies. It identifies guidance for AI system providers and stakeholders across design, development, deployment and operation. This is evidence of one official advisory record, not a recurring source endpoint, current reachability, or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party advisory page",
+          "retrieval_scope": "One official NCSC page only; no feed/API, robots/terms, or collector request reviewed."
         }
       ],
       "alternative_channels": [],

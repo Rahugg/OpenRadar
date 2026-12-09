@@ -55,6 +55,13 @@ Birgitta Böckeler is retained as a reader result, not an upstream denial or
 permission finding. All remain disabled unless independently admitted through
 the source state machine.
 
+On December 9, the first-party NCSC post “Introducing the guidelines for secure
+AI” was opened. It is dated November 27, 2023, identifies NCSC and CISA as
+publishers with 21 other agencies, and describes guidance for AI system
+providers across the lifecycle. The matrix records one official advisory
+observation; it does not establish feed policy, a runtime endpoint, current
+reachability, or permission to collect. NCSC remains pending and disabled.
+
 Each reported author channel includes its exact person ID and associated preset
 record IDs. Evidence rows retain their source-matrix record ID; exact-plan
 receipt rows additionally link the channel ID. Channel lineage is marked
