@@ -32,3 +32,9 @@ round-trips story sections through JSON, then verifies source links and
 common-origin reference metadata survive into the rendered weekly article.
 Full persisted History/upgrade compatibility remains to be verified, so task
 3.4 stays open.
+
+Additional persisted restart evidence: `tests/test_digest_product.py::DigestTests.test_weekly_story_provenance_survives_resume_and_history_reload`
+pauses a weekly issue after one model call, resumes it after reopening the
+application database, and verifies the exact story ID, origin/secondary-report
+relations, channel provenance, saved JSON payload, and History rendering.
+Upgrade/migration compatibility and human/model acceptance remain open.
