@@ -78,8 +78,8 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(report['status_counts'], {
             'verified_publication_channels': 19,
             'no_verified_free_channel': 0,
-            'inconclusive': 71,
-            'not_researched': 2,
+            'inconclusive': 72,
+            'not_researched': 1,
         })
         self.assertEqual(sum(report['status_counts'].values()), 92)
         self.assertEqual(len(report['people']), 92)
@@ -445,6 +445,28 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertFalse(source['enabled'])
         self.assertEqual(source['alternative_channels'], [])
         self.assertIn('seeded X handle @ClementDelangue', source['identity_scope'])
+
+    def test_cat_wu_first_party_acknowledgement_keeps_identity_and_channel_gaps_open(self):
+        report = audit(ROOT)
+        cat = next(row for row in report['people'] if row['person_id'] == 'people:catwu')
+        self.assertEqual(cat['terminal_research_status'], 'inconclusive')
+        self.assertEqual(cat['research_status'], 'query_executed_primary_verification_pending')
+        self.assertEqual(cat['identity_status'], 'unverified')
+        self.assertTrue(cat['queries_executed'])
+        evidence = next(item for item in cat['evidence']
+                        if item['url'] == 'https://www.anthropic.com/research/claude-code-expertise'
+                        and item['evidence_type'] == 'first_party_engineering_research_acknowledgement')
+        self.assertEqual(evidence['publication_date'], '2026-06-16')
+        self.assertEqual(evidence['observed_on'], '2026-12-09')
+        self.assertIn('does not specify Cat Wu', evidence['scope'])
+        self.assertIn('seeded X handle @catwu', evidence['scope'])
+        self.assertTrue(all(not channel['publication_qualified'] for channel in cat['channels']))
+
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:catwu')
+        self.assertIsNone(source['authorized_retrieval_method'])
+        self.assertFalse(source['enabled'])
+        self.assertEqual(source['alternative_channels'], [])
 
 
 if __name__ == '__main__':

@@ -7,9 +7,9 @@
     "additional_people": 9
   },
   "status_counts": {
-    "inconclusive": 71,
+    "inconclusive": 72,
     "no_verified_free_channel": 0,
-    "not_researched": 2,
+    "not_researched": 1,
     "verified_publication_channels": 19
   },
   "identity_reconciliation": {
@@ -7082,27 +7082,39 @@
       "person_id": "people:catwu",
       "name": "Cat Wu",
       "baseline_member": true,
-      "terminal_research_status": "not_researched",
+      "terminal_research_status": "inconclusive",
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
-      "queries_executed": false,
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [],
       "evidence_gaps": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "First-party binding between the seeded X handle @catwu and the acknowledged Cat Wu",
+        "A dated first-party authored engineering contribution; the 2026 report gives no details of Cat Wu’s contribution",
+        "Source-specific feed retrieval policy and a parsed public endpoint"
       ],
       "next_research_queries": [
-        "Cat Wu official publishing feed API terms",
-        "Cat Wu original work GitHub blog talks"
+        "Cat Wu first-party authored engineering publications and contribution detail",
+        "Cat Wu official public publishing feed and retrieval policy"
       ],
-      "last_evidence_observed_on": null,
-      "evidence": [],
+      "last_evidence_observed_on": "2026-12-09",
+      "evidence": [
+        {
+          "url": "https://www.anthropic.com/research/claude-code-expertise",
+          "evidence_type": "first_party_engineering_research_acknowledgement",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-06-16",
+          "scope": "Anthropic's first-party report on Claude Code use lists Cat Wu in its acknowledgements. The citation names six authors, and the page does not specify Cat Wu's contribution or link the acknowledgement to the seeded X handle @catwu.",
+          "source_matrix_record_id": "people:catwu",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party page",
+          "retrieval_scope": "One public research page only; no feed, API, robots/terms, or collector request reviewed."
+        }
+      ],
       "channels": [],
-      "reason": "Primary handle/name/channel binding where not explicit; Recent dated original contribution; Source-specific retrieval policy and actual parsed endpoint",
-      "next_review_state": "research_not_started"
+      "reason": "First-party binding between the seeded X handle @catwu and the acknowledged Cat Wu; A dated first-party authored engineering contribution; the 2026 report gives no details of Cat Wu’s contribution; Source-specific feed retrieval policy and a parsed public endpoint",
+      "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
       "person_id": "people:thsottiaux",

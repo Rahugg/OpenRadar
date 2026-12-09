@@ -128,3 +128,9 @@
   It does not establish a seed X handle binding, recent engineering-publication
   coverage, feed permission, or collection authorization. Clement remains
   inconclusive; no channel was qualified or added.
+- Opened Anthropic's first-party [Claude Code research report](https://www.anthropic.com/research/claude-code-expertise)
+  on 2026-12-09. Its 2026-06-16 citation lists Cat Wu in the acknowledgements,
+  but the six named authors are distinct and the page does not describe her
+  contribution or bind her to the seeded `@catwu` handle. Identity, authored
+  engineering work, feed policy, and collection authorization remain unresolved;
+  her row stays inconclusive and no channel is qualified.
