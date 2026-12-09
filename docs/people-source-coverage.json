@@ -54,6 +54,41 @@
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "projects:profile-poteto",
+          "url": "https://github.com/poteto",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://github.com/poteto",
+          "status": "proposed_unapproved",
+          "coverage": "Repository discovery",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://ai.engineer/code/2026/talks",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original talk",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/poteto/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm author-owned publication or specific attributed project release."
       ],
@@ -147,6 +182,66 @@
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-003",
+          "url": "https://www.aihero.dev/posts",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "record_id": "projects:mattpocock-skills",
+          "url": "https://github.com/mattpocock/skills",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://www.mattpocock.com/",
+          "status": "page_checked",
+          "evidence": "Primary site links AI Hero and YouTube; feed/API access not verified",
+          "checked_on": "2026-12-01"
+        },
+        {
+          "url": "https://www.aihero.dev/posts",
+          "status": "proposed_unapproved",
+          "coverage": "Author-led publication",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://www.youtube.com/channel/UCswG6FSbgZjbWtdf_hMLaow",
+          "status": "proposed_unapproved",
+          "coverage": "Video channel snippet lead",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/mattpocock/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://www.aihero.dev/rss.xml",
+          "status": "policy_pending",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [],
+          "identity_evidence": [
+            "https://www.aihero.dev/armin-ronacher-and-mario-zechner-on-coding-with-agents~fn8vd",
+            "https://www.mattpocock.com/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Review feed access and per-item authorship."
       ],
@@ -248,6 +343,73 @@
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-009",
+          "url": "https://lucumr.pocoo.org/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://lucumr.pocoo.org/",
+          "status": "proposed_unapproved",
+          "coverage": "Author blog",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/mitsuhiko/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://bsky.app/profile/mitsuhiko.at",
+          "status": "identity_verified_public_api_unapproved",
+          "evidence": [
+            "https://lucumr.pocoo.org/"
+          ]
+        },
+        {
+          "url": "https://lucumr.pocoo.org/feed.atom",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "atom",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://lucumr.pocoo.org/"
+          ],
+          "identity_evidence": [
+            "https://lucumr.pocoo.org/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=mitsuhiko.at&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://lucumr.pocoo.org/",
+            "https://bsky.app/profile/mitsuhiko.at"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Review Atom access and licensed reuse. Alternate RSS link exists; prefer one feed."
       ],
@@ -390,6 +552,68 @@
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-010",
+          "url": "https://mariozechner.at/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "record_id": "projects:badlogic-pi-mono",
+          "url": "https://github.com/badlogic/pi-mono",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://mariozechner.at/",
+          "status": "proposed_unapproved",
+          "coverage": "Author site",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://github.com/badlogic/pi-mono",
+          "status": "proposed_unapproved",
+          "coverage": "Project seed pending current release verification",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://www.aihero.dev/armin-ronacher-and-mario-zechner-on-coding-with-agents~fn8vd",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original interview",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/badlogic/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://mariozechner.at/rss.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://mariozechner.at/posts/"
+          ],
+          "identity_evidence": [
+            "https://mariozechner.at/posts/",
+            "https://github.com/badlogic"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Check current Pi repository/release access and independently advertised author feed."
       ],
@@ -484,6 +708,66 @@
       "research_status": "project_activity_only",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "projects:obra-superpowers",
+          "url": "https://github.com/obra/superpowers",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://github.com/obra/superpowers/releases",
+          "status": "proposed_unapproved",
+          "coverage": "Project release metadata only",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/obra/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=s.ly&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://blog.fsck.com/",
+            "https://bsky.app/profile/s.ly"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://blog.fsck.com/feed/feed.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "atom",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://blog.fsck.com/"
+          ],
+          "identity_evidence": [
+            "https://blog.fsck.com/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Verify person/account link and publication year via primary profile/metadata."
       ],
@@ -608,6 +892,50 @@
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-008",
+          "url": "https://simonwillison.net/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://simonwillison.net/",
+          "status": "proposed_unapproved",
+          "coverage": "Combined author publication",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/simonw/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://simonwillison.net/atom/everything/",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://simonwillison.net/about/",
+            "https://simonwillison.net/robots.txt"
+          ],
+          "identity_evidence": [
+            "https://simonwillison.net/about/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Native live feed parsing and metadata/cache persistence",
         "Explicit source activation approval"
@@ -748,6 +1076,71 @@
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-007",
+          "url": "https://registerspill.thorstenball.com/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://thorstenball.com/blog/",
+          "status": "proposed_unapproved",
+          "coverage": "Personal blog Atom",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://registerspill.thorstenball.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Separate newsletter",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/mrnugget/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=thorstenball.com&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Public original posts and replies by the identity-linked Bluesky handle; reposts are excluded; one page only.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval.",
+          "identity_evidence": [
+            "https://github.com/mrnugget"
+          ]
+        },
+        {
+          "url": "https://thorstenball.com/atom.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "atom",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://thorstenball.com/blog/"
+          ],
+          "identity_evidence": [
+            "https://thorstenball.com/blog/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Verify personal feed access. Open recent newsletter issue and inspect its own advertised feed."
       ],
@@ -900,6 +1293,79 @@
       "research_status": "primary_identity_older_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "projects:profile-steipete",
+          "url": "https://github.com/steipete",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://steipete.me/",
+          "status": "proposed_unapproved",
+          "coverage": "Personal RSS",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://github.com/steipete",
+          "status": "proposed_unapproved",
+          "coverage": "Project discovery",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/steipete/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://bsky.app/profile/steipete.me",
+          "status": "identity_verified_public_api_unapproved",
+          "evidence": [
+            "https://steipete.me/"
+          ]
+        },
+        {
+          "url": "https://steipete.me/rss.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://steipete.me/"
+          ],
+          "identity_evidence": [
+            "https://steipete.me/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=steipete.me&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://steipete.me/",
+            "https://bsky.app/profile/steipete.me"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Find newer attributed work and review RSS. Older blog does not establish inactivity."
       ],
@@ -1034,6 +1500,35 @@
       "research_status": "primary_identity_and_dated_author_publication_feed_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "projects:profile-geoffreyhuntley",
+          "url": "https://github.com/GeoffreyHuntley",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://ghuntley.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Blog and human signup",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/ghuntley/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm the exact advertised feed and access; do not infer feed membership from the Ghost page."
       ],
@@ -1102,6 +1597,29 @@
       "research_status": "primary_natural_name_alias_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://ai.engineer/code/2026/talks",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original talk",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/dexhorthy/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Verify seed handle and canonical author publishing channel."
       ],
@@ -1174,6 +1692,29 @@
       "research_status": "snippet_only",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://kieranklaassen.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Author site lead",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/kieranklaassen/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open primary site and find current original work and exact publishing access."
       ],
@@ -1232,6 +1773,47 @@
       "research_status": "primary_identity_and_dated_personal_site_publication_feed_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-012",
+          "url": "https://addyosmani.com/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://addyosmani.com/blog/",
+          "status": "proposed_unapproved",
+          "coverage": "Author blog",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://addyo.substack.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Author newsletter",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://addyosmani.com/notes/",
+          "status": "proposed_unapproved",
+          "coverage": "Separate field-notes RSS mentioned in snippet; endpoint unseen",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/addyosmani/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Resolve exact advertised feed and access for the intended publication; no feed endpoint or collection policy verified."
       ],
@@ -1307,6 +1889,35 @@
       "research_status": "primary_natural_name_alias_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://yegge.ai/agents",
+          "status": "proposed_unapproved",
+          "coverage": "Author site lead",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://ai.engineer/code/2026/talks",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original talk",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/steveyegge/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm account alias and an author-owned machine endpoint."
       ],
@@ -1386,6 +1997,35 @@
       "research_status": "primary_identity_and_dated_coauthored_publication_feed_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-016",
+          "url": "https://hamel.dev/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://hamel.dev/",
+          "status": "proposed_unapproved",
+          "coverage": "Original author blog",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/hamelsmu/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Verify the exact advertised publication endpoint and its access/collection policy; preserve coauthor attribution."
       ],
@@ -1461,6 +2101,29 @@
       "research_status": "unavailable_with_snippet",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://harper.blog/",
+          "status": "proposed_unapproved",
+          "coverage": "Author site read blocked",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/harperreed/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Find independently accessible first-party dated original work; preserve host read failure."
       ],
@@ -1533,6 +2196,35 @@
       "research_status": "snippet_only",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://indydevdan.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Author site lead",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://www.youtube.com/channel/UC_x36zCEGilGpB1m-V4gmjg",
+          "status": "proposed_unapproved",
+          "coverage": "Video channel lead",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/disler/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open canonical work and inspect authorized video publishing options."
       ],
@@ -1591,6 +2283,35 @@
       "research_status": "directory_and_project_snippets",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "projects:mvanhorn-last30days-skill",
+          "url": "https://github.com/mvanhorn/last30days-skill",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://github.com/mvanhorn/last30days-skill",
+          "status": "proposed_unapproved",
+          "coverage": "Project lead",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/mvanhorn/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm primary personal authorship and release access."
       ],
@@ -1656,6 +2377,29 @@
       "research_status": "directory_and_video_snippets",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.youtube.com/@ArtemXTech",
+          "status": "proposed_unapproved",
+          "coverage": "Video channel directory link",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/ArtemXTech/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open primary video and author channel; confirm lawful machine access."
       ],
@@ -1714,6 +2458,35 @@
       "research_status": "primary_natural_name_alias_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://ai.engineer/code/2026/talks",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original talk",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://ai.engineer/code/2026/talks/lydia-hallie",
+          "status": "proposed_unapproved",
+          "coverage": "Reading edition snippet",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/lydiahallie/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Verify seed account and alternate author-owned publishing channel."
       ],
@@ -1779,6 +2552,35 @@
       "research_status": "account_activity_and_directory_identity",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "projects:profile-garrytan",
+          "url": "https://github.com/garrytan",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://github.com/garrytan/gstack",
+          "status": "proposed_unapproved",
+          "coverage": "Project repository",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/garrytan/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Verify primary name/handle relation and release endpoint. Preserve co-attribution."
       ],
@@ -1858,6 +2660,35 @@
       "research_status": "primary_person_and_dated_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://jxnl.co/",
+          "status": "proposed_unapproved",
+          "coverage": "Author site",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://subscribe.jxnl.co/",
+          "status": "proposed_unapproved",
+          "coverage": "Author newsletter signup",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/jxnl/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Find exact advertised machine endpoint; signup is manual."
       ],
@@ -1923,6 +2754,29 @@
       "research_status": "snippet_only",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://magicpath.ai/",
+          "status": "proposed_unapproved",
+          "coverage": "Project site lead",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/Doriandarko/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Find primary current dated work and author relationship. Social mirrors excluded."
       ],
@@ -1974,6 +2828,23 @@
       "research_status": "directory_only",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/bcherny/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open primary identity and dated original work."
       ],
@@ -2032,6 +2903,29 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://ai.engineer/code/2026/talks",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original talk",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/ThariqS/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2113,6 +3007,9 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2136,6 +3033,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/thsottiaux/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2182,6 +3096,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/thdxr/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2228,6 +3159,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/beyang/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2274,6 +3222,29 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://ai.engineer/code/2026/talks",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original talk",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/sqs/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2341,6 +3312,29 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://ai.engineer/code/2026/talks",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original talk",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/Jarred-Sumner/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2408,6 +3402,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/remixz/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2454,6 +3465,29 @@
       "research_status": "primary_page_checked",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-011",
+          "url": "https://mitchellh.com/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://api.github.com/users/mitchellh/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2522,6 +3556,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/leerob/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2568,6 +3619,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/rauchg/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2614,6 +3682,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/logankilpatrick/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2660,6 +3745,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/romainhuet/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2706,6 +3808,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/hwchase17/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2752,6 +3871,54 @@
       "research_status": "primary_page_checked",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://antfu.me/feed.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Author blog; CC BY-NC-SA4.0 content restriction, minimal excerpts; source policy and robots pending",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://antfu.me/Anthony"
+          ],
+          "identity_evidence": [
+            "https://antfu.me/Anthony",
+            "https://github.com/antfu/antfu.me/blob/main/_redirects"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://api.github.com/users/antfu/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=antfu.me&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://antfu.me/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2874,6 +4041,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/yyx990803/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2920,6 +4104,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/shadcn/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2966,6 +4167,9 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -2989,6 +4193,23 @@
       "research_status": "primary_page_checked",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/karpathy/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3042,6 +4263,37 @@
       "research_status": "primary_page_checked",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://swyx.io/rss.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Explicitly advertised personal writing feed, reader unsupported XML; policy/format/live validation pending",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://swyx.io/subscribe"
+          ],
+          "identity_evidence": [
+            "https://swyx.io/subscribe"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://api.github.com/users/swyxio/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3126,6 +4378,43 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-019",
+          "url": "https://magazine.sebastianraschka.com/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://api.github.com/users/rasbt/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://sebastianraschka.com/rss_feed.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://sebastianraschka.com/"
+          ],
+          "identity_evidence": [
+            "https://sebastianraschka.com/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3203,6 +4492,9 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3226,6 +4518,39 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/natolambert/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=natolambert.bsky.social&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://github.com/natolambert"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3303,6 +4628,46 @@
       "research_status": "primary_page_checked",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-018",
+          "url": "https://eugeneyan.com/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://api.github.com/users/eugeneyan/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://eugeneyan.com/rss/",
+          "status": "reviewed_unapproved",
+          "evidence": [
+            "https://eugeneyan.com/"
+          ],
+          "limitation": "Robots reader failed; no policy permission or runtime reachability inferred. Declaration remains disabled.",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://eugeneyan.com/"
+          ],
+          "identity_evidence": [
+            "https://eugeneyan.com/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval.",
+          "authorized_retrieval_method": "rss"
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3387,6 +4752,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/shreyashankar/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3433,6 +4815,29 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-017",
+          "url": "https://huyenchip.com/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "url": "https://api.github.com/users/chiphuyen/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3479,6 +4884,17 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.oneusefulthing.org/feed",
+          "status": "advertised_rss_policy_pending",
+          "coverage": "Author newsletter RSS candidate; exact URL advertised by the primary page. Substack terms prohibit crawling/scraping/spidering; no feed-specific permission was established, so do not fetch or activate.",
+          "authorized_retrieval_method": null,
+          "evidence_url": "https://www.oneusefulthing.org/"
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3538,6 +4954,41 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/jph00/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=howard.fm&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://github.com/jph00",
+            "https://bsky.app/profile/jph.bsky.social",
+            "https://bsky.app/profile/howard.fm"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3615,6 +5066,9 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3638,6 +5092,23 @@
       "research_status": "query_executed_primary_verification_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/andrewyng/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Primary handle/name/channel binding where not explicit",
         "Recent dated original contribution",
@@ -3684,6 +5155,23 @@
       "research_status": "queried_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/vikhyat/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "No relevant primary result surfaced in the combined query response. Resolve named project affiliation and dated work."
       ],
@@ -3728,6 +5216,29 @@
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://t3.gg/",
+          "status": "proposed_unapproved",
+          "coverage": "Personal hub linking project, writing and video.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/t3dotgg/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm exact seed handle association and a dated attributed contribution. T3 Code release authorship must be checked separately."
       ],
@@ -3800,6 +5311,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/theprimeagen",
+          "status": "proposed_unapproved",
+          "coverage": "Profile links to 99 and creator channels.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/ThePrimeagen/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open owner profile and dated commit/release evidence with attribution."
       ],
@@ -3865,6 +5399,23 @@
       "research_status": "queried_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/joschan21/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Paired search was dominated by ThePrimeagen results. A first-party author profile or original project remains unresolved."
       ],
@@ -3909,6 +5460,22 @@
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA",
+          "status": "proposed_unapproved",
+          "coverage": "Official creator channel lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://fireship.dev/",
+          "status": "publisher_site_feed_unverified",
+          "coverage": "Fireship organization site links a blog and Bytes newsletter; no exact feed or policy-approved collection method was established.",
+          "authorized_retrieval_method": null
+        }
+      ],
       "evidence_gaps": [
         "Open first-party identity links and validate dated original item. YouTube feed/API access is unreviewed."
       ],
@@ -3973,6 +5540,45 @@
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://syntax.fm/show/1058/can-we-still-be-proud-of-what-we-build/transcript",
+          "status": "proposed_unapproved",
+          "coverage": "Shared Syntax original episode and transcript. Attribute individual contributions by speaker.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/wesbos/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=wesbos.com&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://github.com/wesbos"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Confirm publisher feed and authorized access."
       ],
@@ -4069,6 +5675,29 @@
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://syntax.fm/show/1058/can-we-still-be-proud-of-what-we-build/transcript",
+          "status": "proposed_unapproved",
+          "coverage": "Shared Syntax original episode and transcript. Attribute individual contributions by speaker.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/stolinski/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm publisher feed and authorized access."
       ],
@@ -4134,6 +5763,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/tjdevries",
+          "status": "proposed_unapproved",
+          "coverage": "Repository and author channel links.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/tjdevries/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open first-party identity and dated recent agent-related work."
       ],
@@ -4199,6 +5851,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.youtube.com/watch?v=Jxq0CQk2rb0",
+          "status": "proposed_unapproved",
+          "coverage": "Single creator video for editorial review.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/benawad/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Verify exact date, handle and channel policy."
       ],
@@ -4264,6 +5939,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://kentcdodds.com/blog",
+          "status": "proposed_unapproved",
+          "coverage": "Author blog lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/kentcdodds/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open a readable primary source and confirm author-linked channel. Cache miss is a reader result."
       ],
@@ -4329,6 +6027,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://codetv.dev/profile/jlengstorf",
+          "status": "proposed_unapproved",
+          "coverage": "Publisher author profile and episode index.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/jlengstorf/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open profile and original episode, confirm roles and any publisher feed."
       ],
@@ -4394,6 +6115,35 @@
       "research_status": "opened_primary_historical_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://levels.io/2026",
+          "status": "proposed_unapproved",
+          "coverage": "Personal index containing social-post links, plus advertised RSS link.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://levels.io/",
+          "status": "primary_blog_feed_unverified",
+          "coverage": "First-party blog; no feed endpoint was advertised in the fetched homepage.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/levelsio/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Resolve advertised feed URL and payload. Distinguish link-index coverage from direct articles."
       ],
@@ -4473,6 +6223,38 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-013",
+          "url": "https://blog.pragmaticengineer.com/",
+          "status": "first_party_blog_feed_unverified",
+          "coverage": "Gergely's linked blog; exact feed, author filter and collection policy remain unverified.",
+          "authorized_retrieval_method": null,
+          "evidence_url": "https://www.pragmaticengineer.com/"
+        },
+        {
+          "url": "https://newsletter.pragmaticengineer.com/",
+          "status": "first_party_newsletter_feed_unverified",
+          "coverage": "Gergely's linked newsletter; exact feed and public/free item access remain unverified.",
+          "authorized_retrieval_method": null,
+          "evidence_url": "https://www.pragmaticengineer.com/"
+        },
+        {
+          "url": "https://api.github.com/users/gergelyorosz/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm a dated original article byline. Review public vs subscriber-only content, exact feed and source policy."
       ],
@@ -4559,6 +6341,40 @@
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-014",
+          "url": "https://martinfowler.com/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "record_id": "sources:src-014",
+          "url": "https://martinfowler.com/feed.atom",
+          "status": "proposed_policy_unknown",
+          "coverage": "First-party mixed-author publication feed; do not attribute every entry to Fowler.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=martinfowler.com&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://martinfowler.com/",
+            "https://bsky.app/profile/martinfowler.com"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Review source terms and feed-specific access/authentication; inspect item bylines before associating any entries with Fowler. Birgitta’s work on the site does not establish Fowler authorship."
       ],
@@ -4641,6 +6457,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://kentbeck.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Personal website and publication lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/KentBeck/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open primary links and identify recent TDD/agent work. Only historical items surfaced here."
       ],
@@ -4713,6 +6552,16 @@
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.youtube.com/watch?v=b9EbCb5A408",
+          "status": "proposed_unapproved",
+          "coverage": "Hosted original commentary lead.",
+          "authorized_retrieval_method": null
+        }
+      ],
       "evidence_gaps": [
         "Confirm exact seed alias and recent work through an opened source."
       ],
@@ -4756,6 +6605,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/hnasr",
+          "status": "proposed_unapproved",
+          "coverage": "Original backend notes and repository lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/hnasr/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm recent dated original work relevant to the AI engineering scope."
       ],
@@ -4821,6 +6693,29 @@
       "research_status": "primary_author_publication_observed_seed_identity_unverified",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.honeycomb.io/author/charity",
+          "status": "proposed_unapproved",
+          "coverage": "Corporate author archive lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881",
+          "status": "proposed_unapproved",
+          "coverage": "Personal publication lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://charity.wtf/feed",
+          "status": "advertised_rss_policy_pending",
+          "coverage": "Author newsletter RSS candidate; exact URL advertised by the primary page. Substack terms prohibit crawling/scraping/spidering; no feed-specific permission was established, so do not fetch or activate.",
+          "authorized_retrieval_method": null,
+          "evidence_url": "https://charity.wtf/"
+        }
+      ],
       "evidence_gaps": [
         "Verify seed handle, dated byline and intended feed. Distinguish Majors’ writing from introductions to colleagues’ posts."
       ],
@@ -4898,6 +6793,39 @@
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/kelseyhightower/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=kelseyhightower.com&limit=10&filter=posts_and_replies_only&includePins=false",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "bsky_author_feed",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://endpoints.bsky.app/openapi.bluesky-app.json",
+            "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+            "https://bsky.social/about/support/tos"
+          ],
+          "identity_evidence": [
+            "https://github.com/kelseyhightower"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Only historical organizer context surfaced. Find first-party publisher and dated relevant work."
       ],
@@ -4987,6 +6915,46 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://arpitbhayani.me/",
+          "status": "proposed_unapproved",
+          "coverage": "Author publications and linked projects lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/arpitbbhayani/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://arpitbhayani.me/rss.xml",
+          "status": "reviewed_unapproved",
+          "evidence": [
+            "https://arpitbhayani.me/"
+          ],
+          "limitation": "Robots reader failed; no policy permission or runtime reachability inferred. Declaration remains disabled.",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://arpitbhayani.me/"
+          ],
+          "identity_evidence": [
+            "https://arpitbhayani.me/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval.",
+          "authorized_retrieval_method": "rss"
+        }
+      ],
       "evidence_gaps": [
         "Open site and trace current releases or original articles by date."
       ],
@@ -5083,6 +7051,16 @@
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://blog.bytebytego.com/?trk=public_profile__reactions-text",
+          "status": "proposed_unapproved",
+          "coverage": "Multi-author newsletter lead.",
+          "authorized_retrieval_method": null
+        }
+      ],
       "evidence_gaps": [
         "Verify seed handle, technical item byline, and public archive/feed policy."
       ],
@@ -5126,6 +7104,45 @@
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://world.hey.com/dhh",
+          "status": "proposed_unapproved",
+          "coverage": "Author blog with advertised email and RSS subscriptions.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/dhh/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://world.hey.com/dhh/feed.atom",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "atom",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://dhh.dk/",
+            "https://world.hey.com/dhh"
+          ],
+          "identity_evidence": [
+            "https://dhh.dk/",
+            "https://world.hey.com/dhh"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Recover exact advertised href and review policy before a feed proposal."
       ],
@@ -5222,6 +7239,46 @@
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://lethain.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Person-owned writing, newsletter and RSS.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/lethain/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://lethain.com/feeds/",
+          "status": "reviewed_unapproved",
+          "evidence": [
+            "https://lethain.com/"
+          ],
+          "limitation": "Robots reader failed; no policy permission or runtime reachability inferred. Declaration remains disabled.",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://lethain.com/"
+          ],
+          "identity_evidence": [
+            "https://lethain.com/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval.",
+          "authorized_retrieval_method": "rss"
+        }
+      ],
       "evidence_gaps": [
         "Record feed href and inspect exact item dates and scope. Confirm original social identifier separately if needed."
       ],
@@ -5332,6 +7389,31 @@
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "record_id": "sources:src-015",
+          "url": "https://birgitta.info/",
+          "status": "seed_identity_match_unverified",
+          "coverage": "partial publication/project coverage; not X timeline"
+        },
+        {
+          "record_id": "sources:src-015",
+          "url": "https://birgitta.info/feed.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "First-party RSS lead; robots.txt returned 404, so the current collector cannot proceed.",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://birgitta.info/"
+          ],
+          "identity_evidence": [
+            "https://birgitta.info/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Resolve the robots 404 with reviewed policy evidence before collection; review source terms and feed access. Preserve publisher dates at month precision until event day is verified."
       ],
@@ -5422,6 +7504,16 @@
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/Aider-AI/aider/releases",
+          "status": "proposed_unapproved",
+          "coverage": "Project release lead. Separate individual attribution from shared project output.",
+          "authorized_retrieval_method": null
+        }
+      ],
       "evidence_gaps": [
         "Establish that the GitHub account belongs to the named candidate; the pinned project alone is insufficient. Verify an attributable dated release and source policy."
       ],
@@ -5472,6 +7564,29 @@
       "research_status": "opened_primary_historical_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.openhands.dev/blog/20260305-learning-to-verify-ai-generated-code",
+          "status": "proposed_unapproved",
+          "coverage": "Employer-hosted original technical article and linked project.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/xingyaoww/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm newer author-attributed work. Organization channel requires item-level provenance and policy review."
       ],
@@ -5565,6 +7680,29 @@
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/eyaltoledano",
+          "status": "proposed_unapproved",
+          "coverage": "Repository discovery profile.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/eyaltoledano/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Verify a dated item and current project custody. Review repository licenses and collector eligibility on the actual project."
       ],
@@ -5644,6 +7782,16 @@
       "research_status": "opened_primary_partial",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/gerred/building-an-agentic-system",
+          "status": "proposed_unapproved",
+          "coverage": "Author repository and rendered book link.",
+          "authorized_retrieval_method": null
+        }
+      ],
       "evidence_gaps": [
         "Establish dated public work and an authorized public publishing channel. GitHub activity is private; the profile-linked gerred.org and robots.txt both returned reader error 525, which is not evidence of an upstream access denial. Content license and collection authorization are separate."
       ],
@@ -5715,6 +7863,9 @@
       "research_status": "directory_lead",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [],
       "evidence_gaps": [
         "No independent primary result in paired search. Trace actual project ownership and dated work."
       ],
@@ -5751,6 +7902,16 @@
       "research_status": "snippet_lead",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.youtube.com/watch?v=u-g0sT6wm5E",
+          "status": "proposed_unapproved",
+          "coverage": "Organizer-hosted historical original talk lead.",
+          "authorized_retrieval_method": null
+        }
+      ],
       "evidence_gaps": [
         "Confirm author-controlled profile, current work and a present publishing channel."
       ],
@@ -5808,6 +7969,16 @@
       "research_status": "opened_primary_recent_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.warp.dev/blog/adapting-for-a-world-of-software-factories",
+          "status": "proposed_unapproved",
+          "coverage": "Warp corporate publication, with explicit author attribution on this item.",
+          "authorized_retrieval_method": null
+        }
+      ],
       "evidence_gaps": [
         "Treat claims as the vendor’s engineering perspective. Confirm individual bylines and recurring publication access."
       ],
@@ -5851,6 +8022,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/dkundel",
+          "status": "proposed_unapproved",
+          "coverage": "Author profile and repository leads.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/dkundel/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open profile and locate dated attributable agent development material."
       ],
@@ -5916,6 +8110,23 @@
       "research_status": "queried_pending",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://api.github.com/users/charlierguo/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not a social timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Search returned a staging speaker page and a third-party copy. Neither used as canonical evidence. Confirm original publisher byline."
       ],
@@ -5960,6 +8171,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.youtube.com/channel/UCMwVTLZIRRUyyVrkjDpn4pA",
+          "status": "proposed_unapproved",
+          "coverage": "Named creator channel lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/coleam00/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open canonical links and confirm exact dates, publication role and API policy."
       ],
@@ -6025,6 +8259,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://newsletter.owainlewis.com/archive",
+          "status": "proposed_unapproved",
+          "coverage": "Author newsletter archive lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/owainlewis/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Confirm exact date and feed. Compare neo implementation and newsletter examples by attribution."
       ],
@@ -6090,6 +8347,29 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://www.rayamjad.com/",
+          "status": "proposed_unapproved",
+          "coverage": "Author homepage and video channel leads.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/ray-amjad/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not a social timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        }
+      ],
       "evidence_gaps": [
         "Open an authored channel and a dated first-party technical contribution."
       ],
@@ -6148,6 +8428,43 @@
       "research_status": "snippet_lead",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://github.com/strongdm/cxdb/blob/main/AUTHORS.md",
+          "status": "proposed_unapproved",
+          "coverage": "Project authorship lead.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/navanchauhan/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://web.navan.dev/feed.rss",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://web.navan.dev/"
+          ],
+          "identity_evidence": [
+            "https://web.navan.dev/"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Inspect dated author-specific contribution and personal channels."
       ],
@@ -6227,6 +8544,45 @@
       "research_status": "opened_primary_historical_work",
       "identity_status": "verified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [
+        {
+          "url": "https://lilianweng.github.io/",
+          "status": "proposed_unapproved",
+          "coverage": "Author posts and archive. Returned view did not advertise a feed.",
+          "authorized_retrieval_method": null
+        },
+        {
+          "url": "https://api.github.com/users/lilianweng/events/public?per_page=10",
+          "status": "reviewed_unapproved",
+          "coverage": "Public technical events by the verified GitHub actor only; not X timeline, all blog posts or real-time coverage.",
+          "authorized_retrieval_method": "GET documented public GitHub user events; one page of 10; no credentials or paid API",
+          "checked_on": "2026-12-02",
+          "policy_evidence": [
+            "https://docs.github.com/en/rest/activity/events",
+            "https://docs.github.com/en/rest/using-the-rest-api/github-event-types",
+            "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+          ],
+          "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://lilianweng.github.io/index.xml",
+          "status": "reviewed_unapproved",
+          "coverage": "Original syndication/social publications; one page, incomplete history; preserve item author.",
+          "authorized_retrieval_method": "rss",
+          "checked_on": "2026-12-03",
+          "policy_evidence": [
+            "https://lilianweng.github.io/",
+            "https://github.com/lilianweng/lilianweng.github.io/blob/master/index.xml"
+          ],
+          "identity_evidence": [
+            "https://lilianweng.github.io/",
+            "https://github.com/lilianweng/lilianweng.github.io/blob/master/index.xml"
+          ],
+          "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        }
+      ],
       "evidence_gaps": [
         "Check current original work and any explicit first-party endpoint. Third-party feed guesses excluded."
       ],
@@ -6323,6 +8679,9 @@
       "research_status": "queried_pending",
       "identity_status": "unverified",
       "queries_executed": false,
+      "research_complete": null,
+      "no_verified_free_channel_evidence": null,
+      "alternative_channels": [],
       "evidence_gaps": [
         "No canonical primary result surfaced in bounded search. Creator alias and dated work are unresolved."
       ],

@@ -20,6 +20,19 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
     def test_research_metadata_preserves_true_and_missing_query_states(self):
         self.assertIs(research_metadata({'queries_executed': True})['queries_executed'], True)
         self.assertIsNone(research_metadata({})['queries_executed'])
+        source = {
+            'queries_executed': False,
+            'research_complete': None,
+            'no_verified_free_channel_evidence': None,
+            'alternative_channels': [
+                {'url': 'https://example.org/feed', 'status': 'policy_pending',
+                 'authorized_retrieval_method': 'rss'},
+            ],
+        }
+        metadata = research_metadata(source)
+        self.assertIs(metadata['research_complete'], None)
+        self.assertIsNone(metadata['no_verified_free_channel_evidence'])
+        self.assertEqual(metadata['alternative_channels'], source['alternative_channels'])
 
     def test_terminal_status_requires_actual_dated_evidence(self):
         self.assertEqual(classify_person(
@@ -87,6 +100,10 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         for person in report['people']:
             source = source_rows[person['person_id']]
             self.assertEqual(person['queries_executed'], source.get('queries_executed'))
+            self.assertEqual(person['research_complete'], source.get('research_complete'))
+            self.assertEqual(person['no_verified_free_channel_evidence'],
+                             source.get('no_verified_free_channel_evidence'))
+            self.assertEqual(person['alternative_channels'], source.get('alternative_channels', []))
             self.assertEqual(person['evidence_gaps'], source.get('missing_evidence', []))
             self.assertEqual(person['next_research_queries'],
                              source.get('next_research_queries', []))
@@ -187,6 +204,30 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('No feed contents or access-policy authorization reviewed',
                       article['retrieval_scope'])
         self.assertFalse(any(channel.get('qualification') for channel in charity['channels']))
+
+        harper = next(person for person in report['people']
+                      if person['person_id'] == 'people:harper')
+        self.assertEqual(harper['terminal_research_status'], 'inconclusive')
+        unavailable = next(item for item in harper['evidence']
+                           if item['url'] == 'https://harper.blog/')
+        self.assertEqual(unavailable['evidence_type'], 'unavailable')
+        self.assertEqual(unavailable['scope'], 'Reader 403; stopped.')
+        self.assertIsNone(harper['research_complete'])
+        self.assertIsNone(harper['no_verified_free_channel_evidence'])
+
+        matt = next(person for person in report['people']
+                    if person['person_id'] == 'people:mattpocockuk')
+        pending_feed = next(row for row in matt['alternative_channels']
+                            if row.get('status') == 'policy_pending')
+        self.assertEqual(pending_feed['url'], 'https://www.aihero.dev/rss.xml')
+        self.assertEqual(pending_feed['authorized_retrieval_method'], 'rss')
+        self.assertIn('no new live smoke or runtime approval', pending_feed['validation'])
+        pending_channel_rows = [channel for channel in matt['channels']
+                                if channel['endpoint'] == pending_feed['url']]
+        self.assertTrue(pending_channel_rows)
+        self.assertTrue(all(not channel['publication_qualified'] and
+                            not channel.get('qualification')
+                            for channel in pending_channel_rows))
 
         declared_channels = {
             row['id']: row for row in json.loads(

@@ -31,7 +31,11 @@ The [generated per-person audit](people-source-coverage.json) reconciles the
 fixed 92-person seed and reports additions separately. It is built offline by
 `python3 scripts/audit_people_coverage.py`; tests verify that a search-status
 label alone cannot be treated as observed evidence and that a verified channel
-has an exact-plan qualification receipt.
+has an exact-plan qualification receipt. Per-person rows preserve `research_complete`,
+explicit negative-finding evidence (including an unknown `null`), and the exact
+alternative-channel records and statuses from the source matrix. For example,
+Harper's dated reader 403 remains `unavailable` and inconclusive; Matt Pocock's
+policy-pending RSS candidate remains unqualified.
 
 The snapshot checked on December 5, 2026 records 19 people with 22 qualified
 author channels, 68 inconclusive people, no completed `no_verified_free_channel`

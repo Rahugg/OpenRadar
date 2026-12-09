@@ -58,6 +58,12 @@ def research_metadata(research):
     """Preserve source-matrix research state without inventing defaults."""
     return {
         'queries_executed': research.get('queries_executed'),
+        'research_complete': research.get('research_complete'),
+        'no_verified_free_channel_evidence': research.get('no_verified_free_channel_evidence'),
+        # Keep proposed, reviewed, policy-pending, and other candidate outcomes
+        # distinct in the audit. They are not admitted collection channels.
+        'alternative_channels': [dict(row) for row in research.get('alternative_channels', [])
+                                 if isinstance(row, dict)],
         'evidence_gaps': list(research.get('missing_evidence', [])),
         'next_research_queries': list(research.get('next_research_queries', [])),
     }
