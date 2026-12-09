@@ -120,12 +120,18 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                 self.assertTrue(item['url'])
                 self.assertTrue(item['evidence_type'])
                 self.assertTrue(item['observed_on'])
+                self.assertEqual(item['source_matrix_record_id'], person['person_id'])
                 date.fromisoformat(item['observed_on'])
             if person['terminal_research_status'] == 'verified_publication_channels':
                 self.assertTrue(any(channel.get('qualification') for channel in person['channels']))
             for channel in person['channels']:
                 self.assertTrue(channel['person_id'])
                 self.assertTrue(channel['publication_scope'])
+                self.assertTrue(channel['channel_id'])
+                self.assertIsInstance(channel['associated_record_ids'], list)
+                self.assertEqual(channel['lineage']['state'], 'not_recorded')
+                self.assertEqual(channel['lineage']['relationships'], [])
+                self.assertIn('do not contain publication-pair', channel['lineage']['reason'])
 
         ak = next(person for person in report['people']
                   if person['person_id'] == 'people:_akhaliq')
@@ -255,6 +261,7 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                     self.assertEqual(channel['qualification']['evidence_url'], receipt['sample']['url'])
                     self.assertTrue(any(
                         item.get('channel_id') == channel['channel_id']
+                        and item.get('source_matrix_record_id') == person['person_id']
                         and item['url'] == receipt['sample']['url']
                         for item in person['evidence']
                     ))

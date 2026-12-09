@@ -46,9 +46,13 @@ audit evidence; they do not prove that no other free channel exists.
 Qualification does not approve a source for collection.
 
 Each reported author channel includes its exact person ID and associated preset
-record IDs. Those associations establish configured attribution only. The
-preset does not currently record syndicated-copy or common-origin lineage, so
-the report does not infer that separate publications are independent. On
+record IDs. Evidence rows retain their source-matrix record ID; exact-plan
+receipt rows additionally link the channel ID. Channel lineage is marked
+`not_recorded` with no relationships
+when the offline matrix and qualification receipt contain no publication-pair
+evidence. These associations establish configured attribution only. The report
+does not infer that separate publications are independent; complete
+syndication/common-origin lineage research remains open. On
 December 9, a first-party Charity Majors publication and archive entry were
 opened and dated. They establish an authored-publication lead, but not identity
 linkage to the seeded X handle, feed membership, or collection permission. Her

@@ -138,6 +138,7 @@ def audit(root=ROOT):
                 'observed_on': item.get('observed_on') or item.get('checked_on'),
                 'publication_date': item.get('publication_date'),
                 'scope': item.get('detail', item.get('scope')),
+                'source_matrix_record_id': ident,
                 **({key: item[key] for key in ('access_class', 'retrieval_method', 'retrieval_scope')
                     if key in item}),
             })
@@ -153,6 +154,14 @@ def audit(root=ROOT):
                 # Preserve the exact preset associations for attribution audits.
                 # These IDs establish registry links, not syndication lineage.
                 'associated_record_ids': sorted(plan.get('record_ids', [])),
+                'lineage': {
+                    'state': 'not_recorded',
+                    'relationships': [],
+                    'reason': (
+                        'The offline source matrix and qualification receipt do not '
+                        'contain publication-pair syndication or common-origin evidence.'
+                    ),
+                },
                 'access_class': plan['access'],
                 'publication_scope': (
                     'Dated substantive publications observed in the exact-plan qualification sample.'
@@ -179,6 +188,7 @@ def audit(root=ROOT):
                     'publication_date': receipt['sample']['published_at'],
                     'scope': f"{receipt['substantive_dated_items']} dated substantive items from {plan['endpoint']}",
                     'channel_id': plan['id'],
+                    'source_matrix_record_id': ident,
                     'access_class': plan['access'],
                 })
             else:

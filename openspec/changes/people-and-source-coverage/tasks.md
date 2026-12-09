@@ -63,3 +63,10 @@
   `policy_pending` RSS candidate remains unqualified. No negative coverage
   finding or new research claim was added; the evidence-preservation task stays
   open for the remaining unsupported/stale/negative research cases.
+- Report evidence now carries the exact source-matrix record ID, linked to its
+  containing person row; exact-plan qualification evidence also carries the
+  channel ID. Each channel retains its exact person, channel, and preset-record IDs. The lineage field
+  remains explicitly `not_recorded` with no relationships
+  when the available records have no publication-pair evidence; the broader
+  syndication/common-origin task remains open. Regression coverage checks
+  these links without asserting that separate publications are independent.
