@@ -144,3 +144,23 @@ publication context.
 - WHEN editorial filtering runs
 - THEN the meaningful change MAY be considered
 - AND the version number MUST NOT be the story's substance
+
+### Requirement: Return bounded structured story dossiers
+The local edition response schema MUST require `claims`, `limitations`, and
+`unknowns` alongside the existing paragraphs. Dossier text MUST cite evidence
+IDs from the assigned work unit. Python MUST reject unknown IDs, resolve
+publication URLs and source relations from frozen corpus metadata, and keep
+the source-relation map authoritative. The report MUST expose exact planned,
+checked, excluded, rejected, and pending fragment counts whose accounted total
+equals the plan. A budget-deferred fragment MUST remain pending and MUST NOT
+be labelled rejected.
+Cancellation, interruption, and charged deadline attempts without a checked
+response MUST also remain pending. Invalid or grounding-rejected responses
+remain rejected and retain their reason.
+Overview inclusion IDs MUST be resolved from the checked stories selected by
+Python.
+
+The validator requires the structured fields for this profile, and reusable
+story-cache entries preserve them under the profile-versioned cache identity.
+Lexical checks and evidence IDs do not prove entailment or completeness. Human
+editorial acceptance and live-model evaluation remain open.

@@ -92,6 +92,44 @@ class ExplicitIssueStatusTests(unittest.TestCase):
         self.assertEqual(migrated['delivery_status'], 'unknown')
         self.assertTrue(migrated['coverage']['preliminary'])
 
+    def test_legacy_saved_partial_issue_loads_and_renders_its_omission(self):
+        con = sqlite3.connect(':memory:')
+        self.addCleanup(con.close)
+        con.execute('CREATE TABLE reports (id INTEGER PRIMARY KEY, created_at TEXT, markdown TEXT)')
+        articles.initialize(con)
+        old = {
+            'radar': 'test', 'period': 'primary', 'language': 'en', 'hours': 24,
+            'generated_at': '2026-12-06T00:00:00+00:00', 'title': 'Legacy issue',
+            'mode': 'full', 'material_count': 1, 'sections': [{
+                'title': 'Checked story', 'paragraphs': ['A checked source result.'],
+                'sources': [{'url': 'https://example.org/checked', 'label': 'Example', 'date': None}],
+            }],
+            'analysis': {'analysis_job_id': 'legacy-job', 'profile': 'legacy',
+                         'complete_corpus_processed': False, 'omissions': [{
+                             'identity': 'pending-item', 'title': 'Pending item',
+                             'url': 'https://example.org/pending', 'reason': 'attempt_limit',
+                             'ranges': [[0, 10]], 'partial': True,
+                         }]},
+            'coverage': {'preliminary': True, 'editorial_incomplete': True,
+                         'awaiting_publication_approval': 0, 'failed': 0, 'deferred': 0,
+                         'channel_outcome_counts': {}, 'collection_request_attempts_for_job': 0},
+            'coverage_note': 'Coverage was limited.',
+        }
+        with con:
+            con.execute('INSERT INTO digest_articles VALUES (1,?,?,?,?,?)',
+                        ('test', 'primary', 'en', 'legacy-key', json.dumps(old)))
+            con.execute('INSERT INTO digest_article_jobs VALUES (?,?)', ('legacy-job', 1))
+        articles.initialize(con)
+        loaded = articles._saved_job(SimpleNamespace(con=con), 'legacy-job')
+        self.assertTrue(loaded['cached'])
+        self.assertEqual(loaded['article']['editorial_status'], 'partial')
+        rendered = articles.render_markdown(loaded['article'])
+        self.assertIn('Incomplete issue', rendered)
+        self.assertIn('Checked story', rendered)
+        self.assertIn('Pending item', rendered)
+        self.assertIn('Partially processed.', rendered)
+        self.assertIn('https://example.org/pending', rendered)
+
     def test_legacy_preliminary_from_editorial_gap_does_not_corrupt_collection_status(self):
         con = sqlite3.connect(':memory:')
         con.execute('CREATE TABLE reports (id INTEGER PRIMARY KEY, created_at TEXT, markdown TEXT)')

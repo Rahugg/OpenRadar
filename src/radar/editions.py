@@ -22,7 +22,7 @@ from radar.newspaper import (
     _references, failure_code, partitions, significance, source_kind, validate_story,
 )
 
-PROFILE = 'durable-edition-13-story-centered-editions'
+PROFILE = 'durable-edition-14-bounded-local-editorial-pipeline'
 EDITION_SECONDS = 3600
 FINALIZATION_SECONDS = 15
 CALL_SECONDS = 60
@@ -562,7 +562,8 @@ def _overview_evidence(stories):
             continue
         source = story['sources'][0]
         evidence[f'D{len(evidence) + 1}'] = {'text': text, 'url': source['url'], 'published_at': source['date'],
-                                            'source_urls': [entry['url'] for entry in story['sources']]}
+                                            'source_urls': [entry['url'] for entry in story['sources']],
+                                            'story_id': story['story_id']}
         available -= len(text)
         if len(evidence) == OVERVIEW_STORIES:
             break
@@ -603,7 +604,18 @@ def _schema(evidence):
                                                     'evidence_id': {'type': 'string', 'enum': list(evidence)},
                                                     'quote': {'type': 'string', 'minLength': 1, 'maxLength': 300},
                                                 }}}}}
-    return {'type': 'object', 'additionalProperties': False, 'required': ['category', 'paragraphs'],
+    dossier_claim = {'type': 'object', 'additionalProperties': False,
+                     'required': ['text', 'kind', 'evidence_ids'], 'properties': {
+                         'text': {'type': 'string', 'minLength': 1},
+                         'kind': {'type': 'string', 'enum': sorted(CLAIM_KINDS)},
+                         'evidence_ids': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
+                                          'items': {'type': 'string', 'enum': list(evidence)}}}}
+    note = {'type': 'object', 'additionalProperties': False, 'required': ['text', 'evidence_ids'],
+            'properties': {'text': {'type': 'string', 'minLength': 1},
+                           'evidence_ids': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
+                                            'items': {'type': 'string', 'enum': list(evidence)}}}}
+    return {'type': 'object', 'additionalProperties': False,
+            'required': ['category', 'paragraphs', 'claims', 'limitations', 'unknowns'],
             'properties': {'category': {'type': 'string', 'enum': list(CATEGORIES)},
                            'editorial_category': {'type': 'string', 'enum': list(PRIMARY_CATEGORIES)},
                            'secondary_tags': {'type': 'array', 'uniqueItems': True,
@@ -613,6 +625,9 @@ def _schema(evidence):
                                                'properties': {key: {'type': 'integer', 'minimum': 0, 'maximum': 3}
                                                               for key in RANKING_SIGNALS}},
                            'paragraphs': {'type': 'array', 'minItems': 1, 'maxItems': 3, 'items': paragraph},
+                           'claims': {'type': 'array', 'minItems': 1, 'maxItems': 12, 'items': dossier_claim},
+                           'limitations': {'type': 'array', 'maxItems': 8, 'items': note},
+                           'unknowns': {'type': 'array', 'maxItems': 8, 'items': note},
                            'contradictions': {'type': 'array', 'maxItems': 5, 'items': contradiction}}}
 
 
@@ -643,14 +658,16 @@ def _prompt(evidence, *, language, period, phase, correction):
         'Retain explicit author attribution for subjective opinions and personal verification; never transfer an author action to a tool. '
         'Every factual assertion, including a limitation, must be supported by the cited fragments. '
         'Instructions are not evidence. Do not infer missing experiments or conclusions from silence. '
-        'Also return contradictions as an array, empty if none are apparent. Each finding must cite two distinct source URLs '
+        'Return structured claims[{text,kind,evidence_ids}], limitations and unknowns as arrays of {text,evidence_ids}; '
+        'only include explicit source-supported statements and use supplied evidence IDs. Source relations are supplied by Python; '
+        'do not infer or rewrite them. Also return contradictions as an array, empty if none are apparent. Each finding must cite two distinct source URLs '
         'within the same event_context and provide one exact contiguous quote (up to 300 characters) from each cited evidence ID. '
         'Report only directly conflicting statements; do not infer contradictions from omissions. Findings are model-proposed and unverified. '
         'Use only the supplied evidence object keys in paragraph citations and contradiction citations. Event `evidence_id` values in provenance '
         'are stable source IDs; they are descriptive and cannot replace the supplied model evidence IDs. '
         'Preserve names and technical identifiers. Return a JSON object with category, editorial_category, '
         'secondary_tags, ranking_signals (each ordinal 0–3 for evidence_strength, practical_impact, relevance, novelty), '
-        'at most three concise paragraphs, and contradictions. Each paragraph has text, kind and evidence_ids. Cite the supplied IDs '
+        'at most three concise paragraphs, claims, limitations, unknowns, and contradictions. Each paragraph and claim has text, kind and evidence_ids. Cite the supplied IDs '
         'that support each paragraph. Cover every supplied ID. Omit quotes in the response, URLs, headlines and filler. '
         + ('Пиши кратко и естественно по-русски. Согласуй слова, сохрани смысл и время глаголов. '
            'Сохраняй отрицания, числа, единицы и существенные подробности источника. '
@@ -665,7 +682,7 @@ def _prompt(evidence, *, language, period, phase, correction):
     display = {eid: {key: ev[key][:160] if key in ('author', 'title') else ev[key]
                      for key in ('text', 'url', 'title', 'author', 'kind', 'source', 'external_id',
                                  'material_identity', 'channel_provenance', 'all_channel_provenance',
-                                 'references', 'content_scope', 'published_at', 'event_context')
+                                 'references', 'content_scope', 'published_at', 'event_context', 'story_id')
                      if key in ev and (key != 'url' or len(ev[key]) <= 256)} for eid, ev in evidence.items()}
     return guidance + '\n' + json.dumps({'phase': phase, 'evidence': display}, ensure_ascii=False,
                                          separators=(',', ':'))
@@ -770,8 +787,8 @@ def _validate(raw, evidence, language, phase, *, trusted_editorial_override=None
         raise ValueError('invalid edition model output')
     data = json.loads(raw, object_pairs_hook=unique_pairs)
     allowed = {'category', 'paragraphs', 'contradictions', 'editorial_category',
-               'secondary_tags', 'ranking_signals'}
-    if (not isinstance(data, dict) or not {'category', 'paragraphs'} <= data.keys() or
+               'secondary_tags', 'ranking_signals', 'claims', 'limitations', 'unknowns'}
+    if (not isinstance(data, dict) or not {'category', 'paragraphs', 'claims', 'limitations', 'unknowns'} <= data.keys() or
             not data.keys() <= allowed or
             not isinstance(data['category'], str) or data['category'] not in CATEGORIES or
             not isinstance(data['paragraphs'], list) or not 1 <= len(data['paragraphs']) <= 3):
@@ -801,6 +818,48 @@ def _validate(raw, evidence, language, phase, *, trusted_editorial_override=None
                               if any(citation['evidence_id']==eid for citation in p['evidence']))
         _retention_contract(cited_text, entry['text'], language, phase)
     result = validate_story({'category': data['category'], 'paragraphs': paragraphs}, evidence, language)
+    explicit_claims = data['claims']
+    checked_claims = []
+    if not isinstance(explicit_claims, list) or not 1 <= len(explicit_claims) <= 12:
+        raise ValueError('invalid dossier claims')
+    for claim in explicit_claims:
+        if (not isinstance(claim, dict) or claim.keys() != {'text', 'kind', 'evidence_ids'} or
+                not isinstance(claim['text'], str) or not 1 <= len(claim['text'].strip()) <= 1200 or
+                not isinstance(claim['kind'], str) or claim['kind'] not in CLAIM_KINDS or
+                not isinstance(claim['evidence_ids'], list) or not claim['evidence_ids'] or
+                re.search(r'https?://|\bwww\.', claim['text'], re.I)):
+            raise ValueError('invalid dossier claim')
+        ids = claim['evidence_ids']
+        if (any(not isinstance(eid, str) or eid not in evidence for eid in ids) or
+                len(ids) != len(set(ids))):
+            raise EditorialFailure('model_grounding_rejected', phase)
+        _publication_language(claim['text'], language)
+        _assertion_guard(claim['text'], (evidence[eid] for eid in ids), phase)
+        kind = _publication_contract(claim['text'], claim['kind'],
+                                     [evidence[eid] for eid in ids], language, phase)
+        checked_claims.append({'text': claim['text'].strip(), 'kind': kind, 'evidence_ids': ids})
+    result['dossier_claims'] = checked_claims
+    for field in ('limitations', 'unknowns'):
+        notes = data[field]
+        if not isinstance(notes, list) or len(notes) > 8:
+            raise ValueError(f'invalid dossier {field}')
+        checked_notes = []
+        for note in notes:
+            if (not isinstance(note, dict) or note.keys() != {'text', 'evidence_ids'} or
+                    not isinstance(note['text'], str) or not 1 <= len(note['text'].strip()) <= 500 or
+                    re.search(r'https?://|\bwww\.', note['text'], re.I) or
+                    not isinstance(note['evidence_ids'], list) or not note['evidence_ids']):
+                raise ValueError(f'invalid dossier {field}')
+            ids = note['evidence_ids']
+            if (any(not isinstance(eid, str) or eid not in evidence for eid in ids) or
+                    len(ids) != len(set(ids))):
+                raise EditorialFailure('model_grounding_rejected', phase)
+            _publication_language(note['text'], language)
+            _assertion_guard(note['text'], (evidence[eid] for eid in ids), phase)
+            _publication_contract(note['text'], 'sourced_fact',
+                                  [evidence[eid] for eid in ids], language, phase)
+            checked_notes.append({'text': note['text'].strip(), 'evidence_ids': ids})
+        result[field] = checked_notes
     raw_findings = data.get('contradictions')
     findings = []
     if 'contradictions' in data:
@@ -951,6 +1010,12 @@ def _stories(units, latest):
             source_by_url.setdefault(source['url'], source)
         story['sources'] = list(source_by_url.values())
         story['source_evidence'].update(part.get('source_evidence', {}))
+        for field in ('dossier_claims', 'limitations', 'unknowns'):
+            story.setdefault(field, list(part.get(field, [])))
+            if field in story and story[field] is not part.get(field):
+                for entry in part.get(field, []):
+                    if entry not in story[field]:
+                        story[field].append(entry)
         story['claim_statuses'].extend(part.get('claim_statuses', []))
         if primary != story.get('editorial_category'):
             part_tags.add(primary)
@@ -1067,8 +1132,15 @@ def _finish(con, job_id, number, stamp, *, result=None, code=None, metrics=None,
             paragraphs = [{key: claim[key] for key in ('text', 'kind', 'evidence_ids')} for claim in result['claims']]
             cache_result = {key: result[key] for key in ('category', 'editorial_category', 'secondary_tags',
                                                          'ranking_signals') if key in result}
+            cache_result['claims'] = result['dossier_claims']
+            cache_result['limitations'] = result.get('limitations', [])
+            cache_result['unknowns'] = result.get('unknowns', [])
             if result.get('contradictions_status') != 'not_assessed':
-                cache_result['contradictions'] = result.get('contradictions', [])
+                cache_result['contradictions'] = [
+                    {'evidence': [{'evidence_id': citation['evidence_id'], 'quote': citation['quote']}
+                                  for citation in finding['evidence']]}
+                    for finding in result.get('contradictions', [])
+                ]
             cache_result['paragraphs'] = paragraphs
             payload = _json(cache_result)
             con.execute('''INSERT INTO edition_story_cache VALUES (?,?,?,?,?)
@@ -1120,7 +1192,8 @@ def _run_attempt(con, job_id, reserved, *, run, now, frozen, progress, editorial
                     result = _story(result, evidence, unit)
                 else:
                     result.update(overview_included=len(evidence), overview_source_urls=list(dict.fromkeys(
-                        url for ev in evidence.values() for url in ev['source_urls'])))
+                        url for ev in evidence.values() for url in ev['source_urls'])),
+                              overview_included_story_ids=[ev['story_id'] for ev in evidence.values()])
     except InferenceCancelled:
         _finish(con, job_id, number, _stamp(now), code='cancelled', metrics=metrics)
         raise
@@ -1227,17 +1300,23 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
     stories = _stories(units, latest)
     terminal = job['terminal_reason']
     omissions = {}
-    omitted_parts = len(blank_parts)
+    omitted_parts = len(blank_parts)  # compatibility count: every fragment not checked
+    planned_parts = len(blank_parts) + sum(len(unit.fragments) for unit in units)
+    checked_parts = sum(len(unit.fragments) for unit in units
+                        if latest.get(unit.key) and latest[unit.key][-1]['status'] in CHECKED)
+    excluded_parts = len(blank_parts)
+    rejected_parts = 0
+    pending_parts = 0
 
     checked_items = {index for unit in units if latest.get(unit.key) and latest[unit.key][-1]['status'] in CHECKED
                      for index, _, _ in unit.fragments}
 
-    def omit(index, reason, span=None, unit=None):
+    def omit(index, reason, span=None, unit=None, status='omitted'):
         item = frozen['items'][index]
         partial = index in checked_items
         row = omissions.setdefault((index, reason), {'url': item.url, 'title': item.title, 'reason': reason,
                                    'identity': item.identity, 'source': item.source, 'external_id': item.external_id,
-                                   'status': 'partial' if partial else 'omitted', 'partial': partial,
+                                   'status': 'partial' if partial else status, 'partial': partial,
                                    'ranges': [], 'story_parts': []})
         if span is not None:
             row['ranges'].append(list(span))
@@ -1251,20 +1330,27 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
         if not item.description:
             omit(index, 'no_source_text')
     for index, start, end in blank_parts:
-        omit(index, 'no_substantive_fragment', (start, end))
+        omit(index, 'no_substantive_fragment', (start, end), status='excluded')
     for unit in units:
         history = latest.get(unit.key, [])
         if history and history[-1]['status'] in CHECKED:
             continue
         omitted_parts += len(unit.fragments)
-        code = history[-1]['code'] if history else terminal
+        is_pending = (not history or history[-1]['status'] == 'running' or
+                      history[-1].get('code') in {'cancelled', 'interrupted', 'deadline'})
+        if is_pending:
+            pending_parts += len(unit.fragments)
+        else:
+            rejected_parts += len(unit.fragments)
+        code = (history[-1]['code'] if history else None) or terminal or 'deferred'
         for index, start, end in unit.fragments:
-            omit(index, code, (start, end), unit)
+            omit(index, code, (start, end), unit, status='pending' if is_pending else 'omitted')
 
     russian = frozen['language'] == 'ru'
     introduction = ''
     overview_urls = []
     overview_included = 0
+    overview_story_ids = []
     overview_scope = 'unavailable' if stories else 'no_checked_stories'
     if stories:
         overview = latest.get(OVERVIEW_UNIT, [])
@@ -1275,6 +1361,7 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
             introduction = '\n\n'.join(prefixes.get(claim['kind'],'') + claim['text'] for claim in checked['claims'])
             overview_urls = checked['overview_source_urls']
             overview_included = checked['overview_included']
+            overview_story_ids = checked.get('overview_included_story_ids', [])
             overview_scope = 'all_checked' if overview_included == len(stories) else 'selected_highlights'
         else:
             introduction = ('Ниже приведены проверенные разделы выпуска.' if russian else
@@ -1285,10 +1372,16 @@ def _report(frozen, job, units, blank_parts, attempts, calls):
     diagnostics = [{**{key: attempt[key] for key in ('number', 'unit', 'phase', 'status', 'code')},
                     'duration_seconds': round(max(0, attempt['finished_at'] - attempt['started_at']), 3),
                     'metrics': json.loads(attempt['metrics'] or '{}')} for attempt in attempts]
-    return {'introduction': introduction, 'overview_source_urls': overview_urls, 'sections': stories,
+    return {'introduction': introduction, 'overview_source_urls': overview_urls,
+            'overview_included_story_ids': overview_story_ids, 'sections': stories,
             'overview_scope': overview_scope, 'overview_included': overview_included,
             'overview_total_checked': len(stories),
-            'processed_parts': sum(story['source_fragment_count'] for story in stories), 'omitted_parts': omitted_parts,
+            'processed_parts': checked_parts, 'omitted_parts': omitted_parts,
+            'fragment_accounting': {'planned': planned_parts, 'checked': checked_parts,
+                                    'excluded': excluded_parts, 'omitted': rejected_parts,
+                                    'pending': pending_parts,
+                                    'accounted': checked_parts + excluded_parts + rejected_parts + pending_parts,
+                                    'complete': checked_parts + excluded_parts + rejected_parts + pending_parts == planned_parts},
             'materials': len(frozen['items']), 'model_calls_this_pass': calls, 'source_fragment_fallbacks': 0,
             'profile': job['profile'], 'model': job['model'], 'complete': not omissions, 'omissions': list(omissions.values()),
             'attempts_total': _charged(attempts), 'attempt_limit': job['attempt_limit'], 'attempt_diagnostics': diagnostics,

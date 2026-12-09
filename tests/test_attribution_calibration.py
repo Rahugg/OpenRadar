@@ -20,9 +20,11 @@ class AttributionCalibrationTests(unittest.TestCase):
         calls=[]
         def run(prompt,schema,timeout):
             request=json.loads(prompt.split('\n',1)[1]);calls.append(request['phase'])
-            return json.dumps({'category':'research','paragraphs':[
+            paragraphs=[
                 {'text':text,'kind':'sourced_fact','evidence_ids':list(request['evidence'])}
-                for text in texts]})
+                for text in texts]
+            return json.dumps({'category':'research','paragraphs':paragraphs, 'claims':paragraphs,
+                               'limitations':[], 'unknowns':[]})
         result=editions.analyze(con,'fixture',model='fixture',language=language,period='primary',
                                 run=run,now=lambda:1000)
         return con,calls,result
@@ -92,7 +94,7 @@ class AttributionCalibrationTests(unittest.TestCase):
         self.assert_rejected(source,['AI Studio выполнила поиск и подтвердила корректность данных.'])
 
     def test_current_profile_refuses_profile_eight_without_mutation(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-13-story-centered-editions')
+        self.assertEqual(editions.PROFILE,'durable-edition-14-bounded-local-editorial-pipeline')
         with closing(sqlite3.connect(':memory:')) as con:
             with patch.object(editions,'PROFILE','durable-edition-8-publication-contract'):
                 editions.freeze(con,'old',radar='fixture',period='primary',language='ru',
