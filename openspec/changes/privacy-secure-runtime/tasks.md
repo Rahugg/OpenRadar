@@ -120,3 +120,15 @@
   passed; full suite — 649 passed, 3 skipped; proposal strict validation and
   `git diff --check` passed. The full suite still prints ignored SQLite
   `ResourceWarning` messages for unrelated connections and exits 0.
+- Credentials now pass through `validate_secret` at store/resolution and cloud
+  provider boundaries. It rejects non-text, oversized, and ASCII-control
+  values before a secret is cached or used in an HTTP header. Offline tests
+  cover CR/LF injection through explicit environment and file inputs, the
+  direct in-process cloud path, no transport call, and no budget reservation.
+  OS Keychain behavior and platform-specific resolution remain untested; task 1
+  and the broader task 2 stay open.
+- Verification after credential-shape checks: focused inference/startup/
+  transport suite — 39 passed; full suite — 650 passed, 3 skipped; strict
+  validation of this proposal and `git diff --check` passed. The full run still
+  emits ignored SQLite `ResourceWarning` messages for unrelated connections and
+  exits 0.

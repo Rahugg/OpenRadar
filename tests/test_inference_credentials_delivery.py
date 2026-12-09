@@ -17,6 +17,7 @@ from radar.credentials import CredentialStore, read_secret_file, sanitize_text
 from radar.delivery import chunk_message, deliver_telegram
 from radar.inference import (
     evaluate_benchmark_corpus,
+    _call_provider,
     _http_json,
     summarize_with_evidence,
     validate_loopback_ollama_url,
@@ -82,6 +83,45 @@ class Task3Tests(unittest.TestCase):
                 store = CredentialStore()
                 self.assertEqual(store.resolve('openai'), (None, 'missing'))
                 self.assertEqual(store.resolve('openai', allow_env=True), ('sk-synthetic-env-canary-abcdefgh', 'env'))
+
+    def test_credential_control_characters_are_rejected_before_storage_or_transport(self):
+        canary = 'sk-synthetic-header-canary-5091'
+        malformed = canary + '\r\nX-Injected: yes'
+        with patch('radar.credentials._macos_keyring', return_value=None), \
+                patch.dict(os.environ, {'OPENAI_API_KEY': malformed}, clear=True):
+            store = CredentialStore()
+            with self.assertRaisesRegex(ValueError, 'control characters'):
+                store.connect('openai', source='env')
+            with self.assertRaisesRegex(ValueError, 'control characters'):
+                store.resolve('openai', allow_env=True)
+            self.assertEqual(store.resolve('openai'), (None, 'missing'))
+
+        with tempfile.TemporaryDirectory() as temp:
+            secret_file = Path(temp) / 'credential.txt'
+            secret_file.write_text(malformed + '\n')
+            secret_file.chmod(0o600)
+            with self.assertRaisesRegex(ValueError, 'single non-empty line'):
+                read_secret_file(secret_file)
+
+        data = self.sandbox()
+        items = [Item('fixture', 'https://example.org/one', 'Fixture',
+                      description='Synthetic evidence only.')]
+        with Application(data) as app:
+            app.configure_ai('ai-engineering', mode='openai', model='gpt-5-mini', activate=True,
+                             privacy_notice_accepted=True)
+            with patch('radar.inference._call_provider') as provider_call:
+                result = summarize_with_evidence(app.con, 'ai-engineering', items,
+                                                 api_key=malformed)
+            provider_call.assert_not_called()
+            self.assertEqual(result['fallback_reason'], 'openai credential rejected')
+            self.assertNotIn(canary, result['fallback_reason'])
+            self.assertEqual(app.con.execute('SELECT count(*) FROM provider_usage').fetchone()[0], 0)
+
+        with patch('radar.inference._call_provider') as transport:
+            with self.assertRaisesRegex(ValueError, 'control characters'):
+                _call_provider('openai', 'gpt-5-mini', 'synthetic prompt', api_key=malformed,
+                               transport=transport)
+            transport.assert_not_called()
 
     def test_provider_transport_exception_redacts_synthetic_credential(self):
         canary = 'sk-synthetic-provider-error-canary-9472'

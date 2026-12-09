@@ -53,6 +53,18 @@ def _service_name(provider):
     return f'{SERVICE_PREFIX}.{provider}'
 
 
+def validate_secret(value):
+    """Reject malformed credential text before persistence or HTTP header use."""
+    if not isinstance(value, str) or not value or len(value) > 8192:
+        raise ValueError('credential value is empty, invalid, or too large')
+    if any(ord(char) < 0x20 or ord(char) == 0x7f for char in value):
+        raise ValueError('credential value contains control characters')
+    value = value.strip()
+    if not value:
+        raise ValueError('credential value is empty, invalid, or too large')
+    return value
+
+
 def read_secret_file(path):
     """Read a single secret from a user-selected 0600 regular file without following symlinks."""
     p = Path(path)
@@ -78,7 +90,7 @@ def read_secret_file(path):
     value = raw.decode('utf-8').strip()
     if not value or '\n' in value or '\r' in value:
         raise ValueError('secret file must contain a single non-empty line')
-    return value
+    return validate_secret(value)
 
 
 class CredentialStore:
@@ -90,7 +102,7 @@ class CredentialStore:
     def connect(self, provider, *, source='auto', secret_file=None, env_var=None, secret_value=None):
         service = _service_name(provider)
         if secret_value is not None:
-            value = secret_value.strip()
+            value = validate_secret(secret_value)
         elif source == 'file' or secret_file is not None:
             if secret_file is None:
                 raise ValueError('secret file path required')
@@ -101,17 +113,16 @@ class CredentialStore:
             name = env_var or ENV_VARS[provider]
             if name != ENV_VARS[provider]:
                 raise ValueError('unexpected environment variable name')
-            value = os.environ.get(name, '').strip()
+            value = os.environ.get(name, '')
             if not value:
                 raise ValueError('requested environment variable is unset')
+            value = validate_secret(value)
             self._session[provider] = value
             return {'provider': provider, 'backend': 'env', 'warning': 'Environment variables are visible to same-user processes.'}
         elif source == 'session':
             if not sys.stdin.isatty():
                 raise ValueError('hidden session input requires an interactive TTY')
-            value = getpass.getpass(f'Enter {provider} credential (hidden, session-only): ').strip()
-            if not value:
-                raise ValueError('empty credential rejected')
+            value = validate_secret(getpass.getpass(f'Enter {provider} credential (hidden, session-only): '))
             self._session[provider] = value
             return {'provider': provider, 'backend': 'session', 'warning': 'Stored in memory for this session only.'}
         else:
@@ -119,22 +130,17 @@ class CredentialStore:
             if backend is not None:
                 if not sys.stdin.isatty():
                     raise ValueError('interactive TTY required to enter credential')
-                value = getpass.getpass(f'Enter {provider} credential (stored in macOS Keychain): ').strip()
-                if not value:
-                    raise ValueError('empty credential rejected')
+                value = validate_secret(getpass.getpass(f'Enter {provider} credential (stored in macOS Keychain): '))
                 backend.set_password(service, provider, value)
                 self._session[provider] = value
                 return {'provider': provider, 'backend': 'macos_keychain'}
             if not sys.stdin.isatty():
                 raise ValueError('secure keyring unavailable and stdin is not a TTY; use --secret-file or --from-env')
-            value = getpass.getpass(f'Enter {provider} credential (hidden, session-only): ').strip()
-            if not value:
-                raise ValueError('empty credential rejected')
+            value = validate_secret(getpass.getpass(f'Enter {provider} credential (hidden, session-only): '))
             self._session[provider] = value
             return {'provider': provider, 'backend': 'session', 'warning': 'Secure keyring unavailable; stored in memory for this session only.'}
 
-        if not value:
-            raise ValueError('empty credential rejected')
+        value = validate_secret(value)
         backend = _macos_keyring()
         if backend is not None and source in ('auto', 'keychain'):
             backend.set_password(service, provider, value)
@@ -146,18 +152,18 @@ class CredentialStore:
     def resolve(self, provider, *, allow_env=False, secret_file=None):
         service = _service_name(provider)
         if provider in self._session and self._session[provider]:
-            return self._session[provider], 'session'
+            return validate_secret(self._session[provider]), 'session'
         backend = _macos_keyring()
         if backend is not None:
             stored = backend.get_password(service, provider)
             if stored:
-                return stored, 'macos_keychain'
+                return validate_secret(stored), 'macos_keychain'
         if secret_file is not None:
             return read_secret_file(secret_file), 'secret_file'
         if allow_env:
-            value = os.environ.get(ENV_VARS[provider], '').strip()
+            value = os.environ.get(ENV_VARS[provider], '')
             if value:
-                return value, 'env'
+                return validate_secret(value), 'env'
         return None, 'missing'
 
     def disconnect(self, provider):

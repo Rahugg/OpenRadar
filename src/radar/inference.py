@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from radar.credentials import sanitize_text
+from radar.credentials import sanitize_text, validate_secret
 
 AI_MODES = ('none', 'local', 'openai', 'anthropic', 'gemini', 'openrouter')
 CLOUD_PROVIDERS = ('openai', 'anthropic', 'gemini', 'openrouter')
@@ -704,6 +704,7 @@ def _call_provider(provider, model, prompt, *, api_key=None, ollama_endpoint='ht
 
     if not api_key:
         raise ValueError(f'missing credential for {provider}')
+    api_key = validate_secret(api_key)
     url = CLOUD_ENDPOINTS[provider]
     call = transport or (lambda u, m='POST', p=None, h=None: _http_json(u, method=m, payload=p, headers=h, tls=True, secrets=(api_key,)))
 
@@ -783,6 +784,10 @@ def summarize_with_evidence(
             return extractive_summary(items, fallback_reason=f'{mode} not explicitly activated')
         if not api_key:
             return extractive_summary(items, fallback_reason=f'{mode} credential not connected')
+        try:
+            api_key = validate_secret(api_key)
+        except ValueError:
+            return extractive_summary(items, fallback_reason=f'{mode} credential rejected')
     else:
         return extractive_summary(items, fallback_reason='unsupported mode')
 
