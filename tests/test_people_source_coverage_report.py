@@ -666,6 +666,17 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('self-described as independent', evaluation['scope'])
         self.assertIn('unilateral redaction rights', evaluation['scope'])
         self.assertIn('did not request or receive samples of unreleased models', evaluation['scope'])
+        methodology = next(row for row in metr['validation_evidence']
+                           if row['evidence_kind'] ==
+                           'opened_first_party_evaluation_methodology_and_limits')
+        self.assertEqual(methodology['checked_on'], '2026-12-09')
+        self.assertIn('no longer actively updated', methodology['scope'])
+        self.assertIn('over 100 software tasks', methodology['scope'])
+        self.assertIn('measurements above 16 hours are unreliable', methodology['scope'])
+        self.assertIn('comprehensive model coverage is not promised', methodology['scope'])
+        self.assertIn('license is stated for the data and plots only', methodology['scope'])
+        self.assertIn('does not establish feed/API terms or collection permission',
+                      methodology['scope'])
 
         google_security = records['sources:src-google-security']
         self.assertEqual(google_security['status'], 'pending')

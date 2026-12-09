@@ -14952,6 +14952,15 @@
           "access_class": "public_page_opened",
           "retrieval_method": "single human-viewed first-party METR publication",
           "retrieval_scope": "One public report page only; no feed/API, robots/terms, or collector request reviewed."
+        },
+        {
+          "url": "https://metr.org/time-horizons/",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_evaluation_methodology_and_limits",
+          "scope": "METR’s first-party Task-Completion Time Horizons page says it is no longer actively updated and was last updated September 8, 2026. It describes the TH 1.1 task suite (over 100 software tasks), logistic success-probability fits, contracted human task-time baselines, and notes estimates may overstate expert times because contractors have less task context. It warns that measurements above 16 hours are unreliable, models may be skipped or evaluated late, and comprehensive model coverage is not promised. Its CC BY 4.0 license is stated for the data and plots only; this page does not establish feed/API terms or collection permission. This records methodology and declared limits, not a new model result or independent replication.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party methodology page",
+          "retrieval_scope": "One methodology page only; no feed/API or collector request."
         }
       ],
       "alternative_channels": [],
