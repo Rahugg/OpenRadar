@@ -659,6 +659,21 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('does not establish methodological independence', review['scope'])
         self.assertIn('collection permission', review['scope'])
 
+    def test_ncsc_assessment_records_official_role_and_classified_evidence_limits(self):
+        report = audit(ROOT)
+        source = next(row for row in report['source_inventory']['records']
+                      if row['source_record_id'] == 'sources:src-ncsc')
+        assessment = next(item for item in source['validation_evidence']
+                          if item['evidence_kind'] == 'opened_official_threat_assessment')
+
+        self.assertEqual(source['status'], 'pending')
+        self.assertFalse(source['enabled'])
+        self.assertEqual(assessment['publication_date'], '2026-11-03')
+        self.assertIn('NCSC Assessment combines classified intelligence', assessment['scope'])
+        self.assertIn('not predictions', assessment['scope'])
+        self.assertIn('not access to underlying classified evidence', assessment['scope'])
+        self.assertIn('collection permission', assessment['scope'])
+
     def test_clement_delangue_first_party_testimony_keeps_channel_gaps_open(self):
         report = audit(ROOT)
         clement = next(row for row in report['people']

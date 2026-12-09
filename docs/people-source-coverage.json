@@ -3428,6 +3428,16 @@
             "access_class": "public_page_opened",
             "retrieval_method": "single human-viewed first-party advisory page",
             "retrieval_scope": "One official NCSC page only; no feed/API, robots/terms, or collector request reviewed."
+          },
+          {
+            "url": "https://www.ncsc.gov.uk/report/artificial-intelligence-and-cyber-intrusion",
+            "checked_on": "2026-12-09",
+            "publication_date": "2026-11-03",
+            "evidence_kind": "opened_official_threat_assessment",
+            "scope": "First-party NCSC report states that NCSC Assessment combines classified intelligence, industry knowledge, academic material, and open sources to produce independent key judgements for UK cyber-security policy. It sets out probabilistic judgements and three plausible 2028 scenarios, explicitly saying the scenarios are not predictions and that surprise remains possible. This establishes official assessment role and stated sourcing/method framing, not access to underlying classified evidence, independent replication, a recurring feed endpoint, live reachability, or collection permission.",
+            "access_class": "public_page_opened",
+            "retrieval_method": "single human-viewed first-party assessment page",
+            "retrieval_scope": "One NCSC report page; no feed/API, robots/terms, or collector request reviewed."
           }
         ],
         "identity_evidence": [
