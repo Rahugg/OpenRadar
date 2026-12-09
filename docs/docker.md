@@ -36,6 +36,7 @@ Follow the one-time private pairing instructions. The bot and CLI use the same `
 - `cap_drop: [ALL]` and `security_opt: [no-new-privileges:true]`.
 - Bounded `mem_limit: 512m` and `cpus: "1.0"`.
 - No Docker socket mount, no `--privileged`, no host network, no exposed ports.
+- Compose's default bridge still allows outbound connections; this configuration does not enforce an egress allowlist. Apply host firewall policy if deployment requires outbound restrictions.
 - `.dockerignore` excludes `.git`, `.venv`, `.env*` (except `.env.example`), databases, reports, model weights, and keys.
 
 ## Persistence, Backup, and Restore
