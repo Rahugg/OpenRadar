@@ -8,7 +8,7 @@
 ## 2. Implement evidence-backed grouping
 - [x] 2.1 Implement exact canonical/reference-edge grouping before any model proposal. `src/radar/editions.py::_group_details` unions canonical `Item.url` identities and validated in-corpus references before story planning; `tests/test_editions.py::EditionTests.test_canonical_url_variants_group_before_model_proposal` and `test_explicit_publication_reference_produces_stable_story_identity` verify canonical variants/reference edges and stable ordering without a merge-proposal call.
 - [ ] 2.2 Validate optional merge proposals against two matching event attributes and evidence IDs from both items.
-- [ ] 2.3 Store origin/common-origin/independent-analysis/unknown relationships; never treat syndicated copies as independent.
+- [x] 2.3 Store origin/common-origin/independent-analysis/unknown relationships; never treat syndicated copies as independent.
 - [x] 2.4 Split oversized stories into deterministic indexed units within current budgets and preserve all omission ranges.
 - [ ] 2.5 Enforce one story identity and primary category per issue; preserve secondary tags without duplicate rendering.
 
@@ -21,6 +21,15 @@
 Evidence for 2.4: `tests/test_editions.py::EditionTests.test_omissions_name_unchecked_story_parts`
 asserts that every range omitted from an unchecked oversized story part matches
 that part's deterministic fragment spans exactly.
+
+Evidence for 2.3: `tests/test_editions.py::EditionTests.test_common_origin_is_not_independent_confirmation`,
+`test_identical_syndicated_text_is_grouped_without_claiming_an_origin`,
+`test_explicit_independent_evaluation_metadata_is_not_common_origin`, and
+`test_same_event_without_supported_independence_stays_unknown` cover source
+references, repeated text, explicit independent-analysis metadata, and unknown
+lineage. The last case also verifies shared event facts alone do not set
+`common_origin`; these are synthetic metadata rules, not claims about any live
+publisher's actual lineage.
 
 Evidence for merge-proposal input hardening: `tests/test_editions.py::EditionTests.test_merge_proposal_rejects_malformed_evidence_without_raising`
 confirms non-object evidence maps, malformed evidence rows, and non-text evidence

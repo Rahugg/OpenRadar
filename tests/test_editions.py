@@ -175,7 +175,9 @@ class EditionTests(unittest.TestCase):
         second = material('confirmation-two', 'Acme launched Atlas in Paris on October 12, the company said.')
         units, _ = editions._plan([first, second])
         self.assertEqual(len(units), 2)
-        self.assertEqual({row['relation'] for unit in units for row in unit.source_relations}, {'unknown'})
+        relations = [row for unit in units for row in unit.source_relations]
+        self.assertEqual({row['relation'] for row in relations}, {'unknown'})
+        self.assertTrue(all(not row['common_origin'] for row in relations))
 
     def test_explicit_independent_evaluation_metadata_is_not_common_origin(self):
         origin = material('origin', 'The company announced an Atlas launch.')
