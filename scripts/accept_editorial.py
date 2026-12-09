@@ -31,6 +31,15 @@ RUBRIC_LABELS = {
     "source_use": "source use",
     "structure": "structure",
 }
+MATERIAL_FAILURE_EXAMPLES = (
+    "proposed or theoretical result",
+    "19 ms improved on 12 ms",
+    "reprint as independent corroboration",
+    "cold-cache behavior was not tested",
+    "source id absent from the case",
+    "negation during russian translation",
+    "truncated analysis as complete",
+)
 
 
 def digest(value: object) -> str:
@@ -52,6 +61,14 @@ def validate_rubric(rubric: str) -> list[str]:
     anchors = {int(value) for value in re.findall(r"^\|\s*([0-4])\s*\|", rubric, re.MULTILINE)}
     if anchors != {0, 1, 2, 3, 4}:
         errors.append("rubric must define score anchors 0 through 4")
+    sections = re.split(r"(?im)^## material failure examples\s*$", rubric.lower(), maxsplit=1)
+    if len(sections) != 2:
+        errors.append("rubric must include material failure examples")
+    else:
+        failure_examples = re.sub(r"\s+", " ", sections[1])
+        for example in MATERIAL_FAILURE_EXAMPLES:
+            if example not in failure_examples:
+                errors.append(f"rubric must retain material failure example `{example}`")
     for phrase in (
         "weighted mean at least 3.5/4",
         "unweighted dimension mean at least 3/4",

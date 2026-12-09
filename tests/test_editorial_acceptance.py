@@ -91,6 +91,9 @@ class EditorialAcceptanceTests(unittest.TestCase):
                             validate_rubric(rubric.replace('source use (10%)', 'source use (11%)'))))
         self.assertTrue(any('score anchors 0 through 4' in error for error in
                             validate_rubric(rubric.replace('| 4 | Strong', '| 5 | Strong'))))
+        self.assertTrue(any('cold-cache behavior was not tested' in error for error in
+                            validate_rubric(rubric.replace('cold-cache behavior was not tested',
+                                                            'cold-cache status'))))
         self.assertTrue(any('60 charged attempts total' in error for error in
                             validate_rubric(rubric.replace('per pass, 60\ncharged attempts total',
                                                             'per pass, 61\ncharged attempts total'))))
