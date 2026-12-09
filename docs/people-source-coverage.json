@@ -42,6 +42,44 @@
       "reviewed": 6,
       "unavailable": 1
     },
+    "kind_counts": {
+      "directory": 1,
+      "github_releases": 8,
+      "hacker_news": 1,
+      "official_site": 12,
+      "publication": 41,
+      "reddit": 18,
+      "search": 1,
+      "x": 10
+    },
+    "kind_status_counts": {
+      "directory": {
+        "discovery_only": 1
+      },
+      "github_releases": {
+        "pending": 8
+      },
+      "hacker_news": {
+        "pending": 1
+      },
+      "official_site": {
+        "pending": 12
+      },
+      "publication": {
+        "pending": 34,
+        "reviewed": 6,
+        "unavailable": 1
+      },
+      "reddit": {
+        "restricted": 18
+      },
+      "search": {
+        "pending": 1
+      },
+      "x": {
+        "restricted": 10
+      }
+    },
     "records_with_dated_evidence": 61,
     "records": [
       {

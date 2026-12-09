@@ -105,3 +105,7 @@
   authentication/cost declarations, and identity scope. Regression checks
   cover both an unavailable but reviewed feed and a pending source with
   unverified identity and no authorized retrieval method.
+- The offline inventory now reports the registry's declared source-kind and
+  matrix-status counts, including their cross-tab, while keeping every row's
+  evidence and approval state visible. Counts describe catalog records only;
+  they do not claim a category is complete or a source is usable.

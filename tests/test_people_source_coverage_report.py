@@ -328,6 +328,18 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
             row.get('status', 'not_recorded') for row in source_rows
         ).items())))
         records = {row['source_record_id']: row for row in inventory['records']}
+        expected_kind_counts = Counter(row.get('kind') or 'not_classified' for row in records.values())
+        expected_kind_status = {}
+        for row in records.values():
+            kind = row.get('kind') or 'not_classified'
+            status = row.get('status') or 'not_recorded'
+            expected_kind_status.setdefault(kind, Counter())[status] += 1
+        self.assertEqual(inventory['kind_counts'], dict(sorted(expected_kind_counts.items())))
+        self.assertEqual(inventory['kind_status_counts'], {
+            kind: dict(sorted(counts.items()))
+            for kind, counts in sorted(expected_kind_status.items())
+        })
+        self.assertEqual(sum(inventory['kind_counts'].values()), inventory['matrix_record_count'])
 
         netflix = records['sources:src-netflix-tech']
         self.assertEqual(netflix['status'], 'unavailable')

@@ -250,9 +250,24 @@ def audit(root=ROOT):
                             if not channel['publication_qualified']]
     source_records = [row for row in matrix_doc['records'] if row.get('registry') == 'sources']
     source_status_counts = Counter(row.get('status', 'not_recorded') for row in source_records)
+    source_inventory_records = []
+    source_kind_counts = Counter()
+    source_kind_status_counts = {}
+    for source in sorted(source_records, key=lambda row: row['record_id']):
+        registry = source_registry.get(source['record_id'], {})
+        kind = registry.get('kind') or 'not_classified'
+        status = source.get('status') or 'not_recorded'
+        source_kind_counts[kind] += 1
+        source_kind_status_counts.setdefault(kind, Counter())[status] += 1
+        source_inventory_records.append((source, registry))
     source_inventory = {
         'matrix_record_count': len(source_records),
         'status_counts': dict(sorted(source_status_counts.items())),
+        'kind_counts': dict(sorted(source_kind_counts.items())),
+        'kind_status_counts': {
+            kind: dict(sorted(statuses.items()))
+            for kind, statuses in sorted(source_kind_status_counts.items())
+        },
         'records_with_dated_evidence': sum(
             any(item.get('checked_on') or item.get('observed_on')
                 for field in ('validation_evidence', 'identity_evidence', 'activity_evidence')
@@ -261,8 +276,7 @@ def audit(root=ROOT):
         ),
         'records': [],
     }
-    for source in sorted(source_records, key=lambda row: row['record_id']):
-        registry = source_registry.get(source['record_id'], {})
+    for source, registry in source_inventory_records:
         source_inventory['records'].append({
             'source_record_id': source['record_id'],
             'name': registry.get('name', source.get('name')),
