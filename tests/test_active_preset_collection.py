@@ -71,6 +71,20 @@ class ActivePresetCollectionTests(unittest.TestCase):
         self.assertIn('simon', manifest)
         self.assertNotIn(source, manifest)
         self.assertEqual(next(p for p in snap['plans'] if p['source'] == source)['decision'], 'not_due')
+        self.assertEqual(snap['decision_counts']['due'], 1)
+        self.assertEqual(snap['decision_counts']['not_due'], 1)
+        self.assertEqual(sum(snap['decision_counts'].values()), len(snap['plans']))
+
+    def test_frozen_decision_counts_cover_each_plan_exactly_once(self):
+        self.app.disable('simon')
+        with patch.object(self.app, 'select_channels'):
+            collection_jobs.create(self.app, 'decision-counts', 'ai-engineering', 'primary', 'en')
+        snap = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?', ('decision-counts',)).fetchone()[0])
+        counts = snap['decision_counts']
+        self.assertGreaterEqual(counts['excluded'], 1)
+        self.assertEqual(sum(counts.values()), len(snap['plans']))
+        self.assertEqual(next(row for row in snap['plans'] if row['source'] == 'simon')['decision'], 'excluded')
 
     def test_changed_plan_fingerprint_invalidates_job_without_replacing_frozen_set(self):
         collection_jobs.create(self.app, 'changed-plan', 'ai-engineering', 'primary', 'en')

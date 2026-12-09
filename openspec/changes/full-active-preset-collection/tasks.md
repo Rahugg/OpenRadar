@@ -98,3 +98,12 @@ plans retain partial `deferred_budget` outcomes plus append-only
 `run_duration` attempts. The focused regression passed. This proves the
 per-pass duration guard; cumulative active-time persistence across process
 restart and byte-budget replay remain open.
+
+New fixed-window snapshots now persist a deterministic `decision_counts`
+summary for due, excluded, blocked, not-due, no-free-channel, and not-approved
+plans. The result reuses those frozen counts rather than recounting after
+collection. `test_not_due_plan_is_reported_outside_denominator` and
+`test_frozen_decision_counts_cover_each_plan_exactly_once` verify due/not-due
+separation and that each frozen plan belongs to exactly one decision. This is
+only the frozen classification/count slice; full deterministic due-set and
+outcome reconciliation remain open.

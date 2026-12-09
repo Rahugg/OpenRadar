@@ -115,10 +115,13 @@ def create(app, job, radar, period, language, *, chat=None):
             if removed['source'] not in current_sources:
                 snapshot.append({**removed, 'eligible': False, 'decision': 'excluded',
                                  'reason': 'removed_from_active_preset'})
+    decision_counts = {decision: sum(row['decision'] == decision for row in snapshot)
+                       for decision in ('due', 'excluded', 'blocked', 'not_due',
+                                        'no_free_channel', 'not_approved')}
     frozen = {'schema_version': 1, 'radar': radar, 'preset_version': preset_version,
               'period': period, 'window_start': now - window_hours * 3600,
               'window_end': now, 'created_at': now, 'plans': snapshot,
-              'expected_sources': sorted(manifest)}
+              'expected_sources': sorted(manifest), 'decision_counts': decision_counts}
     with app.con:
         app.con.execute('INSERT INTO collection_jobs VALUES (?,?,?,?,?,?,?,?,?,?)',
                         (job,radar,period,language,now,'collecting',json.dumps(manifest), '{}',None,None))
@@ -268,7 +271,9 @@ def advance(app, job, *, progress=None):
                 'window_start':snapshot.get('window_start'), 'window_end':end,
                 'recorded_at':app.now()}
     snapshot.update(status=status, outcomes={source:primary_outcome(source) for source in manifest})
-    decisions=[entry.get('decision') for entry in snapshot.get('plans',[])]
+    decisions = snapshot.get('decision_counts') or {
+        decision: sum(entry.get('decision') == decision for entry in snapshot.get('plans', []))
+        for decision in ('due', 'excluded', 'blocked', 'not_due', 'no_free_channel', 'not_approved')}
     result.update(approved_relevant_channels=len(manifest),
                   current_channels=channel_counts['fetched_with_relevant_material']+channel_counts['cache_reused_with_relevant_material']+channel_counts['no_relevant_publication'],
                   deferred_channels=channel_counts['deferred'],
@@ -279,11 +284,11 @@ def advance(app, job, *, progress=None):
                   eligible_materials=len({i for row in parsed for i in row.get('eligible_identities',[])}),
                   channel_outcome_counts=channel_counts,
                   coverage_snapshot=snapshot,
-                  due_plan_count=len(manifest), not_due_plan_count=decisions.count('not_due'),
-                  blocked_plan_count=decisions.count('blocked'),
-                  excluded_plan_count=decisions.count('excluded'),
-                  awaiting_approval_plan_count=decisions.count('not_approved'),
-                  no_free_channel_count=decisions.count('no_free_channel'),
+                  due_plan_count=decisions['due'], not_due_plan_count=decisions['not_due'],
+                  blocked_plan_count=decisions['blocked'],
+                  excluded_plan_count=decisions['excluded'],
+                  awaiting_approval_plan_count=decisions['not_approved'],
+                  no_free_channel_count=decisions['no_free_channel'],
                   collection_status=status,
                   collection_request_attempts_for_job=app.con.execute('SELECT count(*) FROM attempts WHERE run=?',(job,)).fetchone()[0],
                   request_count=app.con.execute('SELECT count(*) FROM attempts WHERE run=?',(job,)).fetchone()[0],
