@@ -574,6 +574,28 @@ class Task3Tests(unittest.TestCase):
             self.assertNotIn(secret, diagnostic)
             self.assertNotIn(secret, stderr.getvalue())
 
+    def test_credential_status_diagnostic_never_echoes_keychain_secrets(self):
+        data = self.sandbox()
+        provider_canary = 'sk-synthetic-keychain-status-canary-8201'
+        telegram_canary = '123456:SYNTHETIC_keychain-status-token'
+        stdout, stderr = StringIO(), StringIO()
+        backend = Mock()
+        backend.get_password.side_effect = lambda service, account: {
+            'radar.ai-cli.openai': provider_canary,
+            'radar.ai-cli.telegram': telegram_canary,
+        }.get(service)
+        with patch('radar.credentials._macos_keyring', return_value=backend), \
+                patch.dict(os.environ, {}, clear=True), redirect_stdout(stdout), redirect_stderr(stderr):
+            result = main(['credential', 'status', '--data-dir', str(data)])
+
+        self.assertEqual(result, 0)
+        diagnostic = stdout.getvalue()
+        self.assertIn('"source": "macos_keychain"', diagnostic)
+        self.assertIn('"configured": true', diagnostic)
+        for secret in (provider_canary, telegram_canary):
+            self.assertNotIn(secret, diagnostic)
+            self.assertNotIn(secret, stderr.getvalue())
+
     def test_telegram_delivery_ledger_and_redaction(self):
         data = self.sandbox()
         token = '123456:ABC_canary_secret'
