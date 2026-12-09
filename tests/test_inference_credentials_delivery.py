@@ -3,6 +3,8 @@ import os
 import stat
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 from radar.app import Application
@@ -117,13 +119,16 @@ class Task3Tests(unittest.TestCase):
 
     def test_preset_report_instructions_reach_model_prompt(self):
         data = self.sandbox()
+        canary = 'sk-SYNTHETIC_canary_never-in-context'
         with Application(data) as app:
             app.configure_ai('ai-engineering', mode='openai', model='gpt-5-mini',
                              activate=True, privacy_notice_accepted=True)
             prompts = []
+            payloads = []
 
             def provider(url, method, payload, headers):
                 prompts.append(payload['input'])
+                payloads.append(payload)
                 return 200, {'output_text': json.dumps({
                     'executive_summary':'A synthetic update.','claims':[{'text':'A synthetic update.','kind':'claim','evidence':[{'evidence_id':'E1','quote':next(line for line in payload['input'].splitlines() if line.startswith('[E1]')).split('): ',1)[1]}]}],
                     'implications': [], 'limitations': [], 'experiments': [], 'content_ideas': [],
@@ -136,10 +141,25 @@ class Task3Tests(unittest.TestCase):
             with app.con:
                 app.con.execute('UPDATE radars SET bundle=? WHERE id=?',
                                 (json.dumps(bundle), 'ai-engineering'))
-            result = app.run('ai-engineering', fixtures=True, api_key='sk-synthetic-test',
-                             ai_transport=provider)
+            stdout, stderr = StringIO(), StringIO()
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                result = app.run('ai-engineering', fixtures=True, api_key=canary,
+                                 ai_transport=provider)
             self.assertEqual(result['ai_summary']['mode'], 'openai')
             self.assertIn('Prioritize concrete engineering changes.', prompts[0])
+            self.assertNotIn(canary, json.dumps(payloads))
+            self.assertNotIn(canary, json.dumps(result))
+            self.assertNotIn(canary, '\n'.join(app.con.iterdump()))
+            self.assertNotIn(canary, stdout.getvalue() + stderr.getvalue())
+
+            backup = data.parent / 'canary-backup.sqlite3'
+            app.backup(backup)
+            self.assertNotIn(canary.encode(), backup.read_bytes())
+            exported = data.parent / 'exported-preset'
+            app.export('ai-engineering', exported)
+            for path in exported.rglob('*'):
+                if path.is_file():
+                    self.assertNotIn(canary.encode(), path.read_bytes())
 
     def test_telegram_delivery_ledger_and_redaction(self):
         data = self.sandbox()

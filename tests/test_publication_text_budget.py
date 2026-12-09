@@ -45,8 +45,10 @@ class PublicationTextBudgetTests(unittest.TestCase):
             request=json.loads(prompt.split('\n',1)[1]);calls.append(request['phase'])
             self.assertLessEqual(timeout,60)
             texts=text if isinstance(text,list) else [text]
-            raw=json.dumps({'category':'research','paragraphs':[{'text':paragraph,'kind':'sourced_fact',
-                'evidence_ids':list(request['evidence'])} for paragraph in texts]},ensure_ascii=False)
+            paragraphs=[{'text':paragraph,'kind':'sourced_fact','evidence_ids':list(request['evidence'])}
+                        for paragraph in texts]
+            raw=json.dumps({'category':'research','paragraphs':paragraphs, 'claims':paragraphs,
+                'limitations':[], 'unknowns':[]},ensure_ascii=False)
             self.assertLess(len(raw),8192)
             return {'raw':raw,'metrics':{} if metrics is None else metrics}
         result=editions.analyze(con,'fixture',model='synthetic',language='ru',period='primary',
@@ -157,7 +159,7 @@ class PublicationTextBudgetTests(unittest.TestCase):
         self.assertEqual((editions.CALL_SECONDS,editions.PASS_CALLS,editions.TOTAL_CALLS),(60,4,60))
 
     def test_current_profile_rejects_historical_v3_without_writing_artifacts(self):
-        self.assertEqual(editions.PROFILE,'durable-edition-13-story-centered-editions')
+        self.assertEqual(editions.PROFILE,'durable-edition-15-story-centered-bounded-local-editorial')
         directory=Path(self.enterContext(tempfile.TemporaryDirectory()))
         with patch.object(editions,'PROFILE',historical.PROFILE):
             ledger=historical.GrantLedger(directory/'acceptance.json',lambda:1000)
@@ -179,9 +181,11 @@ class PublicationTextBudgetTests(unittest.TestCase):
             calls=[]
             def run(prompt,schema,timeout):
                 request=json.loads(prompt.split('\n',1)[1]);calls.append(request['phase'])
-                return json.dumps({'category':'research','paragraphs':[{
+                paragraph={
                     'text':'Авторы предложили декодер для поиска документов.','kind':'sourced_fact',
-                    'evidence_ids':list(request['evidence'])}]},ensure_ascii=False)
+                    'evidence_ids':list(request['evidence'])}
+                return json.dumps({'category':'research','paragraphs':[paragraph], 'claims':[paragraph],
+                                   'limitations':[], 'unknowns':[]},ensure_ascii=False)
             with patch.object(editions,'PROFILE','durable-edition-10-publication-contract'):
                 editions.freeze(con,'old',radar='fixture',period='primary',language='ru',items=[item],now=lambda:1000)
                 editions.analyze(con,'old',model='synthetic',language='ru',period='primary',run=run,now=lambda:1000)
