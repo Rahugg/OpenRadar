@@ -11,6 +11,7 @@
 - [ ] Verify no hidden telemetry, social account credentials, cookies, paywall/robots bypass, proxy rotation or auth redirect forwarding.
 - [ ] Verify SSRF controls for schemes, userinfo, ports, DNS answers/rebinding, IPv4/IPv6/mapped addresses, redirects, TLS identity and proxies using offline mocked transports.
   - [x] Reject DNS answers in the RFC 6052 well-known NAT64 prefix `64:ff9b::/96`; fixtures cover private and public embedded IPv4 values (`tests.test_transport.TransportTests.test_private_and_transition_ipv6_answers_are_rejected`).
+  - [x] Empty, oversized, and malformed resolver answer sets fail before dialing; mocked cases assert the socket callback is never reached (`tests.test_transport.TransportTests.test_empty_oversized_and_malformed_dns_answers_never_dial`). This covers resolver-shape failures only; DNS rebinding and the full SSRF matrix remain open.
 - [ ] Verify parser/MIME/size/time/redirect limits; hostile XML, DTD/entities, decompression bombs, cancellation and malformed payload quarantine fail closed.
 - [ ] Verify atomic persisted global/service budgets, redirect/retry/robots accounting, locks, spacing, cache, 304, Retry-After, quota reset and cooldown across restart/resume; tests must not use live networking.
 - [ ] Verify source admission uses exact approved endpoints and qualification receipts; unknown, changed, untested, restricted or failed plans stay inactive, transient errors do not delete qualified sources, and coverage distinguishes incomplete from no-news.

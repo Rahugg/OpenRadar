@@ -192,3 +192,12 @@ class TransportTests(unittest.TestCase):
         for values in (['127.0.0.1'], ['8.8.8.8', '::1']):
             with self.assertRaises(ValueError):
                 fetch_https(URL, {}, allowed_urls={URL}, resolver=lambda h: values, dial=lambda f: self.fail('private dial'), context=FakeTLS())
+
+    def test_empty_oversized_and_malformed_dns_answers_never_dial(self):
+        for values in ([], ['8.8.8.8'] * 65, ['not-an-ip-address']):
+            with self.subTest(values=values[:2]), self.assertRaises(ValueError):
+                fetch_https(
+                    URL, {}, allowed_urls={URL}, resolver=lambda _host: values,
+                    dial=lambda _family: self.fail('invalid DNS answers reached socket'),
+                    context=FakeTLS(),
+                )
