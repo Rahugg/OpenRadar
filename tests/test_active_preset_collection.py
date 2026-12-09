@@ -274,6 +274,10 @@ class ActivePresetCollectionTests(unittest.TestCase):
             self.assertEqual(after['expected_sources'], before['expected_sources'])
             self.assertEqual(after['preset_version'], before['preset_version'])
             self.assertEqual(after['window_end'], before['window_end'])
+            self.assertEqual(after['plans'], before['plans'])
+            self.assertEqual(resumed.con.execute(
+                'SELECT id FROM collection_jobs WHERE id=?', ('restart-job',)).fetchone(),
+                ('restart-job',))
             self.assertEqual(resumed.con.execute('SELECT count(*) FROM attempts WHERE run=?',
                                                  ('restart-job',)).fetchone()[0], 1)
             self.assertEqual(resumed.con.execute('SELECT count(*) FROM collection_job_attempts WHERE job=?',
@@ -294,6 +298,52 @@ class ActivePresetCollectionTests(unittest.TestCase):
             self.assertEqual(deferred.exception.next_at, cooldown_until)
             self.now = cooldown_until
             resumed.reserve('restart-job', resumed.plans['simon']['service'])
+
+    def test_run_budget_keeps_unreached_due_plans_and_reservation_after_restart(self):
+        data = Path(self.temp.name) / 'bounded-run-data'
+        calls = []
+
+        def transport(url, headers):
+            calls.append(url)
+            from radar.net import Response
+            return Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /\n')
+
+        expected = ['armin-ronacher-atom', 'simon']
+        with Application(data, now=lambda: self.now, sleep=lambda _: None,
+                         run_limit=1, transport=transport,
+                         jitter=lambda: 0) as first:
+            first.select_channels('ai-engineering')
+            for source in expected:
+                first.approve(source)
+            collection_jobs.initialize(first.con)
+            collection_jobs.create(first, 'bounded-run-job', 'ai-engineering', 'primary', 'en')
+            frozen = json.loads(first.con.execute(
+                'SELECT snapshot FROM collection_job_snapshots WHERE job=?',
+                ('bounded-run-job',)).fetchone()[0])
+            self.assertEqual(frozen['expected_sources'], expected)
+            result = collection_jobs.advance(first, 'bounded-run-job')
+            self.assertEqual(result['collection_request_attempts_for_job'], 1)
+            self.assertEqual(result['coverage_snapshot']['status'], 'partial')
+            self.assertEqual(set(result['coverage_snapshot']['outcomes']), set(expected))
+            self.assertEqual({outcome['state'] for outcome in result['coverage_snapshot']['outcomes'].values()},
+                             {'deferred_budget'})
+            self.assertEqual(len(calls), 1)
+
+        calls.clear()
+        with Application(data, now=lambda: self.now, sleep=lambda _: None,
+                         run_limit=1, transport=transport,
+                         jitter=lambda: 0) as resumed:
+            collection_jobs.initialize(resumed.con)
+            result = collection_jobs.advance(resumed, 'bounded-run-job')
+            self.assertEqual(result['collection_request_attempts_for_job'], 1)
+            self.assertEqual(set(result['coverage_snapshot']['outcomes']), set(expected))
+            attempts = resumed.con.execute(
+                'SELECT state,reason FROM collection_job_attempts WHERE job=? ORDER BY id',
+                ('bounded-run-job',)).fetchall()
+            self.assertEqual(len(attempts), 4)
+            self.assertTrue(all(state == 'deferred_budget' and reason == 'run_budget'
+                                for state, reason in attempts[2:]))
+            self.assertEqual(calls, [])
 
 
 if __name__ == '__main__':

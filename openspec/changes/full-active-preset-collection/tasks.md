@@ -8,7 +8,7 @@
 - [ ] Define complete-for-expected-set and partial edition criteria; persist denominator and exact per-plan statuses in the edition snapshot.
 - [ ] Ensure bounded partial editions can proceed per current architecture while visibly identifying unresolved sources; keep editorial-analysis omissions separate from source coverage.
 - [ ] Verify fresh cache satisfaction, quiet response, unavailable, pending, cooldown, budget deferral, rotation, manual exclusion, and stale/unqualified plan fixtures.
-- [ ] Verify restart/resume retains the frozen expected set, job identity, cooldowns, reservations, and next-due schedule.
+- [x] Verify restart/resume retains the frozen expected set, job identity, cooldowns, reservations, and next-due schedule.
 - [ ] Specify and verify bounded background advancement using the same governor and outcome ledger.
 
 ## Evidence
@@ -60,3 +60,19 @@ reopened read-only scheduler reports that same future eligibility time with
 and permits one when the fixture clock reaches it. This proves local SQLite
 restart persistence and deadline enforcement for one cooldown/reservation
 fixture; it does not test a live provider or background timer dispatch.
+
+This test also compares the frozen plans and expected set after resume under
+the same job ID. `test_run_budget_keeps_unreached_due_plans_and_reservation_after_restart`
+drives the real collector with a synthetic transport and a one-request run
+limit: both due sources stay in the denominator with `deferred_budget`, one
+request is reserved, and reopening the database does not permit another
+request under the same job ID. This verifies only the existing request-count
+run limit; byte/time/provider-window budgets and edition finalization remain
+open.
+
+After syncing master at `327675a8ec7dc62afbbc3557ac1e5df3b95c19c2`, focused
+collection and edition verification passed: 74 tests across
+`test_active_preset_collection`, `test_digest_immediate`,
+`test_linked_publications`, and `test_editions`. Strict validation of this
+change passed; `git diff --check` passed. These checks do not close the
+remaining budget dimensions or full edition integration work.
