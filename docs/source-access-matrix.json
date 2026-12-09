@@ -14561,6 +14561,26 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://blog.google/security/how-google-is-making-cybersecurity-advice-from-ai-more-helpful/",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-11-17",
+          "evidence_kind": "opened_first_party_joint_research_publication",
+          "scope": "Google Security Blog post by Kurt Thomas and Sai Teja Peddinti, both identified as Google research scientists, describes joint HelpBench research with University College London. It reports a 450-question benchmark, evaluates 18 models, links the arXiv preprint, and says the work is scheduled to appear at NeurIPS 2026. This is corporate-published joint research, not an independent evaluation of Google; no feed/API request, current full-text feed behavior, or collection permission was tested.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party publication page",
+          "retrieval_scope": "One Google Security Blog article; its linked arXiv paper was separately opened for author/affiliation and method scope. No feed/API request, robots/terms audit, or collector request."
+        },
+        {
+          "url": "https://arxiv.org/pdf/2606.24819",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-06-23",
+          "evidence_kind": "opened_joint_research_preprint",
+          "scope": "Preprint “HelpBench: Assessing the Ability of LLMs to Provide Privacy, Safety, and Security Advice” lists University College London and Google affiliations, introduces a 450-question benchmark, and reports evaluation of 18 model versions. The paper itself labels this copy a preprint. Its authors include the company whose model is evaluated; it is not independent evaluation of Google or live evidence that HelpBench meets OpenRadar editorial acceptance.",
+          "access_class": "public_pdf_opened",
+          "retrieval_method": "browser_open of public arXiv PDF",
+          "retrieval_scope": "One 36-page preprint; no corpus download, model run, feed/API request, or collection permission."
         }
       ],
       "alternative_channels": [

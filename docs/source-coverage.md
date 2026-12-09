@@ -160,3 +160,14 @@ substantive AI/cyber-risk analysis. Interconnects remains a proposed,
 unapproved lead: no feed/API endpoint, terms or robots review, or collection
 permission was established. Nathan's status remains inconclusive, and no
 channel was qualified.
+
+On December 9, Google's first-party Security Blog article on HelpBench and its
+linked arXiv preprint were reviewed. The article is dated November 17, 2026 and
+names Google researchers Kurt Thomas and Sai Teja Peddinti; it describes joint
+work with University College London. The preprint lists both affiliations,
+introduces a 450-question benchmark, evaluates 18 model versions, and identifies
+itself as a preprint. Because Google researchers coauthored work evaluating
+Google models, the report records this as corporate-published joint research,
+not an independent evaluation of Google. The candidate remains pending and
+disabled; no feed/API request, current full-text feed behavior, or collection
+permission was verified.

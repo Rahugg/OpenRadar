@@ -514,6 +514,23 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('unilateral redaction rights', evaluation['scope'])
         self.assertIn('did not request or receive samples of unreleased models', evaluation['scope'])
 
+        google_security = records['sources:src-google-security']
+        self.assertEqual(google_security['status'], 'pending')
+        self.assertEqual(google_security['access_status'], 'public_allowed')
+        self.assertFalse(google_security['enabled'])
+        helpbench = next(row for row in google_security['validation_evidence']
+                         if row['evidence_kind'] ==
+                         'opened_first_party_joint_research_publication')
+        self.assertEqual(helpbench['checked_on'], '2026-12-09')
+        self.assertEqual(helpbench['publication_date'], '2026-11-17')
+        self.assertIn('450-question benchmark', helpbench['scope'])
+        self.assertIn('not an independent evaluation of Google', helpbench['scope'])
+        preprint = next(row for row in google_security['validation_evidence']
+                        if row['evidence_kind'] == 'opened_joint_research_preprint')
+        self.assertEqual(preprint['publication_date'], '2026-06-23')
+        self.assertIn('University College London and Google affiliations', preprint['scope'])
+        self.assertIn('labels this copy a preprint', preprint['scope'])
+
     def test_thariq_first_party_personal_site_does_not_qualify_channel(self):
         report = audit(ROOT)
         thariq = next(row for row in report['people'] if row['person_id'] == 'people:trq212')
