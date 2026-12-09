@@ -60,10 +60,11 @@ For operational Telegram details, see [telegram.md](telegram.md). For Docker ins
 | Target | Recorded evidence | Status |
 | --- | --- | --- |
 | macOS 26.6.2 arm64 (Darwin 25.6.0, Python 3.14.7, uv 0.12.7) | Clean Git checkout and generated `git archive`; `./run start --help` passed in isolated temporary uv environments. | Launcher smoke check only. No full native release certification. |
-| Linux and other macOS/architecture combinations | No clean-install or runtime evidence recorded. | Unverified. |
+| Ubuntu 24.04.5 x86_64 | CI clean Git clone and generated `git archive`; `./run start --help` passed with uv 0.12.7 and uv-managed CPython 3.14.7 (system Python 3.12.3). | CI launcher smoke only. No full native release certification. |
+| Other Linux and macOS/architecture combinations | No clean-install or runtime evidence recorded. | Unverified. |
 | Published release archive | No published archive was tested; the generated Git archive check does not establish release packaging. | Unverified. |
 
-CI runs unit/regression tests, an offline fixture CLI flow, runtime validation, report evaluation and a dependency audit. These checks do not verify live Ollama model download, real Telegram pairing/delivery, or native support across untested OS versions and architectures. Do not infer a platform support claim from the macOS launcher smoke check.
+CI runs unit/regression tests, a clean Linux source checkout/archive launcher smoke, an offline fixture CLI flow, runtime validation, report evaluation and a dependency audit. These checks do not verify live Ollama model download, real Telegram pairing/delivery, or native support across untested OS versions and architectures. Do not infer full platform support from either launcher smoke check.
 
 ## Local data
 
