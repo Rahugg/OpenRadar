@@ -126,6 +126,23 @@ with Governor(Path(sys.argv[2]), now=lambda: 100000, jitter=lambda: 0, day_limit
             with RunLock(path):
                 pass
 
+    def test_lock_rejects_group_readable_file_and_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shared = root / 'shared.lock'
+            shared.touch(mode=0o600)
+            shared.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, '^unsafe lock file$'), RunLock(shared):
+                pass
+
+            target = root / 'private-target'
+            target.touch(mode=0o600)
+            link = root / 'linked.lock'
+            link.symlink_to(target)
+            with self.assertRaises(OSError), RunLock(link):
+                pass
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
     def test_lock_blocks_an_independent_process(self):
         script = '''
 import sys
