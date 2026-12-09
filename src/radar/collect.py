@@ -160,6 +160,13 @@ class Collector(Governor):
         denied = self.gate(source)
         if denied:
             return FetchResult(denied)
+        if self.scope == 'ai-engineering':
+            from radar.channels import editorial_channel, publication_channel
+            if (editorial_channel(self.scope, plan)
+                    and not publication_channel(self.scope, plan)):
+                # An old/manual approval cannot bypass the qualification
+                # receipt check at the transport boundary.
+                return FetchResult('qualification_required')
         url, kind, service = plan['endpoint'], plan['adapter_id'], plan['service']
         blocked = self.con.execute('SELECT state,owner FROM service_blocks WHERE service=?', (service,)).fetchone()
         if blocked:

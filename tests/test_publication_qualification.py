@@ -30,6 +30,18 @@ class PublicationQualificationTests(unittest.TestCase):
             self.assertEqual(result['approved_relevant_channels'], 0)
             self.assertEqual(result['request_count'], 0)
 
+    def test_manual_approval_cannot_dispatch_unqualified_publication(self):
+        calls=[]
+        def transport(*args):
+            calls.append(args)
+            self.fail('unqualified publication reached transport')
+        with tempfile.TemporaryDirectory() as d, Application(Path(d), transport=transport) as app:
+            app.approve('razorpay-engineering-rss')
+            result=app.fetch('razorpay-engineering-rss')
+            self.assertEqual(result.state, 'qualification_required')
+            self.assertEqual(calls, [])
+            self.assertEqual(app.attempts, 0)
+
     def test_plan_change_cannot_inherit_old_collection_proof(self):
         from radar.channels import apply_publication_qualifications
         plan={'id':'example','fingerprint':'a'*64,'endpoint':'https://example.org/feed','adapter_id':'rss'}
