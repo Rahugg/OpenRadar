@@ -171,3 +171,5 @@
   dated publication, not proof of recurring/current feed coverage. No feed
   endpoint or retrieval permission was reviewed; his row stays inconclusive and
   no publication feed is qualified.
+
+- Compared Simon Willison's first-party December 2026 newsletter archive, December 7 blog post, and December 9 Substack issue. The issue links the blog post and reproduces its substantive text with additional newsletter content. The coverage report records one `newsletter_reprint_with_additional_content` relationship for the existing `simon` channel. This does not add Substack as a collection channel, grant permission, or imply independent corroboration; broader lineage research remains open.

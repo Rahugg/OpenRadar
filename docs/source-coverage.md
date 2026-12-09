@@ -142,3 +142,12 @@ Lee Robinson and dated July 2026, covering model training and benchmark
 evaluation. This is one dated publication, not proof of recurring/current feed
 coverage. No feed endpoint or retrieval permission was reviewed; Lee remains
 inconclusive and no publication feed is qualified.
+
+On December 9, one Simon Willison newsletter pair was compared. His newsletter
+archive links the December 9 Substack issue; that issue links his December 7
+blog article and reproduces its substantive text under the same title, with
+additional newsletter material. The report records this as
+`newsletter_reprint_with_additional_content` for the existing `simon` channel.
+It does not add Substack as a configured or approved collection channel, and
+the duplicated article is not counted as independent corroboration. Other
+newsletter issues and publication pairs remain unaudited.

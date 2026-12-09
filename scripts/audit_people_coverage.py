@@ -146,8 +146,14 @@ def audit(root=ROOT):
             })
 
         channels = []
+        lineage_by_channel = {
+            item['channel_id']: item
+            for item in research.get('publication_lineage', [])
+            if isinstance(item, dict) and item.get('channel_id')
+        }
         for plan in sorted(authored, key=lambda item: item['id']):
             receipt = receipts.get(plan['id']) if plan['publication_qualified'] else None
+            lineage = lineage_by_channel.get(plan['id'])
             channel = {
                 'channel_id': plan['id'],
                 'endpoint': plan['endpoint'],
@@ -156,7 +162,7 @@ def audit(root=ROOT):
                 # Preserve the exact preset associations for attribution audits.
                 # These IDs establish registry links, not syndication lineage.
                 'associated_record_ids': sorted(plan.get('record_ids', [])),
-                'lineage': {
+                'lineage': dict(lineage) if lineage else {
                     'state': 'not_recorded',
                     'relationships': [],
                     'reason': (

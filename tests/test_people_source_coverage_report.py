@@ -59,22 +59,31 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('no feed endpoint, terms, robots policy, or collection permission reviewed', article['scope'])
         self.assertFalse(any(channel['publication_qualified'] for channel in dax['channels']))
 
-    def test_simon_newsletter_overlap_lead_does_not_infer_item_lineage(self):
+    def test_simon_newsletter_republication_records_one_shared_origin_pair(self):
         report = audit(ROOT)
         person = next(row for row in report['people']
                       if row['person_id'] == 'people:simonw')
         evidence = next(row for row in person['evidence']
-                        if row.get('evidence_type') == 'opened_first_party_syndication_scope')
+                        if row.get('evidence_type') ==
+                        'opened_first_party_newsletter_republication')
         self.assertEqual(evidence['source_matrix_record_id'], 'people:simonw')
         self.assertEqual(evidence['observed_on'], '2026-12-09')
-        self.assertEqual(evidence['url'], 'https://simonwillison.net/about/')
-        self.assertIn('channel_id simon', evidence['scope'])
-        self.assertIn('possible shared-origin or overlapping-publication lead', evidence['scope'])
-        self.assertIn('item-level syndication lineage remains unknown', evidence['scope'])
-        self.assertIn('newsletter is not a configured channel', evidence['scope'])
+        self.assertEqual(
+            evidence['url'],
+            'https://simonw.substack.com/p/a-web-app-for-running-live-transcription',
+        )
+        self.assertIn('one shared-origin republication pair', evidence['scope'])
+        self.assertIn('does not establish broader newsletter coverage', evidence['scope'])
         channel = next(row for row in person['channels'] if row['channel_id'] == 'simon')
-        self.assertEqual(channel['lineage']['state'], 'not_recorded')
-        self.assertEqual(channel['lineage']['relationships'], [])
+        self.assertEqual(channel['lineage']['state'], 'shared_origin_observed')
+        relationship = channel['lineage']['relationships'][0]
+        self.assertEqual(relationship['kind'], 'newsletter_reprint_with_additional_content')
+        self.assertEqual(relationship['publication_url'],
+                         'https://simonwillison.net/2026/Dec/7/transcribe-2/')
+        self.assertEqual(relationship['related_publication_url'], evidence['url'])
+        self.assertEqual(relationship['observed_on'], '2026-12-09')
+        self.assertIn('not a configured collection channel', relationship['detail'])
+        self.assertFalse(any('substack.com' in row['endpoint'] for row in person['channels']))
         self.assertTrue(channel['publication_qualified'])
         self.assertEqual(channel['runtime_admission'], 'qualification_only_not_activation')
 
@@ -190,9 +199,15 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                 self.assertTrue(channel['publication_scope'])
                 self.assertTrue(channel['channel_id'])
                 self.assertIsInstance(channel['associated_record_ids'], list)
-                self.assertEqual(channel['lineage']['state'], 'not_recorded')
-                self.assertEqual(channel['lineage']['relationships'], [])
-                self.assertIn('do not contain publication-pair', channel['lineage']['reason'])
+                lineage = channel['lineage']
+                expected = next((item for item in source.get('publication_lineage', [])
+                                 if item.get('channel_id') == channel['channel_id']), None)
+                if expected:
+                    self.assertEqual(lineage, expected)
+                else:
+                    self.assertEqual(lineage['state'], 'not_recorded')
+                    self.assertEqual(lineage['relationships'], [])
+                    self.assertIn('do not contain publication-pair', lineage['reason'])
 
         ak = next(person for person in report['people']
                   if person['person_id'] == 'people:_akhaliq')

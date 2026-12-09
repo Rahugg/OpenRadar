@@ -4840,6 +4840,14 @@
           "source_matrix_record_id": "people:simonw"
         },
         {
+          "url": "https://simonw.substack.com/p/a-web-app-for-running-live-transcription",
+          "evidence_type": "opened_first_party_newsletter_republication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-12-09",
+          "scope": "Compared the first-party newsletter archive, the December 7 blog post, and the December 9 Substack issue. The issue links the blog post and reproduces its substantive article text under the same title, with additional newsletter content. This verifies one shared-origin republication pair; it does not establish broader newsletter coverage, configure the newsletter as a channel, authorize collection, or provide independent corroboration.",
+          "source_matrix_record_id": "people:simonw"
+        },
+        {
           "url": "https://simonwillison.net/about/",
           "evidence_type": "reused_opened_primary_page",
           "observed_on": "2026-12-01",
@@ -4912,9 +4920,24 @@
             "sources:src-008"
           ],
           "lineage": {
-            "state": "not_recorded",
-            "relationships": [],
-            "reason": "The offline source matrix and qualification receipt do not contain publication-pair syndication or common-origin evidence."
+            "channel_id": "simon",
+            "state": "shared_origin_observed",
+            "relationships": [
+              {
+                "kind": "newsletter_reprint_with_additional_content",
+                "publication_url": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+                "related_publication_url": "https://simonw.substack.com/p/a-web-app-for-running-live-transcription",
+                "observed_on": "2026-12-09",
+                "publication_date": "2026-12-07",
+                "evidence_urls": [
+                  "https://simonwillison.net/newsletters/2026/",
+                  "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+                  "https://simonw.substack.com/p/a-web-app-for-running-live-transcription"
+                ],
+                "detail": "The first-party newsletter archive links the December 9 Substack issue. That issue links Simon’s December 7 blog post and reproduces its substantive text under the same title, then adds other newsletter items. This single reviewed pair demonstrates shared-origin republication; the newsletter is not a configured collection channel and is not independent corroboration."
+              }
+            ],
+            "reason": "One dated first-party blog/newsletter pair was compared; no broader newsletter history or additional pair has been audited."
           },
           "access_class": "public_allowed",
           "publication_scope": "Dated substantive publications observed in the exact-plan qualification sample.",
