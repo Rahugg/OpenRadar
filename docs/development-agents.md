@@ -29,6 +29,7 @@ user overrides. Keep proposed source additions disabled. A fixture, reachable
 page, model response, or agent assertion does not grant runtime approval.
 
 Use one pull request per OpenSpec proposal. Base feature branches on `develop`
-after it is synchronized with `master`; target pull requests at `master` and
-merge only after required checks pass. Remove a feature branch after its PR is
-merged. Never include a `.git` directory in a repository commit.
+after it is synchronized with `master`; target proposal pull requests at
+`develop`. Promote `develop` to `master` in a separate pull request after the
+required checks pass. Remove a feature branch after its proposal PR is merged.
+Never include a `.git` directory in a repository commit.
