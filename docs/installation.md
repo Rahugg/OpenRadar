@@ -26,7 +26,7 @@ Keep the process and computer running for scheduled collection and Telegram poll
 
 The Telegram day/week actions collect due approved channels and prepare an issue from dated material in the selected 24-hour or 7-day period. `/latest` and `/history` display saved issues without collection or model calls. `/sources` shows endpoint states; `/status` shows preset record totals, working channels and approvals. A free-source check can still yield an empty issue if publishers had no relevant material in the selected period.
 
-The default AI Engineering bundle contains 234 catalog records, not 234 articles. The current daily working set has 29 channels with exact-plan free-access qualification receipts. Five sources were reported as unavailable in one December 5, 2026 run; a single failed run is not proof of permanent failure. The [source coverage guide](source-coverage.md) separates the directory from working channels and dated reachability evidence.
+The default AI Engineering bundle contains 235 directory entries, not articles. The current daily working set has 29 channels with exact-plan free-access qualification receipts. Five sources were reported as unavailable in one December 5, 2026 run; a single failed run is not proof of permanent failure. The [source coverage guide](source-coverage.md) separates the directory from working channels and dated reachability evidence.
 
 Run a synthetic offline demonstration without network or model access:
 

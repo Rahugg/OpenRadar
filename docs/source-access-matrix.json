@@ -5,7 +5,7 @@
   "scope": "entire curated preset; mechanisms extensible",
   "seed_file_sha256": {
     "people": "f4e27b1db5090914bd2671692c070c583120fcf2d7bfe401fe181f570a0ecad5",
-    "sources": "3a7124626fb8bcea02a6cdd76165ed3136f384d38da97dcd9b9af7a62cb66fc4",
+    "sources": "217d5c1b5d8558b2995decb52dd1e9ef8a2132b2feca229aa1db8370a5a65ecc",
     "projects": "69c37fa62fa5cafac174fd194703d4b7bd7bd1017923844ee8e3fb5572e4ecc5",
     "discovery": "2782c56925c27cfb7cb9bc828d7a68df0d0d86108be1b82ed26fafa7d711bbf0"
   },
@@ -15709,6 +15709,50 @@
       ],
       "access_status": "public_allowed",
       "research_queries": []
+    },
+    {
+      "record_id": "sources:src-cisa-ai-roadmap",
+      "source_id": "src-cisa-ai-roadmap",
+      "registry": "sources",
+      "name": "CISA AI Roadmap",
+      "seed_url": "https://www.cisa.gov/sites/default/files/2023-11/2023-2024_CISA-Roadmap-for-AI_508c.pdf",
+      "intended_data": "Official CISA policy and advisory documents on AI, cybersecurity, and critical infrastructure; this record is a dated roadmap only.",
+      "canonical_endpoint": null,
+      "proposed_method": "identity_and_channel_discovery",
+      "authorized_retrieval_method": null,
+      "robots_terms_api_restrictions": "Source-specific policy review required; this document review is not collection permission.",
+      "authentication": "Unknown for any collection channel",
+      "cost": "No paid access authorized",
+      "rate_limits": null,
+      "local_minimum_poll_seconds": 21600,
+      "effective_minimum_poll_seconds": null,
+      "pagination": "one feed/page default; details require documented exception",
+      "timestamps": null,
+      "conditional_requests": null,
+      "expected_format": null,
+      "validation_evidence": [
+        {
+          "url": "https://www.cisa.gov/sites/default/files/2023-11/2023-2024_CISA-Roadmap-for-AI_508c.pdf",
+          "checked_on": "2026-12-09",
+          "publication_date": "2023-11",
+          "evidence_kind": "opened_official_government_ai_security_roadmap",
+          "scope": "First-party CISA PDF identifies itself as the November 2023 2023–2024 AI Roadmap. It describes CISA’s intended roles in AI assurance, secure development guidance, AI threat mitigation for critical infrastructure, and coordination with government and international partners. These are stated plan objectives for a past planning period, not evidence that each action occurred or that this is a current advisory/feed. Publicly opened PDF only; no feed/API, terms, or collection permission reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed official CISA PDF",
+          "retrieval_scope": "One dated roadmap PDF; no feed/API or collector request."
+        }
+      ],
+      "alternative_channels": [],
+      "missing_evidence": [
+        "Current CISA publication endpoint and source-specific retrieval policy; verify current activity separately from this 2023–2024 roadmap."
+      ],
+      "status": "pending",
+      "enabled": false,
+      "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
+      "research_status": "documentary_review",
+      "identity_status": "verified",
+      "identity_scope": "Official CISA-issued AI roadmap; this record documents one historical policy publication only.",
+      "access_status": "policy_unknown"
     }
   ],
   "baseline_seed_file_sha256": {

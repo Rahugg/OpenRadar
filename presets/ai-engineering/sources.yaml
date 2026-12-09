@@ -1012,6 +1012,17 @@
       "enabled": false,
       "collection_endpoint": null,
       "notes": "Reviewed offered RSS syndication; launch approval applies. No linked-page crawling. Evidence: docs/review/PERSONAL-TECH-DIGEST-2026-12-05.md"
+    },
+    {
+      "id": "src-cisa-ai-roadmap",
+      "name": "CISA AI Roadmap",
+      "url": "https://www.cisa.gov/sites/default/files/2023-11/2023-2024_CISA-Roadmap-for-AI_508c.pdf",
+      "kind": "official_site",
+      "priority": "secondary",
+      "verification": "pending",
+      "enabled": false,
+      "collection_endpoint": null,
+      "notes": "First-party 2023–2024 policy roadmap reviewed as dated documentary evidence; it does not establish current source activity, a feed, collection policy, or permission. No runtime activation."
     }
   ]
 }

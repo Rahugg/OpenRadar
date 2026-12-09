@@ -4,7 +4,7 @@ OpenRadar's bundled AI Engineering preset keeps a broad research catalog and a s
 
 | Measure | Count | Meaning |
 | --- | ---: | --- |
-| Preset catalog | 234 | 101 people, 92 source records, 32 projects and 9 discovery resources. These are directory records, not articles. |
+| Preset catalog | 235 | 101 people, 93 source records, 32 projects and 9 discovery resources. These are directory records, not articles. |
 | Daily qualified channels | 29 | Exact public endpoints and adapters that passed a dated substantive/dated-content check. |
 | Candidate publication channels | 15 | Potential publication references without an admitted daily collector plan. They are not collected. |
 | Current issue materials | Varies | Relevant dated publications found within the selected 24-hour or 7-day window, after filtering and deduplication. |
@@ -46,7 +46,7 @@ negative channel search remains inconclusive. These counts describe retained
 audit evidence; they do not prove that no other free channel exists.
 Qualification does not approve a source for collection.
 
-The report also carries a separate inventory of all 92 source-registry rows,
+The report also carries a separate inventory of all 93 source-registry rows,
 preserving their recorded identity/access/research statuses, dated evidence,
 alternative-channel states, and remaining gaps. For example, Netflix TechBlog's
 governed redirect rejection remains `unavailable`; Swiggy Bytes remains pending
@@ -182,3 +182,5 @@ Jeremy Howard coauthored fast.ai's “Announcing the Public Launch of SolveIt,�
 dated November 16, 2026, with Rachel Thomas. Each record is limited to the
 observed article page. No new endpoint or collection permission was established;
 existing channel qualifications and person statuses were preserved.
+
+On December 9, one CISA-issued historical source record was added from the official November 2023 2023–2024 AI Roadmap PDF. It describes planned roles in AI assurance, secure development, critical-infrastructure defense, and coordination. The period has passed; the PDF does not establish that each action occurred or provide a current feed. The source remains pending and disabled with no collection permission.
