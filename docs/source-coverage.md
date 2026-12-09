@@ -62,6 +62,17 @@ providers across the lifecycle. The matrix records one official advisory
 observation; it does not establish feed policy, a runtime endpoint, current
 reachability, or permission to collect. NCSC remains pending and disabled.
 
+On December 9, METR's first-party “Independent Assessment of AI R&D
+Acceleration at Anthropic in October 2026” report was opened. METR describes an
+11-week external evaluation and states that it retained methodological and
+conclusion independence. It also documents limits: Anthropic could reject
+information requests and unilaterally redact non-public evidence; METR did not
+request or receive samples of unreleased models, and Anthropic supplied free
+tokens despite no payment. Major evidence categories were only partly disclosed
+or redacted. This records one independent-evaluation publication and its
+provenance limits; it does not establish feed access or collection permission.
+METR remains pending and disabled.
+
 Each reported author channel includes its exact person ID and associated preset
 record IDs. Evidence rows retain their source-matrix record ID; exact-plan
 receipt rows additionally link the channel ID. Channel lineage is marked

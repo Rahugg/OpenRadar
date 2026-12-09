@@ -393,6 +393,22 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('NCSC, CISA and 21 other agencies', advisory['scope'])
         self.assertIn('not a recurring source endpoint', advisory['scope'])
 
+        metr = records['sources:src-metr']
+        self.assertEqual(metr['status'], 'pending')
+        self.assertEqual(metr['access_status'], 'policy_unknown')
+        self.assertEqual(metr['intended_data'],
+                         'Original METR independent evaluations and research on AI capabilities and risks')
+        self.assertIsNone(metr['canonical_endpoint'])
+        self.assertIsNone(metr['authorized_retrieval_method'])
+        self.assertFalse(metr['enabled'])
+        evaluation = next(row for row in metr['validation_evidence']
+                          if row['evidence_kind'] == 'opened_first_party_independent_evaluation')
+        self.assertEqual(evaluation['checked_on'], '2026-12-09')
+        self.assertEqual(evaluation['publication_date'], '2026-11-05')
+        self.assertIn('self-described as independent', evaluation['scope'])
+        self.assertIn('unilateral redaction rights', evaluation['scope'])
+        self.assertIn('did not request or receive samples of unreleased models', evaluation['scope'])
+
     def test_thariq_first_party_personal_site_does_not_qualify_channel(self):
         report = audit(ROOT)
         thariq = next(row for row in report['people'] if row['person_id'] == 'people:trq212')

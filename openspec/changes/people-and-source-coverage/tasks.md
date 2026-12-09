@@ -140,3 +140,10 @@
   one official advisory record and its lifecycle scope; it does not establish
   recurring feed policy, runtime reachability, or collection permission. The
   broad organizations/advisories inventory task remains open.
+- Opened METR's first-party [independent assessment of AI R&D acceleration at Anthropic](https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/)
+  on 2026-12-09. Its 2026-11-05 report documents an 11-week external
+  evaluation, while disclosing provider-controlled request access and
+  redactions, no sample access to unreleased models, and free tokens with no
+  payment. The record remains pending and disabled; current feed/access policy
+  and runtime permission remain open. The broad research/evaluation inventory
+  task is not complete.

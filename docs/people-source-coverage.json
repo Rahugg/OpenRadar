@@ -3265,7 +3265,7 @@
         "source_record_id": "sources:src-metr",
         "name": "METR",
         "kind": "publication",
-        "intended_data": "Original substantive AI/security publications",
+        "intended_data": "Original METR independent evaluations and research on AI capabilities and risks",
         "proposed_method": "identity_and_channel_discovery",
         "authorized_retrieval_method": null,
         "robots_terms_api_restrictions": "Reviewed offered syndication only; runtime robots/denials still gate. No arbitrary HTML crawling.",
@@ -3285,6 +3285,16 @@
             "checked_on": "2026-12-03",
             "scope": "Named primary publication/identity documentary review; no live collection smoke.",
             "evidence_kind": "opened_primary_page"
+          },
+          {
+            "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+            "checked_on": "2026-12-09",
+            "publication_date": "2026-11-05",
+            "evidence_kind": "opened_first_party_independent_evaluation",
+            "scope": "METR's first-party public report describes an 11-week high-access evaluation of Anthropic's AI R&D acceleration, performed by 2.5 METR FTE and self-described as independent. The report discloses boundaries: Anthropic could approve or reject information requests and had unilateral redaction rights over non-public information; METR did not request or receive samples of unreleased models and took no payment, though Anthropic provided free tokens. Several evidence categories and findings are partly or fully redacted. This documents one external evaluation with stated limits, not a fully transparent or independently reproducible result.",
+            "access_class": "public_page_opened",
+            "retrieval_method": "single human-viewed first-party METR publication",
+            "retrieval_scope": "One public report page only; no feed/API, robots/terms, or collector request reviewed."
           }
         ],
         "identity_evidence": [
