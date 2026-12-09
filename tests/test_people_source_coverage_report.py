@@ -671,6 +671,18 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('principles apply to AI software systems and models', guidance['scope'])
         self.assertIn('or current feed coverage', guidance['scope'])
         self.assertIn('no feed/API, terms, or collection permission', guidance['scope'])
+        playbook = next(item for item in source['validation_evidence']
+                        if item['evidence_kind'] ==
+                        'opened_official_ai_cybersecurity_information_sharing_playbook')
+        self.assertEqual(playbook['checked_on'], '2026-12-09')
+        self.assertEqual(playbook['publication_date'], '2025-01-14')
+        self.assertIn('CISA led its development', playbook['scope'])
+        self.assertIn('voluntary sharing of AI-related incident and vulnerability',
+                      playbook['scope'])
+        self.assertIn('does not grant permission to collect CISA publications',
+                      playbook['scope'])
+        self.assertIn('does not create public requirements', playbook['scope'])
+        self.assertIn('no feed/API, terms, or collection permission', playbook['scope'])
         catalog = json.loads((ROOT / 'presets/ai-engineering/sources.yaml').read_text())
         self.assertTrue(any(row['id'] == 'src-cisa-ai-roadmap' and not row['enabled']
                             and row['collection_endpoint'] is None

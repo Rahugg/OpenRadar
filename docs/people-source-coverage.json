@@ -3037,6 +3037,16 @@
             "access_class": "public_page_opened",
             "retrieval_method": "single human-viewed official CISA-hosted PDF",
             "retrieval_scope": "One dated multi-agency guidance report; no feed/API or collector request."
+          },
+          {
+            "url": "https://www.cisa.gov/sites/default/files/2025-01/JCDC%20AI%20Playbook%20TLP%20CLEAR_1.14.25_508c%201.pdf",
+            "checked_on": "2026-12-09",
+            "publication_date": "2025-01-14",
+            "evidence_kind": "opened_official_ai_cybersecurity_information_sharing_playbook",
+            "scope": "CISA’s January 14, 2025 JCDC AI Cybersecurity Collaboration Playbook says CISA led its development with federal, international, and private-sector partners through JCDC, and explains voluntary sharing of AI-related incident and vulnerability information. It is operational guidance for incident responders, security analysts, and technical staff. The document is TLP:CLEAR, but its voluntary incident-information sharing process does not grant permission to collect CISA publications or join JCDC. The playbook excludes AI safety, fairness, and ethics, is not comprehensive incident-reporting guidance, and does not create public requirements. Publicly opened PDF only; no feed/API, terms, or collection permission reviewed.",
+            "access_class": "public_page_opened",
+            "retrieval_method": "single human-viewed official CISA-hosted PDF",
+            "retrieval_scope": "One dated playbook PDF; no feed/API or collector request."
           }
         ],
         "identity_evidence": [],
