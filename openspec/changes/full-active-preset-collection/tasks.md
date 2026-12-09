@@ -7,6 +7,7 @@
 - [ ] Ensure due plans deferred by budget remain in the denominator; honor all persistent request/byte/time/service limits and cooldowns.
 - [x] Verify active-pass duration expiry leaves due plans in the denominator with `run_duration` outcomes and attempt history.
 - [ ] Define complete-for-expected-set and partial edition criteria; persist denominator and exact per-plan statuses in the edition snapshot.
+- [x] Verify a mixed fetched/pending due set remains partial through edition handoff, with one exact outcome per expected source and disjoint outcome counts.
 - [ ] Ensure bounded partial editions can proceed per current architecture while visibly identifying unresolved sources; keep editorial-analysis omissions separate from source coverage.
 - [x] Verify fresh cache satisfaction, quiet response, unavailable, pending, cooldown, budget deferral, rotation, manual exclusion, and stale/unqualified plan fixtures.
 - [x] Verify restart/resume retains the frozen expected set, job identity, cooldowns, reservations, and next-due schedule.
@@ -107,3 +108,11 @@ collection. `test_not_due_plan_is_reported_outside_denominator` and
 separation and that each frozen plan belongs to exactly one decision. This is
 only the frozen classification/count slice; full deterministic due-set and
 outcome reconciliation remain open.
+
+`test_mixed_fetched_and_missing_outcomes_stay_partial_in_edition_snapshot`
+hands one fetched source and one missing due-source outcome through collection
+and edition creation. It verifies the frozen expected set, exact per-source
+`fetched`/`pending` statuses, partial collection status, disjoint counts that
+sum to the denominator, and one append-only attempt per source. This is a
+mixed-outcome snapshot regression, not completion of full reconciliation or
+the remaining budget/scheduler work.

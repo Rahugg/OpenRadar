@@ -391,6 +391,51 @@ class ActivePresetCollectionTests(unittest.TestCase):
             ('simon', 'deferred_budget', 'run_duration'),
         ])
 
+    def test_mixed_fetched_and_missing_outcomes_stay_partial_in_edition_snapshot(self):
+        expected = ['armin-ronacher-atom', 'simon']
+        self.app.approve('armin-ronacher-atom')
+        collection_jobs.create(self.app, 'mixed-coverage-job', 'ai-engineering', 'primary', 'en')
+        frozen = json.loads(self.app.con.execute(
+            'SELECT snapshot FROM collection_job_snapshots WHERE job=?',
+            ('mixed-coverage-job',)).fetchone()[0])
+        self.assertEqual(frozen['expected_sources'], expected)
+
+        fetched = {'source': 'simon', 'endpoint': self.app.plans['simon']['endpoint'],
+                   'channels': ['simon'], 'state': 'fetched', 'attempts': 1,
+                   'scheduled': True, 'parsed': True,
+                   'eligible_identities': ['sources:fixture']}
+        with patch.object(self.app, 'collect_for_digest', return_value={
+                'outcomes': [fetched], 'editorially_excluded_channels': 0}):
+            collection = collection_jobs.advance(self.app, 'mixed-coverage-job')
+
+        snapshot = collection['coverage_snapshot']
+        self.assertEqual(snapshot['status'], 'partial')
+        self.assertEqual(set(snapshot['outcomes']), set(expected))
+        self.assertEqual(snapshot['outcomes']['simon']['state'], 'fetched')
+        self.assertEqual(snapshot['outcomes']['armin-ronacher-atom']['state'], 'pending')
+        counts = collection['channel_outcome_counts']
+        self.assertEqual(counts['requested'], len(expected))
+        self.assertEqual(counts['fetched_with_relevant_material'], 1)
+        self.assertEqual(counts['not_checked'], 1)
+        partition = ('fetched_with_relevant_material', 'cache_reused_with_relevant_material',
+                     'no_relevant_publication', 'failed', 'deferred', 'not_checked')
+        self.assertEqual(sum(counts[key] for key in partition), len(expected))
+
+        self.app.configure_ai('ai-engineering', mode='local', model='qwen3.5:4b', activate=True)
+        from radar.articles import begin_analysis
+        edition = begin_analysis(self.app, 'mixed-coverage-job', 'ai-engineering', 'primary',
+                                 language='en', collection=collection, window_end=self.now)
+        saved = edition['collection']['coverage_snapshot']
+        self.assertEqual(saved['expected_sources'], expected)
+        self.assertEqual(saved['status'], 'partial')
+        self.assertEqual({source: outcome['state'] for source, outcome in saved['outcomes'].items()},
+                         {'armin-ronacher-atom': 'pending', 'simon': 'fetched'})
+        self.assertEqual(edition['context']['counts']['collection_status'], 'partial')
+        attempts = self.app.con.execute(
+            'SELECT source,state FROM collection_job_attempts WHERE job=? ORDER BY source',
+            ('mixed-coverage-job',)).fetchall()
+        self.assertEqual(attempts, [('armin-ronacher-atom', 'not_checked'), ('simon', 'fetched')])
+
 
 if __name__ == '__main__':
     unittest.main()
