@@ -15,6 +15,7 @@
   - [x] Reject DNS answers in the RFC 6052 well-known NAT64 prefix `64:ff9b::/96`; fixtures cover private and public embedded IPv4 values (`tests.test_transport.TransportTests.test_private_and_transition_ipv6_answers_are_rejected`).
   - [x] Empty, oversized, and malformed resolver answer sets fail before dialing; mocked cases assert the socket callback is never reached (`tests.test_transport.TransportTests.test_empty_oversized_and_malformed_dns_answers_never_dial`). This covers resolver-shape failures only; DNS rebinding and the full SSRF matrix remain open.
 - [ ] Verify parser/MIME/size/time/redirect limits; hostile XML, DTD/entities, decompression bombs, cancellation and malformed payload quarantine fail closed.
+  - [x] RSS parser rejects XML deeper than 32 elements and above the 5,000-node limit before accepting a tree; offline fixtures cover both boundaries in `tests.test_core.CoreTests.test_feed_xml_depth_and_node_limits_fail_closed`.
 - [ ] Verify atomic persisted global/service budgets, redirect/retry/robots accounting, locks, spacing, cache, 304, Retry-After, quota reset and cooldown across restart/resume; tests must not use live networking.
 - [ ] Verify source admission uses exact approved endpoints and qualification receipts; unknown, changed, untested, restricted or failed plans stay inactive, transient errors do not delete qualified sources, and coverage distinguishes incomplete from no-news.
 - [ ] Record actual checks, residual risks and limitations; no claim of zero vulnerabilities or bounded aggregate traffic across independent installations.
@@ -69,6 +70,11 @@
   are asserted unused. This covers these RSS/Atom fixtures and APIs only; it
   does not establish safety of other XML parsers or complete parser/SSRF
   coverage.
+- Offline XML complexity regression exercises both configured parser guards:
+  a 33-level nested feed and a 5,202-element feed fail with the fixed
+  `feed complexity limit` error. Both fixtures are below the 2 MiB raw limit;
+  no network is used. MIME semantics, time limits, cancellation, decompression,
+  alternate parsers, and malformed-payload quarantine remain open.
 - Offline Telegram delivery canary: a synthetic token is embedded in a failed
   transport exception; the full returned result and persisted delivery ledger
   expose only a generic error, and a SQLite backup contains neither the token

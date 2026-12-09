@@ -39,6 +39,18 @@ class CoreTests(unittest.TestCase):
                 parse_feed(b'x' * (MAX_BYTES + 1), 'oversized-xml-fixture')
         create.assert_not_called()
 
+    def test_feed_xml_depth_and_node_limits_fail_closed(self):
+        too_deep = b'<rss>' + b'<channel>' * 33 + b'</channel>' * 33 + b'</rss>'
+        too_many_nodes = (
+            b'<rss><channel>'
+            + b'<item><title>x</title></item>' * 2600
+            + b'</channel></rss>'
+        )
+        for body in (too_deep, too_many_nodes):
+            with self.subTest(size=len(body)), self.assertRaisesRegex(
+                    ValueError, '^feed complexity limit$'):
+                parse_feed(body, 'hostile-xml-fixture')
+
     def test_utf16_entity_is_rejected(self):
         with self.assertRaises(ValueError):
             parse_feed('<!DOCTYPE rss [<!ENTITY x "boom">]><rss/>'.encode('utf-16'), 'rss')
