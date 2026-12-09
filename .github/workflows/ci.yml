@@ -13,7 +13,7 @@ jobs:
   test-gates:
     name: Test gates
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -39,6 +39,13 @@ jobs:
           RADAR_DATA_DIR=$(mktemp -d "${RUNNER_TEMP}/radar-fixtures.XXXXXX")
           export RADAR_DATA_DIR
           PYTHONPATH=src uv run --locked --no-sync --no-dev python -m radar run ai-engineering --fixtures
+
+      - name: Build and smoke test Docker deployment
+        run: |
+          docker compose build radar
+          docker compose run --rm radar doctor
+          docker compose run --rm radar run ai-engineering --fixtures --format markdown
+          docker compose down --volumes --remove-orphans
 
       - name: Validate runtime
         run: PYTHONPATH=src uv run --locked --no-sync --no-dev python scripts/validate_runtime.py
