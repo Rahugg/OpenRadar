@@ -212,18 +212,16 @@ def advance(app, job, *, progress=None):
             'deferral_reason': 'collector_returned_multiple_outcomes',
             'tier': member.get('tier'), 'next_due_at': member.get('next_due_at'),
         }
+    attempt_rows = []
     for source, channel_outcome in source_outcomes.items():
         outcomes[source] = channel_outcome
         member=plan_snapshot.get(source,{})
         next_due=channel_outcome.get('next_at') or channel_outcome.get('retry_at') or member.get('next_due_at')
-        with app.con:
-            app.con.execute('INSERT INTO collection_job_attempts '
-                '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
-                'VALUES (?,?,?,?,?,?,?,?,?,?)',
-                (job, source, app.now(), channel_outcome.get('state','not_checked'),
-                 channel_outcome.get('error_code'), channel_outcome.get('deferral_reason') or channel_outcome.get('reason'),
-                 next_due, member.get('cache_age_seconds'), member.get('tier','unknown'),
-                 json.dumps(channel_outcome, sort_keys=True)))
+        attempt_rows.append((job, source, app.now(), channel_outcome.get('state','not_checked'),
+                             channel_outcome.get('error_code'),
+                             channel_outcome.get('deferral_reason') or channel_outcome.get('reason'),
+                             next_due, member.get('cache_age_seconds'), member.get('tier','unknown'),
+                             json.dumps(channel_outcome, sort_keys=True)))
     # Any due plan absent from this pass remains explicitly unchecked.
     for source in pending:
         if source not in outcomes:
@@ -233,14 +231,15 @@ def advance(app, job, *, progress=None):
                     'error_code':None,'deferral_reason':'collector_returned_no_outcome',
                     'tier':member.get('tier'),'next_due_at':member.get('next_due_at')}
             outcomes[source]=status
-            with app.con:
-                app.con.execute('INSERT INTO collection_job_attempts '
-                    '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
-                    'VALUES (?,?,?,?,?,?,?,?,?,?)',
-                    (job,source,app.now(),status['state'],None,status['deferral_reason'],
-                     status['next_due_at'],member.get('cache_age_seconds'),member.get('tier','unknown'),
-                     json.dumps(status,sort_keys=True)))
+            attempt_rows.append((job,source,app.now(),status['state'],None,status['deferral_reason'],
+                                 status['next_due_at'],member.get('cache_age_seconds'),
+                                 member.get('tier','unknown'),json.dumps(status,sort_keys=True)))
+    # The latest outcomes and their append-only history are one durable fact.
+    # A crash or constraint failure must not commit only half of the ledger.
     with app.con:
+        app.con.executemany('INSERT INTO collection_job_attempts '
+            '(job,source,happened_at,state,error_code,reason,next_due,cache_age_seconds,tier,outcome) '
+            'VALUES (?,?,?,?,?,?,?,?,?,?)', attempt_rows)
         app.con.execute('UPDATE collection_jobs SET outcomes=? WHERE id=?',(json.dumps(outcomes),job))
     # A source restriction limits collection, not publication of available news.
     # Keep every outcome so the issue accurately reports missing coverage.

@@ -473,6 +473,30 @@ class ActivePresetCollectionTests(unittest.TestCase):
             ('mixed-coverage-job',)).fetchall()
         self.assertEqual(attempts, [('armin-ronacher-atom', 'not_checked'), ('simon', 'fetched')])
 
+    def test_outcome_snapshot_and_attempt_history_commit_atomically(self):
+        import sqlite3
+
+        self.app.approve('armin-ronacher-atom')
+        job = 'atomic-outcome-ledger'
+        collection_jobs.create(self.app, job, 'ai-engineering', 'primary', 'en')
+        fetched = {'source':'simon','endpoint':self.app.plans['simon']['endpoint'],
+                   'channels':['simon'],'state':'fetched','attempts':1,'scheduled':True,
+                   'parsed':True,'eligible_identities':['sources:fixture']}
+        with self.app.con:
+            self.app.con.execute("""CREATE TRIGGER reject_second_outcome
+                BEFORE INSERT ON collection_job_attempts
+                WHEN NEW.source='armin-ronacher-atom'
+                BEGIN SELECT RAISE(ABORT, 'injected ledger failure'); END""")
+
+        with patch.object(self.app, 'collect_for_digest', return_value={'outcomes':[fetched]}):
+            with self.assertRaisesRegex(sqlite3.IntegrityError, 'injected ledger failure'):
+                collection_jobs.advance(self.app, job)
+
+        stored = self.app.con.execute('SELECT outcomes FROM collection_jobs WHERE id=?', (job,)).fetchone()[0]
+        self.assertEqual(json.loads(stored), {})
+        self.assertEqual(self.app.con.execute(
+            'SELECT count(*) FROM collection_job_attempts WHERE job=?', (job,)).fetchone()[0], 0)
+
     def test_partial_collection_outcomes_survive_saved_issue_rendering(self):
         from datetime import datetime, timezone
         from radar.articles import prepare

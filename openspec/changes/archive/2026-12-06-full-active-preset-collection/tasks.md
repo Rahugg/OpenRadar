@@ -45,3 +45,9 @@ edition preparation, persisted article JSON, and rendered issue text. The exact
 plan outcomes and preliminary status survive each boundary. Collection output
 and publication data are synthetic; no model, provider, or Telegram dispatch
 was performed.
+
+The latest per-source outcome snapshot and append-only attempt history now
+commit in one SQLite transaction. `test_outcome_snapshot_and_attempt_history_commit_atomically`
+injects a failure on the second history insert and verifies that neither the
+first history row nor the partially updated snapshot is committed. This
+protects restart reconciliation from recording only half of a collection pass.
