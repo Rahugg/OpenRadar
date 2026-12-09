@@ -70,6 +70,20 @@ class DeploymentArtifactTests(unittest.TestCase):
             with self.subTest(setting=setting):
                 self.assertIn(setting, compose)
 
+    def test_compose_bot_is_opt_in_and_uses_bounded_failure_restarts(self):
+        compose = (ROOT / 'compose.yaml').read_text()
+        bot = compose.split('  bot:\n', 1)[1].split('\n  ollama:\n', 1)[0]
+
+        self.assertIn('profiles: [telegram]', bot)
+        self.assertIn('command: ["bot"]', bot)
+        self.assertIn('restart: "on-failure:3"', bot)
+        self.assertIn('stop_grace_period: 40s', bot)
+        self.assertIn('radar_data:/data', compose)
+
+        docs = (ROOT / 'docs/docker.md').read_text()
+        self.assertIn('at most three automatic restart attempts', docs)
+        self.assertIn('Restart with `docker compose up -d bot` after host reboot', docs)
+
 
     def test_official_deployment_research_records_dates_and_scope_limits(self):
         docker = (ROOT / 'docs/docker.md').read_text()
