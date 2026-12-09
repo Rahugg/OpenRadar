@@ -3027,6 +3027,16 @@
             "access_class": "public_page_opened",
             "retrieval_method": "single human-viewed official CISA PDF",
             "retrieval_scope": "One dated roadmap PDF; no feed/API or collector request."
+          },
+          {
+            "url": "https://www.cisa.gov/sites/default/files/2023-10/Shifting-the-Balance-of-Cybersecurity-Risk-Principles-and-Approaches-for-Secure-by-Design-Software.pdf#page=6",
+            "checked_on": "2026-12-09",
+            "publication_date": "2023-10",
+            "evidence_kind": "opened_official_multilateral_secure_by_design_guidance",
+            "scope": "Official CISA-hosted October 2023 update to the multi-agency Shifting the Balance of Cybersecurity Risk report. The report names CISA and partner government cybersecurity agencies as authoring organizations and explicitly says its secure-by-design principles apply to AI software systems and models. This establishes co-authored guidance provenance and stated applicability only; it is not an advisory for a specific vulnerability, evidence of implementation or independent evaluation, or current feed coverage. Publicly opened report only; no feed/API, terms, or collection permission reviewed.",
+            "access_class": "public_page_opened",
+            "retrieval_method": "single human-viewed official CISA-hosted PDF",
+            "retrieval_scope": "One dated multi-agency guidance report; no feed/API or collector request."
           }
         ],
         "identity_evidence": [],

@@ -661,6 +661,16 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('past planning period', evidence['scope'])
         self.assertIn('not evidence that each action occurred', evidence['scope'])
         self.assertIn('no feed/API, terms, or collection permission', evidence['scope'])
+        guidance = next(item for item in source['validation_evidence']
+                        if item['evidence_kind'] ==
+                        'opened_official_multilateral_secure_by_design_guidance')
+        self.assertEqual(guidance['checked_on'], '2026-12-09')
+        self.assertEqual(guidance['publication_date'], '2023-10')
+        self.assertIn('names CISA and partner government cybersecurity agencies',
+                      guidance['scope'])
+        self.assertIn('principles apply to AI software systems and models', guidance['scope'])
+        self.assertIn('or current feed coverage', guidance['scope'])
+        self.assertIn('no feed/API, terms, or collection permission', guidance['scope'])
         catalog = json.loads((ROOT / 'presets/ai-engineering/sources.yaml').read_text())
         self.assertTrue(any(row['id'] == 'src-cisa-ai-roadmap' and not row['enabled']
                             and row['collection_endpoint'] is None
