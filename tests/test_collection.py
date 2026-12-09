@@ -101,6 +101,18 @@ class CollectionTests(unittest.TestCase):
                 self.assertEqual(c.attempts, 1)
                 self.now[0] += 21601
 
+    def test_missing_mime_response_is_rejected_before_cache_persistence(self):
+        body = b'{"synthetic":"untyped response"}'
+        self.responses = [Response(200, {'etag':'"untyped"'}, body)]
+        with self.collector() as c:
+            c.approve('github-codex')
+            result = c.fetch('github-codex')
+            self.assertEqual(result.state, 'failed')
+            self.assertEqual(result.error_code, 'unexpected_content_type')
+            self.assertEqual(c.con.execute('SELECT count(*) FROM fetch_cache').fetchone()[0], 0)
+            self.assertEqual(c.con.execute('SELECT count(*) FROM channel_cache_urls').fetchone()[0], 0)
+            self.assertNotIn(body.decode(), '\n'.join(c.con.iterdump()))
+
     def test_redirect_locations_never_dispatch_a_second_request(self):
         targets = (
             'https://attacker.invalid/steal',
