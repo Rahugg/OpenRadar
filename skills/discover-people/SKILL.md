@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: A topic taxonomy and seed identities; dated original-work evidence or explicit gaps.
 - Scope: Research identities and original work; inaccessible social accounts are not inactive people.
+- Permitted tools: Bounded public search/read of primary profiles and dated original work.
+- Forbidden inputs/actions: Credentials, private reports, guessed identities, or claims about inaccessible timelines.
 - Output: Candidate table and disabled registry patch: ID, identity links, dated work, discovery edges, channels, rationale and missing evidence.
+- Known limits: Identity or channel gaps remain pending when primary or independent evidence is unavailable.
+- Validation: Compare with the cited people-novel and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: people-novel, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.

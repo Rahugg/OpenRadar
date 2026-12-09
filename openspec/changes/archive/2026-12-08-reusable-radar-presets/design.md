@@ -7,10 +7,12 @@ record ID, and field. Unknown fields follow a documented version policy.
 Cross-file references use stable IDs, not display names or array positions.
 
 Store a version-controlled immutable manifest for the 206 original records,
-with a stable identity key and canonical URL where applicable. Validation
-compares identity membership and reports additions separately. Seed removal,
-identity substitution, or canonical URL replacement requires a reviewed
-migration record preserving lineage.
+with a stable identity key and URL evidence where applicable. Preserve source
+URL fragments in the manifest when they identify a specific page section, but
+compare URLs through `canonical_url`; people identity URLs derive from the
+pinned handle when present. A missing URL is allowed only when the source
+record has no URL evidence. Seed removal, identity substitution, or canonical
+URL replacement requires a reviewed migration record preserving lineage.
 
 Define and prove the consumer map: radar policy -> relevance/categories;
 people/sources -> identity, source roles and coverage attribution; projects ->

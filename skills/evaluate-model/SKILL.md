@@ -12,7 +12,11 @@ Read [shared operating contract](../README.md#shared-operating-contract) before 
 
 - Prerequisites: Actual authorized hardware facts, installed model inventory and licensed or synthetic reference corpus.
 - Scope: Benchmark only available authorized models; no downloads, paid calls or global Ollama changes.
+- Permitted tools: Offline hardware/model metadata readers, public model-card readers and an already installed authorized local runner.
+- Forbidden inputs/actions: Credentials, private data sent externally, model downloads without consent, paid API calls, or provider changes.
 - Output: Hardware/model identity, corpus/settings, actual latency/memory/quality observations, unsupported claims, human-review status and fallback; missing model means plan only.
+- Known limits: Synthetic fixtures and one machine cannot establish general model quality or portability.
+- Validation: Compare with the cited model and incomplete-evidence cases; label unexecuted scenarios untested.
 - Regression cases: model, incomplete-evidence in [evals/cases.json](../../evals/cases.json).
 
 Apply the shared quality gate before returning. Missing tools/evidence produce pending records and explicit gaps, never invented validation.

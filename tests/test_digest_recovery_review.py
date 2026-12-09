@@ -41,9 +41,10 @@ class RecoveryTests(unittest.TestCase):
         if url.endswith('/show'):
             return 200, {'details': {'family': 'qwen'}}
         request = json.loads(payload['prompt'].split('\n', 1)[1]); self.calls.append(request)
-        return 200, {'response': json.dumps({'category': 'research', 'paragraphs': [
-            {'text': 'Команда провела испытания модели.', 'kind': 'opinion',
-             'evidence_ids': list(request['evidence'])}]})}
+        paragraph = {'text': 'Команда провела испытания модели.', 'kind': 'opinion',
+                     'evidence_ids': list(request['evidence'])}
+        return 200, {'response': json.dumps({'category': 'research', 'paragraphs': [paragraph],
+                                             'claims': [paragraph], 'limitations': [], 'unknowns': []})}
 
     def digest(self, **options):
         return self.app.digest('ai-engineering', analysis_job_id=self.digest_id, transport=self.wire,
@@ -114,6 +115,9 @@ class RecoveryTests(unittest.TestCase):
 
     def test_frozen_job_finishes_without_model_and_excludes_late_items(self):
         self.start_pass()
+        attempts_before = self.app.con.execute(
+            'SELECT count(*) FROM edition_attempts WHERE job=?', (self.digest_id,)
+        ).fetchone()[0]
         self.seed('late', 'The AI research benchmark included different tasks.')
         self.now += 3600 - editions.FINALIZATION_SECONDS
         with patch('radar.articles._saved_items', side_effect=AssertionError('reselected input')):
@@ -122,7 +126,14 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(result['article']['material_count'], 2)
         self.assertEqual(result['article']['analysis']['terminal_reason'], 'deadline')
         self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.app.con.execute(
+            'SELECT count(*) FROM edition_attempts WHERE job=?', (self.digest_id,)
+        ).fetchone()[0], attempts_before)
         self.assertEqual(self.digest()['report_id'], result['report_id'])
+        self.assertEqual(self.app.con.execute(
+            'SELECT count(*) FROM edition_attempts WHERE job=?', (self.digest_id,)
+        ).fetchone()[0], attempts_before)
+        self.assertEqual(len(self.calls), 1)
 
     def test_empty_or_filtered_local_corpus_never_creates_report(self):
         for name in ('empty', 'filtered'):
@@ -133,6 +144,53 @@ class RecoveryTests(unittest.TestCase):
                 self.digest()
         self.assertFalse(self.calls)
         self.assertEqual(self.app.con.execute('SELECT count(*) FROM reports').fetchone()[0], 0)
+
+    def test_local_model_preflight_failure_saves_idempotent_source_excerpt(self):
+        from radar import inference
+        self.seed('unavailable')
+        with patch.object(inference, 'verify_local_ollama_model', side_effect=OSError('local offline')) as verify, \
+             patch.object(inference, '_call_provider', side_effect=AssertionError('provider fallback attempted')) as call:
+            first = self.digest()
+            second = self.digest()
+        verify.assert_called_once()
+        call.assert_not_called()
+        self.assertEqual(first['report_id'], second['report_id'])
+        article = first['article']
+        self.assertEqual(article['mode'], 'extractive')
+        self.assertEqual(article['editorial_status'], 'partial')
+        self.assertEqual(article['analysis']['terminal_reason'], 'local_model_verification_failed')
+        self.assertIn('Выдержка из источника без AI-анализа', article['markdown'])
+        self.assertIn('https://example.com/unavailable', article['markdown'])
+        self.assertIn('local_model_verification_failed', [row['reason'] for row in article['analysis']['omissions']])
+        self.assertEqual(article['analysis']['batches'][0]['validation'], 'not_run')
+        self.assertEqual(self.app.con.execute('SELECT count(*) FROM reports').fetchone()[0], 1)
+        self.assertEqual(self.app.con.execute('SELECT count(*) FROM edition_attempts').fetchone()[0], 0)
+        with self.assertRaisesRegex(EditorialFailure, 'edition_model_profile_mismatch'):
+            self.digest(analysis_expected_model='qwen3.5:4b@fixture')
+        verify.assert_called_once()
+
+    def test_local_story_failures_with_no_checked_units_save_excerpts_and_keep_omissions(self):
+        from radar import inference
+        self.seed('broken', 'A synthetic AI benchmark tested 12 samples and recorded accuracy.')
+        with patch.object(inference, 'verify_local_ollama_model', return_value={'digest': 'fixture'}), \
+             patch.object(inference, '_call_provider', return_value='{invalid json') as provider:
+            result = self.digest()
+            retry = self.digest()
+        self.assertEqual(provider.call_count, 2)
+        self.assertTrue(all(call.args[0] == 'local' for call in provider.call_args_list))
+        self.assertEqual(result['report_id'], retry['report_id'])
+        article = result['article']
+        self.assertEqual(article['mode'], 'extractive')
+        self.assertEqual(article['analysis']['attempts_total'], 2)
+        self.assertEqual(article['analysis']['batches'][0]['validation'], 'failed')
+        self.assertEqual(article['analysis']['batches'][0]['fallback_reason'], 'model_invalid_json')
+        self.assertEqual(len(article['sections']), 1)
+        self.assertIn('synthetic AI benchmark tested 12 samples', article['sections'][0]['paragraphs'][0])
+        self.assertIn('https://example.com/broken', article['markdown'])
+        self.assertIn('model_invalid_json', [row['reason'] for row in article['analysis']['omissions']])
+        self.assertIn(article['sections'][0]['story_id'],
+                      [row['story_id'] for omission in article['analysis']['omissions']
+                       for row in omission.get('story_parts', [])])
 
     def test_resume_rejects_switch_of_provider_or_current_approval(self):
         self.start_pass()
@@ -694,6 +752,8 @@ class RecoveryTests(unittest.TestCase):
             if args[0].endswith('/generate'):
                 data=json.loads(response[1]['response'])
                 data['paragraphs'][0]['text']='По мнению автора, метод выглядит перспективным.'
+                data['claims'][0]['text']='По мнению автора, метод выглядит перспективным.'
+                data['claims'][0]['kind']='opinion'
                 response[1]['response']=json.dumps(data)
             return response
         with patch.object(self,'wire',side_effect=opinion):

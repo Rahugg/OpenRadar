@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "checked_on": "2026-12-05",
-  "evidence": "docs/review/daily-source-qualification-results-2026-12-05.json",
+  "evidence": "docs/collection-policy.md#owner-authorized-full-qualification-and-strict-admission-2026-12-05",
   "entries": [
     {
       "source": "person-rss-arpit_bhayani",
@@ -14,7 +14,16 @@
         "published_at": "2026-10-24T00:00:00+00:00",
         "title": "Compiling a Workflow into a 3B Model",
         "provided_text_characters": 188
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://arpitbhayani.me/"
+      ],
+      "policy_evidence": [
+        "https://arpitbhayani.me/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-rss-birgitta",
@@ -27,7 +36,16 @@
         "published_at": "2026-11-24T00:00:00+00:00",
         "title": "Ten MCP Servers, Still Too Little Context (AI Native Dev podcast)",
         "provided_text_characters": 134
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://birgitta.info/"
+      ],
+      "policy_evidence": [
+        "https://birgitta.info/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "cloudflare-blog-rss",
@@ -40,7 +58,16 @@
         "published_at": "2026-12-03T12:13:29+00:00",
         "title": "Project Quantum Leap: Cloudflare will be fully post-quantum in 2027",
         "provided_text_characters": 9995
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://blog.cloudflare.com/"
+      ],
+      "policy_evidence": [
+        "https://blog.cloudflare.com/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "meta-engineering-rss",
@@ -53,7 +80,16 @@
         "published_at": "2026-12-04T18:56:54+00:00",
         "title": "Meta Long Memory Search Modeling: How Meta Is Scaling Extended History Context for Ads Recommendation Modeling",
         "provided_text_characters": 11304
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://engineering.fb.com/"
+      ],
+      "policy_evidence": [
+        "https://engineering.fb.com/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-rss-eugeneyan",
@@ -66,7 +102,16 @@
         "published_at": "2026-11-22T00:00:00+00:00",
         "title": "Lessons from 12 Evals: Where They Break and What to Measure Instead",
         "provided_text_characters": 82
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://eugeneyan.com/"
+      ],
+      "policy_evidence": [
+        "https://eugeneyan.com/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-rss-lethain",
@@ -79,7 +124,17 @@
         "published_at": "2026-11-27T13:00:00+00:00",
         "title": "Shaping the industry through independent reproduction of results within our companies",
         "provided_text_characters": 6055
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://lethain.com/"
+      ],
+      "policy_evidence": [
+        "https://lethain.com/",
+        "https://lethain.com/migrating-blog/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-rss-lilian",
@@ -92,7 +147,18 @@
         "published_at": "2026-07-04T00:00:00+00:00",
         "title": "Harness Engineering for Self-Improvement",
         "provided_text_characters": 1081
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://lilianweng.github.io/",
+        "https://github.com/lilianweng/lilianweng.github.io/blob/master/index.xml"
+      ],
+      "policy_evidence": [
+        "https://lilianweng.github.io/",
+        "https://github.com/lilianweng/lilianweng.github.io/blob/master/index.xml"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "armin-ronacher-atom",
@@ -105,7 +171,16 @@
         "published_at": "2026-11-28T00:00:00+00:00",
         "title": "Bob’s Company",
         "provided_text_characters": 2245
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://lucumr.pocoo.org/"
+      ],
+      "policy_evidence": [
+        "https://lucumr.pocoo.org/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-rss-rasbt",
@@ -118,7 +193,16 @@
         "published_at": "2026-12-04T15:41:57+00:00",
         "title": "Good morning, Qwen4! What a week!",
         "provided_text_characters": 2489
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://sebastianraschka.com/"
+      ],
+      "policy_evidence": [
+        "https://sebastianraschka.com/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "stripe-dev-rss",
@@ -131,7 +215,16 @@
         "published_at": "2026-11-30T00:00:00+00:00",
         "title": "Transcending Borders: Stripe’s Global Money Management Platform",
         "provided_text_characters": 13164
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://stripe.dev/blog/topic/engineering"
+      ],
+      "policy_evidence": [
+        "https://stripe.dev/blog/topic/engineering"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-atom-dhh",
@@ -144,7 +237,18 @@
         "published_at": "2026-10-24T12:53:44+00:00",
         "title": "Seven years from China",
         "provided_text_characters": 9409
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://dhh.dk/",
+        "https://world.hey.com/dhh"
+      ],
+      "policy_evidence": [
+        "https://dhh.dk/",
+        "https://world.hey.com/dhh"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "superlogical-updates-rss",
@@ -157,7 +261,16 @@
         "published_at": "2026-12-03T00:00:00+00:00",
         "title": "Rex is now available to everyone",
         "provided_text_characters": 4476
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://www.superlogical.com/updates/rex-available-to-everyone"
+      ],
+      "policy_evidence": [
+        "https://www.superlogical.com/updates/rex-available-to-everyone"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "zerodha-tech-rss",
@@ -170,7 +283,16 @@
         "published_at": "2026-11-19T06:30:00+00:00",
         "title": "Distributed, high-performance blob storage on SQLite",
         "provided_text_characters": 912
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://zerodha.tech/"
+      ],
+      "policy_evidence": [
+        "https://zerodha.tech/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "anthony-fu-feed",
@@ -183,7 +305,17 @@
         "published_at": "2026-09-16T00:00:00+00:00",
         "title": "Pluggable, Extensible, and Playful DevTools",
         "provided_text_characters": 23410
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://antfu.me/Anthony",
+        "https://github.com/antfu/antfu.me/blob/main/_redirects"
+      ],
+      "policy_evidence": [
+        "https://antfu.me/Anthony"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "arxiv-ai-se",
@@ -196,7 +328,16 @@
         "published_at": "2026-12-03T18:59:57+00:00",
         "title": "Agentic Geometric Perception",
         "provided_text_characters": 1458
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://info.arxiv.org/help/api/user-manual.html"
+      ],
+      "policy_evidence": [
+        "https://info.arxiv.org/help/api/user-manual.html"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-antfu7",
@@ -209,7 +350,18 @@
         "published_at": "2026-12-02T05:23:41.019000+00:00",
         "title": "[Bluesky] antfu.me: ▲ skills v1.10 just released! 🛡️ Security audits now guard adding, updating 📦 `skills sync` installs",
         "provided_text_characters": 266
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://antfu.me/"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "simon",
@@ -222,7 +374,17 @@
         "published_at": "2026-12-04T18:48:52+00:00",
         "title": "November sponsors-only newsletter",
         "provided_text_characters": 759
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://simonwillison.net/about/"
+      ],
+      "policy_evidence": [
+        "https://simonwillison.net/about/",
+        "https://simonwillison.net/robots.txt"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "peter-steinberger-rss",
@@ -235,7 +397,16 @@
         "published_at": "2026-02-15T00:00:00+00:00",
         "title": "OpenClaw, OpenAI and the future",
         "provided_text_characters": 124
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://steipete.me/"
+      ],
+      "policy_evidence": [
+        "https://steipete.me/"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "swyx-writing-feed",
@@ -248,7 +419,16 @@
         "published_at": "2026-07-05T05:07:51+00:00",
         "title": "What America has meant to me",
         "provided_text_characters": 110
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://swyx.io/subscribe"
+      ],
+      "policy_evidence": [
+        "https://swyx.io/subscribe"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-rss-alessio-fanelli",
@@ -261,7 +441,17 @@
         "published_at": "2026-05-01T18:57:00+00:00",
         "title": "My 1B tokens/day OpenAI Symphony setup",
         "provided_text_characters": 103
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://www.alessiofanelli.com/"
+      ],
+      "policy_evidence": [
+        "https://www.alessiofanelli.com/",
+        "https://www.alessiofanelli.com/about"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-jeremyphoward",
@@ -274,7 +464,20 @@
         "published_at": "2026-05-11T02:43:39.097000+00:00",
         "title": "[Bluesky] howard.fm: No, the original MD release said: \"Markdown allows you to write using an easy-to-read, easy-to-write plain",
         "provided_text_characters": 286
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://github.com/jph00",
+        "https://bsky.app/profile/jph.bsky.social",
+        "https://bsky.app/profile/howard.fm"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-kelseyhightower",
@@ -287,7 +490,18 @@
         "published_at": "2026-12-01T03:53:44.658000+00:00",
         "title": "[Bluesky] kelseyhightower.com: I'm watching The Eagles perform in the Sphere, and today I learned I'm a fan. \"We",
         "provided_text_characters": 247
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://github.com/kelseyhightower"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-martinfowler",
@@ -300,7 +514,19 @@
         "published_at": "2026-11-20T18:46:02.841000+00:00",
         "title": "[Bluesky] martinfowler.com: Fragments: healthy code is cheaper to review, why the Huang saga is important, slow down with",
         "provided_text_characters": 219
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://martinfowler.com/",
+        "https://bsky.app/profile/martinfowler.com"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-mitsuhiko",
@@ -313,7 +539,19 @@
         "published_at": "2026-11-29T18:31:23+00:00",
         "title": "[Bluesky] mitsuhiko.at: I wrote about Bob. He fired most of his engineers and is how vibe coding after",
         "provided_text_characters": 131
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://lucumr.pocoo.org/",
+        "https://bsky.app/profile/mitsuhiko.at"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-natolambert",
@@ -326,7 +564,18 @@
         "published_at": "2026-12-02T20:02:58.251000+00:00",
         "title": "[Bluesky] natolambert.bsky.social: Podcast #21: Amazon's Ergo Open Model, US-China Gap Check-In, Escalating Geopolitics, and 2027 RSI Predictions Substack:",
         "provided_text_characters": 199
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://github.com/natolambert"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-obra",
@@ -339,7 +588,19 @@
         "published_at": "2026-11-19T22:25:09.776000+00:00",
         "title": "[Bluesky] s.ly: I sat down with Demetrios Brinkmann from the Agentic AI Foundation to talk about what I've",
         "provided_text_characters": 290
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://blog.fsck.com/",
+        "https://bsky.app/profile/s.ly"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-steipete",
@@ -352,7 +613,19 @@
         "published_at": "2026-04-02T19:04:41.050000+00:00",
         "title": "[Bluesky] steipete.me: No, OpenClaw is open source and free, same for ClawHub. Adding anything commercial would be counter",
         "provided_text_characters": 129
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://steipete.me/",
+        "https://bsky.app/profile/steipete.me"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-thorstenball",
@@ -365,7 +638,18 @@
         "published_at": "2026-01-21T12:59:45.852000+00:00",
         "title": "[Bluesky] thorstenball.com: When Gemini 3 came out I said it's the greatest model of all time. I loved",
         "provided_text_characters": 272
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://github.com/mrnugget"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "person-bsky-wesbos",
@@ -378,7 +662,119 @@
         "published_at": "2026-10-11T15:05:31.732000+00:00",
         "title": "[Bluesky] wesbos.com: If your photo frame showed up in a box like this, the internal board may be",
         "provided_text_characters": 229
-      }
+      },
+      "scope": "Exact endpoint and adapter response only; linked article pages are excluded.",
+      "access_basis": "public_allowed",
+      "identity_evidence": [
+        "https://github.com/wesbos"
+      ],
+      "policy_evidence": [
+        "https://endpoints.bsky.app/openapi.bluesky-app.json",
+        "https://github.com/bluesky-social/atproto/blob/9318bf15b89c4a4c8a070c7e5034d796383cff94/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+        "https://bsky.social/about/support/tos"
+      ],
+      "reviewed_on": "2026-12-05"
     }
-  ]
+  ],
+  "reconciliation": {
+    "review_date": "2026-12-05",
+    "eligible_plan_denominator": 39,
+    "requests_authorized_maximum": 100,
+    "requests_used": 64,
+    "qualified_count": 29,
+    "not_qualified_count": 10,
+    "unrecorded_outcomes": [
+      {
+        "source": "google-security-rss",
+        "endpoint": "https://blog.google/security/rss/",
+        "adapter": "rss",
+        "fingerprint": "569242dd04aafd327ad24b1859a05f9e03f7a9759a5bc7ba4ac35bbed2d0a07e",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "hn",
+        "endpoint": "https://hacker-news.firebaseio.com/v0/newstories.json",
+        "adapter": "hn",
+        "fingerprint": "0b137e7d1e67f625086435d3a882346c72e4fb932cbb016d26e5ea149bfd0f8d",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "martinfowler-publication",
+        "endpoint": "https://martinfowler.com/feed.atom",
+        "adapter": "atom",
+        "fingerprint": "d09ba9ee41d779ca677c66d044ac92c3d752d7b0147c4d044bed2b3f0d806e2f",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "mitchell-writing-rss",
+        "endpoint": "https://mitchellh.com/feed.xml",
+        "adapter": "rss",
+        "fingerprint": "7fbbfdf31119196dab594edbd49806223db71a70aae2c15685cd35cfba34ed2d",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "person-atom-obra",
+        "endpoint": "https://blog.fsck.com/feed/feed.xml",
+        "adapter": "atom",
+        "fingerprint": "b286ceff37e2b80b8ef181a0ac8a4966a782b60e7083b48afc33537a4b612529",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "person-rss-badlogicgames",
+        "endpoint": "https://mariozechner.at/rss.xml",
+        "adapter": "rss",
+        "fingerprint": "db9ca014d760532495719548825d6f13e9f9907fdc22a441c7a41cf222a6d666",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "person-rss-bruce-schneier",
+        "endpoint": "https://www.schneier.com/blog/index.rdf",
+        "adapter": "rss",
+        "fingerprint": "a6b6f7c26c0891060c4d110ae9ea9ce7fa2d25dd880b058a0d2a3ad2f6b50dab",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "person-rss-navan",
+        "endpoint": "https://web.navan.dev/feed.rss",
+        "adapter": "rss",
+        "fingerprint": "a5a58d1017a419d28ac853fa77db96a232e7188ea1b26595d9724f78e23da321",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "razorpay-engineering-rss",
+        "endpoint": "https://engineering.razorpay.com/feed",
+        "adapter": "rss",
+        "fingerprint": "955fa079695064d677a853a22145e9e1c4078d508f66cf41900c2c1c4258c745",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      },
+      {
+        "source": "thorsten-ball-blog-atom",
+        "endpoint": "https://thorstenball.com/atom.xml",
+        "adapter": "atom",
+        "fingerprint": "fb62804aa716c3e6f54abe0b237eb95339dc04471927fbc88df4ee00c3acdfaf",
+        "outcome": "not_recorded",
+        "checked_at": null,
+        "reason": "The original per-plan request result was not retained in the tracked review artifact."
+      }
+    ],
+    "limitation": "These rows preserve the denominator and exact plan identity. They do not assert whether a request was attempted, or whether its result was failed, restricted, quiet, or deferred."
+  }
 }

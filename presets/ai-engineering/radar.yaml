@@ -76,6 +76,7 @@
     "sources": "sources.yaml",
     "projects": "projects.yaml",
     "discovery": "discovery.yaml",
+    "channels": "channels.json",
     "report": "report.md"
   },
   "freshness": {
