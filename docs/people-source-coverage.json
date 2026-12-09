@@ -5319,9 +5319,9 @@
       "name": "Peter Steinberger",
       "baseline_member": true,
       "terminal_research_status": "verified_publication_channels",
-      "research_status": "primary_identity_older_work",
+      "research_status": "opened_first_party_dated_work",
       "identity_status": "verified",
-      "queries_executed": false,
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [
@@ -5396,13 +5396,13 @@
         }
       ],
       "evidence_gaps": [
-        "Find newer attributed work and review RSS. Older blog does not establish inactivity."
+        "Review RSS item-level content, source terms, and collection permission; one dated article does not establish complete recurring coverage."
       ],
       "next_research_queries": [
         "Peter Steinberger official publishing feed API terms",
         "Peter Steinberger original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-05",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://steipete.me/",
@@ -5437,12 +5437,15 @@
           "source_matrix_record_id": "people:steipete"
         },
         {
-          "url": "https://steipete.me/",
-          "evidence_type": "opened_primary_page",
-          "observed_on": "2026-12-01",
+          "url": "https://steipete.me/posts/2026/openclaw",
+          "evidence_type": "opened_first_party_dated_work",
+          "observed_on": "2026-12-09",
           "publication_date": "2026-02-14",
-          "scope": "OpenClaw, OpenAI and the future; latest visible on personal blog.",
-          "source_matrix_record_id": "people:steipete"
+          "scope": "Peter Steinberger’s first-party personal blog displays the post title “OpenClaw, OpenAI and the future,” dates it 2026-02-14, and signs it “Peter.” The post discusses his joining OpenAI, plans for OpenClaw’s foundation, and agent development. This verifies one dated author publication; it does not establish RSS contents, full/current recurring coverage, collection permission, or channel qualification.",
+          "source_matrix_record_id": "people:steipete",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party personal-site article",
+          "retrieval_scope": "One dated article only; no RSS/API request or collection policy review."
         },
         {
           "url": "https://bsky.app/profile/steipete.me/post/3mijvjqe2xc24",

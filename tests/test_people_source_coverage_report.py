@@ -101,6 +101,37 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('no feed endpoint, terms, robots policy, or collection permission reviewed', article['scope'])
         self.assertFalse(any(channel['publication_qualified'] for channel in dax['channels']))
 
+    def test_steipete_recent_personal_post_closes_only_the_dated_work_gap(self):
+        report = audit(ROOT)
+        person = next(row for row in report['people']
+                      if row['person_id'] == 'people:steipete')
+        evidence = next(row for row in person['evidence']
+                        if row['evidence_type'] == 'opened_first_party_dated_work')
+        self.assertEqual(evidence['url'], 'https://steipete.me/posts/2026/openclaw')
+        self.assertEqual(evidence['publication_date'], '2026-02-14')
+        self.assertEqual(evidence['observed_on'], '2026-12-09')
+        self.assertEqual(evidence['source_matrix_record_id'], 'people:steipete')
+        self.assertIn('signs it “Peter.”', evidence['scope'])
+        self.assertIn('does not establish RSS contents', evidence['scope'])
+        self.assertIn('or channel qualification', evidence['scope'])
+        self.assertEqual(person['terminal_research_status'],
+                         'verified_publication_channels')
+        self.assertTrue(person['queries_executed'])
+        qualified = {channel['channel_id'] for channel in person['channels']
+                     if channel['publication_qualified']}
+        self.assertEqual(qualified, {'person-bsky-steipete', 'peter-steinberger-rss'})
+        self.assertTrue(all(channel['runtime_admission'] ==
+                            'qualification_only_not_activation'
+                            for channel in person['channels']))
+
+        matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
+        source = next(row for row in matrix['records'] if row['record_id'] == 'people:steipete')
+        self.assertEqual(source['research_status'], 'opened_first_party_dated_work')
+        self.assertEqual(source['status'], 'pending')
+        self.assertFalse(source['enabled'])
+        self.assertTrue(any('does not establish complete recurring coverage' in gap
+                            for gap in source['missing_evidence']))
+
     def test_simon_newsletter_republication_records_one_shared_origin_pair(self):
         report = audit(ROOT)
         person = next(row for row in report['people']

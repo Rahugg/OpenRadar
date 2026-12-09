@@ -1232,7 +1232,7 @@
         }
       ],
       "missing_evidence": [
-        "Find newer attributed work and review RSS. Older blog does not establish inactivity."
+        "Review RSS item-level content, source terms, and collection permission; one dated article does not establish complete recurring coverage."
       ],
       "status": "pending",
       "enabled": false,
@@ -1241,9 +1241,9 @@
         "Peter Steinberger official publishing feed API terms",
         "Peter Steinberger original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "primary_identity_older_work",
+      "research_status": "opened_first_party_dated_work",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name and original handle binding supported",
@@ -1258,11 +1258,14 @@
       ],
       "activity_evidence": [
         {
-          "url": "https://steipete.me/",
-          "detail": "OpenClaw, OpenAI and the future; latest visible on personal blog.",
-          "evidence_kind": "opened_primary_page",
-          "observed_on": "2026-12-01",
-          "publication_date": "2026-02-14"
+          "url": "https://steipete.me/posts/2026/openclaw",
+          "detail": "Peter Steinberger’s first-party personal blog displays the post title “OpenClaw, OpenAI and the future,” dates it 2026-02-14, and signs it “Peter.” The post discusses his joining OpenAI, plans for OpenClaw’s foundation, and agent development. This verifies one dated author publication; it does not establish RSS contents, full/current recurring coverage, collection permission, or channel qualification.",
+          "evidence_kind": "opened_first_party_dated_work",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-02-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party personal-site article",
+          "retrieval_scope": "One dated article only; no RSS/API request or collection policy review."
         }
       ],
       "technical_author_identity_status": "verified",
