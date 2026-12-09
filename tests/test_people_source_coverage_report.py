@@ -87,6 +87,36 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertTrue(channel['publication_qualified'])
         self.assertEqual(channel['runtime_admission'], 'qualification_only_not_activation')
 
+    def test_nathan_lambert_publication_evidence_keeps_substack_unapproved(self):
+        report = audit(ROOT)
+        nathan = next(row for row in report['people']
+                      if row['person_id'] == 'people:natolambert')
+        # The existing Bluesky channel is independently qualified; this
+        # documentary observation must not qualify Interconnects.
+        self.assertEqual(nathan['terminal_research_status'],
+                         'verified_publication_channels')
+        self.assertTrue(nathan['queries_executed'])
+        identity = next(item for item in nathan['evidence']
+                        if item['evidence_type'] ==
+                        'opened_first_party_author_publication_identity')
+        self.assertEqual(identity['observed_on'], '2026-12-09')
+        self.assertIn('founded and operated by Nathan Lambert', identity['scope'])
+        self.assertIn('seeded X handle @natolambert', identity['scope'])
+        publication = next(item for item in nathan['evidence']
+                           if item['url'].endswith('/was-i-wrong-about-open-models-and'))
+        self.assertEqual(publication['publication_date'], '2026-10-30')
+        self.assertEqual(publication['access_class'], 'public_page_opened')
+        self.assertIn('not recurring coverage', publication['scope'])
+        self.assertTrue(any(channel['channel_id'] == 'person-bsky-natolambert'
+                            and channel['publication_qualified']
+                            for channel in nathan['channels']))
+        self.assertFalse(any('interconnects.ai' in channel['endpoint']
+                             for channel in nathan['channels']))
+        source = next(item for item in nathan['alternative_channels']
+                      if item['url'] == 'https://www.interconnects.ai/')
+        self.assertEqual(source['status'], 'proposed_unapproved')
+        self.assertIsNone(source['authorized_retrieval_method'])
+
     def test_research_metadata_preserves_true_and_missing_query_states(self):
         self.assertIs(research_metadata({'queries_executed': True})['queries_executed'], True)
         self.assertIsNone(research_metadata({})['queries_executed'])

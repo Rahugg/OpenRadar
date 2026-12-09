@@ -8876,9 +8876,9 @@
       "name": "Nathan Lambert",
       "baseline_member": true,
       "terminal_research_status": "verified_publication_channels",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_recent_first_party_author_publication",
       "identity_status": "verified",
-      "queries_executed": false,
+      "queries_executed": true,
       "research_complete": null,
       "no_verified_free_channel_evidence": null,
       "alternative_channels": [
@@ -8910,18 +8910,28 @@
             "https://github.com/natolambert"
           ],
           "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://www.interconnects.ai/",
+          "status": "proposed_unapproved",
+          "coverage": "First-party AI research essays and newsletter by Nathan Lambert; public individual essay pages were opened, while some publication content is paywalled.",
+          "authorized_retrieval_method": null,
+          "checked_on": "2026-12-09",
+          "identity_evidence": [
+            "https://www.interconnects.ai/about"
+          ],
+          "validation": "First-party About and one public essay reviewed. No feed/API request, terms/robots review, or collection authorization."
         }
       ],
       "evidence_gaps": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Source-specific retrieval policy, exact feed/API endpoint, and runtime approval",
+        "Full publication-history coverage and broader platform research"
       ],
       "next_research_queries": [
         "Nathan Lambert official publishing feed API terms",
         "Nathan Lambert original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-05",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://github.com/natolambert",
@@ -8930,6 +8940,33 @@
           "publication_date": null,
           "scope": "Nathan Lambert; natolambert.com, X natolambert, Interconnects, Bluesky and YouTube; RLHF textbook and open-instruct.",
           "source_matrix_record_id": "people:natolambert"
+        },
+        {
+          "url": "https://www.interconnects.ai/about",
+          "evidence_type": "opened_first_party_author_and_publication_about_page",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "Interconnects identifies itself as founded and operated by Nathan Lambert, describes a history of more than 300 posts and weekly essays, and links to natolambert.com and the seeded X handle @natolambert. The page also describes paid-only essays and roundups; this observation does not establish an authorized retrieval endpoint or permission.",
+          "source_matrix_record_id": "people:natolambert"
+        },
+        {
+          "url": "https://www.interconnects.ai/about",
+          "evidence_type": "opened_first_party_author_publication_identity",
+          "observed_on": "2026-12-09",
+          "publication_date": null,
+          "scope": "First-party About page states that Interconnects is founded and operated by Nathan Lambert and links the publication to his personal site and the seeded X handle @natolambert.",
+          "source_matrix_record_id": "people:natolambert"
+        },
+        {
+          "url": "https://www.interconnects.ai/p/was-i-wrong-about-open-models-and",
+          "evidence_type": "opened_first_party_authored_substantive_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-30",
+          "scope": "The page title is “Was I wrong about open models & cyber risks?”, its byline names Nathan Lambert, and its date is October 30, 2026. The substantive essay evaluates recent AI/cyber-risk claims and describes the author’s uncertainty and evidence limits. This documents one authored publication, not recurring coverage or an authorized collection channel.",
+          "source_matrix_record_id": "people:natolambert",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One public first-party essay page; no feed/API, full publication history, or collection terms reviewed."
         },
         {
           "url": "https://bsky.app/profile/natolambert.bsky.social/post/3n3pkkmgjav2g",

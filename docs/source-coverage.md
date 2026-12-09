@@ -151,3 +151,12 @@ additional newsletter material. The report records this as
 It does not add Substack as a configured or approved collection channel, and
 the duplicated article is not counted as independent corroboration. Other
 newsletter issues and publication pairs remain unaudited.
+
+On December 9, Interconnects' first-party About page identified the publication
+as founded and operated by Nathan Lambert, linked his seeded `@natolambert`
+handle, and described its essay and newsletter scope. One public essay, “Was I
+wrong about open models & cyber risks?”, is dated October 30, 2026 and contains
+substantive AI/cyber-risk analysis. Interconnects remains a proposed,
+unapproved lead: no feed/API endpoint, terms or robots review, or collection
+permission was established. Nathan's status remains inconclusive, and no
+channel was qualified.

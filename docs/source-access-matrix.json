@@ -4595,6 +4595,12 @@
           "checked_on": "2026-12-02",
           "scope": "Nathan Lambert; natolambert.com, X natolambert, Interconnects, Bluesky and YouTube; RLHF textbook and open-instruct.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.interconnects.ai/about",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_author_and_publication_about_page",
+          "scope": "Interconnects identifies itself as founded and operated by Nathan Lambert, describes a history of more than 300 posts and weekly essays, and links to natolambert.com and the seeded X handle @natolambert. The page also describes paid-only essays and roundups; this observation does not establish an authorized retrieval endpoint or permission."
         }
       ],
       "alternative_channels": [
@@ -4626,12 +4632,22 @@
             "https://github.com/natolambert"
           ],
           "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://www.interconnects.ai/",
+          "status": "proposed_unapproved",
+          "coverage": "First-party AI research essays and newsletter by Nathan Lambert; public individual essay pages were opened, while some publication content is paywalled.",
+          "authorized_retrieval_method": null,
+          "checked_on": "2026-12-09",
+          "identity_evidence": [
+            "https://www.interconnects.ai/about"
+          ],
+          "validation": "First-party About and one public essay reviewed. No feed/API request, terms/robots review, or collection authorization."
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Source-specific retrieval policy, exact feed/API endpoint, and runtime approval",
+        "Full publication-history coverage and broader platform research"
       ],
       "status": "pending",
       "enabled": false,
@@ -4640,14 +4656,32 @@
         "Nathan Lambert official publishing feed API terms",
         "Nathan Lambert original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_recent_first_party_author_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "First-party Interconnects About page identifies Nathan Lambert as founder/operator and links the seeded X handle @natolambert.",
+      "identity_evidence": [
+        {
+          "url": "https://www.interconnects.ai/about",
+          "observed_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_author_publication_identity",
+          "detail": "First-party About page states that Interconnects is founded and operated by Nathan Lambert and links the publication to his personal site and the seeded X handle @natolambert."
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://www.interconnects.ai/p/was-i-wrong-about-open-models-and",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-30",
+          "evidence_kind": "opened_first_party_authored_substantive_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One public first-party essay page; no feed/API, full publication history, or collection terms reviewed.",
+          "detail": "The page title is “Was I wrong about open models & cyber risks?”, its byline names Nathan Lambert, and its date is October 30, 2026. The substantive essay evaluates recent AI/cyber-risk claims and describes the author’s uncertainty and evidence limits. This documents one authored publication, not recurring coverage or an authorized collection channel."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/natolambert"
