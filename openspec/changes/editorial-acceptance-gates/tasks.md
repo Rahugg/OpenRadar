@@ -8,8 +8,8 @@
 
 ## 2. Implement and record gates
 - [x] 2.1 Add deterministic offline corpus/reviewer-record validation; reject duplicate evidence IDs, malformed annotations, and invalid/timeless run timestamps; report exactly which claims each check supports.
-- [ ] 2.2 Verify the opt-in local-model evaluation procedure against an actual bounded run; no run has been authorized or completed.
-- [ ] 2.3 Create an actual model-run record with code/profile/model/corpus identity, attempts, failures, rubric scores, disagreement and decision; validator and schema contract are implemented, but no run/reviews exist.
+- [x] 2.2 Verify the opt-in local-model evaluation procedure against an actual bounded run; evidence below records the run and its limits.
+- [ ] 2.3 Complete an actual model-run record with reviewer rubric scores, disagreement and decision; a bounded generation run now exists, but no human review scores or adjudication exist.
 - [x] 2.4 Enforce hard failures and numerical thresholds from the spec; incomplete cases cannot pass.
 - [x] 2.5 Document that synthetic success cannot establish semantic quality and no actual accepted model run means model quality remains unverified.
 - [x] 2.6 Add offline regression tests proving the local evaluator does not start a model without explicit opt-in, and rejects missing run inputs or out-of-range case bounds before model startup.
@@ -24,4 +24,5 @@
 - The offline validator checks the rubric's six dimension weights, shared 0–4 anchors, seven required material-failure examples, release thresholds, and run bounds; removing a required example or changing the scoring gate fails closed (`tests.test_editorial_acceptance`).
 - `evals/editorial_acceptance_rubric.md`: anchors, hard gates, reviewer protocol and bounded evaluation procedure.
 - `tests/test_evaluate_newspaper_local.py`: default inventory mode starts no model; actual evaluation requires explicit model-store/output arguments; invalid case bounds fail before server startup.
-- No actual model-quality run or reviewer scoring was supplied; proposal remains active and model quality remains unverified.
+- On 2026-12-09, the explicit local opt-in procedure ran against the existing `qwen3.5:4b` model (digest `3b6225ff07117608fdd54a729806671494c57980272eab2b7e7dd2b972423c1c`, 3,973,456,016 bytes) with `--max-cases 2`. It made four generations (baseline and editorial profile for two held-out synthetic cases) using corpus `evals/newspaper_heldout.json` (SHA-256 `d7c93c0e515513d4e2db8546baf7485585239e15633d54fcefd1d8f84d44e374`): two outputs passed grounding/language validation and two baseline outputs failed it. Per-call durations were 7.854s, 5.987s, 3.918s, and 6.530s. The detailed output (SHA-256 `5e51ef7718378d565b7fb48c10dc57a421b42f56502a0fe6fa213798079fb7a1`, 12,224 bytes) is retained outside Git; raw generations are not committed. No weights were downloaded and no cloud provider was used. This small run verifies the opt-in procedure only; it does not establish newspaper quality or semantic entailment.
+- No complete accepted model-quality record or independent reviewer scoring was supplied; proposal remains active and model quality remains unverified.
