@@ -503,8 +503,11 @@ class Task3Tests(unittest.TestCase):
         self.assertEqual(main(['setup', '--non-interactive', '--data-dir', str(data)]), 0)
         self.assertEqual(main(['doctor', '--data-dir', str(data)]), 0)
         self.assertEqual(main(['backup', str(backup_file), '--data-dir', str(data)]), 0)
+        self.assertEqual(backup_file.stat().st_mode & 0o077, 0)
         self.assertEqual(main(['restore', str(backup_file), str(restored_dir)]), 0)
         self.assertTrue((restored_dir / 'radar.sqlite3').is_file())
+        self.assertEqual(restored_dir.stat().st_mode & 0o077, 0)
+        self.assertEqual((restored_dir / 'radar.sqlite3').stat().st_mode & 0o077, 0)
         with Application(restored_dir) as app:
             ids = {r['id'] for r in app.list_radars()}
             self.assertTrue({'ai-engineering', 'my-radar', 'my-radar-copy'} <= ids)

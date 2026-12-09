@@ -7,6 +7,7 @@
 - [ ] Run a synthetic secret canary through setup, provider/Telegram failures, model input, logs, export and backup; assert no value or token-bearing URL/header escapes redaction.
 - [ ] Audit private data directories and permissions; verify no default encryption claim, app-level DB credential storage, or backup of credentials; document uninstall retention and secure deletion limits.
   - [x] Restore refuses an existing group/world-accessible destination directory or symlink before creating `radar.sqlite3`; regression tests confirm no database is written there. This covers restore destinations only; the broader private-data and retention audit remains open.
+  - [x] Backup/restore regression asserts the backup file, newly restored directory, and restored database have no group/world permission bits. This is a mode check only; it does not verify encrypted storage or secure erasure.
 - [ ] Verify hostile source/preset/model/skill content cannot invoke tools, shell, file access, install, network, credential disclosure or application actions; local inference cannot use cloud routes.
 - [x] Verify cloud first-use consent names provider/destination, data sent and possible charges; explicit activation and bounded use are required; local failure never selects cloud. Mocked tests cover TTY disclosure, non-TTY refusal, local-failure fallback without provider calls, and request/spend bounds across restart.
 - [ ] Verify no hidden telemetry, social account credentials, cookies, paywall/robots bypass, proxy rotation or auth redirect forwarding.
