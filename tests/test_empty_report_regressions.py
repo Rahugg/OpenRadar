@@ -44,9 +44,27 @@ class EmptyReportRegressions(unittest.TestCase):
     def test_empty_local_report_explains_skipped_model_and_source_error(self):
         with tempfile.TemporaryDirectory() as tmp, Application(Path(tmp), transport=lambda *a: (_ for _ in ()).throw(OSError(errno.EBADF, 'Bad file descriptor'))) as app:
             app.configure_ai('ai-engineering', mode='local', model='qwen3.5:4b', activate=True)
-            app.approve('hn')
-            with patch('radar.inference._call_provider', side_effect=AssertionError('no evidence must not invoke model')):
-                result = app.run('ai-engineering', ['hn'])
+            plan = app.plans['hn']
+            receipt = {'hn': {
+                'source': 'hn', 'fingerprint': plan['fingerprint'],
+                'endpoint': plan['endpoint'], 'adapter': plan['adapter_id'],
+                'substantive_dated_items': 1, 'access_basis': 'public_allowed',
+                'scope': 'Synthetic report-path receipt for this exact plan.',
+                'reviewed_on': '2026-12-05',
+                'identity_evidence': ['https://identity.example/fixture'],
+                'policy_evidence': ['https://policy.example/fixture'],
+                'sample': {'url': 'https://item.example/story',
+                           'published_at': '2026-12-05T00:00:00+00:00',
+                           'title': 'Synthetic fixture item', 'provided_text_characters': 100},
+            }}
+            # This report-path fixture explicitly supplies a synthetic exact
+            # receipt with the reviewed catalog fields; the repository manifest
+            # intentionally does not qualify HN.
+            with patch('radar.app.load_publication_qualifications', return_value=receipt):
+                app.select_channels('ai-engineering')
+                app.approve('hn')
+                with patch('radar.inference._call_provider', side_effect=AssertionError('no evidence must not invoke model')):
+                    result = app.run('ai-engineering', ['hn'])
             message = _brief(result['report'])
             self.assertIn('qwen3.5:4b', message)
             self.assertIn('no eligible items', message.lower())
