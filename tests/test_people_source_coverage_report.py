@@ -865,6 +865,15 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
 
         matrix = json.loads((ROOT / 'docs/source-access-matrix.json').read_text())
         source = next(row for row in matrix['records'] if row['record_id'] == 'people:catwu')
+        redirect = next(item for item in source['validation_evidence']
+                        if item['evidence_kind'] ==
+                        'opened_primary_slug_redirects_to_different_authored_article')
+        self.assertEqual(redirect['checked_on'], '2026-12-09')
+        self.assertEqual(redirect['publication_date'], '2026-04-29')
+        self.assertIn('attributes its first-person article to Jess Yan', redirect['scope'])
+        self.assertIn('does not substantiate Cat Wu authorship', redirect['scope'])
+        self.assertIn('does not establish that a separate Cat Wu article never existed',
+                      redirect['scope'])
         self.assertIsNone(source['authorized_retrieval_method'])
         self.assertFalse(source['enabled'])
         self.assertEqual(source['alternative_channels'], [])

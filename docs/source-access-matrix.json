@@ -2949,7 +2949,18 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://claude.com/resources/articles/product-management-on-the-ai-exponential",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-04-29",
+          "evidence_kind": "opened_primary_slug_redirects_to_different_authored_article",
+          "scope": "The requested Anthropic/Claude article slug redirected to the canonical URL /resources/articles/product-development-in-the-agentic-era. The currently served first-party page is titled “Product development in the agentic era,” dated April 29, 2026, and attributes its first-person article to Jess Yan. This live page does not substantiate Cat Wu authorship or bind the seeded @catwu handle. Treat the differently titled/stated Cat Wu article search result as stale or unresolved; do not attribute this served article to Cat Wu. This single redirect observation does not establish that a separate Cat Wu article never existed, nor author-feed coverage or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party page and redirect",
+          "retrieval_scope": "One requested slug and its canonical redirect only; no feed/API, terms, or collection permission reviewed."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
         "First-party binding between the seeded X handle @catwu and the acknowledged Cat Wu",
