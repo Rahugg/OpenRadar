@@ -19,3 +19,14 @@
 - `git diff --check` — clean.
 
 All collection tests use synthetic time, local SQLite, and mocked collection outcomes. No live-source qualification or network smoke test is claimed.
+
+## Post-archive regression follow-up
+
+Run byte accounting is reserved in SQLite by durable run/job ID before
+outbound I/O, then settled to the received body size. Failed requests release
+their reservation; interrupted processes leave the worst-case reservation in
+place. `test_run_byte_budget_resumes_from_persisted_usage` confirms that a
+second collector process cannot exceed the byte ceiling after reopening the
+same job ledger. Focused tests passed after syncing the implementation branch
+with `develop`; these synthetic transports do not establish live-source
+qualification or background dispatch behavior.
