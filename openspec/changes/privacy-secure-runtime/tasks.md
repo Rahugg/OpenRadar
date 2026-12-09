@@ -29,6 +29,7 @@
   - [x] A mocked HTTP 429 with `Retry-After: 36000` persists its service cooldown; a fresh Collector instance defers without transport and reports the exact deadline, then succeeds at expiry (`tests.test_collection.CollectionTests.test_retry_after_cooldown_survives_collector_restart`). This verifies one collector/database restart path only; other retry forms and coordination environments remain open.
 - [ ] Verify source admission uses exact approved endpoints and qualification receipts; unknown, changed, untested, restricted or failed plans stay inactive, transient errors do not delete qualified sources, and coverage distinguishes incomplete from no-news.
 - [ ] Record actual checks, residual risks and limitations; no claim of zero vulnerabilities or bounded aggregate traffic across independent installations.
+  - [x] Reconciled `docs/threat-model.md` with the current restricted transport, credential, parser, budget, Telegram, CI, and Docker paths. Removed stale claims that the application has no HTTP client or Docker artifacts, and kept live-platform, audit, and release-certification limits explicit; the full security evidence record remains incomplete.
 
 ## Verified in this increment
 
