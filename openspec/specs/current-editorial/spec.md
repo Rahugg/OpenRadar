@@ -3,6 +3,10 @@
 Based on README.md, ARCHITECTURE.md and `docs/telegram.md`. Requirements here
 describe the intended contract; acceptance gaps remain tracked in changes.
 
+## Purpose
+
+Define evidence, uncertainty, and source provenance requirements for reader-facing stories.
+
 ## Requirements
 
 ### Requirement: Ground published claims in collected source evidence
@@ -48,6 +52,11 @@ explanation. Model output MUST NOT set or change an editorial override.
 The trusted override map MUST be validated against the frozen story identities
 and preserved unchanged across resumptions of that analysis job.
 
+#### Scenario: Equal evidence and profile produce a stable ranking
+- GIVEN eligible stories with fixed evidence, profile, and overrides
+- WHEN the issue planner computes significance
+- THEN it MUST assign the same score and deterministic order
+
 ### Requirement: Assign evidence-supported categories
 Each story MUST have one primary category from `ai_tools`, `ai_security`,
 `ai_research`, `ai_engineering`, `expert_opinion`, or `other_development`.
@@ -58,10 +67,20 @@ stories, and unsupported sections MUST be omitted. `expert_opinion` support
 requires explicit opinion language in evidence from a practitioner-analysis
 source; source role alone is insufficient.
 
+#### Scenario: Category is unsupported by source role alone
+- GIVEN a source has practitioner-analysis role but no opinion language
+- WHEN its story category is assigned
+- THEN the story MUST NOT be categorized as `expert_opinion` on role alone
+
 ### Requirement: Default the standard AI Engineering edition to Russian
 The standard AI Engineering edition MUST use Russian explanatory prose unless
 the user overrides the language. It MUST preserve source-supported names,
 technical terms, numbers, claims, uncertainty, limitations and citations.
+
+#### Scenario: User does not override the standard language
+- GIVEN the standard AI Engineering edition is requested without a language override
+- WHEN explanatory prose is rendered
+- THEN it MUST be in Russian while preserving source-supported details
 
 ### Requirement: Give a story a stable identity across deterministic grouping
 Production editorial planning MUST derive a story identity from sorted
@@ -134,6 +153,7 @@ and explicit reference copies MUST be marked common-origin.
 - AND MUST NOT be reported as independent confirmation
 
 ### Requirement: Avoid release-noise headlines
+The editorial filter MUST reject release-only noise as substantive stories.
 Routine versions, changelogs, commits, automated notices and release-only
 announcements MUST NOT be presented as substantive stories. A meaningful
 capability or research result MUST remain eligible when a release is merely its
@@ -164,3 +184,10 @@ The validator requires the structured fields for this profile, and reusable
 story-cache entries preserve them under the profile-versioned cache identity.
 Lexical checks and evidence IDs do not prove entailment or completeness. Human
 editorial acceptance and live-model evaluation remain open.
+
+#### Scenario: A bounded dossier accounts for its assigned work unit
+- GIVEN a frozen work unit contains eligible fragments and the local model returns a dossier
+- WHEN Python validates the response
+- THEN each cited evidence ID MUST belong to that work unit
+- AND planned, checked, excluded, rejected, and pending counts MUST account for every fragment
+- AND any budget-deferred fragment MUST remain pending
