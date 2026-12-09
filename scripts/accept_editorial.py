@@ -389,6 +389,7 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
                     continue
                 adjudication_scores = adjudication.get("scores")
                 if (not isinstance(adjudication_scores, dict) or
+                        set(adjudication_scores) != set(DIMENSIONS) or
                         type(adjudication_scores.get(dim)) is not int or
                         not 0 <= adjudication_scores[dim] <= 4 or
                         not isinstance(adjudication.get("rationale"), str) or
