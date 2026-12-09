@@ -344,6 +344,50 @@ class EditionTests(unittest.TestCase):
             changed = editions._cache_key(evidence, 'fixture@digest', 'ru')
         self.assertNotEqual(original, changed)
 
+    def test_legacy_profile_story_cache_is_ignored_after_database_reopen(self):
+        item = material('legacy-profile')
+        self.freeze(item)
+        self.analyze()
+        unit, _ = editions._plan([item])
+        evidence = editions._evidence([item], unit[0])
+        current_key = editions._cache_key(evidence, 'fixture@digest', 'ru')
+        legacy_profile = 'durable-edition-14-previous-ordering'
+        with patch.object(editions, 'PROFILE', legacy_profile):
+            legacy_key = editions._cache_key(evidence, 'fixture@digest', 'ru')
+        current_row = self.con.execute(
+            'SELECT model,language,payload FROM edition_story_cache WHERE key=?',
+            (current_key,),
+        ).fetchone()
+        self.assertIsNotNone(current_row)
+        legacy_payload = current_row[2]
+        with self.con:
+            self.con.execute(
+                'UPDATE edition_story_cache SET key=?,profile=? WHERE key=?',
+                (legacy_key, legacy_profile, current_key),
+            )
+        legacy_row = (legacy_key, *current_row[:2], legacy_profile, legacy_payload)
+
+        self.restart()
+        persisted_before = self.con.execute(
+            'SELECT key,model,language,profile,payload FROM edition_story_cache WHERE key=?',
+            (legacy_key,),
+        ).fetchone()
+        self.assertEqual(persisted_before, legacy_row)
+        editions.freeze(self.con, 'current-profile', radar='fixture', period='weekly',
+                        language='ru', items=[item], now=lambda: self.clock)
+        self.calls.clear()
+        report = editions.analyze(
+            self.con, 'current-profile', model='fixture@digest', period='weekly',
+            language='ru', run=self.run_model, now=lambda: self.clock,
+        )
+
+        self.assertEqual(report['story_cache_hits'], 0)
+        self.assertEqual([call['phase'] for call in self.calls], ['story', 'overview'])
+        self.assertEqual(self.con.execute(
+            'SELECT key,model,language,profile,payload FROM edition_story_cache WHERE key=?',
+            (legacy_key,),
+        ).fetchone(), legacy_row)
+
     def test_story_parts_keep_one_primary_category_and_union_supported_tags(self):
         units = [editions.StoryUnit(f'story-x:part:{index}', 'story-x', index, 2, (),
                                     2, 1, ()) for index in range(2)]

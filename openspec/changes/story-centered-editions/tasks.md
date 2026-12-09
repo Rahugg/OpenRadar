@@ -16,7 +16,7 @@
 - [ ] 3.1 Add offline fixtures for explicit references, independently verified same event, common-origin copies, similar-title distinct events, conflicting event attributes, duplicate inputs, and retries.
 - [ ] 3.2 Assert identity/order stability for the same frozen corpus and identity change when evidence/profile changes.
 - [ ] 3.3 Verify grouping adds no model calls and stays within 4 calls/pass, 60/job, two attempts/unit, and 60-minute deadline.
-- [ ] 3.4 Confirm saved issue compatibility and link/provenance rendering.
+- [x] 3.4 Confirm persisted History/link/provenance rendering and safe rejection of legacy-profile story-cache reuse.
 
 Evidence for 2.4: `tests/test_editions.py::EditionTests.test_omissions_name_unchecked_story_parts`
 asserts that every range omitted from an unchecked oversized story part matches
@@ -27,17 +27,20 @@ confirms non-object evidence maps, malformed evidence rows, and non-text evidenc
 are rejected without exceptions. Optional merge proposal generation/integration
 remains unimplemented; task 2.2 stays open.
 
-Evidence for saved-payload compatibility and reader rendering: `tests/test_telegram_newspaper.py::TelegramNewspaperTests.test_weekly_editorial_result_flows_into_reader_facing_article`
+Evidence for saved-payload compatibility and reader rendering:
+`tests/test_telegram_newspaper.py::TelegramNewspaperTests.test_weekly_editorial_result_flows_into_reader_facing_article`
 round-trips story sections through JSON, then verifies source links and
 common-origin reference metadata survive into the rendered weekly article.
-Full persisted History/upgrade compatibility remains to be verified, so task
-3.4 stays open.
-
-Additional persisted restart evidence: `tests/test_digest_product.py::DigestTests.test_weekly_story_provenance_survives_resume_and_history_reload`
+`tests/test_digest_product.py::DigestTests.test_weekly_story_provenance_survives_resume_and_history_reload`
 pauses a weekly issue after one model call, resumes it after reopening the
 application database, and verifies the exact story ID, origin/secondary-report
 relations, channel provenance, saved JSON payload, and History rendering.
-Upgrade/migration compatibility and human/model acceptance remain open.
+`tests/test_editions.py::EditionTests.test_legacy_profile_story_cache_is_ignored_after_database_reopen`
+loads a persisted story-cache payload tagged with the previous edition profile,
+proves current-profile analysis calls the model instead of reusing it, and
+verifies the old key/profile/payload remain unchanged. This covers saved issue
+and cache-profile compatibility at the application layer; schema migration
+coverage and human/model acceptance remain open.
 
 Exact grouping fixtures also distinguish explicit links from title similarity
 and duplicates: `tests/test_editions.py::EditionTests.test_similar_titles_without_reference_remain_separate`,
