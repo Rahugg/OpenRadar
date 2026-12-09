@@ -135,6 +135,25 @@ class CoreTests(unittest.TestCase):
             finally:
                 os.umask(previous_umask)
 
+    def test_sqlite_rollback_journal_is_private_during_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            database = Path(tmp) / 'private-data' / 'radar.sqlite3'
+            previous_umask = os.umask(0)
+            try:
+                with Store(database) as store:
+                    store.con.execute('BEGIN IMMEDIATE')
+                    store.con.execute(
+                        "INSERT INTO items(identity,url,title,source,retrieved_at,version,author,description,first_retrieved_at) "
+                        "VALUES('fixture','https://example.org/a','Fixture','test','now','v1','','','now')"
+                    )
+                    journal = Path(str(database) + '-journal')
+                    self.assertTrue(journal.is_file())
+                    self.assertEqual(journal.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(database.parent.stat().st_mode & 0o777, 0o700)
+                    store.con.rollback()
+            finally:
+                os.umask(previous_umask)
+
     def test_sqlite_dedup_survives_restart_and_report_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'radar.sqlite3'
