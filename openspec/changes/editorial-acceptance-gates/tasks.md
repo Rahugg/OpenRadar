@@ -18,7 +18,7 @@
 
 - `evals/editorial_acceptance.json`: 12 synthetic annotated cases covering all required scenarios.
 - `scripts/accept_editorial.py`: offline corpus and reviewer-record gate; no model/network calls.
-- Malformed reviewer and adjudicator score mappings fail closed with validation errors instead of exceptions; adjudication must contain exactly the six defined score dimensions (`tests.test_editorial_acceptance`).
+- Malformed reviewer and adjudicator score mappings fail closed with validation errors instead of exceptions; adjudication must contain exactly the six defined score dimensions, and all reviewers must bind scores to the same output SHA-256 (`tests.test_editorial_acceptance`). The local comparison runner records each generated output digest (`tests.test_evaluate_newspaper_local`).
 - Offline edge cases now require source labels for corpus evidence, account for every case in attempt counts, require zero-attempt cases to be explicitly incomplete, reject duplicate incomplete IDs, and reject blank/reused adjudicator IDs after whitespace trimming (`tests.test_editorial_acceptance`).
 - Corpus schema v2 maps every meaning-critical gold detail to case-local evidence IDs; the validator rejects missing details, unknown or repeated IDs, and evidence-free details outside the empty-period case (`tests.test_editorial_acceptance`). This verifies traceability only, not semantic entailment.
 - The offline validator checks the rubric's six dimension weights, shared 0–4 anchors, seven required material-failure examples, release thresholds, and run bounds; removing a required example or changing the scoring gate fails closed (`tests.test_editorial_acceptance`).

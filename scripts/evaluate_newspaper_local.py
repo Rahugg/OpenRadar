@@ -195,6 +195,8 @@ def main():
                                 result = {'case': case['id'], 'profile': profile, 'raw': raw,
                                           'parsed': parsed, 'validated': parsed is not None,
                                           'error': error}
+                                result['output_sha256'] = 'sha256:' + hashlib.sha256(
+                                    raw.encode('utf-8')).hexdigest()
                                 if error:
                                     failures.append({'unit': unit, 'code': error})
                             except (ValueError, OSError):

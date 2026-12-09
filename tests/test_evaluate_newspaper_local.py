@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -82,6 +83,8 @@ class LocalEditorialEvaluationTests(unittest.TestCase):
             record = json.loads(output.read_text())
             self.assertEqual(len(calls), 18)
             self.assertTrue(all(0 < call['timeout'] <= 60 for call in calls))
+            self.assertTrue(all(result['output_sha256'] == 'sha256:' + hashlib.sha256(
+                b'{"synthetic": true}').hexdigest() for result in record['results']))
             self.assertEqual(record['code_revision'], 'a' * 40)
             self.assertEqual(record['profile_schema_version'], 'newspaper-local-comparison-v1')
             self.assertEqual(record['model_weight_digest'], 'sha256:test')

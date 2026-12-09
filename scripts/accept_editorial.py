@@ -77,6 +77,8 @@ def validate_rubric(rubric: str) -> list[str]:
         "60 charged attempts total",
         "at most two attempts per unit",
         "60 minutes",
+        "output_sha256",
+        "same digest",
     ):
         if phrase not in normalized:
             errors.append(f"rubric must state `{phrase}`")
@@ -190,6 +192,10 @@ def _review_scores(reviews: dict, cases: dict[str, dict]) -> list[str]:
             if not isinstance(result, dict):
                 errors.append(f"{reviewer}/{case_id}: case result must be an object")
                 continue
+            output_digest = result.get("output_sha256")
+            if not isinstance(output_digest, str) or not re.fullmatch(
+                    r"sha256:[0-9a-fA-F]{64}", output_digest):
+                errors.append(f"{reviewer}/{case_id}: SHA-256 of the reviewed output is required")
             scores = result.get("scores")
             if not isinstance(scores, dict) or set(scores) != set(DIMENSIONS) or any(
                     type(scores.get(key)) is not int or not 0 <= scores[key] <= 4
@@ -356,6 +362,12 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
                 "dimension_means": None, "adjudication_required": None}
 
     a, b = (record["reviews"][name]["cases"] for name in ("reviewer_a", "reviewer_b"))
+    for case_id in sorted(case_ids):
+        if a[case_id]["output_sha256"] != b[case_id]["output_sha256"]:
+            errors.append(f"{case_id}: reviewers must score the same output digest")
+    if errors:
+        return {"accepted": False, "errors": errors, "weighted_mean": None,
+                "dimension_means": None, "adjudication_required": None}
     adjudications = record.get("adjudications", {})
     if not isinstance(adjudications, dict):
         errors.append("adjudications must be an object")
@@ -386,6 +398,9 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
                 }
                 if not adjudicator_id or adjudicator_id in reviewer_ids:
                     errors.append(f"{case_id}: independent third reviewer required")
+                    continue
+                if adjudication.get("output_sha256") != a[case_id]["output_sha256"]:
+                    errors.append(f"{case_id}: adjudicator must score the same output digest")
                     continue
                 adjudication_scores = adjudication.get("scores")
                 if (not isinstance(adjudication_scores, dict) or
@@ -456,6 +471,7 @@ def validate_record(record: dict, corpus: dict, expected_revision: str | None = 
                                              "claim-to-evidence and citation IDs belong to the annotated case",
                                              "every annotated input receives an explicit disposition",
                                              "reviewer disagreement protocol",
+                                             "reviewer output digest identity",
                                              "numeric release thresholds"],
             "gold_detail_evidence_by_case": [
                 {"case_id": case["id"], "details": [

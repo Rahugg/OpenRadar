@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -22,6 +23,8 @@ class EditorialAcceptanceTests(unittest.TestCase):
         }
         review = {
             case: {
+                'output_sha256': 'sha256:' + hashlib.sha256(
+                    f'synthetic-output:{case}'.encode('utf-8')).hexdigest(),
                 'scores': {dimension: 4 for dimension in DIMENSIONS},
                 'materially_false_or_reversed': False,
                 'fabricated_citation': False,
@@ -97,6 +100,8 @@ class EditorialAcceptanceTests(unittest.TestCase):
         self.assertTrue(any('60 charged attempts total' in error for error in
                             validate_rubric(rubric.replace('per pass, 60\ncharged attempts total',
                                                             'per pass, 61\ncharged attempts total'))))
+        self.assertTrue(any('output_sha256' in error for error in
+                            validate_rubric(rubric.replace('output_sha256', 'output_hash'))))
         result = validate_record(self.record(), self.corpus,
                                  rubric=rubric.replace('per pass, 60\ncharged attempts total',
                                                         'per pass, 61\ncharged attempts total'))
@@ -205,6 +210,7 @@ class EditorialAcceptanceTests(unittest.TestCase):
         record['adjudications'] = {
             'direct-claim': {
                 'reviewer_id': 'reviewer_c',
+                'output_sha256': record['reviews']['reviewer_a']['cases']['direct-claim']['output_sha256'],
                 'scores': {**{dimension: 4 for dimension in DIMENSIONS}, 'factual_accuracy': 3},
                 'rationale': 'Third reviewer checked the cited evidence.',
             }
@@ -225,6 +231,7 @@ class EditorialAcceptanceTests(unittest.TestCase):
         record['adjudications'] = {
             'direct-claim': {
                 'reviewer_id': 'reviewer_c',
+                'output_sha256': record['reviews']['reviewer_a']['cases']['direct-claim']['output_sha256'],
                 'scores': [],
                 'rationale': 'Malformed score mapping must fail closed.',
             }
@@ -239,6 +246,7 @@ class EditorialAcceptanceTests(unittest.TestCase):
         record['adjudications'] = {
             'direct-claim': {
                 'reviewer_id': 'reviewer_c',
+                'output_sha256': record['reviews']['reviewer_a']['cases']['direct-claim']['output_sha256'],
                 'scores': {**{dimension: 4 for dimension in DIMENSIONS}, 'private_notes': 4},
                 'rationale': 'Extra score fields must fail closed.',
             }
@@ -339,6 +347,40 @@ class EditorialAcceptanceTests(unittest.TestCase):
         record = self.record()
         record['reviews']['reviewer_b']['reviewer_id'] = 'reviewer_a'
         self.assertFalse(validate_record(record, self.corpus)['accepted'])
+
+    def test_reviewers_and_adjudicator_must_bind_scores_to_same_output(self):
+        record = self.record()
+        record['reviews']['reviewer_b']['cases']['direct-claim']['output_sha256'] = 'sha256:' + 'f' * 64
+        result = validate_record(record, self.corpus)
+        self.assertFalse(result['accepted'])
+        self.assertTrue(any('reviewers must score the same output digest' in error
+                            for error in result['errors']))
+
+        record = self.record()
+        del record['reviews']['reviewer_a']['cases']['direct-claim']['output_sha256']
+        result = validate_record(record, self.corpus)
+        self.assertFalse(result['accepted'])
+        self.assertTrue(any('SHA-256 of the reviewed output is required' in error
+                            for error in result['errors']))
+
+        record = self.record()
+        record['reviews']['reviewer_b']['cases']['direct-claim']['scores']['factual_accuracy'] = 2
+        digest_value = record['reviews']['reviewer_a']['cases']['direct-claim']['output_sha256']
+        record['adjudications'] = {
+            'direct-claim': {
+                'reviewer_id': 'reviewer_c',
+                'output_sha256': 'sha256:' + 'f' * 64,
+                'scores': {**{dimension: 4 for dimension in DIMENSIONS}, 'factual_accuracy': 3},
+                'rationale': 'Third reviewer scored a mismatched candidate.',
+            }
+        }
+        result = validate_record(record, self.corpus)
+        self.assertFalse(result['accepted'])
+        self.assertTrue(any('adjudicator must score the same output digest' in error
+                            for error in result['errors']))
+
+        record['adjudications']['direct-claim']['output_sha256'] = digest_value
+        self.assertTrue(validate_record(record, self.corpus)['accepted'])
 
 
 if __name__ == '__main__':

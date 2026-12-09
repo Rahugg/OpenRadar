@@ -39,6 +39,9 @@ reviewer's contract outcomes. The validator checks that claim and citation
 evidence IDs belong to that case and emits those mappings under
 `claim_support_by_review`. It cannot determine whether evidence entails a claim
 or whether an input is materially relevant; reviewers judge those facts.
+For each case, record `output_sha256` for the exact candidate issue text each
+reviewer scored. Both reviewers and any adjudicator must use the same digest;
+keep the raw output outside the review record and Git.
 
 Two reviewers score independently. Any dimension disagreement greater than
 one point requires a third, independent reviewer with scores and rationale for
