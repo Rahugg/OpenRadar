@@ -2,7 +2,7 @@
 
 # --- Build stage ---
 FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
-FROM python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d AS builder
+FROM python:3.14.11-slim-trixie@sha256:f3c13909edec21adff2ae88e171c0af453ba392f40a7ce914147a30dafe7b9ed AS builder
 
 COPY --from=uv /uv /uvx /bin/
 
@@ -27,7 +27,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
 
 # --- Runtime stage ---
-FROM python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d
+FROM python:3.14.11-slim-trixie@sha256:f3c13909edec21adff2ae88e171c0af453ba392f40a7ce914147a30dafe7b9ed
 
 RUN groupadd --system --gid 10001 radar && \
     useradd --system --gid radar --uid 10001 --create-home radar && \
