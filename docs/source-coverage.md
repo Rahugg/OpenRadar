@@ -57,3 +57,9 @@ December 9, a first-party Charity Majors publication and archive entry were
 opened and dated. They establish an authored-publication lead, but not identity
 linkage to the seeded X handle, feed membership, or collection permission. Her
 row remains inconclusive and no channel is qualified.
+
+On December 9, Kent Beck’s first-party “Baking a Model” article was opened.
+Its byline names Kent Beck, the page is dated August 14, 2026, and the article
+discusses model construction and pre/post-training. This adds one dated authored
+publication observation; it does not establish feed membership or collection
+permission, so his status remains inconclusive and no source is activated.

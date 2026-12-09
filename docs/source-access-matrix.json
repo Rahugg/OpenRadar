@@ -6419,7 +6419,7 @@
         }
       ],
       "missing_evidence": [
-        "Open primary links and identify recent TDD/agent work. Only historical items surfaced here."
+        "Recent TDD/agent work remains unverified; the opened publications are historical."
       ],
       "status": "pending",
       "enabled": false,
@@ -6430,7 +6430,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "first_party_author_publication_observed",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -6448,6 +6448,16 @@
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
           "publication_date": "2026-08-14"
+        },
+        {
+          "url": "https://newsletter.kentbeck.com/p/baking-a-model",
+          "detail": "First-party article page names Kent Beck as author and discusses model construction, pre-training, and post-training. One article page only; does not establish feed membership or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-08-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single first-party article page. No feed contents, subscription access, terms, or collection policy reviewed."
         },
         {
           "url": "https://newsletter.kentbeck.com/p/the-cost-yagni-was-never-about",

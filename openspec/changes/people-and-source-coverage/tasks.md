@@ -70,3 +70,8 @@
   when the available records have no publication-pair evidence; the broader
   syndication/common-origin task remains open. Regression coverage checks
   these links without asserting that separate publications are independent.
+- Opened Kent Beck's existing first-party `Baking a Model` article on
+  2026-12-09. The page names Kent Beck, is dated 2026-08-14, and discusses
+  model construction and pre/post-training. The report records one-page access
+  scope and leaves feed membership, collection policy, and channel qualification
+  unresolved; his terminal status remains `inconclusive`.

@@ -211,6 +211,23 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
                       article['retrieval_scope'])
         self.assertFalse(any(channel.get('qualification') for channel in charity['channels']))
 
+        kent = next(person for person in report['people']
+                    if person['person_id'] == 'people:kentbeck')
+        self.assertEqual(kent['terminal_research_status'], 'inconclusive')
+        self.assertEqual(kent['research_status'], 'first_party_author_publication_observed')
+        self.assertIn('Recent TDD/agent work remains unverified', kent['reason'])
+        article = next(item for item in kent['evidence']
+                       if item['url'] == 'https://newsletter.kentbeck.com/p/baking-a-model'
+                       and item['evidence_type'] == 'opened_primary_page')
+        self.assertEqual(article['observed_on'], '2026-12-09')
+        self.assertEqual(article['publication_date'], '2026-08-14')
+        self.assertEqual(article['access_class'], 'public_page_opened')
+        self.assertEqual(article['retrieval_method'], 'browser_open')
+        self.assertIn('does not establish feed membership or collection permission', article['scope'])
+        self.assertIn('No feed contents, subscription access, terms, or collection policy reviewed',
+                      article['retrieval_scope'])
+        self.assertFalse(any(channel.get('qualification') for channel in kent['channels']))
+
         harper = next(person for person in report['people']
                       if person['person_id'] == 'people:harper')
         self.assertEqual(harper['terminal_research_status'], 'inconclusive')

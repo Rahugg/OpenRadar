@@ -7100,7 +7100,7 @@
       "name": "Kent Beck",
       "baseline_member": true,
       "terminal_research_status": "inconclusive",
-      "research_status": "snippet_lead",
+      "research_status": "first_party_author_publication_observed",
       "identity_status": "verified",
       "queries_executed": false,
       "research_complete": null,
@@ -7127,13 +7127,13 @@
         }
       ],
       "evidence_gaps": [
-        "Open primary links and identify recent TDD/agent work. Only historical items surfaced here."
+        "Recent TDD/agent work remains unverified; the opened publications are historical."
       ],
       "next_research_queries": [
         "Kent Beck official publishing feed API terms",
         "Kent Beck original work GitHub blog talks"
       ],
-      "last_evidence_observed_on": "2026-12-02",
+      "last_evidence_observed_on": "2026-12-09",
       "evidence": [
         {
           "url": "https://github.com/kentbeck",
@@ -7168,6 +7168,17 @@
           "source_matrix_record_id": "people:kentbeck"
         },
         {
+          "url": "https://newsletter.kentbeck.com/p/baking-a-model",
+          "evidence_type": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-08-14",
+          "scope": "First-party article page names Kent Beck as author and discusses model construction, pre-training, and post-training. One article page only; does not establish feed membership or collection permission.",
+          "source_matrix_record_id": "people:kentbeck",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single first-party article page. No feed contents, subscription access, terms, or collection policy reviewed."
+        },
+        {
           "url": "https://newsletter.kentbeck.com/p/the-cost-yagni-was-never-about",
           "evidence_type": "snippet_only",
           "observed_on": "2026-12-01",
@@ -7197,7 +7208,7 @@
           "reason": "No current exact endpoint, adapter, and fingerprint qualification receipt."
         }
       ],
-      "reason": "Open primary links and identify recent TDD/agent work. Only historical items surfaced here.",
+      "reason": "Recent TDD/agent work remains unverified; the opened publications are historical.",
       "next_review_state": "resolve_candidate_identity_access_or_qualification"
     },
     {
