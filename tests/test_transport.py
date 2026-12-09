@@ -216,6 +216,30 @@ class TransportTests(unittest.TestCase):
                     context=FakeTLS(),
                 )
 
+    def test_unsafe_endpoint_forms_are_rejected_before_dns_or_socket(self):
+        unsafe_urls = (
+            'http://api.github.com/repos/openai/codex/releases?per_page=20',
+            'https://user:secret@api.github.com/repos/openai/codex/releases?per_page=20',
+            'https://api.github.com:444/repos/openai/codex/releases?per_page=20',
+            'https://api.github.com/repos/openai/codex/releases?per_page=20#fragment',
+        )
+        for url in unsafe_urls:
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                fetch_https(
+                    url, {}, allowed_urls={url},
+                    resolver=lambda _host: self.fail('unsafe endpoint reached DNS'),
+                    dial=lambda _family: self.fail('unsafe endpoint reached socket'),
+                    context=FakeTLS(),
+                )
+        changed_path = 'https://api.github.com/repos/openai/other/releases?per_page=20'
+        with self.assertRaises(ValueError):
+            fetch_https(
+                changed_path, {}, allowed_urls={URL},
+                resolver=lambda _host: self.fail('changed endpoint reached DNS'),
+                dial=lambda _family: self.fail('changed endpoint reached socket'),
+                context=FakeTLS(),
+            )
+
     def test_unverified_tls_context_is_rejected_before_dns_or_socket(self):
         for check_hostname, verify_mode in (
             (False, ssl.CERT_REQUIRED),

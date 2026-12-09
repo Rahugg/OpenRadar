@@ -26,6 +26,7 @@
   - [x] Empty, oversized, and malformed resolver answer sets fail before dialing; mocked cases assert the socket callback is never reached (`tests.test_transport.TransportTests.test_empty_oversized_and_malformed_dns_answers_never_dial`). This covers resolver-shape failures only; DNS rebinding and the full SSRF matrix remain open.
   - [x] A mocked resolver changes from public IPv4 to loopback on a hypothetical second lookup; the transport resolves once, dials the checked numeric public address, and retains the original hostname for TLS (`tests.test_transport.TransportTests.test_dns_rebinding_cannot_change_the_checked_numeric_dial`). This one-request fixture does not cover multiple requests, alternate transports, or the full DNS matrix.
   - [x] A source redirecting to a second independently approved public endpoint still fails after one mocked transport call; no request or cache row is created for the target (`tests.test_collection.CollectionTests.test_redirect_to_other_approved_endpoint_is_not_followed`). This verifies exact-endpoint approval is not inherited through redirects in this collector fixture only.
+  - [x] HTTP, userinfo, nonstandard port, and fragment forms fail before DNS/socket even when passed as the allowlist candidate; a changed path also fails against the exact reviewed endpoint (`tests.test_transport.TransportTests.test_unsafe_endpoint_forms_are_rejected_before_dns_or_socket`). This covers those URL forms only; it does not close the broader SSRF matrix.
 - [ ] Verify parser/MIME/size/time/redirect limits; hostile XML, DTD/entities, decompression bombs, cancellation and malformed payload quarantine fail closed.
   - [x] RSS parser rejects XML deeper than 32 elements and above the 5,000-node limit before accepting a tree; offline fixtures cover both boundaries in `tests.test_core.CoreTests.test_feed_xml_depth_and_node_limits_fail_closed`.
   - [x] A mocked HTTP 200 response without `Content-Type` fails as `unexpected_content_type` before body or channel-cache rows are written (`tests.test_collection.CollectionTests.test_missing_mime_response_is_rejected_before_cache_persistence`). This checks missing MIME only; malformed payload quarantine and other MIME cases remain open.
@@ -46,6 +47,11 @@
   umask 000 and verifies the rollback journal is mode 0600 while the containing
   data directory remains mode 0700. This does not verify WAL sidecars or other
   SQLite/platform configurations; those remain open.
+
+- Offline transport regression passes HTTP, credential-bearing, alternate-port,
+  and fragment-bearing URLs as allowlist candidates, then a changed path against
+  the reviewed endpoint. Each is rejected before DNS or socket callbacks. This
+  covers these URL forms only; broader SSRF and platform behavior remain open.
 
 - The real inference path receives hostile source text under an explicit
   untrusted-data instruction; a mocked model response containing synthetic
