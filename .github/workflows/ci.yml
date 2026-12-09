@@ -71,7 +71,9 @@ jobs:
           canary_model=OPENRADAR_PRIVATE_CANARY_MODEL_WEIGHT_5D09A7
           canary_token=OPENRADAR_PRIVATE_CANARY_TOKEN_4BF310
           canary_key=OPENRADAR_PRIVATE_CANARY_KEY_1C638E
+          lock_container=openradar-bot-lock-holder
           cleanup() {
+            docker rm -f "$lock_container" >/dev/null 2>&1 || true
             docker compose --env-file /dev/null down --volumes --remove-orphans || true
             rm -f .env radar-ci-canary.sqlite3 private/ci-canary.json reports/ci-canary.md \
               models/ci-canary.gguf local-config/ci-canary.json ci-canary.token ci-canary.key
@@ -113,6 +115,20 @@ jobs:
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
           printf '%s\n' "$saved_history" | python3 -c 'import json, sys; reports = json.load(sys.stdin); assert reports, "fixture report was not persisted in the Compose volume"'
+          lock_container=$(docker compose --env-file /dev/null run -d --name "$lock_container" --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; import time; from radar.governor import RunLock; lock=RunLock(Path("/data/bot.lock")); lock.__enter__(); print("BOT_LOCK_HELD", flush=True); time.sleep(60)')
+          for _ in $(seq 1 30); do
+            if docker logs "$lock_container" 2>&1 | grep -q BOT_LOCK_HELD; then break; fi
+            sleep 1
+          done
+          docker logs "$lock_container" 2>&1 | grep -q BOT_LOCK_HELD
+          if docker compose --env-file /dev/null run --rm radar bot > "$RUNNER_TEMP/radar-duplicate-bot.log" 2>&1; then
+            echo "A second bot process acquired the shared persistent-volume lock"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          ! grep -q 'Telegram bot starting\.' "$RUNNER_TEMP/radar-duplicate-bot.log"
 
       - name: Scan runtime image for HIGH and CRITICAL vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -160,7 +176,9 @@ jobs:
           canary_model=OPENRADAR_PRIVATE_CANARY_MODEL_WEIGHT_5D09A7
           canary_token=OPENRADAR_PRIVATE_CANARY_TOKEN_4BF310
           canary_key=OPENRADAR_PRIVATE_CANARY_KEY_1C638E
+          lock_container=openradar-arm64-bot-lock-holder
           cleanup() {
+            docker rm -f "$lock_container" >/dev/null 2>&1 || true
             docker compose --env-file /dev/null down --volumes --remove-orphans || true
             rm -f .env radar-ci-canary.sqlite3 reports/ci-canary.md private/ci-canary.json \
               models/ci-canary.gguf local-config/ci-canary.json ci-canary.token ci-canary.key
@@ -199,6 +217,20 @@ jobs:
           docker compose --env-file /dev/null run --rm radar run ai-engineering --fixtures --format markdown
           saved_history=$(docker compose --env-file /dev/null run --rm -T radar history)
           printf '%s\n' "$saved_history" | python3 -c 'import json, sys; reports = json.load(sys.stdin); assert reports, "fixture report was not persisted in the Compose volume"'
+          lock_container=$(docker compose --env-file /dev/null run -d --name "$lock_container" --entrypoint /app/.venv/bin/python radar -c 'from pathlib import Path; import time; from radar.governor import RunLock; lock=RunLock(Path("/data/bot.lock")); lock.__enter__(); print("BOT_LOCK_HELD", flush=True); time.sleep(60)')
+          for _ in $(seq 1 30); do
+            if docker logs "$lock_container" 2>&1 | grep -q BOT_LOCK_HELD; then break; fi
+            sleep 1
+          done
+          docker logs "$lock_container" 2>&1 | grep -q BOT_LOCK_HELD
+          if docker compose --env-file /dev/null run --rm radar bot > "$RUNNER_TEMP/radar-arm64-duplicate-bot.log" 2>&1; then
+            echo "A second ARM64 bot process acquired the shared persistent-volume lock"
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 2
+          fi
+          ! grep -q 'Telegram bot starting\.' "$RUNNER_TEMP/radar-arm64-duplicate-bot.log"
 
       - name: Scan ARM64 runtime image for HIGH and CRITICAL vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
