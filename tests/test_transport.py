@@ -278,6 +278,16 @@ class TransportTests(unittest.TestCase):
                             dial=lambda _family: self.fail('deprecated transition relay reached socket'),
                             context=FakeTLS())
 
+    def test_nonroutable_orchidv2_answers_never_dial(self):
+        # Python currently classifies 2001:20::/28 as global, but ORCHIDv2
+        # identifiers are not routable at the IP layer.
+        with self.assertRaisesRegex(ValueError, '^nonpublic DNS answer$'):
+            fetch_https(
+                URL, {}, allowed_urls={URL}, resolver=lambda _host: ['2001:20::1'],
+                dial=lambda _family: self.fail('nonroutable ORCHIDv2 reached socket'),
+                context=FakeTLS(),
+            )
+
     def test_dns_private_or_mixed_answers_never_dial(self):
         for values in (['127.0.0.1'], ['8.8.8.8', '::1']):
             with self.assertRaises(ValueError):

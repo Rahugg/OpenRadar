@@ -16,6 +16,7 @@ from radar.core import MAX_BYTES, canonical_url
 
 _NAT64_WELL_KNOWN = ipaddress.ip_network('64:ff9b::/96')
 _IPV4_TRANSITION_RELAY = ipaddress.ip_network('192.88.99.0/24')
+_ORCHIDV2 = ipaddress.ip_network('2001:20::/28')
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,8 @@ def public_addresses(addresses):
         transition_relay = isinstance(ip, ipaddress.IPv4Address) and ip in _IPV4_TRANSITION_RELAY
         if (not ip.is_global or ip.is_multicast or transition_relay
                 or (isinstance(ip, ipaddress.IPv6Address) and
-                    (ip.scope_id is not None or ip.ipv4_mapped or ip.sixtofour or ip.teredo or ip in _NAT64_WELL_KNOWN))):
+                    (ip.scope_id is not None or ip.ipv4_mapped or ip.sixtofour or ip.teredo
+                     or ip in _NAT64_WELL_KNOWN or ip in _ORCHIDV2))):
             raise ValueError('nonpublic DNS answer')
     return addresses
 
