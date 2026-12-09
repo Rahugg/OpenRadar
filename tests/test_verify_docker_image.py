@@ -47,6 +47,12 @@ class DockerImageCanaryTests(unittest.TestCase):
             _image_archive(archive, {'app/main.py': 'ordinary application source'})
             self.assertEqual(find_canaries(archive, {'env': 'unique-env-canary'}), set())
 
+    def test_single_byte_canary_is_detected_without_overlap_buffer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / 'image.tar'
+            _image_archive(archive, {'app/main.py': 'x' * (1024 * 1024) + '!end'})
+            self.assertEqual(find_canaries(archive, {'marker': '!'}), {'marker'})
+
 
 if __name__ == '__main__':
     unittest.main()

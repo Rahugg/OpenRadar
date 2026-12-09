@@ -11,6 +11,7 @@ def find_canaries(archive_path, canaries):
     if not canaries or any(not label or not marker for label, marker in canaries.items()):
         raise ValueError('at least one labeled, non-empty canary is required')
     markers = {label: marker.encode('utf-8') for label, marker in canaries.items()}
+    overlap_size = max(map(len, markers.values())) - 1
     found = set()
     with tarfile.open(archive_path, 'r:*') as image:
         manifest_file = image.extractfile('manifest.json')
@@ -38,7 +39,7 @@ def find_canaries(archive_path, canaries):
                             for label, marker in markers.items():
                                 if marker in data:
                                     found.add(label)
-                            tail = data[-max(map(len, markers.values())) + 1:]
+                            tail = data[-overlap_size:] if overlap_size else b''
     return found
 
 
