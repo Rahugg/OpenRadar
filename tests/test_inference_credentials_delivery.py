@@ -266,3 +266,36 @@ class Task3Tests(unittest.TestCase):
                 Application.restore(backup_file, restored_dir)
 
         self.assertFalse((restored_dir / 'radar.sqlite3').exists())
+
+    def test_restore_refuses_symlink_destination_without_writing_outside_target(self):
+        data = self.sandbox()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        backup_file = root / 'backup.sqlite3'
+        outside = root / 'outside'
+        outside.mkdir(mode=0o700)
+        linked = root / 'restored'
+        linked.symlink_to(outside, target_is_directory=True)
+        with Application(data) as app:
+            app.backup(backup_file)
+
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            Application.restore(backup_file, linked)
+        self.assertFalse((outside / 'radar.sqlite3').exists())
+
+    def test_restore_refuses_existing_destination_with_insecure_permissions(self):
+        data = self.sandbox()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        backup_file = root / 'backup.sqlite3'
+        restored_dir = root / 'restored'
+        restored_dir.mkdir(mode=0o700)
+        os.chmod(restored_dir, 0o755)
+        with Application(data) as app:
+            app.backup(backup_file)
+
+        with self.assertRaisesRegex(ValueError, 'private'):
+            Application.restore(backup_file, restored_dir)
+        self.assertFalse((restored_dir / 'radar.sqlite3').exists())

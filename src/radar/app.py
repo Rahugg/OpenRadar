@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+import stat
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -651,9 +652,17 @@ class Application(Collector):
         if not src.is_file() or src.is_symlink():
             raise ValueError('backup source must be a regular file')
         dst_db = dst_dir / 'radar.sqlite3'
-        if dst_db.exists():
+        if dst_dir.is_symlink():
+            raise ValueError('restore destination directory must not be a symlink')
+        if dst_db.exists() or dst_db.is_symlink():
             raise ValueError('restore destination database already exists; refusing overwrite')
         dst_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if dst_dir.is_symlink():
+            raise ValueError('restore destination directory must not be a symlink')
+        destination = dst_dir.stat()
+        if (not stat.S_ISDIR(destination.st_mode) or destination.st_uid != os.getuid() or
+                destination.st_mode & 0o077):
+            raise ValueError('restore destination directory must be private (0700) and owned by the current user')
         src_con = sqlite3.connect(f'file:{src}?mode=ro', uri=True)
         created = False
         try:
