@@ -17,7 +17,7 @@ from radar.app import Application
 from radar.cli import main
 from radar.core import Item
 from radar.credentials import CredentialStore, read_secret_file, sanitize_text
-from radar.delivery import chunk_message, deliver_telegram
+from radar.delivery import _default_transport, chunk_message, deliver_telegram
 from radar.inference import (
     evaluate_benchmark_corpus,
     _call_provider,
@@ -333,6 +333,62 @@ class Task3Tests(unittest.TestCase):
         self.assertNotIn('proxy-authorization', header_names)
         self.assertNotIn('proxy-user', str(captured['headers']))
         self.assertNotIn('proxy-secret', str(captured['headers']))
+
+    def test_telegram_default_transport_ignores_proxies_and_rejects_redirects(self):
+        proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
+        environment = {
+            name: proxy for name in (
+                'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY',
+                'http_proxy', 'https_proxy', 'all_proxy',
+            )
+        }
+        environment.update({'NO_PROXY': '', 'no_proxy': ''})
+        captured = {}
+
+        class Response:
+            status = 200
+
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, limit): return b'{"ok":true}'
+
+        build_opener = urllib.request.build_opener
+
+        def capture_opener(*handlers):
+            opener = build_opener(*handlers)
+            proxy_handlers = [handler for handler in opener.handlers
+                              if isinstance(handler, urllib.request.ProxyHandler)]
+            captured['proxies'] = [handler.proxies for handler in proxy_handlers]
+            captured['redirect_handler'] = next(
+                handler for handler in handlers
+                if isinstance(handler, urllib.request.HTTPRedirectHandler)
+            )
+
+            def open_request(request, timeout):
+                captured['request'] = request
+                captured['timeout'] = timeout
+                return Response()
+
+            opener.open = open_request
+            return opener
+
+        url = 'https://api.telegram.org/bot123456:SYNTHETIC_delivery_token/sendMessage'
+        with patch.dict(os.environ, environment, clear=False), \
+                patch('urllib.request.build_opener', side_effect=capture_opener):
+            status, body = _default_transport(url, {'chat_id': '1', 'text': 'fixture'})
+
+        self.assertEqual((status, body), (200, b'{"ok":true}'))
+        self.assertFalse(any(captured['proxies']))
+        self.assertEqual(captured['timeout'], 10.0)
+        request = captured['request']
+        self.assertEqual(request.full_url, url)
+        self.assertNotIn('Proxy-Authorization', request.headers)
+        self.assertNotIn('proxy-user', str(request.headers))
+        self.assertNotIn('proxy-secret', str(request.headers))
+        with self.assertRaisesRegex(ValueError, '^redirects are forbidden for Telegram delivery$'):
+            captured['redirect_handler'].redirect_request(
+                request, None, 302, 'Found', {}, 'https://attacker.example/collect'
+            )
 
     def test_grounding_retry_and_extractive_fallback(self):
         data = self.sandbox()
