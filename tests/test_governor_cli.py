@@ -142,6 +142,15 @@ with Governor(Path(sys.argv[2]), now=lambda: 100000, jitter=lambda: 0, day_limit
             with RunLock(path):
                 pass
 
+    def test_lock_releases_after_run_raises(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'run.lock'
+            with self.assertRaisesRegex(RuntimeError, '^synthetic run failure$'):
+                with RunLock(path):
+                    raise RuntimeError('synthetic run failure')
+            with RunLock(path):
+                pass
+
     def test_lock_rejects_group_readable_file_and_symlink(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
