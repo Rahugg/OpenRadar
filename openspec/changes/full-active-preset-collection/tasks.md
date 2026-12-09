@@ -116,3 +116,11 @@ and edition creation. It verifies the frozen expected set, exact per-source
 sum to the denominator, and one append-only attempt per source. This is a
 mixed-outcome snapshot regression, not completion of full reconciliation or
 the remaining budget/scheduler work.
+Run byte accounting is now reserved in SQLite by durable run/job ID before
+outbound I/O, then settled to the received body size. A failed request releases
+its reservation; an interrupted process leaves the worst-case reservation in
+place. `test_run_byte_budget_resumes_from_persisted_usage` confirms that a
+second collector process cannot exceed the byte ceiling after reopening the
+same job ledger. This verifies byte accounting across restart for synthetic
+transports; cumulative active-time persistence and live background dispatch
+ remain open.

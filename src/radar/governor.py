@@ -37,6 +37,7 @@ class Governor:
         with self.con:
             self.con.execute('CREATE TABLE IF NOT EXISTS attempts (run TEXT NOT NULL, service TEXT NOT NULL, at REAL NOT NULL)')
             self.con.execute('CREATE INDEX IF NOT EXISTS attempts_service_time ON attempts(service, at)')
+            self.con.execute('CREATE TABLE IF NOT EXISTS run_byte_usage (run TEXT PRIMARY KEY, used INTEGER NOT NULL CHECK(used >= 0))')
             self.con.execute('CREATE TABLE IF NOT EXISTS starts (service TEXT PRIMARY KEY, next_start REAL NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS cooldowns (service TEXT PRIMARY KEY, until REAL NOT NULL)')
             self.con.execute('CREATE TABLE IF NOT EXISTS clock_guard (id INTEGER PRIMARY KEY CHECK(id=1), last_seen REAL NOT NULL)')
@@ -67,6 +68,37 @@ class Governor:
     def service_budget(self, service):
         daily, hourly = SERVICE_BUDGETS.get(service, (20, None))
         return (min(daily, self.service_limit) if self.service_limit is not None else daily), hourly
+
+    def run_bytes(self, run):
+        row = self.con.execute('SELECT used FROM run_byte_usage WHERE run=?', (run,)).fetchone()
+        return row[0] if row else 0
+
+    def reserve_run_bytes(self, run, amount, limit):
+        """Persist a worst-case response reservation before outbound I/O."""
+        if not run or type(amount) is not int or amount < 1 or type(limit) is not int or limit < 1:
+            raise ValueError('invalid byte reservation')
+        with self.con:
+            self.con.execute('BEGIN IMMEDIATE')
+            used = self.run_bytes(run)
+            if used + amount > limit:
+                return False
+            self.con.execute(
+                'INSERT INTO run_byte_usage VALUES (?,?) ON CONFLICT(run) DO UPDATE SET used=excluded.used',
+                (run, used + amount),
+            )
+            return True
+
+    def settle_run_bytes(self, run, reserved, actual):
+        """Replace a request's worst-case reservation with received bytes."""
+        if (not run or type(reserved) is not int or reserved < 1 or type(actual) is not int
+                or actual < 0):
+            raise ValueError('invalid byte settlement')
+        with self.con:
+            row = self.con.execute('SELECT used FROM run_byte_usage WHERE run=?', (run,)).fetchone()
+            if row is None or row[0] < reserved:
+                raise ValueError('missing byte reservation')
+            self.con.execute('UPDATE run_byte_usage SET used=? WHERE run=?',
+                             (row[0] - reserved + actual, run))
 
     def reservation_wait(self, run, service, *, now=None):
         """Read-only estimate; reserve repeats it inside BEGIN IMMEDIATE."""
