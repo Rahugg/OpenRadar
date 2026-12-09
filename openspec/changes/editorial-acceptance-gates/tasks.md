@@ -12,6 +12,7 @@
 - [ ] 2.3 Create an actual model-run record with code/profile/model/corpus identity, attempts, failures, rubric scores, disagreement and decision; validator and schema contract are implemented, but no run/reviews exist.
 - [x] 2.4 Enforce hard failures and numerical thresholds from the spec; incomplete cases cannot pass.
 - [x] 2.5 Document that synthetic success cannot establish semantic quality and no actual accepted model run means model quality remains unverified.
+- [x] 2.6 Add offline regression tests proving the local evaluator does not start a model without explicit opt-in, and rejects missing run inputs or out-of-range case bounds before model startup.
 
 ## Verification evidence
 
@@ -22,4 +23,5 @@
 - Corpus schema v2 maps every meaning-critical gold detail to case-local evidence IDs; the validator rejects missing details, unknown or repeated IDs, and evidence-free details outside the empty-period case (`tests.test_editorial_acceptance`). This verifies traceability only, not semantic entailment.
 - The offline validator checks the rubric's six dimension weights, shared 0–4 anchors, seven required material-failure examples, release thresholds, and run bounds; removing a required example or changing the scoring gate fails closed (`tests.test_editorial_acceptance`).
 - `evals/editorial_acceptance_rubric.md`: anchors, hard gates, reviewer protocol and bounded evaluation procedure.
+- `tests/test_evaluate_newspaper_local.py`: default inventory mode starts no model; actual evaluation requires explicit model-store/output arguments; invalid case bounds fail before server startup.
 - No actual model-quality run or reviewer scoring was supplied; proposal remains active and model quality remains unverified.
