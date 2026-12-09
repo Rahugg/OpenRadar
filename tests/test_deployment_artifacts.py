@@ -71,5 +71,30 @@ class DeploymentArtifactTests(unittest.TestCase):
                 self.assertIn(setting, compose)
 
 
+    def test_official_deployment_research_records_dates_and_scope_limits(self):
+        docker = (ROOT / 'docs/docker.md').read_text()
+        self.assertIn('## Official deployment research', docker)
+        self.assertIn('Research checked on 2026-12-09', docker)
+        self.assertIn('did not display a publication or last-updated date', docker)
+        for source in (
+            'https://docs.docker.com/engine/security/rootless/',
+            'https://docs.docker.com/compose/',
+            'https://docs.docker.com/reference/compose-file/services/',
+            'https://docs.docker.com/compose/how-tos/profiles/',
+            'https://docs.docker.com/build/building/multi-platform/',
+            'https://docs.astral.sh/uv/getting-started/installation/',
+            'https://docs.astral.sh/uv/concepts/projects/sync/',
+            'https://docs.astral.sh/uv/guides/integration/docker/',
+            'https://docs.ollama.com/docker',
+        ):
+            with self.subTest(source=source):
+                self.assertIn(source, docker)
+        for limit in ('does not prove runtime enforcement',
+                      'does not verify our image layers',
+                      'remains experimental'):
+            with self.subTest(limit=limit):
+                self.assertIn(limit, docker)
+
+
 if __name__ == '__main__':
     unittest.main()

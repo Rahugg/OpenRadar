@@ -64,3 +64,18 @@ The default container mode is deterministic (no AI). Native macOS Ollama is reco
 ## Verification Status
 
 On December 9, 2026, `docker compose --env-file /dev/null config --quiet` passed with Docker Compose v5.1.0 on a Darwin 25.6.0 arm64 host. Offline artifact tests require digest-pinned image references, exclude private build-context canaries, allowlist Dockerfile copy sources, and check the Compose least-privilege defaults. These static checks do not inspect built layers or verify an image build or runtime. Native clean install, container build/runtime, persistent-volume recovery, bot recreation, image/dependency scanning, and AMD64 build/runtime remain unverified. Docker support must not be inferred from native or configuration-only checks.
+
+## Official deployment research
+
+Research checked on 2026-12-09. The official pages listed below did not display a publication or last-updated date when inspected, so their retrieval date is recorded without treating crawl dates as publication dates.
+
+| Official source | Relevant guidance and limit for this project |
+| --- | --- |
+| [Docker Engine rootless mode](https://docs.docker.com/engine/security/rootless/) | Rootless mode runs both daemon and containers without root, but Linux setup needs subordinate UID/GID ranges and helper tools. This requirement does not establish support on every Linux host. |
+| [Docker Compose overview](https://docs.docker.com/compose/) and [service reference](https://docs.docker.com/reference/compose-file/services/) | Compose defines and manages multi-container services; individual service attributes and optional spec support depend on the implementation. Our static Compose check does not prove runtime enforcement. |
+| [Compose profiles](https://docs.docker.com/compose/how-tos/profiles/) | Profiled services are disabled unless their profile is enabled. This supports the opt-in design for bot/Ollama services; it does not prove correct restart behavior or prevent duplicate pollers at runtime. |
+| [Docker multi-platform builds](https://docs.docker.com/build/building/multi-platform/) and [build best practices](https://docs.docker.com/build/building/best-practices/) | Buildx can produce platform-specific images and Docker recommends controlled build contexts and multi-stage builds. Documentation alone does not verify our image layers, SBOM, secret exclusion, or ARM64/AMD64 runtime. |
+| [uv installation](https://docs.astral.sh/uv/getting-started/installation/), [uv lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/), and [uv in Docker](https://docs.astral.sh/uv/guides/integration/docker/) | uv documents supported installation methods, lockfile checks/sync, and Docker patterns. This supports using the repository's lockfile; it does not establish that our image builds or works on each architecture. |
+| [Ollama Docker guide](https://docs.ollama.com/docker) | The guide documents CPU and GPU container setup, including device access and a published 11434 port in its examples. OpenRadar's Linux Ollama profile remains experimental; the upstream guide does not establish our app's inference isolation or safe host routing. |
+
+This research informed no Docker runtime or image change. It records upstream guidance and its limits; platform builds, layer inspection, vulnerability scans, volume recovery, bot recreation, and integrated Ollama remain separate verification tasks.
