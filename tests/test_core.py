@@ -142,6 +142,20 @@ class CoreTests(unittest.TestCase):
             finally:
                 os.umask(previous_umask)
 
+    def test_existing_shared_storage_directory_is_rejected_without_chmod_or_sqlite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp) / 'shared-data'
+            data_dir.mkdir(mode=0o700)
+            os.chmod(data_dir, 0o755)
+            database = data_dir / 'radar.sqlite3'
+
+            with patch('radar.core.sqlite3.connect', side_effect=AssertionError('unsafe directory reached SQLite')):
+                with self.assertRaisesRegex(ValueError, '^data directory must be private \\(0700\\)$'):
+                    Store(database)
+
+            self.assertEqual(data_dir.stat().st_mode & 0o777, 0o755)
+            self.assertFalse(database.exists())
+
     def test_sqlite_rollback_journal_is_private_during_write(self):
         with tempfile.TemporaryDirectory() as tmp:
             database = Path(tmp) / 'private-data' / 'radar.sqlite3'
