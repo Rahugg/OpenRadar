@@ -343,6 +343,51 @@ class Task3Tests(unittest.TestCase):
                 captured['request'], None, 302, 'Found', {}, 'https://attacker.example/collect'
             )
 
+    def test_local_ollama_request_ignores_ambient_proxy_credentials(self):
+        proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
+        environment = {
+            name: proxy for name in (
+                'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY',
+                'http_proxy', 'https_proxy', 'all_proxy',
+            )
+        }
+        environment.update({'NO_PROXY': '', 'no_proxy': ''})
+        captured = {}
+
+        class Response:
+            status = 200
+
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, limit): return b'{"models":[]}'
+
+        build_opener = urllib.request.build_opener
+
+        def capture_opener(*handlers):
+            opener = build_opener(*handlers)
+            proxy_handlers = [handler for handler in opener.handlers
+                              if isinstance(handler, urllib.request.ProxyHandler)]
+            captured['proxies'] = [handler.proxies for handler in proxy_handlers]
+
+            def open_request(request, timeout):
+                captured['request'] = request
+                return Response()
+
+            opener.open = open_request
+            return opener
+
+        with patch.dict(os.environ, environment, clear=False), \
+                patch('urllib.request.build_opener', side_effect=capture_opener):
+            status, payload = _http_json('http://127.0.0.1:11435/api/tags')
+
+        self.assertEqual((status, payload), (200, {'models': []}))
+        self.assertFalse(any(captured['proxies']))
+        request = captured['request']
+        self.assertEqual(request.full_url, 'http://127.0.0.1:11435/api/tags')
+        self.assertNotIn('Proxy-Authorization', request.headers)
+        self.assertNotIn('proxy-user', str(request.headers))
+        self.assertNotIn('proxy-secret', str(request.headers))
+
     def test_telegram_default_transport_ignores_proxies_and_rejects_redirects(self):
         proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
         environment = {
