@@ -282,7 +282,7 @@ class Task3Tests(unittest.TestCase):
         verified = verify_local_ollama_model('http://127.0.0.1:11435', 'qwen3.5:4b', owned_no_cloud=True, transport=mock_ollama)
         self.assertEqual(verified['model'], 'qwen3.5:4b')
 
-    def test_cloud_inference_ignores_ambient_proxy_and_proxy_credentials(self):
+    def test_cloud_inference_ignores_proxy_and_blocks_redirects(self):
         proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
         environment = {
             name: proxy for name in (
@@ -312,8 +312,13 @@ class Task3Tests(unittest.TestCase):
             proxy_handlers = [handler for handler in opener.handlers
                               if isinstance(handler, urllib.request.ProxyHandler)]
             captured['proxies'] = [handler.proxies for handler in proxy_handlers]
+            captured['redirect_handler'] = next(
+                handler for handler in opener.handlers
+                if isinstance(handler, urllib.request.HTTPRedirectHandler)
+            )
             def open_request(request, timeout):
                 captured['headers'] = request.header_items()
+                captured['request'] = request
                 return Response()
             opener.open = open_request
             return opener
@@ -333,6 +338,10 @@ class Task3Tests(unittest.TestCase):
         self.assertNotIn('proxy-authorization', header_names)
         self.assertNotIn('proxy-user', str(captured['headers']))
         self.assertNotIn('proxy-secret', str(captured['headers']))
+        with self.assertRaisesRegex(ValueError, '^redirects are forbidden for inference clients$'):
+            captured['redirect_handler'].redirect_request(
+                captured['request'], None, 302, 'Found', {}, 'https://attacker.example/collect'
+            )
 
     def test_telegram_default_transport_ignores_proxies_and_rejects_redirects(self):
         proxy = 'http://proxy-user:proxy-secret@proxy.invalid:8080'
