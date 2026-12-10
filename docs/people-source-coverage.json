@@ -80,7 +80,7 @@
         "restricted": 10
       }
     },
-    "records_with_dated_evidence": 65,
+    "records_with_dated_evidence": 66,
     "records": [
       {
         "source_record_id": "sources:src-001",
@@ -2526,28 +2526,37 @@
         "authentication": "not established for this source",
         "cost": "unknown; no paid access authorized",
         "seed_url": "https://lobste.rs/",
-        "canonical_endpoint": null,
+        "canonical_endpoint": "https://lobste.rs/rss",
         "status": "pending",
         "enabled": false,
         "identity_status": null,
         "identity_scope": null,
         "access_status": null,
-        "research_status": null,
-        "validation_evidence": [],
+        "research_status": "documentary_review",
+        "validation_evidence": [
+          {
+            "url": "https://lobste.rs/about",
+            "checked_on": "2026-12-10",
+            "evidence_kind": "opened_official_community_feed_documentation",
+            "scope": "Lobsters describes itself as a computing-focused link aggregation and discussion community. Its About page says public site-wide and per-tag RSS feeds are available; private filtered feeds are for logged-in users. The page explains that submitters choose tags and that story ranking reflects user activity, and documents normalization of duplicate submitted URLs. This supports a public feed discovery and community-discussion role, not original authorship or publication-date verification. The public RSS listing does not establish permission to republish linked publisher content. No feed response, robots/terms, request limits, live reachability, or collector approval was checked.",
+            "access_class": "public_documentation_opened",
+            "retrieval_method": "single human-viewed first-party About page",
+            "retrieval_scope": "One About page; RSS endpoint was linked/documented but not requested."
+          }
+        ],
         "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
         "missing_evidence": [
-          "advertised feed/API endpoint",
-          "source-specific terms/robots",
-          "timestamps, validators and pagination",
-          "current channel activity",
-          "source activation approval"
+          "RSS response, current item coverage and feed timestamps",
+          "Source-specific terms, robots policy, and applicable request limits",
+          "Publisher-level authorship and original publication dates for linked items",
+          "Source activation approval"
         ],
         "next_research_queries": [
-          "Lobsters official publishing feed API terms",
-          "Lobsters original work GitHub blog talks"
+          "Lobsters RSS response, robots/terms and applicable request limits",
+          "Publisher-level authorship and original publication date for linked stories"
         ]
       },
       {

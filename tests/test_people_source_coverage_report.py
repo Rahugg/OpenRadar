@@ -681,6 +681,22 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertEqual(report_hn_search['status'], 'pending')
         self.assertFalse(report_hn_search['enabled'])
 
+        lobsters = records['sources:src-061']
+        self.assertEqual(lobsters['status'], 'pending')
+        self.assertFalse(lobsters['enabled'])
+        self.assertEqual(lobsters['canonical_endpoint'], 'https://lobste.rs/rss')
+        self.assertIsNone(lobsters['authorized_retrieval_method'])
+        self.assertEqual(lobsters['research_status'], 'documentary_review')
+        feed_docs = next(row for row in lobsters['validation_evidence']
+                         if row['evidence_kind'] ==
+                         'opened_official_community_feed_documentation')
+        self.assertEqual(feed_docs['checked_on'], '2026-12-10')
+        self.assertIn('public site-wide and per-tag RSS feeds', feed_docs['scope'])
+        self.assertIn('submitters choose tags', feed_docs['scope'])
+        self.assertIn('does not establish permission to republish', feed_docs['scope'])
+        self.assertIn('RSS endpoint was linked/documented but not requested',
+                      feed_docs['retrieval_scope'])
+
         metr = records['sources:src-metr']
         self.assertEqual(metr['status'], 'pending')
         self.assertEqual(metr['access_status'], 'policy_unknown')

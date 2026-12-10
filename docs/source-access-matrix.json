@@ -11744,7 +11744,7 @@
       "name": "Lobsters",
       "seed_url": "https://lobste.rs/",
       "intended_data": "recent relevant metadata, original URLs and dates",
-      "canonical_endpoint": null,
+      "canonical_endpoint": "https://lobste.rs/rss",
       "proposed_method": "advertised_feed_then_documented_api_then_permitted_structured_page",
       "authorized_retrieval_method": null,
       "robots_terms_api_restrictions": "source-specific review required",
@@ -11754,28 +11754,38 @@
       "local_minimum_poll_seconds": 21600,
       "effective_minimum_poll_seconds": null,
       "pagination": "one feed/page default; details require documented exception",
-      "timestamps": null,
+      "timestamps": "Community submission metadata; original linked-publication date not established",
       "conditional_requests": null,
-      "expected_format": null,
-      "validation_evidence": [],
+      "expected_format": "RSS; public site-wide endpoint documented in About page, not request-verified",
+      "validation_evidence": [
+        {
+          "url": "https://lobste.rs/about",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_official_community_feed_documentation",
+          "scope": "Lobsters describes itself as a computing-focused link aggregation and discussion community. Its About page says public site-wide and per-tag RSS feeds are available; private filtered feeds are for logged-in users. The page explains that submitters choose tags and that story ranking reflects user activity, and documents normalization of duplicate submitted URLs. This supports a public feed discovery and community-discussion role, not original authorship or publication-date verification. The public RSS listing does not establish permission to republish linked publisher content. No feed response, robots/terms, request limits, live reachability, or collector approval was checked.",
+          "access_class": "public_documentation_opened",
+          "retrieval_method": "single human-viewed first-party About page",
+          "retrieval_scope": "One About page; RSS endpoint was linked/documented but not requested."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
-        "advertised feed/API endpoint",
-        "source-specific terms/robots",
-        "timestamps, validators and pagination",
-        "current channel activity",
-        "source activation approval"
+        "RSS response, current item coverage and feed timestamps",
+        "Source-specific terms, robots policy, and applicable request limits",
+        "Publisher-level authorship and original publication dates for linked items",
+        "Source activation approval"
       ],
       "status": "pending",
       "enabled": false,
       "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
       "next_research_queries": [
-        "Lobsters official publishing feed API terms",
-        "Lobsters original work GitHub blog talks"
+        "Lobsters RSS response, robots/terms and applicable request limits",
+        "Publisher-level authorship and original publication date for linked stories"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "publication_review_artifact": null
+      "publication_review_artifact": null,
+      "research_status": "documentary_review"
     },
     {
       "record_id": "sources:src-062",
