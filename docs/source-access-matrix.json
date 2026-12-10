@@ -11680,7 +11680,35 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://hn.algolia.com/about",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_first_party_index_provenance",
+          "scope": "HN Search's first-party About page describes real-time full-text search for Hacker News and says its items are updated using the official Hacker News API. The page itself requires JavaScript in the browser; the observation came from the indexed first-party page description, not a parsed page or live API request.",
+          "access_class": "first_party_indexed_page_description",
+          "retrieval_method": "search-index excerpt of first-party About page",
+          "retrieval_scope": "One About-page description only; page rendering and API were not directly requested."
+        },
+        {
+          "url": "https://hn.algolia.com/api",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_first_party_search_api_documentation",
+          "scope": "HN Search API documentation describes a REST API over Algolia Search, with story/comment item metadata, user-submitted URLs, created-at fields and search pagination; it states a limit of 10,000 API requests per hour from a single IP. This is provider documentation, not a check of our current applicable quota, live endpoint behavior, API terms beyond the published rate limit, or collection permission.",
+          "access_class": "first_party_indexed_api_documentation",
+          "retrieval_method": "search-indexed first-party API documentation",
+          "retrieval_scope": "Documentation only; no API request or collector test."
+        },
+        {
+          "url": "https://github.com/algolia/hn-search",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_first_party_search_index_source",
+          "scope": "Algolia's HN Search repository describes the application as providing HN Search and shows indexed fields including story/comment text, author, time, and URL; its credits identify Hacker News and Firebase's real-time crawling API. The repository was archived on 2026-02-10. This documents historical implementation and provenance, not current service operation, data completeness, or permission.",
+          "access_class": "public_repository_opened",
+          "retrieval_method": "single human-viewed first-party source repository",
+          "retrieval_scope": "Repository documentation/code only; no service or API request."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
         "provider terms, auth, costs and query quotas",
@@ -11695,7 +11723,19 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "publication_review_artifact": null
+      "publication_review_artifact": null,
+      "data_lineage": {
+        "relation": "derived_index_of",
+        "source_record_ids": [
+          "sources:src-059"
+        ],
+        "observed_on": "2026-12-10",
+        "evidence_urls": [
+          "https://hn.algolia.com/about",
+          "https://github.com/algolia/hn-search"
+        ],
+        "scope": "First-party HN Search About documentation says its index is updated through the official Hacker News API; Algolia's repository documents the associated indexed fields and Firebase crawling API. HN Search results therefore share upstream submission provenance with sources:src-059 and are not an independent publication source. This is a documented historical lineage relationship; current completeness and service state are unverified."
+      }
     },
     {
       "record_id": "sources:src-061",

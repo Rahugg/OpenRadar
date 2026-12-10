@@ -80,7 +80,7 @@
         "restricted": 10
       }
     },
-    "records_with_dated_evidence": 64,
+    "records_with_dated_evidence": 65,
     "records": [
       {
         "source_record_id": "sources:src-001",
@@ -101,6 +101,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -152,6 +153,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -186,6 +188,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -234,6 +237,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -268,6 +272,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -302,6 +307,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -336,6 +342,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -386,6 +393,7 @@
             "scope": "Opened actual plain-text rules: wildcard excludes /admin/ and /search/; feed path not denied. Robots is not sole authorization."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -433,6 +441,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -482,6 +491,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -532,6 +542,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -566,6 +577,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -600,6 +612,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -647,6 +660,7 @@
             "evidence_kind": "opened_policy_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -706,6 +720,7 @@
             "evidence_kind": "reader_http_status"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -752,6 +767,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -786,6 +802,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -820,6 +837,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -854,6 +872,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -895,6 +914,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -944,6 +964,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -978,6 +999,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1012,6 +1034,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1046,6 +1069,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1080,6 +1104,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1114,6 +1139,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1148,6 +1174,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1182,6 +1209,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1216,6 +1244,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1250,6 +1279,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1290,6 +1320,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1328,6 +1359,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1366,6 +1398,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1404,6 +1437,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1442,6 +1476,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1480,6 +1515,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1518,6 +1554,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1556,6 +1593,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1594,6 +1632,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1632,6 +1671,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1670,6 +1710,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1708,6 +1749,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1746,6 +1788,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1784,6 +1827,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1822,6 +1866,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1860,6 +1905,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1898,6 +1944,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1936,6 +1983,7 @@
             "scope": "approval prerequisite"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -1974,6 +2022,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2012,6 +2061,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2050,6 +2100,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2088,6 +2139,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2126,6 +2178,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2164,6 +2217,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2202,6 +2256,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2240,6 +2295,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2278,6 +2334,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2316,6 +2373,7 @@
             "scope": "policy only; no access established"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2359,6 +2417,7 @@
             "retrieval_scope": "API documentation only; no feed/API request, live response, terms, or collector smoke reviewed."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -2403,7 +2462,47 @@
         "identity_scope": null,
         "access_status": null,
         "research_status": null,
-        "validation_evidence": [],
+        "validation_evidence": [
+          {
+            "url": "https://hn.algolia.com/about",
+            "checked_on": "2026-12-10",
+            "evidence_kind": "opened_first_party_index_provenance",
+            "scope": "HN Search's first-party About page describes real-time full-text search for Hacker News and says its items are updated using the official Hacker News API. The page itself requires JavaScript in the browser; the observation came from the indexed first-party page description, not a parsed page or live API request.",
+            "access_class": "first_party_indexed_page_description",
+            "retrieval_method": "search-index excerpt of first-party About page",
+            "retrieval_scope": "One About-page description only; page rendering and API were not directly requested."
+          },
+          {
+            "url": "https://hn.algolia.com/api",
+            "checked_on": "2026-12-10",
+            "evidence_kind": "opened_first_party_search_api_documentation",
+            "scope": "HN Search API documentation describes a REST API over Algolia Search, with story/comment item metadata, user-submitted URLs, created-at fields and search pagination; it states a limit of 10,000 API requests per hour from a single IP. This is provider documentation, not a check of our current applicable quota, live endpoint behavior, API terms beyond the published rate limit, or collection permission.",
+            "access_class": "first_party_indexed_api_documentation",
+            "retrieval_method": "search-indexed first-party API documentation",
+            "retrieval_scope": "Documentation only; no API request or collector test."
+          },
+          {
+            "url": "https://github.com/algolia/hn-search",
+            "checked_on": "2026-12-10",
+            "evidence_kind": "opened_first_party_search_index_source",
+            "scope": "Algolia's HN Search repository describes the application as providing HN Search and shows indexed fields including story/comment text, author, time, and URL; its credits identify Hacker News and Firebase's real-time crawling API. The repository was archived on 2026-02-10. This documents historical implementation and provenance, not current service operation, data completeness, or permission.",
+            "access_class": "public_repository_opened",
+            "retrieval_method": "single human-viewed first-party source repository",
+            "retrieval_scope": "Repository documentation/code only; no service or API request."
+          }
+        ],
+        "data_lineage": {
+          "relation": "derived_index_of",
+          "source_record_ids": [
+            "sources:src-059"
+          ],
+          "observed_on": "2026-12-10",
+          "evidence_urls": [
+            "https://hn.algolia.com/about",
+            "https://github.com/algolia/hn-search"
+          ],
+          "scope": "First-party HN Search About documentation says its index is updated through the official Hacker News API; Algolia's repository documents the associated indexed fields and Firebase crawling API. HN Search results therefore share upstream submission provenance with sources:src-059 and are not an independent publication source. This is a documented historical lineage relationship; current completeness and service state are unverified."
+        },
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2435,6 +2534,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2469,6 +2569,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2503,6 +2604,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2543,6 +2645,7 @@
             "scope": "serial legacy API minimum 3 seconds; local 5-second floor applies"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [
@@ -2591,6 +2694,7 @@
         "access_status": null,
         "research_status": null,
         "validation_evidence": [],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2638,6 +2742,7 @@
             "scope": "Official per_page parameter; five-release page bounded smaller than rejected20release payload. New query not live-tested. Existing approval invalidates, explicit reapproval required."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2676,6 +2781,7 @@
             "scope": "mechanism only, not this repository"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2714,6 +2820,7 @@
             "scope": "mechanism only, not this repository"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2752,6 +2859,7 @@
             "scope": "mechanism only, not this repository"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2790,6 +2898,7 @@
             "scope": "mechanism only, not this repository"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2833,6 +2942,7 @@
             "scope": "Opened canonical public release page; publishing account obra, exact year not inferred, no personal-opinion association"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2870,6 +2980,7 @@
             "scope": "mechanism only, not this repository"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2908,6 +3019,7 @@
             "scope": "mechanism only, not this repository"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2960,6 +3072,7 @@
             "retrieval_scope": "One report factsheet only; no feed/API or collector request."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -2994,6 +3107,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://builder.aws.com/learn/topics/builders-library",
@@ -3035,6 +3149,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://bair.berkeley.edu/blog/",
@@ -3101,6 +3216,7 @@
             "retrieval_scope": "One dated playbook PDF; no feed/API or collector request."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -3135,6 +3251,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://blog.cloudflare.com/",
@@ -3176,6 +3293,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://discord.com/category/engineering",
@@ -3217,6 +3335,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://embracethered.com/blog/",
@@ -3265,6 +3384,7 @@
             "scope": "Epoch AI's own benchmark-review index documents a review program for external AI benchmarks. It names benchmark verdicts and dates, states that Epoch-created benchmarks are excluded from its own reviews due to conflict of interest, says external reviews are commissioned for Epoch-created benchmarks, and notes that reviews are generally unpaid with exceptions disclosed. It warns that insufficient public information yields 'Not enough information' and limits disclosed results to generic error categories to avoid benchmark leakage. This supports Epoch's role as a first-party publisher of external benchmark reviews with disclosed conflict boundaries; it does not establish methodological independence for any specific verdict, source-feed access, or collection permission. No feed/API or collector request was made."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://epoch.ai/",
@@ -3327,6 +3447,7 @@
             "retrieval_scope": "One 36-page preprint; no corpus download, model run, feed/API request, or collection permission."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://blog.google/security/",
@@ -3382,6 +3503,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://engineering.fb.com/",
@@ -3442,6 +3564,7 @@
             "retrieval_scope": "One methodology page only; no feed/API or collector request."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://metr.org/",
@@ -3494,6 +3617,7 @@
             "retrieval_scope": "One article page only; no feed/API or collector request."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://www.microsoft.com/en-us/research/blog/",
@@ -3579,6 +3703,7 @@
             "retrieval_scope": "One official NCSC assessment only; no feed/API, robots/terms, or collector request reviewed."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://www.ncsc.gov.uk/",
@@ -3633,6 +3758,7 @@
             "evidence_kind": "bounded_runtime_smoke"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://netflixtechblog.com/",
@@ -3678,6 +3804,7 @@
             "retrieval_scope": "One program page only; no challenge platform, feed/API, or collector request."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [],
         "activity_evidence": [],
         "alternative_channels": [],
@@ -3718,6 +3845,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://engineering.razorpay.com/",
@@ -3759,6 +3887,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://stripe.dev/blog/topic/engineering",
@@ -3800,6 +3929,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
@@ -3841,6 +3971,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://bytes.swiggy.com/",
@@ -3892,6 +4023,7 @@
             "retrieval_scope": "One article page only; no feed/API or collector request."
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://blog.trailofbits.com/",
@@ -3934,6 +4066,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://www.uber.com/us/en/blog/engineering/",
@@ -3975,6 +4108,7 @@
             "evidence_kind": "opened_primary_page"
           }
         ],
+        "data_lineage": null,
         "identity_evidence": [
           {
             "url": "https://zerodha.tech/",

@@ -666,6 +666,21 @@ class PeopleSourceCoverageReportTests(unittest.TestCase):
         self.assertIn('does not establish current live reachability', api_docs['scope'])
         self.assertIn('no feed/API request', api_docs['retrieval_scope'])
 
+        hn_search = records['sources:src-060']
+        self.assertEqual(hn_search['status'], 'pending')
+        self.assertFalse(hn_search['enabled'])
+        self.assertIsNone(hn_search['canonical_endpoint'])
+        self.assertIsNone(hn_search['authorized_retrieval_method'])
+        lineage = hn_search['data_lineage']
+        self.assertEqual(lineage['relation'], 'derived_index_of')
+        self.assertEqual(lineage['source_record_ids'], ['sources:src-059'])
+        self.assertIn('not an independent publication source', lineage['scope'])
+        report_hn_search = next(row for row in inventory['records']
+                                if row['source_record_id'] == 'sources:src-060')
+        self.assertEqual(report_hn_search['data_lineage'], lineage)
+        self.assertEqual(report_hn_search['status'], 'pending')
+        self.assertFalse(report_hn_search['enabled'])
+
         metr = records['sources:src-metr']
         self.assertEqual(metr['status'], 'pending')
         self.assertEqual(metr['access_status'], 'policy_unknown')

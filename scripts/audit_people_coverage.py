@@ -306,6 +306,7 @@ def audit(root=ROOT):
             'research_status': source.get('research_status'),
             'validation_evidence': [dict(item) for item in source.get('validation_evidence', [])
                                     if isinstance(item, dict)],
+            'data_lineage': source.get('data_lineage'),
             'identity_evidence': [dict(item) for item in source.get('identity_evidence', [])
                                   if isinstance(item, dict)],
             'activity_evidence': [dict(item) for item in source.get('activity_evidence', [])
