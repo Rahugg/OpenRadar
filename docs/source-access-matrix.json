@@ -5,7 +5,7 @@
   "scope": "entire curated preset; mechanisms extensible",
   "seed_file_sha256": {
     "people": "f4e27b1db5090914bd2671692c070c583120fcf2d7bfe401fe181f570a0ecad5",
-    "sources": "3a7124626fb8bcea02a6cdd76165ed3136f384d38da97dcd9b9af7a62cb66fc4",
+    "sources": "d8a455d77529e82c0e334f05ff48972709e31c3f99664074b154155496ddb640",
     "projects": "69c37fa62fa5cafac174fd194703d4b7bd7bd1017923844ee8e3fb5572e4ecc5",
     "discovery": "2782c56925c27cfb7cb9bc828d7a68df0d0d86108be1b82ed26fafa7d711bbf0"
   },
@@ -96,10 +96,9 @@
       "enabled": false,
       "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
       "next_research_queries": [
-        "Lauren Tan official publishing feed API terms",
-        "Lauren Tan original work GitHub blog talks"
+        "Lauren Tan author-operated publishing feed and collection terms"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "primary_person_and_dated_work",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
@@ -135,6 +134,16 @@
           "evidence_kind": "opened_primary_organizer_program",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-11"
+        },
+        {
+          "url": "https://ai.engineer/code/2026/talks/lauren-tan",
+          "detail": "Official AI Engineer CODE event page lists Lauren Tan as speaker for “All Code Is Slop (Except Mine)” on 2026-11-11 and links the source recording. The event page confirms the talk attribution/date; its editorial summary is not treated as her authored prose.",
+          "evidence_kind": "opened_primary_event_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-11",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One official event page and the linked session recording reference. No transcript or publishing-feed policy was reviewed."
         }
       ],
       "technical_author_identity_status": "verified",
@@ -792,6 +801,21 @@
           "checked_on": "2026-12-02",
           "scope": "Simon Willison; blog and X linked. Profile lists dated original posts 2026-11-09 through 2026-11-29, releases through 2026-12-01.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://simonwillison.net/about/",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_syndication_scope",
+          "channel_id": "simon",
+          "scope": "Person people:simonw; existing channel_id simon is https://simonwillison.net/atom/everything/. The author's first-party About page calls the Substack email a newsletter version of this blog and describes the combined Atom as blog entries, blogmarks, quotations, notes, guide chapters, and beats, while listing an entries-only feed separately. This supports a possible shared-origin or overlapping-publication lead between the blog and newsletter, but no paired items or newsletter archive were compared; item-level syndication lineage remains unknown. The newsletter is not a configured channel. This is page-scope evidence only, not permission to retrieve or qualify a feed."
+        },
+        {
+          "url": "https://simonw.substack.com/p/a-web-app-for-running-live-transcription",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-12-09",
+          "evidence_kind": "opened_first_party_newsletter_republication",
+          "channel_id": "simon",
+          "scope": "Compared the first-party newsletter archive, the December 7 blog post, and the December 9 Substack issue. The issue links the blog post and reproduces its substantive article text under the same title, with additional newsletter content. This verifies one shared-origin republication pair; it does not establish broader newsletter coverage, configure the newsletter as a channel, authorize collection, or provide independent corroboration."
         }
       ],
       "alternative_channels": [
@@ -897,7 +921,29 @@
       "technical_author_identity_evidence": [
         "https://github.com/simonw"
       ],
-      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
+      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json",
+      "publication_lineage": [
+        {
+          "channel_id": "simon",
+          "state": "shared_origin_observed",
+          "relationships": [
+            {
+              "kind": "newsletter_reprint_with_additional_content",
+              "publication_url": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+              "related_publication_url": "https://simonw.substack.com/p/a-web-app-for-running-live-transcription",
+              "observed_on": "2026-12-09",
+              "publication_date": "2026-12-07",
+              "evidence_urls": [
+                "https://simonwillison.net/newsletters/2026/",
+                "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+                "https://simonw.substack.com/p/a-web-app-for-running-live-transcription"
+              ],
+              "detail": "The first-party newsletter archive links the December 9 Substack issue. That issue links Simon’s December 7 blog post and reproduces its substantive text under the same title, then adds other newsletter items. This single reviewed pair demonstrates shared-origin republication; the newsletter is not a configured collection channel and is not independent corroboration."
+            }
+          ],
+          "reason": "One dated first-party blog/newsletter pair was compared; no broader newsletter history or additional pair has been audited."
+        }
+      ]
     },
     {
       "record_id": "people:thorstenball",
@@ -1186,7 +1232,7 @@
         }
       ],
       "missing_evidence": [
-        "Find newer attributed work and review RSS. Older blog does not establish inactivity."
+        "Review RSS item-level content, source terms, and collection permission; one dated article does not establish complete recurring coverage."
       ],
       "status": "pending",
       "enabled": false,
@@ -1195,9 +1241,9 @@
         "Peter Steinberger official publishing feed API terms",
         "Peter Steinberger original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "primary_identity_older_work",
+      "research_status": "opened_first_party_dated_work",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name and original handle binding supported",
@@ -1212,11 +1258,14 @@
       ],
       "activity_evidence": [
         {
-          "url": "https://steipete.me/",
-          "detail": "OpenClaw, OpenAI and the future; latest visible on personal blog.",
-          "evidence_kind": "opened_primary_page",
-          "observed_on": "2026-12-01",
-          "publication_date": "2026-02-14"
+          "url": "https://steipete.me/posts/2026/openclaw",
+          "detail": "Peter Steinberger’s first-party personal blog displays the post title “OpenClaw, OpenAI and the future,” dates it 2026-02-14, and signs it “Peter.” The post discusses his joining OpenAI, plans for OpenClaw’s foundation, and agent development. This verifies one dated author publication; it does not establish RSS contents, full/current recurring coverage, collection permission, or channel qualification.",
+          "evidence_kind": "opened_first_party_dated_work",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-02-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party personal-site article",
+          "retrieval_scope": "One dated article only; no RSS/API request or collection policy review."
         }
       ],
       "technical_author_identity_status": "verified",
@@ -1287,7 +1336,7 @@
         }
       ],
       "missing_evidence": [
-        "Open dated article and confirm exact advertised feed rather than infer one from Ghost."
+        "Confirm the exact advertised feed and access; do not infer feed membership from the Ghost page."
       ],
       "status": "pending",
       "enabled": false,
@@ -1298,7 +1347,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "primary_identity_recent_work_snippet",
+      "research_status": "primary_identity_and_dated_author_publication_feed_pending",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
@@ -1314,10 +1363,13 @@
       "activity_evidence": [
         {
           "url": "https://ghuntley.com/answer/",
-          "detail": "The answer to AI is engineering; title surfaced on homepage, exact date from snippet.",
-          "evidence_kind": "search_snippet_only",
-          "observed_on": "2026-12-01",
-          "publication_date": "2026-11-12"
+          "detail": "Primary personal-site article by Geoffrey Huntley, dated 12 Nov 2026. Substantive first-person write-up of an AI DevCon talk on Nix, agents, security incident response, loops, and testing. Confirms a dated author publication; does not establish RSS membership or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-07",
+          "publication_date": "2026-11-12",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single article page inspected; RSS contents and collection terms not reviewed. RSS endpoint could not be opened through this research tool, which does not establish a source-side restriction."
         }
       ],
       "technical_author_identity_status": "verified",
@@ -1591,7 +1643,7 @@
         }
       ],
       "missing_evidence": [
-        "Resolve exact advertised feed and access for the intended publication."
+        "Resolve exact advertised feed and access for the intended publication; no feed endpoint or collection policy verified."
       ],
       "status": "pending",
       "enabled": false,
@@ -1602,7 +1654,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "primary_person_and_dated_work",
+      "research_status": "primary_identity_and_dated_personal_site_publication_feed_pending",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
@@ -1622,6 +1674,16 @@
           "evidence_kind": "opened_primary_page",
           "observed_on": "2026-12-01",
           "publication_date": "2026-09-14"
+        },
+        {
+          "url": "https://addyosmani.com/blog/brownfield-agentic-engineering/",
+          "detail": "First-party AddyOsmani.com personal-blog article “Brownfield Agentic Engineering,” dated 14 Sep 2026. Substantive first-person technical discussion of agentic work in older codebases, hidden constraints, and verification. The article page has no separate byline; authorship is supported by its placement on Addy Osmani’s own site and matching “Personal Blog” listing. Does not establish RSS availability or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-07",
+          "publication_date": "2026-09-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Personal blog listing and one linked article page inspected; no feed contents, API terms, or collection terms reviewed."
         }
       ],
       "technical_author_identity_status": "verified",
@@ -1807,7 +1869,7 @@
         }
       ],
       "missing_evidence": [
-        "Verify an advertised machine endpoint and policy; keep missing endpoint null."
+        "Verify the exact advertised publication endpoint and its access/collection policy; preserve coauthor attribution."
       ],
       "status": "pending",
       "enabled": false,
@@ -1818,7 +1880,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "primary_person_and_dated_work",
+      "research_status": "primary_identity_and_dated_coauthored_publication_feed_pending",
       "research_artifact": "docs/review/final-execution/batch2-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
@@ -1841,10 +1903,13 @@
         },
         {
           "url": "https://hamel.dev/blog/posts/decision-model-evals/",
-          "detail": "Article result also credits coauthor Antaripa Saha.",
-          "evidence_kind": "search_snippet_only",
-          "observed_on": "2026-12-01",
-          "publication_date": "2026-10-20"
+          "detail": "First-party Hamel’s Blog article, titled “How To Use Decision Models for Evals,” published 20 Oct 2026. The page lists Hamel Husain and Antaripa Saha as authors and contains substantive technical discussion of decision thresholds, evaluator scope, and eval practice. Confirms coauthored publication, not feed membership or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-07",
+          "publication_date": "2026-10-20",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single article page inspected; no feed contents, API terms, or collection terms reviewed."
         }
       ],
       "technical_author_identity_status": "verified",
@@ -2757,6 +2822,18 @@
           "checked_on": "2026-12-02",
           "scope": "Thariq Shihipar; thariq.io and X trq212 linked. Correct account; similarly named thariq excluded.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "checked_on": "2026-12-09",
+          "scope": "Personal site lists dated posts and links RSS; footer names Thariq Shihipar. GitHub profile links this site and X @trq212. The RSS endpoint and its policy were not reviewed.",
+          "evidence_kind": "opened_primary_author_site"
+        },
+        {
+          "url": "https://www.thariq.io/blog/repetition/",
+          "checked_on": "2026-12-09",
+          "scope": "First-person essay Repetition, listed on the site as 27 Nov 2026. Personal, non-technical writing; not evidence of recent AI engineering work.",
+          "evidence_kind": "opened_primary_author_publication"
         }
       ],
       "alternative_channels": [
@@ -2778,11 +2855,16 @@
             "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
           ],
           "validation": "Documentation and synthetic fixtures only; no live endpoint request."
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "status": "proposed_unapproved",
+          "coverage": "First-party personal publication listing; observed recent essay is not technical AI engineering material. RSS endpoint, retrieval policy, and relevant coverage remain unverified.",
+          "authorized_retrieval_method": null
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI engineering work attributable to the author",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -2792,12 +2874,12 @@
         "Thariq Shihipar official publishing feed API terms",
         "Thariq Shihipar original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "query_executed_primary_verification_pending",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
+      "identity_scope": "GitHub profile identifies Thariq Shihipar and links thariq.io plus X @trq212; the personal site footer names Thariq Shihipar.",
       "identity_evidence": [
         {
           "url": "https://ai.engineer/code/2026/talks",
@@ -2812,6 +2894,20 @@
           "evidence_kind": "opened_directory",
           "observed_on": "2026-12-01",
           "publication_date": null
+        },
+        {
+          "url": "https://github.com/ThariqS",
+          "detail": "GitHub identifies Thariq Shihipar and links thariq.io plus X @trq212.",
+          "evidence_kind": "opened_primary_profile",
+          "observed_on": "2026-12-09",
+          "publication_date": null
+        },
+        {
+          "url": "https://www.thariq.io/",
+          "detail": "Personal site's copyright footer identifies Thariq Shihipar; GitHub profile cross-links the site.",
+          "evidence_kind": "opened_primary_author_site",
+          "observed_on": "2026-12-09",
+          "publication_date": null
         }
       ],
       "activity_evidence": [
@@ -2821,6 +2917,13 @@
           "evidence_kind": "opened_primary_organizer_program",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-12"
+        },
+        {
+          "url": "https://www.thariq.io/blog/repetition/",
+          "detail": "First-person essay Repetition; the author's site listing dates it 2026-11-27. Personal, non-technical content, not evidence of AI engineering coverage.",
+          "evidence_kind": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-27"
         }
       ],
       "technical_author_identity_status": "verified",
@@ -2849,29 +2952,52 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://claude.com/resources/articles/product-management-on-the-ai-exponential",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-04-29",
+          "evidence_kind": "opened_primary_slug_redirects_to_different_authored_article",
+          "scope": "The requested Anthropic/Claude article slug redirected to the canonical URL /resources/articles/product-development-in-the-agentic-era. The currently served first-party page is titled “Product development in the agentic era,” dated April 29, 2026, and attributes its first-person article to Jess Yan. This live page does not substantiate Cat Wu authorship or bind the seeded @catwu handle. Treat the differently titled/stated Cat Wu article search result as stale or unresolved; do not attribute this served article to Cat Wu. This single redirect observation does not establish that a separate Cat Wu article never existed, nor author-feed coverage or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party page and redirect",
+          "retrieval_scope": "One requested slug and its canonical redirect only; no feed/API, terms, or collection permission reviewed."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "First-party binding between the seeded X handle @catwu and the acknowledged Cat Wu",
+        "A dated first-party authored engineering contribution; the 2026 report gives no details of Cat Wu’s contribution",
+        "Source-specific feed retrieval policy and a parsed public endpoint"
       ],
       "status": "pending",
       "enabled": false,
       "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
       "next_research_queries": [
-        "Cat Wu official publishing feed API terms",
-        "Cat Wu original work GitHub blog talks"
+        "Cat Wu first-party authored engineering publications and contribution detail",
+        "Cat Wu official public publishing feed and retrieval policy"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "query_executed_primary_verification_pending",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "unverified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
+      "identity_scope": "Anthropic's first-party report lists a Cat Wu in acknowledgements; it does not establish that this person is the seeded X account @catwu.",
       "identity_evidence": [],
-      "activity_evidence": [],
-      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
+      "activity_evidence": [
+        {
+          "url": "https://www.anthropic.com/research/claude-code-expertise",
+          "evidence_kind": "first_party_engineering_research_acknowledgement",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-06-16",
+          "detail": "Anthropic's first-party report on Claude Code use lists Cat Wu in its acknowledgements. The citation names six authors, and the page does not specify Cat Wu's contribution or link the acknowledgement to the seeded X handle @catwu.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party page",
+          "retrieval_scope": "One public research page only; no feed, API, robots/terms, or collector request reviewed."
+        }
+      ],
+      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json",
+      "last_evidence_observed_on": "2026-12-09"
     },
     {
       "record_id": "people:thsottiaux",
@@ -2968,6 +3094,19 @@
           "checked_on": "2026-12-02",
           "scope": "Dax; thdxr.com and X thdxr linked; OpenCode and SST. Full surname remains retained seed, not independently established here.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://thdxr.com/",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_author_site",
+          "scope": "First-party author site headed Dax Raad, links the seeded handle @thdxr, and lists dated writing. The site says he builds products; this page does not establish current publication cadence or retrieval policy."
+        },
+        {
+          "url": "https://thdxr.com/post/serverless-relational-showdown",
+          "checked_on": "2026-12-09",
+          "publication_date": "2021-10-20",
+          "evidence_kind": "opened_first_party_authored_publication",
+          "scope": "First-party article “Serverless Relational Showdown,” dated 2021-10-20 and signed Dax Raad; describes benchmarks of Aurora Serverless, Aurora Data API, and PlanetScale using AWS Lambda. One old authored publication page only; no current coverage or syndication assessed, and no feed endpoint, terms, robots policy, or collection permission reviewed."
         }
       ],
       "alternative_channels": [
@@ -3461,6 +3600,19 @@
           "checked_on": "2026-12-02",
           "scope": "Lee Robinson; leerob.com and X leerob linked, teaching AI, Cursor context.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://leerob.com/",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_author_site",
+          "scope": "First-party site identifies Lee Robinson, links the seeded handle @leerob, describes his engineering and writing work, and lists a blog index. This binding comes from the author site; current publication cadence and retrieval policy are not established."
+        },
+        {
+          "url": "https://leerob.com/model-behavior",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-07",
+          "evidence_kind": "opened_first_party_authored_publication",
+          "scope": "First-party article “How we teach AI models,” displayed as July 2026 · Lee Robinson. It explains pretraining, supervised fine-tuning, reinforcement learning, and benchmark evaluation for a general audience. This is one dated authored article; it does not establish recurring coverage or feed retrieval permission."
         }
       ],
       "alternative_channels": [
@@ -4059,11 +4211,21 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://huggingface.co/blog/policy-blog",
+          "checked_on": "2026-12-09",
+          "scope": "Hugging Face's first-party policy index lists a September 2023 Senate AI Insight Forum statement under Clement Delangue (CEO) and links the written statement. The index and document do not link this identity to the seeded X handle or authorize recurring retrieval.",
+          "evidence_kind": "opened_first_party_publication_index",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party index and linked document",
+          "retrieval_scope": "Publication index and one linked document only; no feed/API, robots/terms, or collector request reviewed."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI-engineering publication attributable to the author; observed work is policy testimony from 2023",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4073,14 +4235,30 @@
         "Clement Delangue official publishing feed API terms",
         "Clement Delangue original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "query_executed_primary_verification_pending",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "unverified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "Hugging Face's first-party policy index and statement identify Clement Delangue as Hugging Face co-founder and CEO; they do not bind the seeded X handle @ClementDelangue to this authored statement.",
+      "identity_evidence": [
+        {
+          "url": "https://huggingface.co/blog/assets/164_ethics-soc-5/clem_ai_insight_forum.pdf",
+          "detail": "The first-party written statement names Clement Delangue as Hugging Face co-founder and CEO and identifies itself as his opening statement; it does not establish a social-handle binding.",
+          "evidence_kind": "opened_official_publication_author_statement",
+          "observed_on": "2026-12-09",
+          "publication_date": "2023-09-13"
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://huggingface.co/blog/assets/164_ethics-soc-5/clem_ai_insight_forum.pdf",
+          "detail": "Written Opening Statement of Clement Delangue for the AI Insight Forum Kickoff, dated September 13, 2023. Substantive AI policy testimony about openness, transparency, harms, safeguards, and research; not evidence of current engineering-publication coverage or recurring feed access.",
+          "evidence_kind": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2023-09-13"
+        }
+      ],
       "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
     },
     {
@@ -4328,7 +4506,6 @@
       ],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4338,14 +4515,25 @@
         "Sebastian Raschka official publishing feed API terms",
         "Sebastian Raschka original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_dated_substantive_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
       "identity_evidence": [],
-      "activity_evidence": [],
+      "activity_evidence": [
+        {
+          "url": "https://magazine.sebastianraschka.com/p/understanding-positional-embeddings",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-15",
+          "evidence_kind": "opened_first_party_authored_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One article page on Sebastian Raschka’s first-party Ahead of AI publication; no feed/API or full history request.",
+          "detail": "The article is titled “Understanding Positional Embeddings in Modern LLMs,” carries the byline Sebastian Raschka, PhD, and is dated November 15, 2026. It explains absolute positional encodings, RoPE, and recent LLM architecture choices with technical examples and code. One public article was opened; recurring feed coverage, source-specific collection terms, and an exact live endpoint were not reviewed."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/rasbt"
@@ -4375,24 +4563,33 @@
       "validation_evidence": [],
       "alternative_channels": [],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Dated substantive original contribution with attributable authorship",
+        "Source-specific retrieval policy and an authorized parsed publication endpoint"
       ],
       "status": "pending",
       "enabled": false,
       "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
       "next_research_queries": [
-        "AK official publishing feed API terms",
-        "AK original work GitHub blog talks"
+        "Inspect dated AK Hugging Face posts or projects for original contributions and attribution",
+        "Check whether AK has a public author publication feed with documented retrieval policy"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "primary_huggingface_profile_opened_author_publication_unverified",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
-      "identity_status": "unverified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
+      "identity_status": "verified",
+      "identity_scope": "The Hugging Face profile displays AK and links to @_akhaliq, supporting the seeded handle binding; a fuller personal identity and substantive authored publications are not established.",
+      "identity_evidence": [
+        {
+          "url": "https://huggingface.co/akhaliq",
+          "detail": "Opened the first-party Hugging Face profile. It displays AK, username akhaliq, and links to @_akhaliq. The page lists posts, models, datasets, and Spaces, but a profile and owned-content listing alone do not establish substantive authorship or a dated publication channel.",
+          "evidence_kind": "opened_primary_profile_crosslink",
+          "observed_on": "2026-12-09",
+          "access_class": "public_profile_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single profile page inspected; linked X account, individual posts/projects, feed membership, and collection policy not reviewed."
+        }
+      ],
       "activity_evidence": [],
       "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
     },
@@ -4422,6 +4619,12 @@
           "checked_on": "2026-12-02",
           "scope": "Nathan Lambert; natolambert.com, X natolambert, Interconnects, Bluesky and YouTube; RLHF textbook and open-instruct.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.interconnects.ai/about",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_author_and_publication_about_page",
+          "scope": "Interconnects identifies itself as founded and operated by Nathan Lambert, describes a history of more than 300 posts and weekly essays, and links to natolambert.com and the seeded X handle @natolambert. The page also describes paid-only essays and roundups; this observation does not establish an authorized retrieval endpoint or permission."
         }
       ],
       "alternative_channels": [
@@ -4453,12 +4656,22 @@
             "https://github.com/natolambert"
           ],
           "validation": "Documentary access and identity review; no new live smoke or runtime approval."
+        },
+        {
+          "url": "https://www.interconnects.ai/",
+          "status": "proposed_unapproved",
+          "coverage": "First-party AI research essays and newsletter by Nathan Lambert; public individual essay pages were opened, while some publication content is paywalled.",
+          "authorized_retrieval_method": null,
+          "checked_on": "2026-12-09",
+          "identity_evidence": [
+            "https://www.interconnects.ai/about"
+          ],
+          "validation": "First-party About and one public essay reviewed. No feed/API request, terms/robots review, or collection authorization."
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Source-specific retrieval policy, exact feed/API endpoint, and runtime approval",
+        "Full publication-history coverage and broader platform research"
       ],
       "status": "pending",
       "enabled": false,
@@ -4467,14 +4680,32 @@
         "Nathan Lambert official publishing feed API terms",
         "Nathan Lambert original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_recent_first_party_author_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "First-party Interconnects About page identifies Nathan Lambert as founder/operator and links the seeded X handle @natolambert.",
+      "identity_evidence": [
+        {
+          "url": "https://www.interconnects.ai/about",
+          "observed_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_author_publication_identity",
+          "detail": "First-party About page states that Interconnects is founded and operated by Nathan Lambert and links the publication to his personal site and the seeded X handle @natolambert."
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://www.interconnects.ai/p/was-i-wrong-about-open-models-and",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-30",
+          "evidence_kind": "opened_first_party_authored_substantive_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One public first-party essay page; no feed/API, full publication history, or collection terms reviewed.",
+          "detail": "The page title is “Was I wrong about open models & cyber risks?”, its byline names Nathan Lambert, and its date is October 30, 2026. The substantive essay evaluates recent AI/cyber-risk claims and describes the author’s uncertainty and evidence limits. This documents one authored publication, not recurring coverage or an authorized collection channel."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/natolambert"
@@ -4628,9 +4859,7 @@
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
-        "Source-specific retrieval policy and actual parsed endpoint"
+        "Review the site’s archive completeness and source-specific feed/API retrieval policy; determine whether any publication channel can be accessed and qualified under policy."
       ],
       "status": "pending",
       "enabled": false,
@@ -4639,14 +4868,32 @@
         "Shreya Shankar official publishing feed API terms",
         "Shreya Shankar original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_primary_dated_substantive_work",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "First-party homepage names Shreya Shankar and links twitter.com/sh_reya, matching the seeded X handle. The site also hosts her research blog; this verifies site-to-seed linkage but does not establish X content availability or collection permission.",
+      "identity_evidence": [
+        {
+          "url": "https://www.sh-reya.com/",
+          "observed_on": "2026-12-09",
+          "evidence_kind": "opened_primary_identity_page",
+          "detail": "First-party homepage names Shreya Shankar and links its Twitter icon to https://twitter.com/sh_reya, matching the seeded handle. This supports the site-to-seed identity association; the linked X page was not opened."
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://www.sh-reya.com/blog/ai-qual-analysis/",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-05-21",
+          "evidence_kind": "opened_first_party_dated_substantive_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API, X post, or collector request.",
+          "scope": "First-party Shreya Shankar blog archive lists “Exploring Agent-Assisted Qualitative Analysis,” dated May 21, 2026; the opened article is written in first person and reports six agent setups tested on 451 tweets, including methodology and limitations. The page says some posts are cross-posted to Twitter but does not establish that this article was cross-posted. It is one dated author-site publication, not complete archive coverage, an X-channel publication, feed policy, or permission for collection."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/shreyashankar"
@@ -4703,8 +4950,6 @@
         }
       ],
       "missing_evidence": [
-        "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4714,14 +4959,32 @@
         "Chip Huyen official publishing feed API terms",
         "Chip Huyen original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_dated_substantive_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_evidence": [
+        {
+          "url": "https://huyenchip.com/",
+          "observed_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_identity_and_channel_link",
+          "detail": "The first-party homepage identifies Chip Huyen as a writer and computer scientist and links the seeded @chipro account. This supports the name/handle binding only; it does not approve a collection endpoint."
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html",
+          "observed_on": "2026-12-09",
+          "publication_date": "2025-01-16",
+          "evidence_kind": "opened_first_party_authored_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One article page linked from Chip Huyen’s first-party blog index; no feed/API or complete-history request.",
+          "detail": "The page is titled “Common pitfalls when building generative AI applications,” carries the byline Chip Huyen, and is dated January 16, 2025. It discusses six pitfalls drawn from public case studies and her experience building AI products, including evaluation, product design, and overscoping. One dated page was opened; no current publication cadence, feed endpoint, feed terms, or collection permission were verified."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/chiphuyen"
@@ -4766,6 +5029,18 @@
           "checked_on": "2026-12-02",
           "scope": "Substack terms prohibit crawling, scraping, or spidering pages/data; no feed-specific permission was established.",
           "evidence_kind": "opened_terms"
+        },
+        {
+          "url": "https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881",
+          "checked_on": "2026-12-09",
+          "scope": "Opened first-party publication names Charity Majors, is dated 14 Sep 2026, and contains substantive discussion of AI use in engineering communication. Establishes an authored publication lead only; does not bind the seeded X handle, verify feed membership, or grant collection permission.",
+          "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://charity.wtf/archive",
+          "checked_on": "2026-12-09",
+          "scope": "First-party archive lists the same publication under Charity Majors with the 14 Sep 2026 date; supports author attribution and publication date, not channel access or seed-handle identity.",
+          "evidence_kind": "opened_primary_page"
         }
       ],
       "alternative_channels": [
@@ -4862,7 +5137,6 @@
       ],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4872,14 +5146,25 @@
         "Jeremy Howard official publishing feed API terms",
         "Jeremy Howard original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "research_status": "query_executed_primary_verification_pending",
+      "research_status": "opened_dated_substantive_publication",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "verified",
       "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
       "identity_evidence": [],
-      "activity_evidence": [],
+      "activity_evidence": [
+        {
+          "url": "https://www.fast.ai/posts/2026-11-16-solveit-launch/",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-11-16",
+          "evidence_kind": "opened_first_party_coauthored_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "One fast.ai article page with two named authors; no feed/API or full publication history request.",
+          "detail": "The official fast.ai article “Announcing the Public Launch of SolveIt” names Jeremy Howard and Rachel Thomas as coauthors and is dated November 16, 2026. It describes the product’s human-centered learning workflow and how the organization uses it for software, research, teaching, and learning. This is organization-published, coauthored work, not a solo article or evidence of a personal feed. One article page was opened; feed scope, retrieval terms, and collection permission were not reviewed."
+        }
+      ],
       "technical_author_identity_status": "verified",
       "technical_author_identity_evidence": [
         "https://github.com/jph00"
@@ -4906,11 +5191,21 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://www.anthropic.com/constitution",
+          "checked_on": "2026-12-09",
+          "scope": "Anthropic's first-party publication page names Amanda Askell as the primary author and says she wrote most of the constitution. This browser-opened page does not establish a link to the seeded X handle or authorize recurring retrieval.",
+          "evidence_kind": "opened_primary_author_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party publication page",
+          "retrieval_scope": "One publication page only; no feed/API, robots/terms, or collector request reviewed."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
         "Primary handle/name/channel binding where not explicit",
-        "Recent dated original contribution",
+        "Recent dated AI-engineering work attributable to the author; the observed publication is a substantive constitutional policy document",
         "Source-specific retrieval policy and actual parsed endpoint"
       ],
       "status": "pending",
@@ -4920,14 +5215,30 @@
         "Amanda Askell official publishing feed API terms",
         "Amanda Askell original work GitHub blog talks"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
       "research_status": "query_executed_primary_verification_pending",
       "research_artifact": "docs/review/final-execution/batch3-research.json",
       "identity_status": "unverified",
-      "identity_scope": "Primary name/work may be supported; full original handle binding not yet established",
-      "identity_evidence": [],
-      "activity_evidence": [],
+      "identity_scope": "Anthropic's first-party publication attributes Claude's Constitution to Amanda Askell as primary author; this does not bind the seeded X handle @AmandaAskell to that author identity.",
+      "identity_evidence": [
+        {
+          "url": "https://www-cdn.anthropic.com/f83650a21e480136866a3f504deb76e346f689d4/claudes-constitution.pdf",
+          "detail": "Anthropic lists Amanda Askell as primary author and says she wrote the majority of Claude's Constitution; this confirms the document attribution only, not a social-handle binding.",
+          "evidence_kind": "opened_official_publication_author_statement",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-01-21"
+        }
+      ],
+      "activity_evidence": [
+        {
+          "url": "https://www-cdn.anthropic.com/f83650a21e480136866a3f504deb76e346f689d4/claudes-constitution.pdf",
+          "detail": "Claude's Constitution; Anthropic's publication identifies Amanda Askell as primary author and says she wrote the majority. Substantive policy/constitutional text, not evidence of AI-engineering publication-channel coverage or recurring feed access.",
+          "evidence_kind": "opened_primary_author_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-01-21"
+        }
+      ],
       "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
     },
     {
@@ -5125,7 +5436,7 @@
         }
       ],
       "missing_evidence": [
-        "Confirm exact seed handle association and a dated attributed contribution. T3 Code release authorship must be checked separately."
+        "Determine explicit authorship and archive/feed coverage, and review source-specific access and collection policy."
       ],
       "status": "pending",
       "enabled": false,
@@ -5159,7 +5470,19 @@
       "technical_author_identity_evidence": [
         "https://github.com/t3dotgg"
       ],
-      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json"
+      "publication_review_artifact": "docs/review/publication-research-2026-12-03.json",
+      "activity_evidence": [
+        {
+          "url": "https://t3.gg/blog/post/what-is-a-harness/",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-22",
+          "evidence_kind": "opened_first_party_dated_substantive_publication",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request.",
+          "scope": "T3.gg article “What is a harness?” is dated October 22, 2026 and contains substantive discussion of LLM harnesses, tools, MCP, and T3 Code. T3.gg is linked from the verified Theo homepage. The article page has no explicit byline; this supports one dated publication on the linked site, not exact post authorship, archive completeness, recurring coverage, feed policy, or collection permission."
+        }
+      ]
     },
     {
       "record_id": "people:theprimeagen",
@@ -5836,6 +6159,12 @@
           "evidence_kind": "snippet_only"
         },
         {
+          "url": "https://kentcdodds.com/blog",
+          "checked_on": "2026-12-09",
+          "scope": "Opened first-party author archive; it lists Kent C. Dodds's September 24, 2026 article 'You Own the Outcome: Product Engineering in the Age of AI'.",
+          "evidence_kind": "opened_primary_publication_archive"
+        },
+        {
           "url": "https://github.com/kentcdodds",
           "checked_on": "2026-12-02",
           "scope": "Kent C. Dodds; kentcdodds.com and X kentcdodds linked; Kody agent tooling and personal-site repository.",
@@ -5864,7 +6193,7 @@
         }
       ],
       "missing_evidence": [
-        "Open a readable primary source and confirm author-linked channel. Cache miss is a reader result."
+        "Review exact feed/API endpoint, retrieval policy, and full publication coverage."
       ],
       "status": "pending",
       "enabled": false,
@@ -5875,7 +6204,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "opened_primary_dated_substantive_work",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -5883,6 +6212,13 @@
           "detail": "First-party blog result under Kent C. Dodds.",
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
+          "publication_date": null
+        },
+        {
+          "url": "https://kentcdodds.com/blog",
+          "detail": "First-party author archive labels the site as Kent's writing and lists the dated article.",
+          "evidence_kind": "opened_primary_publication_archive",
+          "observed_on": "2026-12-09",
           "publication_date": null
         }
       ],
@@ -5893,6 +6229,16 @@
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
           "publication_date": "2026-11-16"
+        },
+        {
+          "url": "https://kentcdodds.com/blog/you-own-the-outcome",
+          "detail": "First-party article with an explicit 'Written by Kent C. Dodds' byline, dated 2026-09-24. It discusses agent-assisted product engineering, synthetic webhook dispatch, acceptance decisions, testing/automated gates, and side-effect trade-offs. It is one substantive authored publication; no recurring feed coverage or endpoint policy was reviewed.",
+          "evidence_kind": "opened_first_party_dated_substantive_publication",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-24",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request."
         }
       ],
       "identity_status": "verified",
@@ -6181,7 +6527,7 @@
         }
       ],
       "missing_evidence": [
-        "Confirm a dated original article byline. Review public vs subscriber-only content, exact feed and source policy."
+        "Review public versus subscriber-only content extent, exact feed and source policy."
       ],
       "status": "pending",
       "enabled": false,
@@ -6192,7 +6538,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "opened_first_party_dated_work",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -6224,6 +6570,16 @@
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
           "publication_date": null
+        },
+        {
+          "url": "https://newsletter.pragmaticengineer.com/p/the-state-of-the-tech-industry-in",
+          "detail": "First-party article by Gergely Orosz, dated 2026-10-06, presents a keynote on software and AI engineering trends. The page exposes an excerpt and a video; it states that bonus slides require paid subscription. This confirms one dated author publication and partial public access, not free access to the full article, feed/API policy, or permission for collection.",
+          "evidence_kind": "opened_first_party_dated_work_with_access_limit",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-10-06",
+          "access_class": "public_page_with_paid_bonus_content",
+          "retrieval_method": "single human-viewed first-party article page",
+          "retrieval_scope": "One article page; no feed/API or collector request."
         }
       ],
       "identity_status": "verified",
@@ -6391,7 +6747,7 @@
         }
       ],
       "missing_evidence": [
-        "Open primary links and identify recent TDD/agent work. Only historical items surfaced here."
+        "Recent TDD/agent work remains unverified; the opened publications are historical."
       ],
       "status": "pending",
       "enabled": false,
@@ -6402,7 +6758,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "first_party_author_publication_observed",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -6420,6 +6776,16 @@
           "evidence_kind": "snippet_only",
           "observed_on": "2026-12-01",
           "publication_date": "2026-08-14"
+        },
+        {
+          "url": "https://newsletter.kentbeck.com/p/baking-a-model",
+          "detail": "First-party article page names Kent Beck as author and discusses model construction, pre-training, and post-training. One article page only; does not establish feed membership or collection permission.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-08-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single first-party article page. No feed contents, subscription access, terms, or collection policy reviewed."
         },
         {
           "url": "https://newsletter.kentbeck.com/p/the-cost-yagni-was-never-about",
@@ -6680,7 +7046,7 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "research_status": "snippet_lead",
+      "research_status": "primary_author_publication_observed_seed_identity_unverified",
       "research_artifact": "docs/review/final-execution/batch4-research.json",
       "identity_evidence": [
         {
@@ -6694,10 +7060,23 @@
       "activity_evidence": [
         {
           "url": "https://charity.wtf/p/confessions-of-an-unrepentant-slop?embedding_publication_id=872881",
-          "detail": "Personal essay frames where AI adds value in engineering communication. Relative indexing age only.",
-          "evidence_kind": "snippet_only",
-          "observed_on": "2026-12-01",
-          "publication_date": null
+          "detail": "First-party publication by Charity Majors, dated 14 Sep 2026. Substantive discussion distinguishes functional from relational uses of AI in engineering communication. This supports an author-publication lead, not identity linkage to the seeded X handle, feed membership, or permission to collect.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Single publication page and first-party archive listing inspected. No feed contents or access-policy authorization reviewed."
+        },
+        {
+          "url": "https://charity.wtf/archive",
+          "detail": "First-party archive lists the article under Charity Majors with the 14 Sep 2026 publication date; corroborates byline and date, not seed-handle identity or collection access.",
+          "evidence_kind": "opened_primary_page",
+          "observed_on": "2026-12-09",
+          "publication_date": "2026-09-14",
+          "access_class": "public_page_opened",
+          "retrieval_method": "browser_open",
+          "retrieval_scope": "Archive listing inspected; no feed contents or access-policy authorization reviewed."
         }
       ],
       "identity_status": "unverified",
@@ -11243,7 +11622,12 @@
         {
           "url": "https://github.com/HackerNews/API",
           "checked_on": "2026-12-01",
-          "scope": "official API mechanism"
+          "publication_date": null,
+          "evidence_kind": "opened_official_api_documentation",
+          "scope": "Official Hacker News API documentation describes public story, comment, job, poll, and poll-option item records, with item author, Unix creation time, and optional story URL. It documents up to 500 top/new story IDs and says the v0 API is an in-memory data dump with awkward network traversal. The API timestamp is submission creation, not original article publication; an item URL is user-submitted provenance, not an endorsement or verification of the linked publication. Documentation identifies the public endpoint family but does not establish current live reachability, cache behavior, collection approval, or blanket permission beyond documented public GET access.",
+          "access_class": "public_documentation_opened",
+          "retrieval_method": "single human-viewed first-party API documentation page",
+          "retrieval_scope": "API documentation only; no feed/API request, live response, terms, or collector smoke reviewed."
         }
       ],
       "alternative_channels": [
@@ -11296,7 +11680,35 @@
       "timestamps": null,
       "conditional_requests": null,
       "expected_format": null,
-      "validation_evidence": [],
+      "validation_evidence": [
+        {
+          "url": "https://hn.algolia.com/about",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_first_party_index_provenance",
+          "scope": "HN Search's first-party About page describes real-time full-text search for Hacker News and says its items are updated using the official Hacker News API. The page itself requires JavaScript in the browser; the observation came from the indexed first-party page description, not a parsed page or live API request.",
+          "access_class": "first_party_indexed_page_description",
+          "retrieval_method": "search-index excerpt of first-party About page",
+          "retrieval_scope": "One About-page description only; page rendering and API were not directly requested."
+        },
+        {
+          "url": "https://hn.algolia.com/api",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_first_party_search_api_documentation",
+          "scope": "HN Search API documentation describes a REST API over Algolia Search, with story/comment item metadata, user-submitted URLs, created-at fields and search pagination; it states a limit of 10,000 API requests per hour from a single IP. This is provider documentation, not a check of our current applicable quota, live endpoint behavior, API terms beyond the published rate limit, or collection permission.",
+          "access_class": "first_party_indexed_api_documentation",
+          "retrieval_method": "search-indexed first-party API documentation",
+          "retrieval_scope": "Documentation only; no API request or collector test."
+        },
+        {
+          "url": "https://github.com/algolia/hn-search",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_first_party_search_index_source",
+          "scope": "Algolia's HN Search repository describes the application as providing HN Search and shows indexed fields including story/comment text, author, time, and URL; its credits identify Hacker News and Firebase's real-time crawling API. The repository was archived on 2026-02-10. This documents historical implementation and provenance, not current service operation, data completeness, or permission.",
+          "access_class": "public_repository_opened",
+          "retrieval_method": "single human-viewed first-party source repository",
+          "retrieval_scope": "Repository documentation/code only; no service or API request."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
         "provider terms, auth, costs and query quotas",
@@ -11311,7 +11723,19 @@
       ],
       "queries_executed": false,
       "seed_verification": "pending",
-      "publication_review_artifact": null
+      "publication_review_artifact": null,
+      "data_lineage": {
+        "relation": "derived_index_of",
+        "source_record_ids": [
+          "sources:src-059"
+        ],
+        "observed_on": "2026-12-10",
+        "evidence_urls": [
+          "https://hn.algolia.com/about",
+          "https://github.com/algolia/hn-search"
+        ],
+        "scope": "First-party HN Search About documentation says its index is updated through the official Hacker News API; Algolia's repository documents the associated indexed fields and Firebase crawling API. HN Search results therefore share upstream submission provenance with sources:src-059 and are not an independent publication source. This is a documented historical lineage relationship; current completeness and service state are unverified."
+      }
     },
     {
       "record_id": "sources:src-061",
@@ -11320,7 +11744,7 @@
       "name": "Lobsters",
       "seed_url": "https://lobste.rs/",
       "intended_data": "recent relevant metadata, original URLs and dates",
-      "canonical_endpoint": null,
+      "canonical_endpoint": "https://lobste.rs/rss",
       "proposed_method": "advertised_feed_then_documented_api_then_permitted_structured_page",
       "authorized_retrieval_method": null,
       "robots_terms_api_restrictions": "source-specific review required",
@@ -11330,28 +11754,38 @@
       "local_minimum_poll_seconds": 21600,
       "effective_minimum_poll_seconds": null,
       "pagination": "one feed/page default; details require documented exception",
-      "timestamps": null,
+      "timestamps": "Community submission metadata; original linked-publication date not established",
       "conditional_requests": null,
-      "expected_format": null,
-      "validation_evidence": [],
+      "expected_format": "RSS; public site-wide endpoint documented in About page, not request-verified",
+      "validation_evidence": [
+        {
+          "url": "https://lobste.rs/about",
+          "checked_on": "2026-12-10",
+          "evidence_kind": "opened_official_community_feed_documentation",
+          "scope": "Lobsters describes itself as a computing-focused link aggregation and discussion community. Its About page says public site-wide and per-tag RSS feeds are available; private filtered feeds are for logged-in users. The page explains that submitters choose tags and that story ranking reflects user activity, and documents normalization of duplicate submitted URLs. This supports a public feed discovery and community-discussion role, not original authorship or publication-date verification. The public RSS listing does not establish permission to republish linked publisher content. No feed response, robots/terms, request limits, live reachability, or collector approval was checked.",
+          "access_class": "public_documentation_opened",
+          "retrieval_method": "single human-viewed first-party About page",
+          "retrieval_scope": "One About page; RSS endpoint was linked/documented but not requested."
+        }
+      ],
       "alternative_channels": [],
       "missing_evidence": [
-        "advertised feed/API endpoint",
-        "source-specific terms/robots",
-        "timestamps, validators and pagination",
-        "current channel activity",
-        "source activation approval"
+        "RSS response, current item coverage and feed timestamps",
+        "Source-specific terms, robots policy, and applicable request limits",
+        "Publisher-level authorship and original publication dates for linked items",
+        "Source activation approval"
       ],
       "status": "pending",
       "enabled": false,
       "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
       "next_research_queries": [
-        "Lobsters official publishing feed API terms",
-        "Lobsters original work GitHub blog talks"
+        "Lobsters RSS response, robots/terms and applicable request limits",
+        "Publisher-level authorship and original publication date for linked stories"
       ],
-      "queries_executed": false,
+      "queries_executed": true,
       "seed_verification": "pending",
-      "publication_review_artifact": null
+      "publication_review_artifact": null,
+      "research_status": "documentary_review"
     },
     {
       "record_id": "sources:src-062",
@@ -14293,6 +14727,26 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://blog.google/security/how-google-is-making-cybersecurity-advice-from-ai-more-helpful/",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-11-17",
+          "evidence_kind": "opened_first_party_joint_research_publication",
+          "scope": "Google Security Blog post by Kurt Thomas and Sai Teja Peddinti, both identified as Google research scientists, describes joint HelpBench research with University College London. It reports a 450-question benchmark, evaluates 18 models, links the arXiv preprint, and says the work is scheduled to appear at NeurIPS 2026. This is corporate-published joint research, not an independent evaluation of Google; no feed/API request, current full-text feed behavior, or collection permission was tested.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party publication page",
+          "retrieval_scope": "One Google Security Blog article; its linked arXiv paper was separately opened for author/affiliation and method scope. No feed/API request, robots/terms audit, or collector request."
+        },
+        {
+          "url": "https://arxiv.org/pdf/2606.24819",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-06-23",
+          "evidence_kind": "opened_joint_research_preprint",
+          "scope": "Preprint “HelpBench: Assessing the Ability of LLMs to Provide Privacy, Safety, and Security Advice” lists University College London and Google affiliations, introduces a 450-question benchmark, and reports evaluation of 18 model versions. The paper itself labels this copy a preprint. Its authors include the company whose model is evaluated; it is not independent evaluation of Google or live evidence that HelpBench meets OpenRadar editorial acceptance.",
+          "access_class": "public_pdf_opened",
+          "retrieval_method": "browser_open of public arXiv PDF",
+          "retrieval_scope": "One 36-page preprint; no corpus download, model run, feed/API request, or collection permission."
         }
       ],
       "alternative_channels": [
@@ -14357,6 +14811,16 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-03-12",
+          "evidence_kind": "opened_first_party_corporate_research_evaluation",
+          "scope": "Microsoft Research Blog page names four Microsoft Research authors and describes AgentRx plus a released benchmark of 115 manually annotated failed trajectories across tau-bench, Flash, and Magentic-One, with a nine-category taxonomy. It reports +23.6% absolute failure-localization accuracy and +22.9% root-cause attribution over prompting baselines, and links the paper and code/data. This documents a first-party corporate research evaluation and its stated scope/results, not an independent evaluation or independent replication; no feed/API policy or collection permission was reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party Microsoft Research publication",
+          "retrieval_scope": "One article page only; no feed/API or collector request."
         }
       ],
       "alternative_channels": [
@@ -14421,6 +14885,16 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://blog.trailofbits.com/2026/09/15/1passwords-ai-patching-benchmark-is-misleading/",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-09-15",
+          "evidence_kind": "opened_first_party_practitioner_evaluation_review",
+          "scope": "Trail of Bits authors critique 1Password’s FLAWED benchmark, citing a six-vulnerability sample, prompts to apply incorrect fixes (22% of trials), and a mode that prohibited building or testing (36%). They reanalyze a subset: 2,634 of 3,067 patches (86%) blocked the supplied exploit, while explicitly cautioning that exploit blocking does not establish a complete repair. The article also draws on Trail of Bits consulting records and Patch the Planet, its joint initiative with OpenAI, and states that direct human/agent comparison requires the same tasks and working conditions. This is first-party practitioner analysis with disclosed institutional involvement, not independent replication. One article page only; feed/API terms and collection permission were not reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party Trail of Bits article",
+          "retrieval_scope": "One article page only; no feed/API or collector request."
         }
       ],
       "alternative_channels": [],
@@ -14503,7 +14977,7 @@
       "registry": "sources",
       "name": "METR",
       "seed_url": "https://metr.org/",
-      "intended_data": "Original substantive AI/security publications",
+      "intended_data": "Original METR independent evaluations and research on AI capabilities and risks",
       "canonical_endpoint": null,
       "proposed_method": "identity_and_channel_discovery",
       "authorized_retrieval_method": null,
@@ -14523,6 +14997,25 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-11-05",
+          "evidence_kind": "opened_first_party_independent_evaluation",
+          "scope": "METR's first-party public report describes an 11-week high-access evaluation of Anthropic's AI R&D acceleration, performed by 2.5 METR FTE and self-described as independent. The report discloses boundaries: Anthropic could approve or reject information requests and had unilateral redaction rights over non-public information; METR did not request or receive samples of unreleased models and took no payment, though Anthropic provided free tokens. Several evidence categories and findings are partly or fully redacted. This documents one external evaluation with stated limits, not a fully transparent or independently reproducible result.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party METR publication",
+          "retrieval_scope": "One public report page only; no feed/API, robots/terms, or collector request reviewed."
+        },
+        {
+          "url": "https://metr.org/time-horizons/",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_evaluation_methodology_and_limits",
+          "scope": "METR’s first-party Task-Completion Time Horizons page says it is no longer actively updated and was last updated September 8, 2026. It describes the TH 1.1 task suite (over 100 software tasks), logistic success-probability fits, contracted human task-time baselines, and notes estimates may overstate expert times because contractors have less task context. It warns that measurements above 16 hours are unreliable, models may be skipped or evaluated late, and comprehensive model coverage is not promised. Its CC BY 4.0 license is stated for the data and plots only; this page does not establish feed/API terms or collection permission. This records methodology and declared limits, not a new model result or independent replication.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party methodology page",
+          "retrieval_scope": "One methodology page only; no feed/API or collector request."
         }
       ],
       "alternative_channels": [],
@@ -14574,6 +15067,12 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_first_party_independent_benchmark_review_methodology",
+          "scope": "Epoch AI's own benchmark-review index documents a review program for external AI benchmarks. It names benchmark verdicts and dates, states that Epoch-created benchmarks are excluded from its own reviews due to conflict of interest, says external reviews are commissioned for Epoch-created benchmarks, and notes that reviews are generally unpaid with exceptions disclosed. It warns that insufficient public information yields 'Not enough information' and limits disclosed results to generic error categories to avoid benchmark leakage. This supports Epoch's role as a first-party publisher of external benchmark reviews with disclosed conflict boundaries; it does not establish methodological independence for any specific verdict, source-feed access, or collection permission. No feed/API or collector request was made."
         }
       ],
       "alternative_channels": [],
@@ -14625,6 +15124,36 @@
           "checked_on": "2026-12-03",
           "scope": "Named primary publication/identity documentary review; no live collection smoke.",
           "evidence_kind": "opened_primary_page"
+        },
+        {
+          "url": "https://www.ncsc.gov.uk/blog-post/introducing-guidelines-secure-ai-system-development",
+          "checked_on": "2026-12-09",
+          "publication_date": "2023-11-27",
+          "evidence_kind": "opened_official_advisory_record",
+          "scope": "Opened the first-party NCSC blog post by Claire W, NCSC Cyber Policy. It is dated 27 November 2023 and announces the co-published Guidelines for secure AI system development from NCSC, CISA and 21 other agencies. It identifies guidance for AI system providers and stakeholders across design, development, deployment and operation. This is evidence of one official advisory record, not a recurring source endpoint, current reachability, or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party advisory page",
+          "retrieval_scope": "One official NCSC page only; no feed/API, robots/terms, or collector request reviewed."
+        },
+        {
+          "url": "https://www.ncsc.gov.uk/report/artificial-intelligence-and-cyber-intrusion",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-11-03",
+          "evidence_kind": "opened_official_threat_assessment",
+          "scope": "First-party NCSC report states that NCSC Assessment combines classified intelligence, industry knowledge, academic material, and open sources to produce independent key judgements for UK cyber-security policy. It sets out probabilistic judgements and three plausible 2028 scenarios, explicitly saying the scenarios are not predictions and that surprise remains possible. This establishes official assessment role and stated sourcing/method framing, not access to underlying classified evidence, independent replication, a recurring feed endpoint, live reachability, or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party assessment page",
+          "retrieval_scope": "One NCSC report page; no feed/API, robots/terms, or collector request reviewed."
+        },
+        {
+          "url": "https://www.ncsc.gov.uk/sites/default/files/2026-12/A-major-step-change-in-AIs-offensive-cyber-capability-demands-a-response_0.pdf",
+          "checked_on": "2026-12-09",
+          "publication_date": "2026-12-01",
+          "evidence_kind": "opened_official_joint_evaluation_assessment",
+          "scope": "First-party NCSC publication says the GPT Astra model challenge was conducted by the AI Security Institute working with NCSC in a simulated hardened company network without a planted vulnerable route. NCSC explicitly says the challenge is not a perfect live-enterprise simulation and does not prove reliable compromise of any hardened organisation or evasion of a capable security operations team. This records one joint evaluation and its stated limitations; it is not independent replication, a recurring source endpoint, current reachability, or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party NCSC PDF",
+          "retrieval_scope": "One official NCSC assessment only; no feed/API, robots/terms, or collector request reviewed."
         }
       ],
       "alternative_channels": [],
@@ -15268,6 +15797,167 @@
       ],
       "access_status": "public_allowed",
       "research_queries": []
+    },
+    {
+      "record_id": "sources:src-cisa-ai-roadmap",
+      "source_id": "src-cisa-ai-roadmap",
+      "registry": "sources",
+      "name": "CISA AI Roadmap",
+      "seed_url": "https://www.cisa.gov/sites/default/files/2023-11/2023-2024_CISA-Roadmap-for-AI_508c.pdf",
+      "intended_data": "Official CISA policy and advisory documents on AI, cybersecurity, and critical infrastructure; this record is a dated roadmap only.",
+      "canonical_endpoint": null,
+      "proposed_method": "identity_and_channel_discovery",
+      "authorized_retrieval_method": null,
+      "robots_terms_api_restrictions": "Source-specific policy review required; this document review is not collection permission.",
+      "authentication": "Unknown for any collection channel",
+      "cost": "No paid access authorized",
+      "rate_limits": null,
+      "local_minimum_poll_seconds": 21600,
+      "effective_minimum_poll_seconds": null,
+      "pagination": "one feed/page default; details require documented exception",
+      "timestamps": null,
+      "conditional_requests": null,
+      "expected_format": null,
+      "validation_evidence": [
+        {
+          "url": "https://www.cisa.gov/sites/default/files/2023-11/2023-2024_CISA-Roadmap-for-AI_508c.pdf",
+          "checked_on": "2026-12-09",
+          "publication_date": "2023-11",
+          "evidence_kind": "opened_official_government_ai_security_roadmap",
+          "scope": "First-party CISA PDF identifies itself as the November 2023 2023–2024 AI Roadmap. It describes CISA’s intended roles in AI assurance, secure development guidance, AI threat mitigation for critical infrastructure, and coordination with government and international partners. These are stated plan objectives for a past planning period, not evidence that each action occurred or that this is a current advisory/feed. Publicly opened PDF only; no feed/API, terms, or collection permission reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed official CISA PDF",
+          "retrieval_scope": "One dated roadmap PDF; no feed/API or collector request."
+        },
+        {
+          "url": "https://www.cisa.gov/sites/default/files/2023-10/Shifting-the-Balance-of-Cybersecurity-Risk-Principles-and-Approaches-for-Secure-by-Design-Software.pdf#page=6",
+          "checked_on": "2026-12-09",
+          "publication_date": "2023-10",
+          "evidence_kind": "opened_official_multilateral_secure_by_design_guidance",
+          "scope": "Official CISA-hosted October 2023 update to the multi-agency Shifting the Balance of Cybersecurity Risk report. The report names CISA and partner government cybersecurity agencies as authoring organizations and explicitly says its secure-by-design principles apply to AI software systems and models. This establishes co-authored guidance provenance and stated applicability only; it is not an advisory for a specific vulnerability, evidence of implementation or independent evaluation, or current feed coverage. Publicly opened report only; no feed/API, terms, or collection permission reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed official CISA-hosted PDF",
+          "retrieval_scope": "One dated multi-agency guidance report; no feed/API or collector request."
+        },
+        {
+          "url": "https://www.cisa.gov/sites/default/files/2025-01/JCDC%20AI%20Playbook%20TLP%20CLEAR_1.14.25_508c%201.pdf",
+          "checked_on": "2026-12-09",
+          "publication_date": "2025-01-14",
+          "evidence_kind": "opened_official_ai_cybersecurity_information_sharing_playbook",
+          "scope": "CISA’s January 14, 2025 JCDC AI Cybersecurity Collaboration Playbook says CISA led its development with federal, international, and private-sector partners through JCDC, and explains voluntary sharing of AI-related incident and vulnerability information. It is operational guidance for incident responders, security analysts, and technical staff. The document is TLP:CLEAR, but its voluntary incident-information sharing process does not grant permission to collect CISA publications or join JCDC. The playbook excludes AI safety, fairness, and ethics, is not comprehensive incident-reporting guidance, and does not create public requirements. Publicly opened PDF only; no feed/API, terms, or collection permission reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed official CISA-hosted PDF",
+          "retrieval_scope": "One dated playbook PDF; no feed/API or collector request."
+        }
+      ],
+      "alternative_channels": [],
+      "missing_evidence": [
+        "Current CISA publication endpoint and source-specific retrieval policy; verify current activity separately from this 2023–2024 roadmap."
+      ],
+      "status": "pending",
+      "enabled": false,
+      "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
+      "research_status": "documentary_review",
+      "identity_status": "verified",
+      "identity_scope": "Official CISA-issued AI roadmap; this record documents one historical policy publication only.",
+      "access_status": "policy_unknown"
+    },
+    {
+      "record_id": "sources:src-nist-genai-eval",
+      "source_id": "src-nist-genai-eval",
+      "registry": "sources",
+      "name": "NIST Generative AI Evaluation Program",
+      "seed_url": "https://www.nist.gov/programs-projects/generative-artificial-intelligence-evaluation-program-genai",
+      "intended_data": "Official NIST generative-AI evaluation program descriptions, challenge plans, tasks, and public results when available; no specific result is asserted by this record.",
+      "canonical_endpoint": null,
+      "proposed_method": "identity_and_channel_discovery",
+      "authorized_retrieval_method": null,
+      "robots_terms_api_restrictions": "Review NIST terms and program-specific access policy before any collection; page review is not collection permission.",
+      "authentication": "Unknown for any collection channel or challenge platform",
+      "cost": "No paid access authorized",
+      "rate_limits": null,
+      "local_minimum_poll_seconds": 21600,
+      "effective_minimum_poll_seconds": null,
+      "pagination": "one feed/page default; details require documented exception",
+      "timestamps": null,
+      "conditional_requests": null,
+      "expected_format": null,
+      "validation_evidence": [
+        {
+          "url": "https://www.nist.gov/programs-projects/generative-artificial-intelligence-evaluation-program-genai",
+          "checked_on": "2026-12-09",
+          "publication_date": "2025-09-29",
+          "evidence_kind": "opened_official_government_genai_evaluation_program",
+          "scope": "NIST identifies this ongoing program as administered by the Technology Test and Evaluation Division of its Information Technology Laboratory to assess generative-AI technologies developed by the global research community. The page says the umbrella program supports evaluations for research and measurement science and links Code Challenge 2025, Image Challenges 2025/2026, and Text Challenges 2024 and 2026. It was created September 29, 2025 and updated May 7, 2026. This verifies the official program role and listed task categories only; the page does not present specific evaluation results, establish independence for any result, or promise comprehensive coverage. The linked challenge server is not reviewed here. No feed/API, terms, challenge-platform access, or collection permission reviewed.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party NIST program page",
+          "retrieval_scope": "One program page only; no challenge platform, feed/API, or collector request."
+        }
+      ],
+      "alternative_channels": [],
+      "missing_evidence": [
+        "NIST source-specific terms and collection policy; feed/API or documented retrieval endpoint; public result coverage and challenge-platform access rules."
+      ],
+      "status": "pending",
+      "enabled": false,
+      "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
+      "research_status": "documentary_review",
+      "identity_status": "verified",
+      "identity_scope": "Official NIST GenAI evaluation-program page; does not verify specific result authorship, complete program coverage, or challenge-platform access.",
+      "access_status": "policy_unknown"
+    },
+    {
+      "record_id": "sources:src-aisi-frontier-trends",
+      "source_id": "src-aisi-frontier-trends",
+      "registry": "sources",
+      "name": "UK AI Security Institute Frontier AI Trends Report",
+      "seed_url": "https://www.aisi.gov.uk/frontier-ai-trends-report",
+      "intended_data": "Official AISI frontier-model capability and safeguard evaluation reports and methodology; this candidate records the first public trends report only.",
+      "canonical_endpoint": null,
+      "proposed_method": "identity_and_channel_discovery",
+      "authorized_retrieval_method": null,
+      "robots_terms_api_restrictions": "Review source terms and applicable access policy before collection; documentary page review is not collection permission.",
+      "authentication": "Unknown for any publication or report endpoint",
+      "cost": "No paid access authorized",
+      "rate_limits": null,
+      "local_minimum_poll_seconds": 21600,
+      "effective_minimum_poll_seconds": null,
+      "pagination": "one feed/page default; details require documented exception",
+      "timestamps": null,
+      "conditional_requests": null,
+      "expected_format": null,
+      "validation_evidence": [
+        {
+          "url": "https://www.aisi.gov.uk/frontier-ai-trends-report",
+          "checked_on": "2026-12-09",
+          "evidence_kind": "opened_official_government_frontier_ai_evaluation_report",
+          "scope": "AISI identifies this as its first public evidence-based assessment, aggregating two years of frontier-model testing. The report describes evaluations across cyber, autonomy, chemistry and biology, safeguards, and societal impacts; it says AISI tested more than 30 frontier systems. It states these are high-level trends, not a forecast or model/developer comparison, and not a comprehensive literature review; some high-risk task details are withheld and the institute may underestimate capability ceilings. Results are primarily aggregated from AISI internal evaluations, not independent replication. The report does not establish complete model coverage, a recurring publication endpoint, or collection permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party AISI report page",
+          "retrieval_scope": "One report page only; no dataset, feed/API, or collector request."
+        },
+        {
+          "url": "https://www.gov.uk/government/publications/ai-security-institute-frontier-ai-trends-report-factsheet",
+          "checked_on": "2026-12-09",
+          "publication_date": "2025-12-18",
+          "evidence_kind": "opened_official_government_report_factsheet",
+          "scope": "The Department for Science, Innovation and Technology and AI Security Institute factsheet dates the report 2025-12-18 and describes it as a public summary of two years of AISI frontier-model testing since November 2023. This corroborates the report publication date and government issuer; it does not establish independent replication, full results coverage, a collection endpoint, or permission.",
+          "access_class": "public_page_opened",
+          "retrieval_method": "single human-viewed first-party GOV.UK factsheet",
+          "retrieval_scope": "One report factsheet only; no feed/API or collector request."
+        }
+      ],
+      "alternative_channels": [],
+      "missing_evidence": [
+        "Recurring report/feed endpoint, source-specific access/collection policy, complete public evaluation-results coverage, and results-specific replication or access limits."
+      ],
+      "status": "pending",
+      "enabled": false,
+      "failure_policy": "fail closed; no same-run retry for access/security rejection; report pending/restricted/discovery coverage separately",
+      "research_status": "documentary_review",
+      "identity_status": "verified",
+      "identity_scope": "Official UK AI Security Institute report and GOV.UK factsheet; evaluation output is primarily internal and is not independent replication.",
+      "access_status": "policy_unknown"
     }
   ],
   "baseline_seed_file_sha256": {

@@ -1012,6 +1012,39 @@
       "enabled": false,
       "collection_endpoint": null,
       "notes": "Reviewed offered RSS syndication; launch approval applies. No linked-page crawling. Evidence: docs/review/PERSONAL-TECH-DIGEST-2026-12-05.md"
+    },
+    {
+      "id": "src-cisa-ai-roadmap",
+      "name": "CISA AI Roadmap",
+      "url": "https://www.cisa.gov/sites/default/files/2023-11/2023-2024_CISA-Roadmap-for-AI_508c.pdf",
+      "kind": "official_site",
+      "priority": "secondary",
+      "verification": "pending",
+      "enabled": false,
+      "collection_endpoint": null,
+      "notes": "First-party 2023–2024 policy roadmap reviewed as dated documentary evidence; it does not establish current source activity, a feed, collection policy, or permission. No runtime activation."
+    },
+    {
+      "id": "src-nist-genai-eval",
+      "name": "NIST Generative AI Evaluation Program",
+      "url": "https://www.nist.gov/programs-projects/generative-artificial-intelligence-evaluation-program-genai",
+      "kind": "official_site",
+      "priority": "secondary",
+      "verification": "pending",
+      "enabled": false,
+      "collection_endpoint": null,
+      "notes": "Official NIST program page reviewed for role and task categories only. Evaluation-result coverage, source-specific terms, feed/API and collection permission remain unverified; no runtime activation."
+    },
+    {
+      "id": "src-aisi-frontier-trends",
+      "name": "UK AI Security Institute Frontier AI Trends Report",
+      "url": "https://www.aisi.gov.uk/frontier-ai-trends-report",
+      "kind": "official_site",
+      "priority": "secondary",
+      "verification": "pending",
+      "enabled": false,
+      "collection_endpoint": null,
+      "notes": "Official government evaluation report reviewed as documentary evidence only. Report coverage, publication endpoint, terms and collection permission remain unverified; no runtime activation."
     }
   ]
 }
