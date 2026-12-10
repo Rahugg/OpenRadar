@@ -15,7 +15,7 @@ from radar.bot_setup import interactive_pair, load_pairing
 from radar.inference import OwnedOllamaServer
 from contextlib import contextmanager, ExitStack
 from radar.governor import Deferred, RunLock
-from radar.inference import AI_MODES, CLOUD_PROVIDERS
+from radar.inference import AI_MODES, CLOUD_ENDPOINTS, CLOUD_PROVIDERS
 from radar.startup import approve_launch_sources, prepare_startup, read_telegram_env, StartupError, TOKEN_PATTERN
 
 
@@ -31,6 +31,16 @@ def default_data_dir():
     if env_dir:
         return Path(env_dir)
     return Path.home() / ('Library/Application Support/radar' if sys.platform == 'darwin' else '.local/share/radar')
+
+
+def _cloud_privacy_notice(provider):
+    endpoint = CLOUD_ENDPOINTS[provider]
+    return (
+        f'Privacy and cost notice: {provider} at {endpoint} receives selected source '
+        'titles, excerpts, URLs, publication/author metadata, and configured report instructions. '
+        'Requests may incur provider API charges; OpenRadar request and estimated-spend limits '
+        'are local estimates and do not guarantee the provider bill.'
+    )
 
 
 def menu():
@@ -378,9 +388,10 @@ def main(argv=None):
             elif args.command == 'provider':
                 if args.prov_command == 'activate':
                     accept = args.accept_privacy_cost
+                    if args.mode in CLOUD_PROVIDERS:
+                        print(_cloud_privacy_notice(args.mode), file=sys.stderr)
                     if args.mode in CLOUD_PROVIDERS and not accept:
                         if sys.stdin.isatty():
-                            print(f'Notice: activating {args.mode} transmits bounded selected source excerpts to {args.mode} and incurs provider API costs.')
                             accept = input('Accept privacy and cost notice? [y/N] ').strip().lower() == 'y'
                     res = app.configure_ai(args.radar, mode=args.mode, model=args.model, activate=(args.mode != 'none'), privacy_notice_accepted=accept)
                     print(json.dumps(res, indent=2))

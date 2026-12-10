@@ -14,6 +14,10 @@ from urllib.parse import urlsplit
 
 from radar.core import MAX_BYTES, canonical_url
 
+_NAT64_WELL_KNOWN = ipaddress.ip_network('64:ff9b::/96')
+_IPV4_TRANSITION_RELAY = ipaddress.ip_network('192.88.99.0/24')
+_ORCHIDV2 = ipaddress.ip_network('2001:20::/28')
+
 
 @dataclass(frozen=True)
 class Response:
@@ -39,7 +43,11 @@ def public_addresses(addresses):
         raise ValueError('invalid DNS answer set')
     for value in addresses:
         ip = ipaddress.ip_address(value)
-        if not ip.is_global or (isinstance(ip, ipaddress.IPv6Address) and (ip.ipv4_mapped or ip.sixtofour or ip.teredo)):
+        transition_relay = isinstance(ip, ipaddress.IPv4Address) and ip in _IPV4_TRANSITION_RELAY
+        if (not ip.is_global or ip.is_multicast or transition_relay
+                or (isinstance(ip, ipaddress.IPv6Address) and
+                    (ip.scope_id is not None or ip.ipv4_mapped or ip.sixtofour or ip.teredo
+                     or ip in _NAT64_WELL_KNOWN or ip in _ORCHIDV2))):
             raise ValueError('nonpublic DNS answer')
     return addresses
 
@@ -109,6 +117,16 @@ def trusted_context():
 
 def fetch_https(url, headers, *, allowed_urls=(), resolver=resolve, dial=None, context=None):
     u = validate_endpoint(url, allowed_urls)
+    # Reject disallowed headers before DNS or socket work. Even rejected
+    # credentials must not cause an outbound connection attempt.
+    safe_headers = {'Host': u.hostname, 'User-Agent': 'Radar/0.1 personal-reader', 'Accept-Encoding': 'identity', 'Connection': 'close'}
+    for key, value in headers.items():
+        if key not in ('If-None-Match', 'If-Modified-Since', 'Accept') or not isinstance(value, str) or len(value) > 1024 or '\r' in value or '\n' in value:
+            raise ValueError('unsafe public header')
+        safe_headers[key] = value
+    ctx = context if context is not None else trusted_context()
+    if not ctx.check_hostname or ctx.verify_mode != ssl.CERT_REQUIRED:
+        raise ValueError('TLS verification required')
     start = time.monotonic()
     addresses = public_addresses(resolver(u.hostname))
     address = ipaddress.ip_address(addresses[0])
@@ -129,9 +147,6 @@ def fetch_https(url, headers, *, allowed_urls=(), resolver=resolve, dial=None, c
         sock.settimeout(min(5, max(0.001, 30 - (time.monotonic() - start))))
         sockaddr = (str(address), 443, 0, 0) if address.version == 6 else (str(address), 443)
         sock.connect(sockaddr)  # numeric, checked address; no second hostname lookup
-        ctx = context if context is not None else trusted_context()
-        if not ctx.check_hostname or ctx.verify_mode != ssl.CERT_REQUIRED:
-            raise ValueError('TLS verification required')
         sock = ctx.wrap_socket(sock, server_hostname=u.hostname, do_handshake_on_connect=False)
         sock.settimeout(min(5, max(0.001, 30 - (time.monotonic() - start))))
         sock.do_handshake()
@@ -139,11 +154,6 @@ def fetch_https(url, headers, *, allowed_urls=(), resolver=resolve, dial=None, c
         conn = http.client.HTTPConnection(u.hostname, 443, timeout=15)
         conn.response_class = BoundedResponse
         conn.sock = sock
-        safe_headers = {'Host': u.hostname, 'User-Agent': 'Radar/0.1 personal-reader', 'Accept-Encoding': 'identity', 'Connection': 'close'}
-        for key, value in headers.items():
-            if key not in ('If-None-Match', 'If-Modified-Since', 'Accept') or not isinstance(value, str) or len(value) > 1024 or '\r' in value or '\n' in value:
-                raise ValueError('unsafe public header')
-            safe_headers[key] = value
         conn.request('GET', u.path + ('?' + u.query if u.query else ''), headers=safe_headers)
         response = conn.getresponse()
         pairs = response.getheaders()

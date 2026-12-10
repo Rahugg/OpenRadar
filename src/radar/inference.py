@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from radar.credentials import sanitize_text
+from radar.credentials import sanitize_text, validate_secret
 
 AI_MODES = ('none', 'local', 'openai', 'anthropic', 'gemini', 'openrouter')
 CLOUD_PROVIDERS = ('openai', 'anthropic', 'gemini', 'openrouter')
@@ -266,13 +266,14 @@ def _http_json(url, *, method='GET', payload=None, headers=None, timeout=15.0, t
             raise InferenceCancelled()
         if not ok:raise value
         return value
-    handlers = [_NoRedirect()]
+    # Do not inherit urllib's ambient proxy configuration. Cloud credentials
+    # and request metadata must go only to the provider endpoint shown at
+    # activation time, never through an unreviewed proxy from the environment.
+    handlers = [urllib.request.ProxyHandler({}), _NoRedirect()]
     if tls:
         handlers.insert(0, urllib.request.HTTPSHandler(context=_ssl_context()))
     else:
         handlers.insert(0, _LocalHTTPHandler(_control) if _control is not None else urllib.request.HTTPHandler())
-        # Local inference must never be routed through an ambient HTTP proxy.
-        handlers.insert(0, urllib.request.ProxyHandler({}))
     opener = urllib.request.build_opener(*handlers)
     req_headers = {'Accept': 'application/json'}
     if payload is not None:
@@ -704,6 +705,7 @@ def _call_provider(provider, model, prompt, *, api_key=None, ollama_endpoint='ht
 
     if not api_key:
         raise ValueError(f'missing credential for {provider}')
+    api_key = validate_secret(api_key)
     url = CLOUD_ENDPOINTS[provider]
     call = transport or (lambda u, m='POST', p=None, h=None: _http_json(u, method=m, payload=p, headers=h, tls=True, secrets=(api_key,)))
 
@@ -775,12 +777,18 @@ def summarize_with_evidence(
                 transport=transport,
             )
         except Exception as exc:
-            return extractive_summary(items, fallback_reason=str(exc))
+            # Fallback reasons are persisted in reports. Treat local-runtime
+            # failures as potentially secret-bearing diagnostic text too.
+            return extractive_summary(items, fallback_reason=sanitize_text(str(exc), (api_key,) if api_key else ()))
     elif mode in CLOUD_PROVIDERS:
         if not settings['activated'] or not settings['privacy_notice_accepted'] or not settings['model']:
             return extractive_summary(items, fallback_reason=f'{mode} not explicitly activated')
         if not api_key:
             return extractive_summary(items, fallback_reason=f'{mode} credential not connected')
+        try:
+            api_key = validate_secret(api_key)
+        except ValueError:
+            return extractive_summary(items, fallback_reason=f'{mode} credential rejected')
     else:
         return extractive_summary(items, fallback_reason='unsupported mode')
 

@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from radar.core import Item, Store, parse_feed, parse_releases, parse_hn, render_report
+from radar.core import MAX_BYTES, Item, Store, parse_feed, parse_json, parse_releases, parse_hn, render_report
 from radar.coverage import audit_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,9 +33,55 @@ class CoreTests(unittest.TestCase):
             with self.subTest(body=body[:25]), self.assertRaises(ValueError):
                 parse_feed(body, 'rss')
 
+    def test_oversized_feed_is_rejected_before_parser_construction(self):
+        with patch('radar.core.expat.ParserCreate', side_effect=AssertionError('oversized XML reached parser')) as create:
+            with self.assertRaisesRegex(ValueError, '^invalid feed size$'):
+                parse_feed(b'x' * (MAX_BYTES + 1), 'oversized-xml-fixture')
+        create.assert_not_called()
+
+    def test_feed_xml_depth_and_node_limits_fail_closed(self):
+        too_deep = b'<rss>' + b'<channel>' * 33 + b'</channel>' * 33 + b'</rss>'
+        too_many_nodes = (
+            b'<rss><channel>'
+            + b'<item><title>x</title></item>' * 2600
+            + b'</channel></rss>'
+        )
+        for body in (too_deep, too_many_nodes):
+            with self.subTest(size=len(body)), self.assertRaisesRegex(
+                    ValueError, '^feed complexity limit$'):
+                parse_feed(body, 'hostile-xml-fixture')
+
     def test_utf16_entity_is_rejected(self):
         with self.assertRaises(ValueError):
             parse_feed('<!DOCTYPE rss [<!ENTITY x "boom">]><rss/>'.encode('utf-16'), 'rss')
+
+    def test_rss_parser_rejects_local_and_network_external_entities_without_io(self):
+        with tempfile.TemporaryDirectory() as directory:
+            secret = Path(directory) / 'local-secret.txt'
+            secret.write_text('SYNTHETIC_LOCAL_FILE_CANARY', encoding='utf-8')
+            payloads = (
+                f'<!DOCTYPE rss [<!ENTITY xxe SYSTEM "{secret.as_uri()}">]>'
+                '<rss><channel><item><title>&xxe;</title></item></channel></rss>',
+                '<!DOCTYPE rss [<!ENTITY xxe SYSTEM "http://127.0.0.1:9/xxe">]>'
+                '<rss><channel><item><title>&xxe;</title></item></channel></rss>',
+                '<!DOCTYPE rss [<!ENTITY a "ha"><!ENTITY b "&a;&a;&a;&a;">]>'
+                '<rss><channel><item><title>&b;</title></item></channel></rss>',
+            )
+            with (
+                patch('builtins.open', side_effect=AssertionError('Python file open forbidden')) as builtin_open,
+                patch('io.open', side_effect=AssertionError('Path file open forbidden')) as io_open,
+                patch('os.open', side_effect=AssertionError('OS file open forbidden')) as os_open,
+                patch.object(socket.socket, 'connect') as connect,
+                patch.object(socket.socket, 'connect_ex', autospec=True) as connect_ex,
+            ):
+                for payload in payloads:
+                    with self.subTest(payload=payload[:70]), self.assertRaisesRegex(ValueError, '^DTD forbidden$'):
+                        parse_feed(payload.encode(), 'hostile-xml-fixture')
+                builtin_open.assert_not_called()
+                io_open.assert_not_called()
+                os_open.assert_not_called()
+                connect.assert_not_called()
+                connect_ex.assert_not_called()
 
     def test_releases_distinguish_versions_and_ignore_drafts(self):
         rows = [{'id': n, 'name': 'Release', 'tag_name': f'v{n}', 'html_url': f'https://example.org/releases/{n}', 'published_at': '2026-12-01T00:00:00Z', 'draft': False} for n in [1, 2]]
@@ -58,6 +104,13 @@ class CoreTests(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 Item('x', url, 'title')
 
+    def test_deeply_nested_json_fails_as_controlled_parse_error(self):
+        payload = b'[' * 2048 + b'0' + b']' * 2048
+        self.assertLess(len(payload), MAX_BYTES)
+        with self.assertRaisesRegex(ValueError, '^JSON nesting limit$'):
+            parse_json(payload)
+        self.assertEqual(parse_json(b'{"brackets":"[[[[{{{{"}'), {'brackets': '[[[[{{{{'})
+
     def test_item_batch_rolls_back_when_report_write_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             with Store(Path(tmp) / 'radar.sqlite3') as store:
@@ -75,6 +128,74 @@ class CoreTests(unittest.TestCase):
             (path / 'link').symlink_to(path / 'target')
             with self.assertRaises(ValueError):
                 Store(path / 'link')
+
+    def test_new_storage_directory_and_database_are_private(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp) / 'private-data'
+            database = data_dir / 'radar.sqlite3'
+            previous_umask = os.umask(0)
+            try:
+                with Store(database) as store:
+                    self.assertEqual(store.con.execute('PRAGMA user_version').fetchone()[0], 3)
+                    self.assertEqual(data_dir.stat().st_mode & 0o777, 0o700)
+                    self.assertEqual(database.stat().st_mode & 0o777, 0o600)
+            finally:
+                os.umask(previous_umask)
+
+    def test_existing_shared_storage_directory_is_rejected_without_chmod_or_sqlite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp) / 'shared-data'
+            data_dir.mkdir(mode=0o700)
+            os.chmod(data_dir, 0o755)
+            database = data_dir / 'radar.sqlite3'
+
+            with patch('radar.core.sqlite3.connect', side_effect=AssertionError('unsafe directory reached SQLite')):
+                with self.assertRaisesRegex(ValueError, '^data directory must be private \\(0700\\)$'):
+                    Store(database)
+
+            self.assertEqual(data_dir.stat().st_mode & 0o777, 0o755)
+            self.assertFalse(database.exists())
+
+    def test_sqlite_rollback_journal_is_private_during_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            database = Path(tmp) / 'private-data' / 'radar.sqlite3'
+            previous_umask = os.umask(0)
+            try:
+                with Store(database) as store:
+                    store.con.execute('BEGIN IMMEDIATE')
+                    store.con.execute(
+                        "INSERT INTO items(identity,url,title,source,retrieved_at,version,author,description,first_retrieved_at) "
+                        "VALUES('fixture','https://example.org/a','Fixture','test','now','v1','','','now')"
+                    )
+                    journal = Path(str(database) + '-journal')
+                    self.assertTrue(journal.is_file())
+                    self.assertEqual(journal.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(database.parent.stat().st_mode & 0o777, 0o700)
+                    store.con.rollback()
+            finally:
+                os.umask(previous_umask)
+
+    def test_sqlite_wal_sidecars_are_private_during_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            database = Path(tmp) / 'private-data' / 'radar.sqlite3'
+            previous_umask = os.umask(0)
+            try:
+                with Store(database) as store:
+                    mode = store.con.execute('PRAGMA journal_mode=WAL').fetchone()[0]
+                    self.assertEqual(mode.lower(), 'wal')
+                    store.con.execute('BEGIN IMMEDIATE')
+                    store.con.execute(
+                        "INSERT INTO items(identity,url,title,source,retrieved_at,version,author,description,first_retrieved_at) "
+                        "VALUES('fixture','https://example.org/a','Fixture','test','now','v1','','','now')"
+                    )
+                    for suffix in ('-wal', '-shm'):
+                        sidecar = Path(str(database) + suffix)
+                        self.assertTrue(sidecar.is_file())
+                        self.assertEqual(sidecar.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(database.parent.stat().st_mode & 0o777, 0o700)
+                    store.con.rollback()
+            finally:
+                os.umask(previous_umask)
 
     def test_sqlite_dedup_survives_restart_and_report_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:

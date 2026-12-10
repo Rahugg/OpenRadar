@@ -7,9 +7,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import socket
+from datetime import date
 
 from radar.app import Application
-from radar.channels import editorial_channel, matrix_record_policies, publication_channel, resolve_channels
+from radar.channels import (editorial_channel, matrix_blocks, matrix_record_policies,
+                            policy_state, publication_channel, resolve_channels)
 from radar.collect import Response
 from radar.config import validate_bundle
 from radar.core import Item
@@ -57,6 +59,40 @@ class RuntimeTests(unittest.TestCase):
         self.now += seconds
 
     def app(self, **limits):
+        # Temporary fixture repositories have no real-world qualification
+        # history. Give only their exact, synthetic, policy-eligible plans
+        # explicit receipts so tests of allowed dispatch remain meaningful.
+        bundle = validate_bundle(self.preset, self.root)
+        matrix = json.loads((self.root / 'docs/source-access-matrix.json').read_text())
+        records = matrix['records']
+        plans = resolve_channels(bundle, bundle, matrix_blocks(records),
+                                 record_policies=matrix_record_policies(records))
+        checked_on = date(2026, 12, 9).isoformat()
+        eligible = [plan for plan in plans.values()
+                    if editorial_channel('ai-engineering', plan) and policy_state(plan) is None]
+        entries = [{
+            'source': plan['id'], 'endpoint': plan['endpoint'], 'adapter': plan['adapter_id'],
+            'fingerprint': plan['fingerprint'], 'substantive_dated_items': 1,
+            'sample': {'url': 'https://item.example/story',
+                       'published_at': checked_on + 'T00:00:00+00:00',
+                       'title': 'Synthetic fixture publication', 'provided_text_characters': 100},
+            'scope': 'Synthetic test receipt for this exact endpoint and adapter only.',
+            'access_basis': 'public_allowed',
+            'identity_evidence': ['https://identity.example/fixture'],
+            'policy_evidence': ['https://policy.example/fixture'],
+            'reviewed_on': checked_on,
+        } for plan in eligible]
+        self.root.joinpath('docs/publication-qualifications.json').write_text(json.dumps({
+            'schema_version': 1, 'checked_on': checked_on,
+            'evidence': 'synthetic tests only; no source was contacted',
+            'entries': entries,
+            'reconciliation': {
+                'review_date': checked_on, 'eligible_plan_denominator': len(eligible),
+                'requests_authorized_maximum': len(eligible), 'requests_used': len(eligible),
+                'qualified_count': len(eligible), 'not_qualified_count': 0,
+                'unrecorded_outcomes': [],
+            },
+        }))
         return Application(self.root / 'data', self.root, now=lambda: self.now, sleep=self.sleep,
                            jitter=lambda: 0, transport=self.wire, **limits)
 
@@ -801,10 +837,22 @@ class RuntimeTests(unittest.TestCase):
         with self.app() as app:
             app.approve('bad')
             responses = [Response(200, {'content-type': 'text/plain'}, b'User-agent: *\nAllow: /'),
-                         Response(200, {'content-type': 'application/feed+json'}, json.dumps(doc).encode())]
-            with patch.object(app, 'transport', side_effect=responses):
+                         Response(200, {'content-type': 'application/feed+json',
+                                        'etag': '"nested-json-v1"',
+                                        'last-modified': 'Tue, 09 Dec 2026 00:00:00 GMT'},
+                                  json.dumps(doc).encode())]
+            with patch.object(app, 'transport', side_effect=responses) as transport:
                 row = next(row for row in app.run('ai-engineering', list(app.plans))['coverage']
                            if row['source'] == 'bad')
+                endpoint = app.plans['bad']['endpoint']
+                cache = app.con.execute(
+                    'SELECT body,etag,modified FROM fetch_cache WHERE url=?', (endpoint,)
+                ).fetchone()
+                self.assertEqual(cache, (None, None, None))
+                again = next(row for row in app.run('ai-engineering', list(app.plans))['coverage']
+                             if row['source'] == 'bad')
+                self.assertEqual(again['state'], 'stale')
+                self.assertEqual(transport.call_count, 2)
             self.assertEqual((row['state'], row['error_code']), ('failed_parse', 'invalid_source_payload'))
 
     def test_legacy_name_only_approval_and_unbound_body_require_new_review(self):

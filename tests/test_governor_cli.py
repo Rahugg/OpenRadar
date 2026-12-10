@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import socket
 import subprocess
 import sys
@@ -65,6 +66,45 @@ with Governor(Path(sys.argv[2]), now=lambda: 100000, jitter=lambda: 0, day_limit
                 with self.assertRaises(Deferred):
                     g.reserve('other', 'github')
 
+    def test_installation_and_service_budgets_survive_restart_new_runs_and_lowered_limit(self):
+        with tempfile.TemporaryDirectory() as tmp, patch(
+                'radar.governor.SERVICE_BUDGETS',
+                {'service-a': (1, None), 'service-b': (10, None), 'service-c': (10, None)}):
+            path = Path(tmp) / 'budget.sqlite3'
+            now = [100000]
+            with Governor(path, now=lambda: now[0], jitter=lambda: 0, day_limit=3) as g:
+                g.reserve('first-run', 'service-a')
+
+            now[0] += 7
+            # A changed run ID cannot reset the service quota. Lowering the
+            # installation limit also cannot erase the earlier reservation.
+            with Governor(path, now=lambda: now[0], jitter=lambda: 0, day_limit=2) as g:
+                with self.assertRaises(Deferred) as service_limit:
+                    g.reserve('second-run', 'service-a')
+                self.assertEqual(service_limit.exception.reason, 'service_day_budget')
+                g.reserve('second-run', 'service-b')
+
+            now[0] += 7
+            with Governor(path, now=lambda: now[0], jitter=lambda: 0, day_limit=2) as g:
+                with self.assertRaises(Deferred) as installation_limit:
+                    g.reserve('third-run', 'service-c')
+                self.assertEqual(installation_limit.exception.reason, 'installation_day_budget')
+
+    def test_clock_rollback_does_not_allow_new_budget_reservation(self):
+        now = [100000.0]
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / 'clock-guard.sqlite3'
+            with Governor(db, now=lambda:now[0], jitter=lambda:0, day_limit=2) as governor:
+                governor.reserve('first-run', 'service-one')
+                now[0] = 99999.0
+                with self.assertRaises(Deferred) as caught:
+                    governor.reserve('after-clock-rollback', 'service-two')
+                self.assertEqual(caught.exception.reason, 'clock_rollback')
+                self.assertEqual(governor.con.execute('SELECT count(*) FROM attempts').fetchone()[0], 1)
+                now[0] = 100001.0
+                governor.reserve('clock-recovered', 'service-two')
+                self.assertEqual(governor.con.execute('SELECT count(*) FROM attempts').fetchone()[0], 2)
+
     def test_run_and_rolling_day_limits_cannot_be_raised(self):
         with tempfile.TemporaryDirectory() as tmp:
             now = [100000]
@@ -101,6 +141,54 @@ with Governor(Path(sys.argv[2]), now=lambda: 100000, jitter=lambda: 0, day_limit
                     pass
             with RunLock(path):
                 pass
+
+    def test_lock_releases_after_run_raises(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'run.lock'
+            with self.assertRaisesRegex(RuntimeError, '^synthetic run failure$'):
+                with RunLock(path):
+                    raise RuntimeError('synthetic run failure')
+            with RunLock(path):
+                pass
+
+    def test_lock_rejects_group_readable_file_and_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shared = root / 'shared.lock'
+            shared.touch(mode=0o600)
+            shared.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, '^unsafe lock file$'), RunLock(shared):
+                pass
+
+            target = root / 'private-target'
+            target.touch(mode=0o600)
+            link = root / 'linked.lock'
+            link.symlink_to(target)
+            with self.assertRaises(OSError), RunLock(link):
+                pass
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
+    def test_lock_rejects_fifo_without_blocking(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'pipe.lock'
+            os.mkfifo(path, 0o600)
+            script = '''
+import sys
+sys.path.insert(0, sys.argv[1])
+from pathlib import Path
+from radar.governor import RunLock
+try:
+    with RunLock(Path(sys.argv[2])):
+        raise SystemExit(2)
+except ValueError as exc:
+    print(str(exc))
+'''
+            result = subprocess.run(
+                [sys.executable, '-c', script, str(Path(__file__).resolve().parents[1] / 'src'), str(path)],
+                capture_output=True, text=True, timeout=3, env={},
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), 'unsafe lock file')
 
     def test_lock_blocks_an_independent_process(self):
         script = '''

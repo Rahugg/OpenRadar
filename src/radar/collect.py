@@ -162,6 +162,13 @@ class Collector(Governor):
         denied = self.gate(source)
         if denied:
             return FetchResult(denied)
+        if self.scope == 'ai-engineering':
+            from radar.channels import editorial_channel, publication_channel
+            if (editorial_channel(self.scope, plan)
+                    and not publication_channel(self.scope, plan)):
+                # An old/manual approval cannot bypass the qualification
+                # receipt check at the transport boundary.
+                return FetchResult('qualification_required')
         url, kind, service = plan['endpoint'], plan['adapter_id'], plan['service']
         blocked = self.con.execute('SELECT state,owner FROM service_blocks WHERE service=?', (service,)).fetchone()
         if blocked:
@@ -420,6 +427,17 @@ class Collector(Governor):
         except (ValueError, UnicodeError):
             # A malformed interface needs review, not repeated parsing of the
             # same cached body or automatic network retries after TTL expiry.
+            # The body is untrusted and must not remain available to resume,
+            # backup, or a later approval. Keep only the health receipt and
+            # cache freshness deadline; discard validators so a reviewed retry
+            # cannot accept a 304 for the quarantined representation.
+            with self.con:
+                self.con.execute(
+                    'UPDATE fetch_cache SET body=NULL,etag=NULL,modified=NULL '
+                    'WHERE url=? OR url IN '
+                    '(SELECT url FROM channel_cache_urls WHERE fingerprint=?)',
+                    (plan['endpoint'], plan['fingerprint']),
+                )
             self._state(plan['endpoint'], 'stale', error_code='invalid_source_payload')
             coverage.update(state='failed_parse', error_code='invalid_source_payload')
             return [], coverage

@@ -125,6 +125,46 @@ class TelegramBotTests(unittest.TestCase):
         self.assertEqual((data/'telegram.token').stat().st_mode & 0o777,0o600)
         self.assertEqual(calls,['getMe','getUpdates','sendMessage'])
 
+    def test_pairing_secret_canary_stays_out_of_output_backup_and_export(self):
+        data = self.sandbox()
+        token = '123456:SYNTHETIC_pair_canary_81f2'
+        output = []
+        methods = []
+
+        def transport(url, payload, timeout=25):
+            method = url.rsplit('/', 1)[-1]
+            methods.append(method)
+            if method == 'getMe':
+                result = {'id':123456,'is_bot':True,'username':'example_test_bot'}
+            elif method == 'getUpdates':
+                result = [{'update_id':1,'message':{
+                    'text':'/start synthetic-challenge','from':{'id':4},
+                    'chat':{'id':4,'type':'private'},
+                }}]
+            else:
+                result = {'message_id':1}
+            return 200, json.dumps({'ok':True,'result':result}).encode()
+
+        paired = pair(data, token, transport=transport, output=output.append,
+                      confirm=lambda chat_id:chat_id == '4', code='synthetic-challenge')
+        self.assertEqual(methods, ['getMe','getUpdates','sendMessage'])
+        self.assertEqual(paired, {'chat_id':'4','user_id':'4','bot_id':'123456'})
+        self.assertEqual((data/'telegram.token').read_text(), token+'\n')
+        self.assertEqual((data/'telegram.token').stat().st_mode & 0o777, 0o600)
+        self.assertNotIn(token, '\n'.join(output))
+        self.assertNotIn(token, json.dumps(paired))
+        self.assertNotIn(token, (data/'telegram-pairing.json').read_text())
+
+        backup = data.parent/'pairing-canary-backup.sqlite3'
+        exported = data.parent/'pairing-canary-export'
+        with Application(data) as app:
+            app.backup(backup)
+            app.export('ai-engineering', exported)
+        self.assertNotIn(token.encode(), backup.read_bytes())
+        for path in exported.rglob('*'):
+            if path.is_file():
+                self.assertNotIn(token.encode(), path.read_bytes())
+
     def test_approval_requires_current_fingerprint_confirmation(self):
         with Application(self.sandbox()) as app:
             text, keyboard = _handle_bot_action(app,'approve:simon',chat_id='1')

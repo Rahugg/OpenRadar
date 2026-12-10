@@ -50,6 +50,32 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 2)
         self.assertEqual(self.calls[1][1]['If-None-Match'], '"one"')
 
+    def test_retry_after_cooldown_survives_collector_restart(self):
+        self.responses = [
+            Response(429, {'retry-after': '36000'}, b''),
+            Response(200, {'content-type': 'application/json'}, b'[]'),
+        ]
+        with self.collector() as c:
+            c.approve('github-codex')
+            self.assertEqual(c.fetch('github-codex').state, 'rate_limited')
+            deadline = c.con.execute(
+                'SELECT until FROM cooldowns WHERE service=?', ('github',)
+            ).fetchone()[0]
+            self.assertEqual(deadline, 136000)
+
+        self.now[0] = 121601
+        with self.collector() as c:
+            result = c.fetch('github-codex')
+            self.assertEqual(result.state, 'cooldown')
+            self.assertEqual(result.next_at, deadline)
+            self.assertEqual(c.attempts, 0)
+        self.assertEqual(len(self.calls), 1)
+
+        self.now[0] = deadline
+        with self.collector() as c:
+            self.assertEqual(c.fetch('github-codex').state, 'fetched')
+        self.assertEqual(len(self.calls), 2)
+
     def test_no_store_keeps_schedule_but_no_raw_body(self):
         self.responses = [Response(200, {'content-type': 'application/json', 'cache-control': 'no-store'}, b'[]')]
         with self.collector() as c:
@@ -100,6 +126,58 @@ class CollectionTests(unittest.TestCase):
                 self.assertEqual(c.fetch('github-codex').state, 'failed')
                 self.assertEqual(c.attempts, 1)
                 self.now[0] += 21601
+
+    def test_missing_mime_response_is_rejected_before_cache_persistence(self):
+        body = b'{"synthetic":"untyped response"}'
+        self.responses = [Response(200, {'etag':'"untyped"'}, body)]
+        with self.collector() as c:
+            c.approve('github-codex')
+            result = c.fetch('github-codex')
+            self.assertEqual(result.state, 'failed')
+            self.assertEqual(result.error_code, 'unexpected_content_type')
+            self.assertEqual(c.con.execute('SELECT count(*) FROM fetch_cache').fetchone()[0], 0)
+            self.assertEqual(c.con.execute('SELECT count(*) FROM channel_cache_urls').fetchone()[0], 0)
+            self.assertNotIn(body.decode(), '\n'.join(c.con.iterdump()))
+
+    def test_redirect_locations_never_dispatch_a_second_request(self):
+        targets = (
+            'https://attacker.invalid/steal',
+            'http://127.0.0.1/admin',
+            'file:///etc/passwd',
+            'https://user:secret@api.github.com/private',
+        )
+        for target in targets:
+            with self.subTest(target=target), self.collector() as c:
+                self.calls.clear()
+                self.responses = [Response(302, {'location': target}, b'')]
+                c.approve('github-codex')
+                result = c.fetch('github-codex')
+                self.assertEqual(result.state, 'failed')
+                self.assertEqual(result.error_code, 'http_redirect_rejected')
+                self.assertEqual(c.attempts, 1)
+                self.assertEqual(len(self.calls), 1)
+                self.assertNotIn(target, [url for url, _ in self.calls])
+                self.assertEqual(c.con.execute('select count(*) from fetch_cache').fetchone()[0], 0)
+                self.assertNotIn('secret', repr(result))
+                self.now[0] += 21601
+
+    def test_redirect_to_other_approved_endpoint_is_not_followed(self):
+        with self.collector() as c:
+            c.approve('github-codex')
+            c.approve('simon')
+            source_url = c.plans['github-codex']['endpoint']
+            separately_approved_target = c.plans['simon']['endpoint']
+            self.assertIn('github-codex', c.approved())
+            self.assertIn('simon', c.approved())
+            self.responses = [Response(302, {'location':separately_approved_target}, b'')]
+
+            result = c.fetch('github-codex')
+
+            self.assertEqual(result.state, 'failed')
+            self.assertEqual(result.error_code, 'http_redirect_rejected')
+            self.assertEqual([url for url, _ in self.calls], [source_url])
+            self.assertNotIn(separately_approved_target, [url for url, _ in self.calls])
+            self.assertEqual(c.con.execute('SELECT count(*) FROM fetch_cache').fetchone()[0], 0)
 
     def test_failures_trip_persistent_circuit(self):
         for i in range(3):

@@ -76,6 +76,39 @@ class StartupTests(unittest.TestCase):
             with self.assertRaises(StartupError), prepare_startup(app,self.args,interactive=False,output=lambda _:None): pass
             ollama.assert_not_called()
 
+    def test_cloud_activation_displays_exact_destination_data_and_cost_before_consent(self):
+        class TTYInput(io.StringIO):
+            def isatty(self): return True
+
+        notice, output = io.StringIO(), io.StringIO()
+        with patch('sys.stdin', TTYInput('y\n')), patch('sys.stderr', notice), patch('sys.stdout', output):
+            result = main(['provider', 'activate', 'openai', '--model', 'gpt-5-mini',
+                           '--data-dir', str(self.data)])
+
+        self.assertEqual(result, 0)
+        text = notice.getvalue()
+        self.assertIn('https://api.openai.com/v1/responses', text)
+        self.assertIn('source titles, excerpts, URLs, publication/author metadata', text)
+        self.assertIn('configured report instructions', text)
+        self.assertIn('provider API charges', text)
+        with Application(self.data) as app:
+            settings = app.ai_settings('ai-engineering')
+        self.assertTrue(settings['activated'])
+        self.assertTrue(settings['privacy_notice_accepted'])
+
+    def test_cloud_activation_without_tty_or_explicit_consent_stays_inactive(self):
+        notice, output = io.StringIO(), io.StringIO()
+        with patch('sys.stdin', io.StringIO('')), patch('sys.stderr', notice), patch('sys.stdout', output):
+            result = main(['provider', 'activate', 'anthropic', '--model', 'claude-test',
+                           '--data-dir', str(self.data)])
+
+        self.assertEqual(result, 2)
+        self.assertIn('https://api.anthropic.com/v1/messages', notice.getvalue())
+        with Application(self.data) as app:
+            settings = app.ai_settings('ai-engineering')
+        self.assertFalse(settings['activated'])
+        self.assertFalse(settings['privacy_notice_accepted'])
+
     def test_explicit_9b_download_requires_consent_and_saves_selected_model(self):
         self.args.model = 'qwen3.5:9b'
         self.args.ollama_models_dir.mkdir()
@@ -180,16 +213,57 @@ class StartupTests(unittest.TestCase):
     def test_owned_server_environment_isolated_and_pull_limited(self):
         server=OwnedOllamaServer(self.data)
         server.exe='/synthetic/ollama'; server.proc=MagicMock(); server.proc.poll.return_value=None
-        with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN':TOKEN, 'OLLAMA_HOST':'http://example.invalid', 'OPENAI_API_KEY':'SYNTHETIC'}), patch('radar.inference.subprocess.run') as run:
+        provider_secret = 'synthetic-provider-secret-canary'
+        telegram_secret = 'synthetic-telegram-secret-canary'
+        with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN':telegram_secret, 'OLLAMA_HOST':'http://example.invalid', 'OPENAI_API_KEY':provider_secret}), patch('radar.inference.subprocess.run') as run:
             server.pull_model('qwen3.5:4b')
+            argv=run.call_args.args[0]
             env=run.call_args.kwargs['env']
             self.assertEqual(env['OLLAMA_NO_CLOUD'],'1')
             self.assertEqual(env['OLLAMA_HOST'],'127.0.0.1:11435')
             self.assertNotIn('TELEGRAM_BOT_TOKEN',env)
             self.assertNotIn('OPENAI_API_KEY',env)
+            argv_text = '\0'.join(map(str, argv))
+            env_text = '\0'.join(f'{key}={value}' for key, value in env.items())
+            self.assertNotIn(provider_secret, argv_text)
+            self.assertNotIn(telegram_secret, argv_text)
+            self.assertNotIn(provider_secret, env_text)
+            self.assertNotIn(telegram_secret, env_text)
             self.assertFalse(run.call_args.kwargs['shell'])
             with self.assertRaises(ValueError): server.pull_model('malicious:cloud')
             run.assert_called_once()
+
+    def test_owned_serve_child_excludes_explicit_secret_values(self):
+        server = OwnedOllamaServer(self.data/'models')
+        provider_secret = 'synthetic-provider-secret-canary'
+        telegram_secret = 'synthetic-telegram-secret-canary'
+        proc = MagicMock()
+        proc.poll.return_value = None
+        port_probe = MagicMock()
+        port_probe.__enter__.return_value.connect_ex.return_value = 1
+        with (
+            patch.dict(os.environ, {
+                'OPENAI_API_KEY': provider_secret,
+                'TELEGRAM_BOT_TOKEN': telegram_secret,
+            }),
+            patch.object(OwnedOllamaServer, 'executable', return_value='/synthetic/ollama'),
+            patch('radar.inference.socket.socket', return_value=port_probe),
+            patch('radar.inference.subprocess.Popen', return_value=proc) as popen,
+            patch('radar.inference._http_json', return_value=(200, {'models': []})),
+        ):
+            server.__enter__()
+            popen.assert_called_once()
+            argv = popen.call_args.args[0]
+            env = popen.call_args.kwargs['env']
+            self.assertEqual(argv, ['/synthetic/ollama', 'serve'])
+            self.assertNotIn('OPENAI_API_KEY', env)
+            self.assertNotIn('TELEGRAM_BOT_TOKEN', env)
+            argv_text = '\0'.join(map(str, argv))
+            env_text = '\0'.join(f'{key}={value}' for key, value in env.items())
+            for secret in (provider_secret, telegram_secret):
+                self.assertNotIn(secret, argv_text)
+                self.assertNotIn(secret, env_text)
+            server.__exit__(None, None, None)
 
     def test_owned_server_accepts_9b_and_rejects_unreviewed_downloads(self):
         server = OwnedOllamaServer(self.data)
